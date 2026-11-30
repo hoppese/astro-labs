@@ -1,1 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blackbodies: color and temperature (Wien) · PHYS 115 class 4</title><meta name="description" content="blackbody-spectrum sim"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../guide.css"></head><body><div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../index.html">Lab guides</a><span class="crumb">›</span><a href="index.html">Course</a><span class="crumb">›</span><a href="s2.html">Fall 2027</a><span class="sp"></span></div></div><div class="wrap"><header class="lab"><div class="eyebrow">Fall 2027 · week 2 · class 4 of 42 · Wednesday, September 1</div><h1>Blackbodies: color and temperature (Wien)</h1><p><span class="tag lec">Lecture</span> blackbody-spectrum sim</p><dl class="facts"><dt>Reading</dt><dd><a href="https://openstax.org/details/books/astronomy-2e" target="_blank" rel="noopener">OpenStax Astronomy 2e</a> §5.2, §17.2</dd><dt>Slides</dt><dd>Blackbodies.key</dd><dt>Planetarium</dt><dd>—</dd><dt>Due</dt><dd>Kickoff 3</dd></dl></header><nav class="toc"></nav><main><section id="plan"><h2>Lesson plan</h2><p class="sketch-note">Not written yet: the schedule information above is all there is so far.</p></section><p class="daynav"><a href="s2-03.html">‹ previous class</a><a href="s2.html">Fall 2027 schedule</a><a href="s2-05.html">next class ›</a></p></main></div></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blackbodies: color and temperature (Wien) · PHYS 115 class 4</title><meta name="description" content="blackbody-spectrum sim"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../guide.css"></head><body><div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../index.html">Lab guides</a><span class="crumb">›</span><a href="index.html">Course</a><span class="crumb">›</span><a href="s2.html">Fall 2027</a><span class="sp"></span></div></div><div class="wrap"><header class="lab"><div class="eyebrow">Fall 2027 · week 2 · class 4 of 42 · Wednesday, September 1</div><h1>Blackbodies: color and temperature (Wien)</h1><p><span class="tag lec">Lecture</span> blackbody-spectrum sim</p><dl class="facts"><dt>Reading</dt><dd><a href="https://openstax.org/details/books/astronomy-2e" target="_blank" rel="noopener">OpenStax Astronomy 2e</a> §5.2, §17.2</dd><dt>Slides</dt><dd>Blackbodies.key</dd><dt>Planetarium</dt><dd>—</dd><dt>Due</dt><dd>Kickoff 3</dd></dl></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goals">By the end of class, students can</a></li><li><a href="#before">Before class</a></li><li><a href="#kickoff">Kickoff</a></li><li><a href="#question">The question</a></li><li><a href="#flow">The 50 minutes</a></li><li><a href="#explore">Explore</a></li><li><a href="#watch">Watch for</a></li><li><a href="#exit">Exit ticket</a></li><li><a href="#after">After class</a></li></ol></nav><main><section id="goals">
+  <h2>By the end of class, students can</h2>
+  <ul>
+    <li>say what a blackbody is (a perfect absorber and emitter whose glow depends only on its temperature) and that stars are roughly blackbodies;</li>
+    <li>state the pattern from their own exploring: a hotter blackbody is brighter at <i>every</i> wavelength and peaks at a shorter wavelength;</li>
+    <li>use Wien’s law, λ<sub>peak</sub> = <span class="frac"><span><i>b</i></span><span><i>T</i></span></span>, as a ratio (double the temperature, halve the peak wavelength) and sketch λ<sub>peak</sub> against <i>T</i>;</li>
+    <li>explain why there are blue and red stars but no green ones, and why a blue star still gives off red light.</li>
+  </ul>
+</section>
+
+<section id="before">
+  <h2>Before class</h2>
+  <ul>
+    <li><b>Blackbodies.key</b>, first half: the definition, the Sun as a 5800 K blackbody, Wien’s law, and from the “Let’s make some plots” sequence only λ<sub>peak</sub> against <i>T</i> and “These are not the same plots”. Stefan–Boltzmann and photons are Friday.</li>
+    <li>The <a href="../../../blackbody-spectrum/" target="_blank" rel="noopener">Blackbody Spectrum</a> sim on every laptop (pairs).</li>
+    <li>If possible: an incandescent bulb on a dimmer (or a variac), or a toaster element. Otherwise photos of a heated iron bar going red, orange, white.</li>
+    <li>Sky links: <a href="../../?t=2027-09-02T01:00:00Z&amp;lat=39.83&amp;lon=-84.89&amp;place=Richmond&amp;tz=America/New_York&amp;target=Antares&amp;track=1&amp;fov=20&amp;tools=spectro" target="_blank" rel="noopener">Antares with the Spectrograph</a> and <a href="../../?t=2027-09-02T01:00:00Z&amp;lat=39.83&amp;lon=-84.89&amp;place=Richmond&amp;tz=America/New_York&amp;target=Vega&amp;track=1&amp;fov=20&amp;tools=spectro" target="_blank" rel="noopener">Vega with the Spectrograph</a> (tonight, 9 pm).</li>
+  </ul>
+</section>
+
+<section id="kickoff">
+  <h2>Kickoff</h2>
+  <p>On the reading: what a blackbody is, and color and temperature.</p>
+</section>
+
+<section id="question">
+  <h2>The question</h2>
+  <p><b>“A stove burner glows red. A gas flame is blue. Antares is orange-red, Vega is blue-white. Which is hotter in each pair?”</b></p>
+  <p>Hand vote for each pair, then each student sketches a prediction on a blank pair of axes (brightness up, wavelength across, the visible band marked): the light given off by a cool object and by a hot object, two curves. The sketches are the thing to come back to. Expect votes split by everyday color coding (red = hot) and many sketches with the hot curve <i>beside</i> the cool one rather than above it everywhere.</p>
+</section>
+
+<section id="flow">
+  <h2>The 50 minutes</h2>
+  <table class="plan-flow">
+    <tr><td>0–7</td><td>Kickoff. The four objects on the board; vote.</td></tr>
+    <tr><td>7–12</td><td><b>Predict</b>: the two-curve sketch, individually. If you have the dimmer bulb, turn it up slowly from a dull red glow as they finish: what did the color do, and the brightness?</td></tr>
+    <tr><td>12–27</td><td><b>Explore</b> the Blackbody Spectrum sim in pairs (tasks below). Walk round with one question: “What happened to the red end when you made it hotter?”</td></tr>
+    <tr><td>27–37</td><td><b>Make sense</b> (Blackbodies.key): pairs compare their sim findings with their sketches. Then the deck: blackbody, the Sun at about 5800 K, Wien’s law. Ratio method on the board: <i>b</i> is constant, so λ<sub>ratio</sub> = <span class="frac"><span>1</span><span><i>T</i><sub>ratio</sub></span></span>. The plot of λ<sub>peak</sub> against <i>T</i> (a 1/<i>x</i> curve), and the deck’s warning that it is not the same plot as a spectrum.</td></tr>
+    <tr><td>37–45</td><td><b>Back to the sky.</b> The Antares and Vega links: Spectrograph, <b>Wide</b> view. Where does each curve peak? Antares peaks in the infrared, past the red end; Vega’s peak is at or past the 300 nm edge, in the ultraviolet. Students estimate each temperature with the ratio method from the Sun (peak near 500 nm, 5800 K). Then the vote again.</td></tr>
+    <tr><td>45–50</td><td><b>Apply</b>: “why no green stars?” (think-pair-share: a curve peaking in the green is still spread over the whole visible band, so the mix looks white). Exit ticket.</td></tr>
+  </table>
+</section>
+
+<section id="explore">
+  <h2>Explore</h2>
+  <p>In the <a href="../../../blackbody-spectrum/" target="_blank" rel="noopener">Blackbody Spectrum</a> sim, with <b>compare with the Sun</b> ticked:</p>
+  <ol>
+    <li>Click through the <b>Star type</b> buttons from M (3200 K) to O (38,000 K). For each, write the peak wavelength (the dashed line) and the color swatch. Which types peak inside the visible band?</li>
+    <li>Drag the temperature from 3000 K to 6000 K. Is the hotter curve above the cooler one at <i>every</i> wavelength, including the red? Compare with your sketch.</li>
+    <li>Find a temperature that peaks right in the green (about 550 nm). What color is the star swatch? Why isn’t it green?</li>
+    <li>Double the temperature from 3000 K to 6000 K, then from 6000 K to 12,000 K. What happens to the peak wavelength each time? Write the rule in your own words.</li>
+    <li>Tick <b>logarithmic brightness axis</b> and compare an M star with an O star on one graph. Does the M star give off any blue light? Does the O star give off red?</li>
+  </ol>
+  <p>What they should find: the curves never cross; the peak moves left as temperature rises; doubling <i>T</i> halves the peak wavelength; color comes from the mix across the visible band, not from the peak alone.</p>
+</section>
+
+<section id="watch">
+  <h2>Watch for</h2>
+  <ul>
+    <li><b>Red = hot</b>, from taps and weather maps. The vote surfaces it; the dimmer bulb and the sim answer it.</li>
+    <li><b>“A blue star gives off only blue light”</b>: the log axis in step 5 shows it gives off more red light than a red star of the same size does.</li>
+    <li>Reading the star’s color off the peak alone (so a 5800 K Sun “should be green”).</li>
+    <li>Confusing the two plots: a spectrum (brightness against λ) and Wien’s plot (λ<sub>peak</sub> against <i>T</i>). Ask what each point on each plot is.</li>
+  </ul>
+</section>
+
+<section id="exit">
+  <h2>Exit ticket</h2>
+  <p>“Star A is 3000 K, star B is 6000 K. Sketch both spectra on one pair of axes and mark each peak. If A peaks near 1000 nm, where does B peak?”</p>
+</section>
+
+<section id="after">
+  <h2>After class</h2>
+  <ul>
+    <li>Reading for next class: OpenStax §5.2 and §17.2 again, now for luminosity and the Stefan–Boltzmann law.</li>
+    <li>Tonight: Antares is low in the southwest after dark, Vega overhead: compare them by eye with today’s curves in mind.</li>
+  </ul>
+</section>
+<p class="daynav"><a href="s2-03.html">‹ previous class</a><a href="s2.html">Fall 2027 schedule</a><a href="s2-05.html">next class ›</a></p></main></div></body></html>
