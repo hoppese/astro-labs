@@ -1,0 +1,1261 @@
+{
+ "book": "astronomy-2e",
+ "version": "dff6acf",
+ "sections": {
+  "1.1": {
+   "slug": "1-1-the-nature-of-astronomy",
+   "title": "The Nature of Astronomy",
+   "parts": {}
+  },
+  "1.2": {
+   "slug": "1-2-the-nature-of-science",
+   "title": "The Nature of Science",
+   "parts": {}
+  },
+  "1.3": {
+   "slug": "1-3-the-laws-of-nature",
+   "title": "The Laws of Nature",
+   "parts": {}
+  },
+  "1.4": {
+   "slug": "1-4-numbers-in-astronomy",
+   "title": "Numbers in Astronomy",
+   "parts": {}
+  },
+  "1.5": {
+   "slug": "1-5-consequences-of-light-travel-time",
+   "title": "Consequences of Light Travel Time",
+   "parts": {}
+  },
+  "1.6": {
+   "slug": "1-6-a-tour-of-the-universe",
+   "title": "A Tour of the Universe",
+   "parts": {}
+  },
+  "1.7": {
+   "slug": "1-7-the-universe-on-the-large-scale",
+   "title": "The Universe on the Large Scale",
+   "parts": {}
+  },
+  "1.8": {
+   "slug": "1-8-the-universe-of-the-very-small",
+   "title": "The Universe of the Very Small",
+   "parts": {}
+  },
+  "1.9": {
+   "slug": "1-9-a-conclusion-and-a-beginning",
+   "title": "A Conclusion and a Beginning",
+   "parts": {}
+  },
+  "2.1": {
+   "slug": "2-1-the-sky-above",
+   "title": "The Sky Above",
+   "parts": {
+    "The Celestial Sphere": "fs-id1170325089344",
+    "Celestial Poles and Celestial Equator": "fs-id1170325248741",
+    "Rising and Setting of the Sun": "fs-id1170325088617",
+    "Fixed and Wandering Stars": "fs-id1170325057298",
+    "Constellations": "fs-id1170324969305"
+   }
+  },
+  "2.2": {
+   "slug": "2-2-ancient-astronomy",
+   "title": "Ancient Astronomy",
+   "parts": {
+    "Astronomy around the World": "fs-id1170325249147",
+    "Early Greek and Roman Cosmology": "fs-id1170325092649",
+    "Measurement of Earth by Eratosthenes": "fs-id1170325067726",
+    "Hipparchus and Precession": "fs-id1170325057926",
+    "Ptolemy’s Model of the Solar System": "fs-id1170324974398"
+   }
+  },
+  "2.3": {
+   "slug": "2-3-astrology-and-astronomy",
+   "title": "Astrology and Astronomy",
+   "parts": {
+    "The Beginnings of Astrology": "fs-id1170326271863",
+    "The Horoscope": "fs-id1170326201305",
+    "Astrology Today": "fs-id1170326133229"
+   }
+  },
+  "2.4": {
+   "slug": "2-4-the-birth-of-modern-astronomy",
+   "title": "The Birth of Modern Astronomy",
+   "parts": {
+    "Copernicus": "fs-id1170326077336",
+    "The Heliocentric Model": "fs-id1170326077509",
+    "Galileo and the Beginning of Modern Science": "fs-id1170326133173",
+    "Galileo’s Astronomical Observations": "fs-id1170326107084"
+   }
+  },
+  "3.1": {
+   "slug": "3-1-the-laws-of-planetary-motion",
+   "title": "The Laws of Planetary Motion",
+   "parts": {
+    "Tycho Brahe’s Observatory": "fs-id1163975309473",
+    "Johannes Kepler": "fs-id1163975344592",
+    "The First Two Laws of Planetary Motion": "fs-id1163975525458",
+    "Kepler’s Third Law": "fs-id1163975560801"
+   }
+  },
+  "3.2": {
+   "slug": "3-2-newtons-great-synthesis",
+   "title": "Newton’s Great Synthesis",
+   "parts": {
+    "Newton’s Laws of Motion": "fs-id1163976439987",
+    "Interpretation of Newton’s Laws": "fs-id1163976458539",
+    "Mass, Volume, and Density": "fs-id1163976523614",
+    "Angular Momentum": "fs-id1163976451019"
+   }
+  },
+  "3.3": {
+   "slug": "3-3-newtons-universal-law-of-gravitation",
+   "title": "Newton’s Universal Law of Gravitation",
+   "parts": {
+    "Orbital Motion and Mass": "fs-id1163975511758"
+   }
+  },
+  "3.4": {
+   "slug": "3-4-orbits-in-the-solar-system",
+   "title": "Orbits in the Solar System",
+   "parts": {
+    "Orbits of the Planets": "fs-id1163975557819",
+    "Orbits of Asteroids and Comets": "fs-id1163975294972"
+   }
+  },
+  "3.5": {
+   "slug": "3-5-motions-of-satellites-and-spacecraft",
+   "title": "Motions of Satellites and Spacecraft",
+   "parts": {}
+  },
+  "3.6": {
+   "slug": "3-6-gravity-with-more-than-two-bodies",
+   "title": "Gravity with More Than Two Bodies",
+   "parts": {
+    "The Interactions of Many Bodies": "fs-id1163975366381",
+    "The Discovery of Neptune": "fs-id1163975548305"
+   }
+  },
+  "4.1": {
+   "slug": "4-1-earth-and-sky",
+   "title": "Earth and Sky",
+   "parts": {
+    "Locating Places on Earth": "fs-id1168048478762",
+    "Locating Places in the Sky": "fs-id1168048614121",
+    "The Turning Earth": "fs-id1168048483200"
+   }
+  },
+  "4.2": {
+   "slug": "4-2-the-seasons",
+   "title": "The Seasons",
+   "parts": {
+    "The Seasons and Sunshine": "fs-id1168046132466",
+    "The Seasons at Different Latitudes": "fs-id1168048567348",
+    "Clarifications about the Real World": "fs-id1168048346701"
+   }
+  },
+  "4.3": {
+   "slug": "4-3-keeping-time",
+   "title": "Keeping Time",
+   "parts": {
+    "The Length of the Day": "fs-id1168046232228",
+    "Apparent Solar Time": "fs-id1168046065847",
+    "Mean Solar Time and Standard Time": "fs-id1168048651572",
+    "The International Date Line": "fs-id1168048760014"
+   }
+  },
+  "4.4": {
+   "slug": "4-4-the-calendar",
+   "title": "The Calendar",
+   "parts": {}
+  },
+  "4.5": {
+   "slug": "4-5-phases-and-motions-of-the-moon",
+   "title": "Phases and Motions of the Moon",
+   "parts": {
+    "Lunar Phases": "fs-id1168047348458",
+    "The Moon’s Revolution and Rotation": "fs-id1168047776425"
+   }
+  },
+  "4.6": {
+   "slug": "4-6-ocean-tides-and-the-moon",
+   "title": "Ocean Tides and the Moon",
+   "parts": {
+    "The Pull of the Moon on Earth": "fs-id1168047642036",
+    "The Formation of Tides": "fs-id1168047531702"
+   }
+  },
+  "4.7": {
+   "slug": "4-7-eclipses-of-the-sun-and-moon",
+   "title": "Eclipses of the Sun and Moon",
+   "parts": {
+    "Eclipses of the Sun": "fs-id1168047563567",
+    "Appearance of a Total Eclipse": "fs-id1168047700620",
+    "Eclipses of the Moon": "fs-id1168047652387"
+   }
+  },
+  "5.1": {
+   "slug": "5-1-the-behavior-of-light",
+   "title": "The Behavior of Light",
+   "parts": {
+    "Maxwell’s Theory of Electromagnetism": "fs-id1163975574228",
+    "The Wave-Like Characteristics of Light": "fs-id1163975344561",
+    "Light as a Photon": "fs-id1163975552978",
+    "Propagation of Light": "fs-id1163975639889"
+   }
+  },
+  "5.2": {
+   "slug": "5-2-the-electromagnetic-spectrum",
+   "title": "The Electromagnetic Spectrum",
+   "parts": {
+    "Types of Electromagnetic Radiation": "fs-id1163976732543",
+    "Radiation and Temperature": "fs-id1163976683218",
+    "Radiation Laws": "fs-id1163973212790"
+   }
+  },
+  "5.3": {
+   "slug": "5-3-spectroscopy-in-astronomy",
+   "title": "Spectroscopy in Astronomy",
+   "parts": {
+    "Properties of Light": "fs-id1163975582541",
+    "The Value of Stellar Spectra": "fs-id1163975536225",
+    "Types of Spectra": "fs-id1163975479855"
+   }
+  },
+  "5.4": {
+   "slug": "5-4-the-structure-of-the-atom",
+   "title": "The Structure of the Atom",
+   "parts": {
+    "Probing the Atom": "fs-id1163975461692",
+    "The Atomic Nucleus": "fs-id1163975334156",
+    "The Bohr Atom": "fs-id1163975446230"
+   }
+  },
+  "5.5": {
+   "slug": "5-5-formation-of-spectral-lines",
+   "title": "Formation of Spectral Lines",
+   "parts": {
+    "The Hydrogen Spectrum": "fs-id1163974267057",
+    "Energy Levels and Excitation": "fs-id1163975656676",
+    "Ionization": "fs-id1163975516354"
+   }
+  },
+  "5.6": {
+   "slug": "5-6-the-doppler-effect",
+   "title": "The Doppler Effect",
+   "parts": {
+    "Motion Affects Waves": "fs-id1163974263930",
+    "Color Shifts": "fs-id1163975656676"
+   }
+  },
+  "6.1": {
+   "slug": "6-1-telescopes",
+   "title": "Telescopes",
+   "parts": {
+    "Systems for Measuring Radiation": "fs-id1167469759610",
+    "How Telescopes Work": "fs-id1167469716818",
+    "Formation of an Image by a Lens or a Mirror": "fs-id1167469479702"
+   }
+  },
+  "6.2": {
+   "slug": "6-2-telescopes-today",
+   "title": "Telescopes Today",
+   "parts": {
+    "Modern Visible-Light and Infrared Telescopes": "fs-id1167470626442",
+    "Picking the Best Observing Sites": "fs-id1167471053079",
+    "The Resolution of a Telescope": "fs-id1167470941611"
+   }
+  },
+  "6.3": {
+   "slug": "6-3-visible-light-detectors-and-instruments",
+   "title": "Visible-Light Detectors and Instruments",
+   "parts": {
+    "Photographic and Electronic Detectors": "fs-id1167469828254",
+    "Infrared Observations": "fs-id1167469740593",
+    "Spectroscopy": "fs-id1167469551288"
+   }
+  },
+  "6.4": {
+   "slug": "6-4-radio-telescopes",
+   "title": "Radio Telescopes",
+   "parts": {
+    "Detection of Radio Energy from Space": "fs-id1167471052220",
+    "Radio Interferometry": "fs-id1167470853879",
+    "Radar Astronomy": "fs-id1167470658378"
+   }
+  },
+  "6.5": {
+   "slug": "6-5-observations-outside-earths-atmosphere",
+   "title": "Observations outside Earth’s Atmosphere",
+   "parts": {
+    "Airborne and Space Infrared Telescopes": "fs-id1167469551034",
+    "Hubble Space Telescope": "fs-id1167469790432",
+    "James Webb Space Telescope": "jameswebbsection",
+    "High-Energy Observatories": "fs-id1167469524306"
+   }
+  },
+  "6.6": {
+   "slug": "6-6-the-future-of-large-telescopes",
+   "title": "The Future of Large Telescopes",
+   "parts": {}
+  },
+  "7.1": {
+   "slug": "7-1-overview-of-our-planetary-system",
+   "title": "Overview of Our Planetary System",
+   "parts": {
+    "An Inventory": "fs-id1170326107993",
+    "Smaller Members of the Solar System": "fs-id1170326115541",
+    "A Scale Model of the Solar System": "fs-id1170326137934"
+   }
+  },
+  "7.2": {
+   "slug": "7-2-composition-and-structure-of-planets",
+   "title": "Composition and Structure of Planets",
+   "parts": {
+    "The Giant Planets": "fs-id1170325053612",
+    "The Terrestrial Planets": "fs-id1170325070050",
+    "Moons, Asteroids, and Comets": "fs-id1170325200132",
+    "Temperatures: Going to Extremes": "fs-id1170325069396",
+    "Geological Activity": "fs-id1170325090769"
+   }
+  },
+  "7.3": {
+   "slug": "7-3-dating-planetary-surfaces",
+   "title": "Dating Planetary Surfaces",
+   "parts": {}
+  },
+  "7.4": {
+   "slug": "7-4-origin-of-the-solar-system",
+   "title": "Origin of the Solar System",
+   "parts": {
+    "Looking for Patterns": "fs-id1170325097401",
+    "The Evidence from Far Away": "fs-id1170325062514",
+    "Building Planets": "fs-id1170325049406"
+   }
+  },
+  "8.1": {
+   "slug": "8-1-the-global-perspective",
+   "title": "The Global Perspective",
+   "parts": {}
+  },
+  "8.2": {
+   "slug": "8-2-earths-crust",
+   "title": "Earth’s Crust",
+   "parts": {}
+  },
+  "8.3": {
+   "slug": "8-3-earths-atmosphere",
+   "title": "Earth’s Atmosphere",
+   "parts": {}
+  },
+  "8.4": {
+   "slug": "8-4-life-chemical-evolution-and-climate-change",
+   "title": "Life, Chemical Evolution, and Climate Change",
+   "parts": {}
+  },
+  "8.5": {
+   "slug": "8-5-cosmic-influences-on-the-evolution-of-earth",
+   "title": "Cosmic Influences on the Evolution of Earth",
+   "parts": {}
+  },
+  "9.1": {
+   "slug": "9-1-general-properties-of-the-moon",
+   "title": "General Properties of the Moon",
+   "parts": {
+    "Exploration of the Moon": "fs-id1170326319309",
+    "Composition and Structure of the Moon": "fs-id1170326160434"
+   }
+  },
+  "9.2": {
+   "slug": "9-2-the-lunar-surface",
+   "title": "The Lunar Surface",
+   "parts": {
+    "General Appearance": "fs-id1170326021415",
+    "Lunar History": "fs-id1170324125157",
+    "On the Lunar Surface": "fs-id1170326271793"
+   }
+  },
+  "9.3": {
+   "slug": "9-3-impact-craters",
+   "title": "Impact Craters",
+   "parts": {
+    "Volcanic Versus Impact Origin of Craters": "fs-id1170326225734",
+    "The Cratering Process": "fs-id1170326076829",
+    "Using Crater Counts": "fs-id1170326025287"
+   }
+  },
+  "9.4": {
+   "slug": "9-4-the-origin-of-the-moon",
+   "title": "The Origin of the Moon",
+   "parts": {
+    "Ideas for the Origin of the Moon": "fs-id1170325055292",
+    "The Giant Impact Hypothesis": "fs-id1170325069882"
+   }
+  },
+  "9.5": {
+   "slug": "9-5-mercury",
+   "title": "Mercury",
+   "parts": {
+    "Mercury’s Orbit": "fs-id1170326022949",
+    "Composition and Structure": "fs-id1170326273973",
+    "Mercury’s Strange Rotation": "fs-id1170326146611",
+    "The Surface of Mercury": "fs-id1170326129853",
+    "The Origin of Mercury": "fs-id1170326036946"
+   }
+  },
+  "10.1": {
+   "slug": "10-1-the-nearest-planets-an-overview",
+   "title": "The Nearest Planets: An Overview",
+   "parts": {
+    "Appearance": "fs-id1168048646434",
+    "Rotation of the Planets": "fs-id1168048292612",
+    "Basic Properties of Venus and Mars": "fs-id1168048243522"
+   }
+  },
+  "10.2": {
+   "slug": "10-2-the-geology-of-venus",
+   "title": "The Geology of Venus",
+   "parts": {
+    "Spacecraft Exploration of Venus": "fs-id1168048739598",
+    "Probing Through the Clouds of Venus": "fs-id1168048512748",
+    "Craters and the Age of the Venus Surface": "fs-id1168048488179",
+    "Volcanoes on Venus": "fs-id1168048490091",
+    "Tectonic Activity": "fs-id1168048281875",
+    "On Venus’ Surface": "fs-id1168048361398"
+   }
+  },
+  "10.3": {
+   "slug": "10-3-the-massive-atmosphere-of-venus",
+   "title": "The Massive Atmosphere of Venus",
+   "parts": {
+    "Composition and Structure of the Atmosphere": "fs-id1168047310853",
+    "Surface Temperature on Venus": "fs-id1168047600420"
+   }
+  },
+  "10.4": {
+   "slug": "10-4-the-geology-of-mars",
+   "title": "The Geology of Mars",
+   "parts": {
+    "Spacecraft Exploration of Mars": "fs-id1168046107945",
+    "Martian Samples": "fs-id1168048511988",
+    "Global Properties of Mars": "fs-id1168048339076",
+    "Volcanoes on Mars": "fs-id1168048332881",
+    "Martian Cracks and Canyons": "fs-id1168048620671",
+    "The View on the Martian Surface": "fs-id1168046064866"
+   }
+  },
+  "10.5": {
+   "slug": "10-5-water-and-life-on-mars",
+   "title": "Water and Life on Mars",
+   "parts": {
+    "Atmosphere and Clouds on Mars": "fs-id1168047918048",
+    "The Polar Caps": "fs-id1168047342878",
+    "Channels and Gullies on Mars": "fs-id1168047665762",
+    "Ancient Lakes and Glaciers": "fs-id1168047563500",
+    "Climate Change on Mars": "fs-id1168047950515",
+    "The Search for Life on Mars": "fs-id1168047722694"
+   }
+  },
+  "10.6": {
+   "slug": "10-6-divergent-planetary-evolution",
+   "title": "Divergent Planetary Evolution",
+   "parts": {}
+  },
+  "11.1": {
+   "slug": "11-1-exploring-the-outer-planets",
+   "title": "Exploring the Outer Planets",
+   "parts": {
+    "Exploration of the Outer Solar System So Far": "fs-id1168469838200",
+    "Enter the Orbiters: Galileo, Cassini, and Juno": "fs-id1168469440698"
+   }
+  },
+  "11.2": {
+   "slug": "11-2-the-giant-planets",
+   "title": "The Giant Planets",
+   "parts": {
+    "Basic Characteristics": "fs-id1168466145735",
+    "Appearance and Rotation": "fs-id1168466033065",
+    "Composition and Structure": "fs-id1168469836704",
+    "Internal Heat Sources": "fs-id1168469402785",
+    "Magnetic Fields": "fs-id1168466091404"
+   }
+  },
+  "11.3": {
+   "slug": "11-3-atmospheres-of-the-giant-planets",
+   "title": "Atmospheres of the Giant Planets",
+   "parts": {
+    "Atmospheric Composition": "fs-id1168468265664",
+    "Clouds and Atmospheric Structure": "fs-id1168468554404",
+    "Winds and Weather": "fs-id1168468292356",
+    "Giant Storms on Giant Planets": "fs-id1168468614854"
+   }
+  },
+  "12.1": {
+   "slug": "12-1-ring-and-moon-systems-introduced",
+   "title": "Ring and Moon Systems Introduced",
+   "parts": {
+    "The Jupiter System": "fs-id1163975767388",
+    "The Saturn System": "fs-id1163975687658",
+    "The Uranus System": "fs-id1163975286947",
+    "The Neptune System": "fs-id1163975843257"
+   }
+  },
+  "12.2": {
+   "slug": "12-2-the-galilean-moons-of-jupiter",
+   "title": "The Galilean Moons of Jupiter",
+   "parts": {
+    "Callisto: An Ancient, Primitive World": "fs-id1163975483473",
+    "Ganymede, the Largest Moon": "fs-id1163975430407",
+    "Europa, a Moon with an Ocean": "fs-id1163975441402",
+    "lo, a Volcanic Moon": "fs-id1163975553486",
+    "Tidal Heating": "fs-id1163975498582"
+   }
+  },
+  "12.3": {
+   "slug": "12-3-titan-and-triton",
+   "title": "Titan and Triton",
+   "parts": {
+    "Titan, a Moon with Atmosphere and Hydrocarbon Lakes": "fs-id1163976647538",
+    "Triton and Its Volcanoes": "fs-id1163976923856"
+   }
+  },
+  "12.4": {
+   "slug": "12-4-pluto-and-charon",
+   "title": "Pluto and Charon",
+   "parts": {
+    "Is Pluto a Planet?": "fs-id1163974231823",
+    "The Nature of Pluto": "fs-id1163975639206",
+    "Geology of Pluto": "fs-id1163975581708",
+    "A Quick Look at Charon": "fs-id1163974317474"
+   }
+  },
+  "12.5": {
+   "slug": "12-5-planetary-rings-and-enceladus",
+   "title": "Planetary Rings (and Enceladus)",
+   "parts": {
+    "What Causes Rings?": "fs-id1163976555691",
+    "Rings of Saturn": "fs-id1163976908575",
+    "Rings of Uranus and Neptune": "fs-id1163973349241",
+    "Interactions between Rings and Moons": "fs-id1163976775405"
+   }
+  },
+  "13.1": {
+   "slug": "13-1-asteroids",
+   "title": "Asteroids",
+   "parts": {
+    "Discovery and Orbits of the Asteroids": "fs-id1168047751542",
+    "Composition and Classification": "fs-id1168047412263",
+    "Vesta: A Differentiated Asteroid": "fs-id1168047458212",
+    "Asteroids Up Close": "fs-id1168047774930",
+    "Interstellar Visitors": "sect-00001"
+   }
+  },
+  "13.2": {
+   "slug": "13-2-asteroids-and-planetary-defense",
+   "title": "Asteroids and Planetary Defense",
+   "parts": {
+    "Earth-Approaching Asteroids": "fs-id1168048513157"
+   }
+  },
+  "13.3": {
+   "slug": "13-3-the-long-haired-comets",
+   "title": "The “Long-Haired” Comets",
+   "parts": {
+    "Appearance of Comets": "fs-id1168048655513",
+    "Comet Orbits": "fs-id1168048301362",
+    "The Comet’s Nucleus": "fs-id1168048337185",
+    "The Comet’s Atmosphere": "fs-id1168048589937",
+    "The Rosetta Comet Mission": "fs-id1168048732335"
+   }
+  },
+  "13.4": {
+   "slug": "13-4-the-origin-and-fate-of-comets-and-related-objects",
+   "title": "The Origin and Fate of Comets and Related Objects",
+   "parts": {
+    "Centaurs and TNOs": "fs-id1168048781574",
+    "The Kuiper Belt and the Oort Cloud": "fs-id1168048720175",
+    "Early Evolution of the Planetary System": "fs-id1168048305687",
+    "The Fate of Comets": "fs-id1168048307422"
+   }
+  },
+  "14.1": {
+   "slug": "14-1-meteors",
+   "title": "Meteors",
+   "parts": {
+    "Observing Meteors": "fs-id1163975728147",
+    "Meteor Showers": "fs-id1163975343234"
+   }
+  },
+  "14.2": {
+   "slug": "14-2-meteorites-stones-from-heaven",
+   "title": "Meteorites: Stones from Heaven",
+   "parts": {
+    "Extraterrestrial Origin of Meteorites": "fs-id1163975522047",
+    "Meteorite Falls and Finds": "fs-id1163975344624",
+    "Meteorite Classification": "fs-id1163975721746",
+    "Ages and Compositions of Meteorites": "fs-id1163975562715",
+    "The Most Primitive Meteorites": "fs-id1163975389330"
+   }
+  },
+  "14.3": {
+   "slug": "14-3-formation-of-the-solar-system",
+   "title": "Formation of the Solar System",
+   "parts": {
+    "Observational Constraints": "fs-id1163975370995",
+    "The Solar Nebula": "fs-id1163975382428",
+    "Formation of the Terrestrial Planets": "fs-id1163975573681",
+    "Formation of the Giant Planets": "fs-id1163975639124",
+    "Further Evolution of the System": "fs-id1163975767306"
+   }
+  },
+  "14.4": {
+   "slug": "14-4-comparison-with-other-planetary-systems",
+   "title": "Comparison with Other Planetary Systems",
+   "parts": {
+    "Discovery of Other Planetary Systems": "fs-id1163975384524",
+    "Discovering Exoplanets": "fs-id1163975397284",
+    "The Configurations of Other Planetary Systems": "fs-id1163975619991",
+    "Comparison between Theory and Data": "fs-id1163975532455"
+   }
+  },
+  "14.5": {
+   "slug": "14-5-planetary-evolution",
+   "title": "Planetary Evolution",
+   "parts": {}
+  },
+  "15.1": {
+   "slug": "15-1-the-structure-and-composition-of-the-sun",
+   "title": "The Structure and Composition of the Sun",
+   "parts": {
+    "Composition of the Sun’s Atmosphere": "fs-id1163976795727",
+    "The Layers of the Sun beneath the Visible Surface": "fs-id1163973151895",
+    "The Solar Photosphere": "fs-id1163976551951",
+    "The Chromosphere": "fs-id1163976519543",
+    "The Transition Region": "fs-id1163973082619",
+    "The Corona": "fs-id1163973350845",
+    "The Solar Wind": "fs-id1163976947985"
+   }
+  },
+  "15.2": {
+   "slug": "15-2-the-solar-cycle",
+   "title": "The Solar Cycle",
+   "parts": {
+    "Sunspots": "fs-id1163975781806",
+    "The Sunspot Cycle": "fs-id1163974541833",
+    "Magnetism and the Solar Cycle": "fs-id1163975540609"
+   }
+  },
+  "15.3": {
+   "slug": "15-3-solar-activity-above-the-photosphere",
+   "title": "Solar Activity above the Photosphere",
+   "parts": {
+    "Plages and Prominences": "fs-id1163976873384",
+    "Flares and Coronal Mass Ejections": "fs-id1163973229343",
+    "Active Regions": "fs-id1163976571304"
+   }
+  },
+  "15.4": {
+   "slug": "15-4-space-weather",
+   "title": "Space Weather",
+   "parts": {}
+  },
+  "16.1": {
+   "slug": "16-1-sources-of-sunshine-thermal-and-gravitational-energy",
+   "title": "Sources of Sunshine: Thermal and Gravitational Energy",
+   "parts": {
+    "Conservation of Energy": "fs-id1170325072683",
+    "Gravitational Contraction as a Source of Energy": "fs-id1170325108299"
+   }
+  },
+  "16.2": {
+   "slug": "16-2-mass-energy-and-the-theory-of-relativity",
+   "title": "Mass, Energy, and the Theory of Relativity",
+   "parts": {
+    "Converting Matter into Energy": "fs-id1170325199520",
+    "Elementary Particles": "fs-id1170325054445",
+    "The Atomic Nucleus": "fs-id1170324929199",
+    "Nuclear Attraction versus Electrical Repulsion": "fs-id1170322739286",
+    "Nuclear Reactions in the Sun’s Interior": "fs-id1170325055979",
+    "The Proton-Proton Chain": "fs-id1170324978329"
+   }
+  },
+  "16.3": {
+   "slug": "16-3-the-solar-interior-theory",
+   "title": "The Solar Interior: Theory",
+   "parts": {
+    "The Sun Is a Plasma": "fs-id1170324945879",
+    "The Sun Is Stable": "fs-id1170324943675",
+    "The Sun Is Not Cooling Down": "fs-id1170324906170",
+    "Heat Transfer in a Star": "fs-id1170325094338",
+    "Model Stars": "fs-id1170325237410"
+   }
+  },
+  "16.4": {
+   "slug": "16-4-the-solar-interior-observations",
+   "title": "The Solar Interior: Observations",
+   "parts": {
+    "Solar Pulsations": "fs-id1170326242768",
+    "Solar Neutrinos": "fs-id1170326528533"
+   }
+  },
+  "17.1": {
+   "slug": "17-1-the-brightness-of-stars",
+   "title": "The Brightness of Stars",
+   "parts": {
+    "Luminosity": "fs-id1170324178164",
+    "Apparent Brightness": "fs-id1170323919545",
+    "The Magnitude Scale": "fs-id1170326160113",
+    "Other Units of Brightness": "fs-id1170326130545"
+   }
+  },
+  "17.2": {
+   "slug": "17-2-colors-of-stars",
+   "title": "Colors of Stars",
+   "parts": {
+    "Color and Temperature": "fs-id1170323799468",
+    "Color Indices": "fs-id1170326254396"
+   }
+  },
+  "17.3": {
+   "slug": "17-3-the-spectra-of-stars-and-brown-dwarfs",
+   "title": "The Spectra of Stars (and Brown Dwarfs)",
+   "parts": {
+    "Formation of Stellar Spectra": "fs-id1170323790980",
+    "Classification of Stellar Spectra": "fs-id1170326274338",
+    "Spectral Classes L, T, and Y": "fs-id1170323819501",
+    "Low-Mass Brown Dwarfs vs. High-Mass Planets": "fs-id1170323965263"
+   }
+  },
+  "17.4": {
+   "slug": "17-4-using-spectra-to-measure-stellar-radius-composition-and-motion",
+   "title": "Using Spectra to Measure Stellar Radius, Composition, and Motion",
+   "parts": {
+    "Clues to the Size of a Star": "fs-id1170322670615",
+    "Abundances of the Elements": "fs-id1170322744549",
+    "Radial Velocity": "fs-id1170325392269",
+    "Proper Motion": "fs-id1170325311672",
+    "Rotation": "fs-id1170325349854"
+   }
+  },
+  "18.1": {
+   "slug": "18-1-a-stellar-census",
+   "title": "A Stellar Census",
+   "parts": {}
+  },
+  "18.2": {
+   "slug": "18-2-measuring-stellar-masses",
+   "title": "Measuring Stellar Masses",
+   "parts": {
+    "Binary Stars": "fs-id1164755047508",
+    "Masses from the Orbits of Binary Stars": "fs-id1164754867630",
+    "The Range of Stellar Masses": "fs-id1164754989310",
+    "The Mass-Luminosity Relation": "fs-id1164755019856"
+   }
+  },
+  "18.3": {
+   "slug": "18-3-diameters-of-stars",
+   "title": "Diameters of Stars",
+   "parts": {
+    "Stars Blocked by the Moon": "fs-id1164753860948",
+    "Eclipsing Binary Stars": "fs-id1164753855992",
+    "Diameters of Eclipsing Binary Stars": "fs-id1164753785405",
+    "Using the Radiation Law to Get the Diameter": "fs-id1164753864817",
+    "Stellar Diameters": "fs-id1164753918395"
+   }
+  },
+  "18.4": {
+   "slug": "18-4-the-h-r-diagram",
+   "title": "The H–R Diagram",
+   "parts": {
+    "Features of the H–R Diagram": "fs-id1164755024160",
+    "Understanding the Main Sequence": "fs-id1164754964802",
+    "Extremes of Stellar Luminosities, Diameters, and Densities": "fs-id1164754997938",
+    "The White Dwarfs": "fs-id1164755047022"
+   }
+  },
+  "19.1": {
+   "slug": "19-1-fundamental-units-of-distance",
+   "title": "Fundamental Units of Distance",
+   "parts": {
+    "The Metric System": "fs-id1165721190360",
+    "Modern Redefinitions of the Meter": "fs-id1165719771827",
+    "Distance within the Solar System": "fs-id1165721048049"
+   }
+  },
+  "19.2": {
+   "slug": "19-2-surveying-the-stars",
+   "title": "Surveying the Stars",
+   "parts": {
+    "Triangulation in Space": "fs-id1165722138015",
+    "Distances to Stars": "fs-id1165722257963",
+    "Units of Stellar Distance": "fs-id1165722067334",
+    "The Nearest Stars": "fs-id1165722067243",
+    "Measuring Parallaxes in Space": "fs-id1165721943337"
+   }
+  },
+  "19.3": {
+   "slug": "19-3-variable-stars-one-key-to-cosmic-distances",
+   "title": "Variable Stars: One Key to Cosmic Distances",
+   "parts": {
+    "Variable Stars": "fs-id1165721082863",
+    "Pulsating Variables": "fs-id1165720940719",
+    "Cepheid Variables": "fs-id1165721078592",
+    "The Period-Luminosity Relation": "fs-id1165720720895",
+    "RR Lyrae Stars": "fs-id1165720722428"
+   }
+  },
+  "19.4": {
+   "slug": "19-4-the-h-r-diagram-and-cosmic-distances",
+   "title": "The H–R Diagram and Cosmic Distances",
+   "parts": {}
+  },
+  "20.1": {
+   "slug": "20-1-the-interstellar-medium",
+   "title": "The Interstellar Medium",
+   "parts": {}
+  },
+  "20.2": {
+   "slug": "20-2-interstellar-gas",
+   "title": "Interstellar Gas",
+   "parts": {
+    "Ionized Hydrogen (H II) Regions—Gas Near Hot Stars": "fs-id1168048237855",
+    "Neutral Hydrogen Clouds": "fs-id1168048521754",
+    "Ultra-Hot Interstellar Gas": "fs-id1168048699302",
+    "Molecular Clouds": "fs-id1168048477590"
+   }
+  },
+  "20.3": {
+   "slug": "20-3-cosmic-dust",
+   "title": "Cosmic Dust",
+   "parts": {
+    "Detecting Dust": "fs-id1168047648005",
+    "Interstellar Reddening": "fs-id1168047348107",
+    "Interstellar Grains": "fs-id1168047384843"
+   }
+  },
+  "20.4": {
+   "slug": "20-4-cosmic-rays",
+   "title": "Cosmic Rays",
+   "parts": {}
+  },
+  "20.5": {
+   "slug": "20-5-the-life-cycle-of-cosmic-material",
+   "title": "The Life Cycle of Cosmic Material",
+   "parts": {}
+  },
+  "20.6": {
+   "slug": "20-6-interstellar-matter-around-the-sun",
+   "title": "Interstellar Matter around the Sun",
+   "parts": {}
+  },
+  "21.1": {
+   "slug": "21-1-star-formation",
+   "title": "Star Formation",
+   "parts": {
+    "Molecular Clouds: Stellar Nurseries": "fs-id1163975473978",
+    "The Orion Molecular Cloud": "fs-id1163975339216",
+    "The Birth of a Star": "fs-id1163975452418",
+    "Winds and Jets": "fs-id1163975389431"
+   }
+  },
+  "21.2": {
+   "slug": "21-2-the-h-r-diagram-and-the-study-of-stellar-evolution",
+   "title": "The H–R Diagram and the Study of Stellar Evolution",
+   "parts": {
+    "Evolutionary Tracks": "fs-id1163975620488",
+    "Evolutionary Timescales": "fs-id1163975626280"
+   }
+  },
+  "21.3": {
+   "slug": "21-3-evidence-that-planets-form-around-other-stars",
+   "title": "Evidence That Planets Form around Other Stars",
+   "parts": {}
+  },
+  "21.4": {
+   "slug": "21-4-planets-beyond-the-solar-system-search-and-discovery",
+   "title": "Planets beyond the Solar System: Search and Discovery",
+   "parts": {
+    "Searching for Orbital Motion": "fs-id1163975309912",
+    "Transiting Planets": "fs-id1163975709820",
+    "Direct Detection": "fs-id1163975571648"
+   }
+  },
+  "21.5": {
+   "slug": "21-5-exoplanets-everywhere-what-we-are-learning",
+   "title": "Exoplanets Everywhere: What We Are Learning",
+   "parts": {
+    "Kepler Results": "fs-id1163976572680",
+    "Planets with Known Densities": "fs-id1163976549584",
+    "Exoplanetary Systems": "fs-id1163976874660"
+   }
+  },
+  "21.6": {
+   "slug": "21-6-new-perspectives-on-planet-formation",
+   "title": "New Perspectives on Planet Formation",
+   "parts": {
+    "How to Make a Hot Jupiter": "fs-id1163976539006",
+    "Forming Planetary Systems": "fs-id1163973117687",
+    "Habitable Exoplanets": "fs-id1163976797749"
+   }
+  },
+  "22.1": {
+   "slug": "22-1-evolution-from-the-main-sequence-to-red-giants",
+   "title": "Evolution from the Main Sequence to Red Giants",
+   "parts": {
+    "Lifetimes on the Main Sequence": "fs-id1168047996934",
+    "From Main-Sequence Star to Red Giant": "fs-id1168047784110",
+    "Models for Evolution to the Giant Stage": "fs-id1168047149982"
+   }
+  },
+  "22.2": {
+   "slug": "22-2-star-clusters",
+   "title": "Star Clusters",
+   "parts": {
+    "Globular Clusters": "fs-id1168047698769",
+    "Open Clusters": "fs-id1168047332915",
+    "Stellar Associations": "fs-id1168047680129"
+   }
+  },
+  "22.3": {
+   "slug": "22-3-checking-out-the-theory",
+   "title": "Checking Out the Theory",
+   "parts": {
+    "H–R Diagrams of Young Clusters": "fs-id1168047918390",
+    "H–R Diagrams of Older Clusters": "fs-id1168047218982"
+   }
+  },
+  "22.4": {
+   "slug": "22-4-further-evolution-of-stars",
+   "title": "Further Evolution of Stars",
+   "parts": {
+    "Helium Fusion": "fs-id1168048682897",
+    "Becoming a Giant Again": "fs-id1168046119849",
+    "Mass Loss from Red-Giant Stars and the Formation of Planetary Nebulae": "fs-id1168048283534",
+    "Cosmic Recycling": "fs-id1168048304828"
+   }
+  },
+  "22.5": {
+   "slug": "22-5-the-evolution-of-more-massive-stars",
+   "title": "The Evolution of More Massive Stars",
+   "parts": {}
+  },
+  "23.1": {
+   "slug": "23-1-the-death-of-low-mass-stars",
+   "title": "The Death of Low-Mass Stars",
+   "parts": {
+    "A Star in Crisis": "fs-id1168047306225",
+    "Degenerate Stars": "fs-id1168047793504",
+    "White Dwarfs": "fs-id1168047348218",
+    "The Ultimate Fate of White Dwarfs": "fs-id1168048145860",
+    "Evidence That Stars Can Shed a Lot of Mass as They Evolve": "fs-id1168047999356"
+   }
+  },
+  "23.2": {
+   "slug": "23-2-evolution-of-massive-stars-an-explosive-finish",
+   "title": "Evolution of Massive Stars: An Explosive Finish",
+   "parts": {
+    "Nuclear Fusion of Heavy Elements": "fs-id1168048478636",
+    "Collapse into a Ball of Neutrons": "fs-id1168048452504",
+    "Collapse and Explosion": "fs-id1168048356692",
+    "The Supernova Giveth and the Supernova Taketh Away": "fs-id1168048739234"
+   }
+  },
+  "23.3": {
+   "slug": "23-3-supernova-observations",
+   "title": "Supernova Observations",
+   "parts": {
+    "Supernova 1987A": "fs-id1168048238078",
+    "The Synthesis of Heavy Elements": "fs-id1168048752638",
+    "Neutrinos from SN 1987A": "fs-id1168048356392",
+    "The Remnant of SN1987A": "sect-00001"
+   }
+  },
+  "23.4": {
+   "slug": "23-4-pulsars-and-the-discovery-of-neutron-stars",
+   "title": "Pulsars and the Discovery of Neutron Stars",
+   "parts": {
+    "The Discovery of Neutron Stars": "fs-id1168048332338",
+    "A Spinning Lighthouse Model": "fs-id1168048370249",
+    "Tests of the Model": "fs-id1168048777809",
+    "The Evolution of Pulsars": "fs-id1168046135026"
+   }
+  },
+  "23.5": {
+   "slug": "23-5-the-evolution-of-binary-star-systems",
+   "title": "The Evolution of Binary Star Systems",
+   "parts": {
+    "White Dwarf Explosions: The Mild Kind": "fs-id1168044920892",
+    "White Dwarf Explosions: The Violent Kind": "fs-id1168047169686",
+    "Neutron Stars with Companions": "fs-id1168047827925"
+   }
+  },
+  "23.6": {
+   "slug": "23-6-the-mystery-of-the-gamma-ray-bursts",
+   "title": "The Mystery of the Gamma-Ray Bursts",
+   "parts": {}
+  },
+  "24.1": {
+   "slug": "24-1-introducing-general-relativity",
+   "title": "Introducing General Relativity",
+   "parts": {
+    "The Principle of Equivalence": "fs-id1168048402232",
+    "Gravity or Acceleration?": "fs-id1168048294050",
+    "The Paths of Light and Matter": "fs-id1168048593327"
+   }
+  },
+  "24.2": {
+   "slug": "24-2-spacetime-and-gravity",
+   "title": "Spacetime and Gravity",
+   "parts": {
+    "Linkages: Mass, Space, and Time": "fs-id1168047532550",
+    "Spacetime Examples": "fs-id1168047915281"
+   }
+  },
+  "24.3": {
+   "slug": "24-3-tests-of-general-relativity",
+   "title": "Tests of General Relativity",
+   "parts": {
+    "The Motion of Mercury": "fs-id1168048467215",
+    "Deflection of Starlight": "fs-id1168048243542"
+   }
+  },
+  "24.4": {
+   "slug": "24-4-time-in-general-relativity",
+   "title": "Time in General Relativity",
+   "parts": {
+    "The Tests of Time": "fs-id1168047999179",
+    "Gravitational Redshift": "fs-id1168047315666",
+    "Relativity: A Practical Application": "fs-id1168047207214"
+   }
+  },
+  "24.5": {
+   "slug": "24-5-black-holes",
+   "title": "Black Holes",
+   "parts": {
+    "Classical Collapse": "fs-id1168048780209",
+    "Collapse with Relativity": "fs-id1168048585025",
+    "A Black Hole Myth": "fs-id1168048735647",
+    "A Trip into a Black Hole": "fs-id1168048773133"
+   }
+  },
+  "24.6": {
+   "slug": "24-6-evidence-for-black-holes",
+   "title": "Evidence for Black Holes",
+   "parts": {
+    "Requirements for a Black Hole": "fs-id1168048578942",
+    "The Discovery of Stellar-Mass Black Holes": "fs-id1168048498159",
+    "Feeding a Black Hole": "fs-id1168048735647"
+   }
+  },
+  "24.7": {
+   "slug": "24-7-gravitational-wave-astronomy",
+   "title": "Gravitational Wave Astronomy",
+   "parts": {
+    "Proof from a Pulsar": "fs-id1168047709734",
+    "Direct Observations: The First": "fs-id1168047374142",
+    "Direct Observations: Many More": "sect-00001"
+   }
+  },
+  "25.1": {
+   "slug": "25-1-the-architecture-of-the-galaxy",
+   "title": "The Architecture of the Galaxy",
+   "parts": {
+    "Herschel Measures the Galaxy": "fs-id1168047769970",
+    "Disks and Haloes": "fs-id1168047596074"
+   }
+  },
+  "25.2": {
+   "slug": "25-2-spiral-structure",
+   "title": "Spiral Structure",
+   "parts": {
+    "The Arms of the Milky Way": "fs-id1168047340597",
+    "Formation of Spiral Structure": "fs-id1168047529261"
+   }
+  },
+  "25.3": {
+   "slug": "25-3-the-mass-of-the-galaxy",
+   "title": "The Mass of the Galaxy",
+   "parts": {}
+  },
+  "25.4": {
+   "slug": "25-4-the-center-of-the-galaxy",
+   "title": "The Center of the Galaxy",
+   "parts": {}
+  },
+  "25.5": {
+   "slug": "25-5-stellar-populations-in-the-galaxy",
+   "title": "Stellar Populations in the Galaxy",
+   "parts": {}
+  },
+  "25.6": {
+   "slug": "25-6-the-formation-of-the-galaxy",
+   "title": "The Formation of the Galaxy",
+   "parts": {}
+  },
+  "26.1": {
+   "slug": "26-1-the-discovery-of-galaxies",
+   "title": "The Discovery of Galaxies",
+   "parts": {
+    "Other Galaxies": "fs-id1168048286406"
+   }
+  },
+  "26.2": {
+   "slug": "26-2-types-of-galaxies",
+   "title": "Types of Galaxies",
+   "parts": {
+    "Spiral Galaxies": "fs-id1168047652042",
+    "Elliptical Galaxies": "fs-id1168048147835",
+    "Irregular Galaxies": "fs-id1168047138433",
+    "Galaxy Evolution": "fs-id1168047198739"
+   }
+  },
+  "26.3": {
+   "slug": "26-3-properties-of-galaxies",
+   "title": "Properties of Galaxies",
+   "parts": {
+    "Masses of Galaxies": "fs-id1168048257882",
+    "Mass-to-Light Ratio": "fs-id1168048525974"
+   }
+  },
+  "26.4": {
+   "slug": "26-4-the-extragalactic-distance-scale",
+   "title": "The Extragalactic Distance Scale",
+   "parts": {
+    "Variable Stars": "fs-id1168048744530",
+    "Standard Bulbs": "fs-id1168048292494",
+    "Other Measuring Techniques": "fs-id1168046085942"
+   }
+  },
+  "26.5": {
+   "slug": "26-5-the-expanding-universe",
+   "title": "The Expanding Universe",
+   "parts": {
+    "Slipher’s Pioneering Observations": "fs-id1168047542348",
+    "Hubble’s Law": "fs-id1168047456839",
+    "Hubble’s Law and Distances": "fs-id1168044898067",
+    "Variation of Hubble’s Constant": "fs-id1168047696796",
+    "Models for an Expanding Universe": "fs-id1168047609116"
+   }
+  },
+  "27.1": {
+   "slug": "27-1-quasars",
+   "title": "Quasars",
+   "parts": {}
+  },
+  "27.2": {
+   "slug": "27-2-supermassive-black-holes-what-quasars-really-are",
+   "title": "Supermassive Black Holes: What Quasars Really Are",
+   "parts": {}
+  },
+  "27.3": {
+   "slug": "27-3-quasars-as-probes-of-evolution-in-the-universe",
+   "title": "Quasars as Probes of Evolution in the Universe",
+   "parts": {}
+  },
+  "28.1": {
+   "slug": "28-1-observations-of-distant-galaxies",
+   "title": "Observations of Distant Galaxies",
+   "parts": {}
+  },
+  "28.2": {
+   "slug": "28-2-galaxy-mergers-and-active-galactic-nuclei",
+   "title": "Galaxy Mergers and Active Galactic Nuclei",
+   "parts": {}
+  },
+  "28.3": {
+   "slug": "28-3-the-distribution-of-galaxies-in-space",
+   "title": "The Distribution of Galaxies in Space",
+   "parts": {}
+  },
+  "28.4": {
+   "slug": "28-4-the-challenge-of-dark-matter",
+   "title": "The Challenge of Dark Matter",
+   "parts": {}
+  },
+  "28.5": {
+   "slug": "28-5-the-formation-and-evolution-of-galaxies-and-structure-in-the-universe",
+   "title": "The Formation and Evolution of Galaxies and Structure in the Universe",
+   "parts": {}
+  },
+  "29.1": {
+   "slug": "29-1-the-age-of-the-universe",
+   "title": "The Age of the Universe",
+   "parts": {
+    "The Hubble Time": "fs-id1163976789456",
+    "The Role of Deceleration": "fs-id1163976789681",
+    "A Universal Acceleration": "fs-id1163973468382",
+    "Comparing Ages": "fs-id1163973090456"
+   }
+  },
+  "29.2": {
+   "slug": "29-2-a-model-of-the-universe",
+   "title": "A Model of the Universe",
+   "parts": {
+    "The Expanding Universe": "fs-id1163975568220",
+    "Models of the Expansion": "fs-id1163974216790",
+    "The Cosmic Tug of War": "fs-id1163975383566",
+    "Ages of Distant Galaxies": "fs-id1163975338400"
+   }
+  },
+  "29.3": {
+   "slug": "29-3-the-beginning-of-the-universe",
+   "title": "The Beginning of the Universe",
+   "parts": {
+    "The History of the Idea": "fs-id1163975567890",
+    "The First Few Minutes": "fs-id1163975452503",
+    "The Evolution of the Early Universe": "fs-id1163975726709",
+    "Atomic Nuclei Form": "fs-id1163975709151",
+    "Learning from Deuterium": "fs-id1163975394577"
+   }
+  },
+  "29.4": {
+   "slug": "29-4-the-cosmic-microwave-background",
+   "title": "The Cosmic Microwave Background",
+   "parts": {
+    "The Universe Becomes Transparent": "fs-id1163975669430",
+    "Discovery of the Cosmic Background Radiation": "fs-id1163975570423",
+    "Properties of the Cosmic Microwave Background": "fs-id1163975466388",
+    "Small Differences in the CMB": "fs-id1163975655431"
+   }
+  },
+  "29.5": {
+   "slug": "29-5-what-is-the-universe-really-made-of",
+   "title": "What Is the Universe Really Made Of?",
+   "parts": {
+    "What Is Dark Matter?": "fs-id1163975288847",
+    "Dark Matter and the Formation of Galaxies": "fs-id1163974214968",
+    "The Universe in a Nutshell": "fs-id1163974604298"
+   }
+  },
+  "29.6": {
+   "slug": "29-6-the-inflationary-universe",
+   "title": "The Inflationary Universe",
+   "parts": {}
+  },
+  "29.7": {
+   "slug": "29-7-the-anthropic-principle",
+   "title": "The Anthropic Principle",
+   "parts": {}
+  },
+  "30.1": {
+   "slug": "30-1-the-cosmic-context-for-life",
+   "title": "The Cosmic Context for Life",
+   "parts": {}
+  },
+  "30.2": {
+   "slug": "30-2-astrobiology",
+   "title": "Astrobiology",
+   "parts": {}
+  },
+  "30.3": {
+   "slug": "30-3-searching-for-life-beyond-earth",
+   "title": "Searching for Life beyond Earth",
+   "parts": {}
+  },
+  "30.4": {
+   "slug": "30-4-the-search-for-extraterrestrial-intelligence",
+   "title": "The Search for Extraterrestrial Intelligence",
+   "parts": {}
+  }
+ }
+}

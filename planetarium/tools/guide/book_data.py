@@ -49,7 +49,7 @@ CHAPTERS = [
        lede='Kepler gave the shape of the solar system; its size in kilometres took transits of Venus and, now, radar.'),
   dict(id='solar-system', sem='s1', title='A tour of the solar system, and how it formed', days=[34, 35], sims=[], os=['7.1-7.2', '7.4', '14.3-14.4'],
        lede='Rocky planets near the Sun, giants farther out, and the leftovers: a pattern that tells how the system formed.'),
-  dict(id='planets', sem='s1', title='The planets', days=[36, 37], sims=[], os=['9.1-9.5', '10.1-10.6', '11.1-11.6', '12.1-12.5'],
+  dict(id='planets', sem='s1', title='The planets', days=[36, 37], sims=[], os=['9.1-9.5', '10.1-10.6', '11.1-11.3', '12.1-12.5'],
        lede='The terrestrial planets, the giants and their moons.'),
   dict(id='small-bodies', sem='s1', title='Comets, asteroids and meteors', days=[38], sims=[], os=['13.1-13.4', '14.1-14.2'],
        lede='The small bodies of the solar system, and what they keep from its beginning.'),

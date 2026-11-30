@@ -11,12 +11,16 @@ In a chapter source:
   <details class="check">              a check-yourself question with its answer folded away
   <details class="deeper">             a "Dig deeper" fold: more than an intro student needs, for whoever wants it
   <section id="know">                  the "Know it" list (from the "Know it!" and "Key point" slides of Seth's decks)
+  <!--OPENSTAX:4.5|Subsection title-->   a folded "Read it in the textbook" box: OpenStax's own page in a frame, opened at that
+                                       subsection (anchors from openstax_toc.json; the subsection may be left out). Embedded,
+                                       not copied: the reader's browser loads it from openstax.org. Check the subsection
+                                       first: never embed one that states a planetarium lab's measured answer.
   <!--VIDEO:youtube-id|title-->       a video (loaded on request, youtube-nocookie); an id of 'todo' is left out of the page
                                        and listed by the build as a video still wanted
 Public site: no quiz or test questions, no lab answers. The text is original (Seth's decks and lesson plans are the
 source); OpenStax is linked as the reading, not copied (its terms forbid feeding it to generative AI without permission).
 """
-import html, os, re
+import html, json, os, re
 from book_data import CHAPTERS, SIMS
 
 OPENSTAX = 'https://openstax.org/books/astronomy-2e/pages/1-introduction'
@@ -41,6 +45,26 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links):
                 f'<a href="../../../{sid}/" target="_blank" rel="noopener">Open full size ↗</a></div>'
                 f'<div class="sim-slot"><button type="button" class="ix-btn sim-load">Load the sim here</button></div></figure>')
 
+    tocf = os.path.join(here, 'openstax_toc.json')
+    TOC = json.load(open(tocf, encoding='utf8')) if os.path.exists(tocf) else {'book': 'astronomy-2e', 'sections': {}}
+    def os_url(sec, part=None):
+        e = TOC['sections'].get(sec)
+        if not e: return OPENSTAX, None
+        u = f'https://openstax.org/books/{TOC["book"]}/pages/{e["slug"]}'
+        a = e['parts'].get(part) if part else None
+        if part and not a: print(f'  OpenStax §{sec}: no subsection "{part}" (the frame opens at the top)')
+        return (u + (f'#{a}' if a else '')), e['title']
+    def os_embed(sec, part):
+        u, t = os_url(sec, part or None)
+        name = f'§{sec} {t}' if t else f'§{sec}'
+        return (f'<details class="deeper osx"><summary>Read it in the textbook: OpenStax <i>Astronomy 2e</i> {esc(name)}{(" · " + esc(part)) if part else ""}</summary><div>'
+                f'<figure class="sim" data-os="{esc(u)}"><div class="sim-head"><b>OpenStax <i>Astronomy 2e</i>, {esc(name)}</b><span class="sp"></span>'
+                f'<a href="{esc(u)}" target="_blank" rel="noopener">Open in OpenStax ↗</a></div><div class="sim-slot"><span class="sketch-note">Loading the textbook…</span></div></figure>'
+                '<p class="bk-credit">Shown from openstax.org: <i>Astronomy 2e</i> by Andrew Fraknoi, David Morrison and Sidney C. Wolff, OpenStax, '
+                '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. '
+                f'Access for free at <a href="{OPENSTAX}" target="_blank" rel="noopener">openstax.org</a>. The full textbook is more than this course asks; the <b>Know it</b> list above is what to take from it.</p>'
+                '</div></details>')
+
     def video(vid, title):
         return (f'<figure class="sim vid" data-video="{esc(vid)}"><div class="sim-head"><b>▶ {esc(title)}</b><span class="sp"></span>'
                 f'<a href="https://www.youtube.com/watch?v={esc(vid)}" target="_blank" rel="noopener">YouTube ↗</a></div>'
@@ -62,6 +86,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links):
             written += 1
         body = re.sub(r'<!--FIG:([\w-]+)-->', lambda m: open(os.path.join(here, m.group(1) + '.svg.html'), encoding='utf8').read(), body)
         body = re.sub(r'<!--SIM:([\w-]+)-->', lambda m: sim_card(m.group(1)), body)
+        body = re.sub(r'<!--OPENSTAX:([\d.]+)(?:\|([^>]*?))?-->', lambda m: os_embed(m.group(1), (m.group(2) or '').strip()), body)
         for vid, vt in re.findall(r'<!--VIDEO:([\w-]+)\|([^>]*?)-->', body):
             if vid == 'todo': wanted.append(f'{c["id"]}: {vt}')
         body = re.sub(r'<!--VIDEO:([\w-]+)\|([^>]*?)-->', lambda m: '' if m.group(1) == 'todo' else video(m.group(1), m.group(2)), body)
@@ -87,8 +112,11 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links):
         elif c['sims']:
             rest = [x for x in c['sims'] if f'data-sim="../../../{x}/"' not in body]
             if rest: parts.append('<h3>More sims</h3>' + ''.join(sim_card(x) for x in rest))
-        parts.append('<h3>Read more</h3><p>OpenStax <i>Astronomy 2e</i> (free online): ' + ', '.join(
-            f'§{esc(o)}' if o[0].isdigit() else esc(o) for o in c['os']) + f'. <a href="{OPENSTAX}" target="_blank" rel="noopener">Open the book ↗</a></p>')
+        def os_link(o):
+            if not o[0].isdigit(): return esc(o)
+            first = o.split('-')[0]; u, t = os_url(first)
+            return f'<a href="{esc(u)}" target="_blank" rel="noopener">§{esc(o)}</a>' + (f' ({esc(t)}{", …" if "-" in o else ""})' if t else '')
+        parts.append('<h3>Read more</h3><p>OpenStax <i>Astronomy 2e</i> (free online): ' + ', '.join(os_link(o) for o in c['os']) + '.</p>')
         parts.append('</section>')
         body += ''.join(parts)
 

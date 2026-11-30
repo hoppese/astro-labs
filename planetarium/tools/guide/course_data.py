@@ -68,7 +68,7 @@ SEMESTERS = [
     ('Q', 'Quiz 3. Then: a tour of the solar system', ['7.1-7.2'], ['Solar System'], [], 'Quiz 3: planetary motion, Kepler, gravity, the AU'),
     ('L', 'How the solar system formed', ['7.4', '14.3-14.4'], ['Solar System'], [], 'Fix the "supernova remnant" claim (Ideas.txt)'),
     ('L', 'The terrestrial planets', ['9.1-9.5', '10.1-10.6'], ['Planets'], [], ''),
-    ('L', 'The giant planets and their moons', ['11.1-11.6', '12.1-12.5'], ['Planets'], [], ''),
+    ('L', 'The giant planets and their moons', ['11.1-11.3', '12.1-12.5'], ['Planets'], [], ''),
     ('L', 'Comets, asteroids, meteors', ['13.1-13.4', '14.1-14.2'], [], [], 'No deck yet'),
     ('L', 'Other solar systems: exoplanets', ['21.4-21.6'], [], [], 'No deck yet; the exoplanet-transit sim'),
     ('A', 'Lab: The sky changes over centuries: the pole and the equinoxes', ['2.2'], [], ['precession-pole', 'precession-equinox'], 'Optional; could be a review day'),

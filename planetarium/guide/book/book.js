@@ -120,3 +120,15 @@ for (const fig of document.querySelectorAll('figure.vid[data-video]')) {
     fig.querySelector('.sim-slot').replaceWith(fr);
   });
 }
+
+// the textbook: OpenStax's page in a frame, loaded the first time its fold is opened
+for (const fig of document.querySelectorAll('figure.sim[data-os]')) {
+  const fold = fig.closest('details');
+  const load = () => {
+    if (fig.querySelector('iframe')) return;
+    const fr = document.createElement('iframe');
+    fr.src = fig.dataset.os; fr.title = fig.querySelector('.sim-head b').textContent; fr.loading = 'lazy';
+    fig.querySelector('.sim-slot').replaceWith(fr);
+  };
+  if (!fold) load(); else fold.addEventListener('toggle', () => { if (fold.open) load(); });
+}
