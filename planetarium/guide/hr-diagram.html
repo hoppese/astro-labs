@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The H–R diagram: how hot, how bright, how big · Lab guide</title><meta name="description" content="Give every star two numbers, how hot its surface is and how much light it gives out, and plot one against the other. In 1911 and 1913 Ejnar Hertzsprung and Henry Norris Russell did this, and the stars did not scatter all over the page. You will do it again with twenty stars and the Sun, and then use the same two numbers to find how big each star is."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="guide.css"></head><body><div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a></div></div><div class="wrap"><header class="lab"><div class="eyebrow">The stars · lab guide</div><h1>The H–R diagram: how hot, how bright, how big</h1><p class="who">Hertzsprung, 1911, and Russell, 1913; a notebook lab</p><p><a class="go" href="../?lab=hr-diagram" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p><p class="lede">Give every star two numbers, how hot its surface is and how much light it gives out, and plot one against the other. In 1911 and 1913 Ejnar Hertzsprung and Henry Norris Russell did this, and the stars did not scatter all over the page. You will do it again with twenty stars and the Sun, and then use the same two numbers to find how big each star is.</p></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goal">What you will find out</a></li><li><a href="#idea">The idea: two numbers per star</a></li><li><a href="#temperature">The temperature, from the colour</a></li><li><a href="#luminosity">The luminosity, from the brightness and the distance</a></li><li><a href="#size">How big? The ratio method</a></li><li><a href="#steps">In the planetarium, step by step</a></li><li><a href="#wrong">What can go wrong</a></li><li><a href="#further">Going further</a></li></ol></nav><main>
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>For each of twenty stars and the Sun: its <b>temperature</b>, its <b>luminosity</b> (how much light it really gives out, compared with the Sun), and from those two its <b>size</b>. Plotted together, the luminosities and temperatures make the Hertzsprung–Russell (H–R) diagram, the most-used picture in astronomy: where the stars fall on it, and where they do not, is what you will see.</p>
+  <p>You need the two earlier rungs: colour gives temperature (as in the <a href="star-colors.html">Colors lab</a>), and parallax gives distance (as in the <a href="parallax.html">Parallax labs</a>; here each star’s distance is in its panel).</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: two numbers per star</h2>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 380" role="img" aria-labelledby="dshrt dshrd"><title id="dshrt">The frame of an H–R diagram</title><desc id="dshrd">Luminosity compared with the Sun’s, up, on a log scale from 1 ten-thousandth to a million. Temperature across, on a log scale, running backwards: 40,000 kelvin at the left, 2,500 at the right. One made-up star, X, is read off: dashed lines down to its temperature and across to its luminosity. Each corner is named: hot and luminous, cool and luminous, hot and faint, cool and faint.</desc><defs><marker id="dstar_hraxes_h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>
+<rect x="110" y="30" width="590" height="290" style="fill:none;stroke:var(--f-ink);stroke-width:1.2"/>
+<line x1="171.2" y1="320.0" x2="171.2" y2="326.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="171.2" y="342.0" text-anchor="middle">30,000</text>
+<line x1="257.5" y1="320.0" x2="257.5" y2="326.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="257.5" y="342.0" text-anchor="middle">20,000</text>
+<line x1="405.0" y1="320.0" x2="405.0" y2="326.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="405.0" y="342.0" text-anchor="middle">10,000</text>
+<line x1="552.5" y1="320.0" x2="552.5" y2="326.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="552.5" y="342.0" text-anchor="middle">5,000</text>
+<line x1="661.2" y1="320.0" x2="661.2" y2="326.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="661.2" y="342.0" text-anchor="middle">3,000</text>
+<line x1="104.0" y1="320.0" x2="110.0" y2="320.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="100.0" y="325.0" text-anchor="end">10<tspan dy="-6" font-size="10">-4</tspan></text>
+<line x1="104.0" y1="262.0" x2="110.0" y2="262.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="100.0" y="267.0" text-anchor="end">10<tspan dy="-6" font-size="10">-2</tspan></text>
+<line x1="104.0" y1="204.0" x2="110.0" y2="204.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="100.0" y="209.0" text-anchor="end">1</text>
+<line x1="104.0" y1="146.0" x2="110.0" y2="146.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="100.0" y="151.0" text-anchor="end">10<tspan dy="-6" font-size="10">2</tspan></text>
+<line x1="104.0" y1="88.0" x2="110.0" y2="88.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="100.0" y="93.0" text-anchor="end">10<tspan dy="-6" font-size="10">4</tspan></text>
+<line x1="104.0" y1="30.0" x2="110.0" y2="30.0" style="stroke:var(--f-ink);stroke-width:1.2" /><text class="lbl sm" x="100.0" y="35.0" text-anchor="end">10<tspan dy="-6" font-size="10">6</tspan></text>
+<text class="lbl sm" x="405.0" y="364.0" text-anchor="middle">temperature (K), log scale, hot on the left</text>
+<text class="lbl sm" transform="translate(40,175.0) rotate(-90)" text-anchor="middle">luminosity in Suns, log scale</text>
+<text class="lbl sm" x="120.0" y="50.0" text-anchor="start">hot and luminous</text>
+<text class="lbl sm" x="690.0" y="50.0" text-anchor="end">cool and luminous</text>
+<text class="lbl sm" x="120.0" y="308.0" text-anchor="start">hot and faint</text>
+<text class="lbl sm" x="690.0" y="308.0" text-anchor="end">cool and faint</text>
+<line x1="480.9" y1="132.2" x2="480.9" y2="320.0" style="stroke:#d2691e;stroke-width:1.2;stroke-dasharray:4 3" />
+<line x1="480.9" y1="132.2" x2="110.0" y2="132.2" style="stroke:#d2691e;stroke-width:1.2;stroke-dasharray:4 3" />
+<circle cx="480.9" cy="132.2" r="6" style="fill:#d2691e"/><text class="lbl" x="490.9" y="124.2" text-anchor="start" style="fill:#d2691e">X (made up): 7,000 K, 300 L☉</text>
+</svg>
+    <figcaption><b>The frame.</b> Luminosity goes up, temperature goes across, both on <b>log scales</b> (each step of the grid is a factor, not an amount), and temperature runs <b>backwards</b>, hot on the left, the way Hertzsprung and Russell drew it. A made-up star X is placed by reading across from its luminosity and up from its temperature.</figcaption>
+  </figure>
+  <p>Why log scales? The stars span huge ranges: luminosities from a ten-thousandth of the Sun’s to a hundred thousand times it. On an ordinary scale every faint star would be crushed onto the bottom line. On a log scale, 0.01, 0.1, 1, 10 and 100 are equally spaced, so faint and luminous stars both get room.</p>
+  <p>The temperature comes from the colour, the luminosity from the brightness and the distance. The next two sections take them in turn.</p>
+</section>
+
+<section id="temperature">
+  <h2>The temperature, from the colour</h2>
+  <p>As in the Colors lab, the bluer the star, the bigger its ratio of B counts to R counts. Instead of a table, this lab gives a formula that fits this photometer’s blackbody ratios to within about 1% from 3,000 to 10,000 K:</p>
+  <div class="eq"><div class="row"><i>T</i> = <span class="frac"><span>9410 K</span><span>0.98 − ln <span class="frac"><span>B counts</span><span>R counts</span></span></span></span> <span class="eqnote">(ln is the natural log)</span></div></div>
+  <p>Above 10,000 K it reads too cool, and the hotter the star, the more so: the ratio hardly changes there (the Colors guide shows why). Mark those stars; the Spectra lab tells you which they are.</p>
+</section>
+
+<section id="luminosity">
+  <h2>The luminosity, from the brightness and the distance</h2>
+  <h3>1. How bright it looks: the apparent magnitude</h3>
+  <p>Astronomers measure brightness in <b>magnitudes</b>, a scale that runs backwards (a smaller magnitude is a brighter star) and goes by ratios: 5 magnitudes is a factor of 100 in light, so 1 magnitude is a factor of about 2.512 (the fifth root of 100). You find a star’s magnitude <i>m</i> by comparing its counts with those of a <b>comparison star</b> whose magnitude is known: here Alhena, <i>V</i> = 1.93, through the G (green) filter.</p>
+  <div class="eq"><div class="row"><span class="frac"><span>G counts</span><span>G <span>counts<sub>Alhena</sub></span></span></span> = <span>10<sup><span class="frac"><span>1.93 − <i>m</i></span><span>2.5</span></span></sup></span></div><div class="row"><span class="so">so</span><i>m</i> = 1.93 − 2.5 log <span class="frac"><span>G counts</span><span>G <span>counts<sub>Alhena</sub></span></span></span> <span class="eqnote">(log is base 10)</span></div></div>
+  <h3>2. How bright it would look from 10 parsecs: the absolute magnitude</h3>
+  <p>A star can look bright because it is luminous or because it is near. To compare stars fairly, imagine them all at the same distance, 10 parsecs. Light spreads out as it travels: at twice the distance the same light covers four times the area, so it looks a quarter as bright.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 260" role="img" aria-labelledby="dsinvt dsinvd"><title id="dsinvt">The same light, spread wider</title><desc id="dsinvd">A star at the left sends its light out in all directions. A cone of light that covers one square at some distance covers four squares, two by two, at twice the distance, so each square gets a quarter as much: brightness falls as one over the distance squared.</desc>
+<circle cx="70" cy="130" r="12" style="fill:#ffd27a;stroke:#9a6a10"/><text class="lbl sm" x="70.0" y="162.0" text-anchor="middle">star</text>
+<line x1="70.0" y1="130.0" x2="370.0" y2="90.0" style="stroke:var(--f-ray-u);stroke-width:1.2" /><line x1="70.0" y1="130.0" x2="370.0" y2="170.0" style="stroke:var(--f-ray-u);stroke-width:1.2" />
+<rect x="360.0" y="90.0" width="14" height="80.0" style="fill:color-mix(in srgb, var(--f-sun) 60%, transparent);stroke:var(--f-ink);stroke-width:1"/>
+<line x1="70.0" y1="130.0" x2="650.0" y2="52.7" style="stroke:var(--f-ray-u);stroke-width:1.2" /><line x1="70.0" y1="130.0" x2="650.0" y2="207.3" style="stroke:var(--f-ray-u);stroke-width:1.2" />
+<rect x="640.0" y="52.7" width="14" height="77.3" style="fill:color-mix(in srgb, var(--f-sun) 30%, transparent);stroke:var(--f-ink);stroke-width:1"/>
+<rect x="646.0" y="52.7" width="14" height="77.3" style="fill:color-mix(in srgb, var(--f-sun) 30%, transparent);stroke:var(--f-ink);stroke-width:1"/>
+<rect x="640.0" y="130.0" width="14" height="77.3" style="fill:color-mix(in srgb, var(--f-sun) 30%, transparent);stroke:var(--f-ink);stroke-width:1"/>
+<rect x="646.0" y="130.0" width="14" height="77.3" style="fill:color-mix(in srgb, var(--f-sun) 30%, transparent);stroke:var(--f-ink);stroke-width:1"/>
+<text class="lbl sm" x="370.0" y="200.0" text-anchor="middle">distance d: 1 square</text><text class="lbl sm" x="650.0" y="242.0" text-anchor="middle">distance 2d: 4 squares, each ¼ as bright</text>
+</svg>
+    <figcaption><b>The inverse-square law.</b> The light that covers one square at distance <i>d</i> covers four at 2<i>d</i>: brightness goes as 1 over the distance squared.</figcaption>
+  </figure>
+  <div class="eq"><div class="row"><span class="frac"><span>brightness at <i>d</i></span><span>brightness at 10 pc</span></span> = <span class="frac"><span>(10 pc<span>)<sup>2</sup></span></span><span><i>d</i><sup>2</sup></span></span></div><div class="row"><span class="so">in magnitudes</span><i>M</i> = <i>m</i> − 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div></div>
+  <p>(The 5 is 2.5 × 2: the 2.5 of the magnitude scale, and the 2 of the square.) A star nearer than 10 pc gets a bigger <i>M</i> than <i>m</i>; a farther one a smaller.</p>
+  <h3>3. Compared with the Sun: the luminosity</h3>
+  <p>The Sun’s absolute magnitude is 4.83. Turn the difference of magnitudes back into a ratio of light:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>L</i></span><span><i>L</i><sub>☉</sub></span></span> = <span>10<sup><span class="frac"><span>4.83 − <i>M</i></span><span>2.5</span></span></sup></span></div></div>
+</section>
+
+<section id="size">
+  <h2>How big? The ratio method</h2>
+  <p>A hot surface gives out light in proportion to its area times the fourth power of its temperature (the Stefan–Boltzmann law). A star’s surface is a sphere, of area 4π<i>R</i><sup>2</sup>. Compare any star with the Sun and everything that is the same for both (the 4π and the constant) cancels:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>L</i></span><span><i>L</i><sub>☉</sub></span></span> = <span class="frac"><span><i>R</i><sup>2</sup></span><span><i>R</i><sub>☉</sub><sup>2</sup></span></span> × <span class="frac"><span><i>T</i><sup>4</sup></span><span>(5772 K<span>)<sup>4</sup></span></span></span></div><div class="row"><span class="so">so</span><span class="frac"><span><i>R</i></span><span><i>R</i><sub>☉</sub></span></span> = <span class="frac"><span>√<span class="frac"><span><i>L</i></span><span><i>L</i><sub>☉</sub></span></span></span><span><span>(<span class="frac"><span><i>T</i></span><span>5772 K</span></span>)<sup>2</sup></span></span></span></div></div>
+  <p>Two stars of the same temperature: the one with 100 times the luminosity must have 100 times the area, so 10 times the diameter. Two stars of the same luminosity: the one twice as hot needs only a quarter of the diameter.</p>
+  <figure class="ix" data-ix="d-hr-size">
+    <p class="ix-ask"><b>Try it.</b> Drag the made-up star round the diagram (or use the sliders) and watch its size beside the Sun’s. Then try the question in the readout.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the equations above say the same thing.</div>
+  </figure>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=hr-diagram" target="_blank" rel="noopener">Open “Build the H–R diagram” ↗</a></p>
+  <ol class="steps">
+    <li><b>Set up the notebook.</b> <b>Choose what Record copies</b>: the <b>Name</b> into <i>star</i>, the last B, G and R exposures into <i>B counts</i>, <i>G counts</i> and <i>R counts</i>, and the <b>Distance of a star, from its parallax</b> into <i>distance</i>: columns A to E. The ground and the daylight are off, so every star can be measured at any hour.</li>
+    <li><b>The comparison.</b> Alhena is selected. Click <b>G</b> in its Photometer row several times, stepping the clock a second between readings (<kbd>Shift</kbd> + <kbd>→</kbd>: each second is a new exposure), and write down the average.</li>
+    <li><b>Twenty stars and the Sun.</b> For each star in the lab’s list (the search box finds each one by the names given): select it, click <b>B</b>, <b>G</b> and <b>R</b>, and <b>Record</b>. Last, search “Sun”, do the same, and type its distance in its <i>distance</i> cell: 1 AU is 0.000004848 pc.</li>
+    <li><b>Temperature</b> (column F, <i>T in K</i>, no unit): <code>9410 / (0.98 - ln(B / D))</code>. Mark the stars above 10,000 K.</li>
+    <li><b>Magnitudes and luminosity</b> (columns G, H, I): <code>1.93 - 2.5 * log(C / ...)</code> with your Alhena average in place of the dots; then <i>abs M</i> as <code>[G] - 5 * log(E / 10)</code> (a bare <code>G</code> is the gravitational constant, so column G is written <code>[G]</code>); then <code>10^((4.83 - H) / 2.5)</code>. Check the Sun’s row: about 5,800 K and a luminosity of about 1.</li>
+    <li><b>The diagram.</b> Graph luminosity (up) against temperature (across). In <b>Graph options</b> put both axes on a log scale and flip the horizontal one, so hot is on the left. Where do most stars lie? Where is the Sun? Which stars are off the band, and where?</li>
+    <li><b>The sizes</b> (column J): <code>sqrt(I) / (F / 5772)^2</code>. Which are the biggest stars, and where are they on the diagram? How many Suns across is Betelgeuse? How many Earths across is Van Maanen’s Star (the Sun is 109 Earths across)? Where are the stars the Sun’s size?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Star</th><th><i>T</i> (K)</th><th><i>m</i></th><th><i>M</i></th><th><span class="frac"><span><i>L</i></span><span><i>L</i><sub>☉</sub></span></span></th><th><span class="frac"><span><i>R</i></span><span><i>R</i><sub>☉</sub></span></span></th></tr>
+    <tr><td>σ Ori</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Regulus</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Sirius</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Castor</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Procyon</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Tabit (π³ Ori)</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>χ¹ Ori</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Ran (ε Eri)</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Groombridge 1618</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Lalande 21185</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Mirzam</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Bellatrix</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Capella</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Pollux</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Aldebaran</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Rigel</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Polaris</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Wezen</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Betelgeuse</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Van Maanen’s Star</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>the Sun</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>One reading of Alhena.</b> Every magnitude is measured against it, so any error in its counts shifts every star. Average several exposures.</li>
+    <li><b>log and ln mixed up.</b> The temperature formula uses the natural log, <code>ln</code>; the magnitudes use the base-10 log, <code>log</code>.</li>
+    <li><b>Column G written as G.</b> In a formula a bare <code>G</code> is the gravitational constant: write <code>[G]</code>. If your columns have other letters, use yours.</li>
+    <li><b>The hottest stars.</b> The temperature formula reads too cool above 10,000 K, so those stars land too far right, and their sizes come out wrong too.</li>
+    <li><b>Light we do not count.</b> The luminosity here is the light in the green band only. The hottest stars give out most of their light in the ultraviolet and the coolest in the infrared, so their true total luminosities, and their sizes, are bigger than this lab finds. Astronomers add a <b>bolometric correction</b> for it.</li>
+    <li><b>Stars that vary.</b> Betelgeuse and Polaris change in brightness; one reading is one moment.</li>
+    <li><b>Axes the wrong way.</b> Without both log scales and the flipped temperature axis your diagram will not look like anyone else’s.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>Take a star from your table and keep its radius: with the ratio method, work out its luminosity if it were twice as hot, and half as hot. Mark the three points on your diagram and join them.</li>
+    <li>Where would a star cluster’s stars fall, all at one distance? The <a href="clusters.html">clusters lab</a> plots them without knowing the distance first, and turns the diagram into a distance and an age.</li>
+    <li>Which band holds most of your stars, and why should so many stars sit on it? The answer, from the 1930s, is how stars make their energy.</li>
+  </ul>
+</section>
+</main></div><script type="module" src="guide.js"></script></body></html>

@@ -1,0 +1,97 @@
+<!--
+title: Star clusters: how far, and how old
+lede: A star cluster is a family: hundreds of stars born together from one cloud, all at nearly the same distance and of the same age, differing only in mass. Plot their colours against their brightness and two numbers fall out: how far away the cluster is, measured against a nearer one, and how long ago its stars were born.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <ul>
+    <li><b>The distance of the Pleiades</b> (and, if you have time, of Praesepe), by sliding its stars onto those of the Hyades, whose distance is known from parallax. This is <b>main-sequence fitting</b>, the rung of the distance ladder that takes over where parallax gets hard.</li>
+    <li><b>The ages of the clusters,</b> from where their main sequences end: the <b>turnoff</b>.</li>
+  </ul>
+  <p>Three clusters are up on a February evening at Richmond: the <b>Hyades</b> (the V of Taurus; bright Aldebaran sits in front of it and is not a member), the <b>Pleiades</b> just to the right, and <b>Praesepe</b> low in the east, in Cancer. The stars measured in each are ringed, one colour per cluster.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: a diagram for each cluster</h2>
+  <p>On the <a href="hr-diagram.html">H–R diagram</a> every star needed its own distance. In a cluster all the stars are at the same distance, so you can plot them without knowing it. Plot each star’s <b>colour</b> across and its <b>brightness as it looks</b> up: a <b>colour–magnitude diagram</b>. Every star is dimmed by the same amount, so the cluster’s diagram has the same shape as the H–R diagram, only shifted down.</p>
+  <h3>The colour</h3>
+  <p>This lab measures the colour as <span class="frac"><span>R counts</span><span>B counts</span></span>: the upside-down of the Colors lab’s ratio. So here a <b>big</b> ratio means a <b>red</b> star, and the red stars come out on the right of the graph, where they are on an H–R diagram.</p>
+  <h3>The brightness</h3>
+  <p>The G counts become a magnitude. This photometer collects one count per exposure from a star of magnitude 25, and every factor of 100 in counts is 5 magnitudes, so a star’s <b>instrumental magnitude</b> is</p>
+  <div class="eq"><div class="row"><i>m</i> = 25 − 2.5 log <span class="frac"><span>G counts</span><span>1 count</span></span> <span class="eqnote">(log is base 10)</span></div></div>
+  <p>As always, a smaller magnitude is a brighter star, so the vertical axis is flipped to put the bright stars at the top.</p>
+</section>
+
+<section id="fitting">
+  <h2>Main-sequence fitting: the distance</h2>
+  <p>Most of a cluster’s stars lie on one band from bright and blue to faint and red, the <b>main sequence</b>. Stars on the main sequence with the same colour give out the same light (to a good approximation, whatever cluster they are in). So if one cluster’s main sequence lies below another’s, it is because the stars are farther away, and the vertical gap Δ<i>m</i> says how much farther.</p>
+  <figure>
+    <!--FIG:dstar_msfit-->
+    <figcaption><b>Two clusters, one shape.</b> The far cluster’s main sequence has the same shape as the near one’s, but lies lower: fainter by the same Δ<i>m</i> at every colour. (Made-up clusters.)</figcaption>
+  </figure>
+  <p>How much farther? Five magnitudes is a factor of 100 in light, and by the inverse-square law a factor of 100 in light is a factor of 10 in distance. So every 5 magnitudes of Δ<i>m</i> is a factor of 10 in distance:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>d</i><sub>Pleiades</sub></span><span><i>d</i><sub>Hyades</sub></span></span> = <span>10<sup><span class="frac"><span>Δ<i>m</i></span><span>5</span></span></sup></span></div><div class="row"><span class="so">so</span><span><i>d</i><sub>Pleiades</sub></span> = <span><i>d</i><sub>Hyades</sub></span> × <span>10<sup><span class="frac"><span>Δ<i>m</i></span><span>5</span></span></sup></span></div></div>
+  <p>The Hyades are close enough for parallax to measure their distance well: 47.5 pc. That is the known end the Pleiades hang from.</p>
+  <figure class="ix" data-ix="d-msfit">
+    <p class="ix-ask"><b>Try it.</b> Two made-up clusters. Slide (or drag) the far cluster’s stars up until they lie on the near cluster’s band in the shaded part. Why fit only there, and not at the blue end?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>In the lab you do the sliding in the notebook: a column that subtracts your guess from the Pleiades magnitudes, plotted against the Hyades, and changed until the two bands lie on top of each other where both are still main sequence (the lab says over colours from about 1.4 to 2.1).</p>
+</section>
+
+<section id="turnoff">
+  <h2>The turnoff: the age</h2>
+  <p>Heavy stars are hot, blue and very luminous, and they burn through the hydrogen in their cores fast: a star of 10 Suns lasts a few tens of millions of years, the Sun about 10 billion. When a star’s core hydrogen runs out it swells into a red giant and leaves the main sequence. So a cluster loses its main sequence from the top down, the bluest stars first, and the older the cluster, the redder the colour at which its main sequence now ends.</p>
+  <figure>
+    <!--FIG:dstar_cmd-->
+    <figcaption><b>Young and old.</b> In a young cluster the main sequence still reaches up to bright blue stars. In an older one the top is gone: the band stops at the <b>turnoff</b>, and a few of the stars that left it are red giants, above and to the right. (Made-up clusters.)</figcaption>
+  </figure>
+  <figure class="ix" data-ix="d-turnoff">
+    <p class="ix-ask"><b>Try it.</b> A toy cluster on an H–R diagram. Run it, or slide its age, and watch the main sequence burn down from the top. How does the turnoff move as the cluster ages?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>The lab’s table turns the colour of the bluest star still on the main sequence into an age. It comes from detailed computer models of how stars of each mass change over time (the MIST models), seen through this photometer’s filters. Choose that star with care: a star well above the band has already left it, even if it is not red yet.</p>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=clusters" target="_blank" rel="noopener">Open “Star clusters” ↗</a></p>
+  <ol class="steps">
+    <li><b>Set up the notebook.</b> <b>Choose what Record copies</b>: the <b>Name</b> into <i>star</i>, <b>Cluster the star belongs to</b> into <i>cluster</i>, the last <b>B</b> and <b>R</b> exposures into <i>B counts</i> and <i>R counts</i>, and the three <b>Last G exposure, if a … star</b> readings into <i>Hyades G</i>, <i>Pleiades G</i> and <i>Praesepe G</i>: columns A to G.</li>
+    <li><b>Measure every ringed star</b> of the Hyades and the Pleiades: select it, click <b>B</b>, <b>G</b>, <b>R</b>, then <b>Record</b>. Its G lands in its own cluster’s column; the other two stay blank. Clicking inside a ring selects its star even when it is too faint to be drawn; where rings overlap (the V of the Hyades) zoom in first, or use the <b>Next Hyades star</b> and <b>Next Pleiades star</b> buttons. Praesepe if you have time.</li>
+    <li><b>The columns to plot.</b> The colour, <code>D / C</code> (R over B). One magnitude column per cluster: <code>25 - 2.5 * log10(E)</code>, and the same with F and with G.</li>
+    <li><b>The diagram.</b> Colour across, the Hyades magnitudes up, the Pleiades magnitudes as a second series. Tick <b>Log scale, horizontal</b> and <b>Flip vertical axis</b>. Why is the Pleiades’ sequence lower?</li>
+    <li><b>Fit.</b> Add a column that subtracts a guess from the Pleiades magnitudes (for a column J: <code>J - 2</code>) and plot it instead; change the guess (the column header → <b>Edit formula…</b>) until the two sequences lie together for colours from about 1.4 to 2.1. That guess is Δ<i>m</i>. Work out the Pleiades’ distance.</li>
+    <li><b>The turnoffs.</b> In each cluster find the bluest ringed star still on the main-sequence band, and read its age from the lab’s table, going between rows in proportion. Which cluster is younger, and by about how much?</li>
+    <li><b>Praesepe</b> (if measured): fit it to the Hyades the same way. How far is it, and how old? Is it more like the Hyades or the Pleiades?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th></th><th>Hyades</th><th>Pleiades</th><th>Praesepe</th></tr>
+    <tr><td>Δ<i>m</i> against the Hyades</td><td>0</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Distance (pc)</td><td>47.5</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Bluest star still on the main sequence</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Its colour, <span class="frac"><span>R</span><span>B</span></span></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Age (years)</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Fitting the whole sequence.</b> The Hyades’ brightest blue stars have already aged off the main sequence. Fit only over the colours where both clusters are still on it.</li>
+    <li><b>Taking an evolved star for the turnoff.</b> A star well above the band (Chamukuy, in the Hyades, is one) has left the main sequence, even if it is not red. Now and then a cluster also has a star bluer than its turnoff that looks too young to belong: a <b>blue straggler</b>, most likely two stars that merged. Neither marks the turnoff.</li>
+    <li><b>Reading the colour backwards.</b> Here a big <span class="frac"><span>R</span><span>B</span></span> is red, the opposite of the Colors lab’s <span class="frac"><span>B</span><span>R</span></span>.</li>
+    <li><b>The vertical axis not flipped:</b> then the gap looks the wrong way round, and the sign of Δ<i>m</i> is easy to get wrong. The farther cluster is fainter: bigger magnitudes.</li>
+    <li><b>The wrong star in a crowded ring.</b> In the V of the Hyades the rings overlap: zoom in, or use the Next buttons. Aldebaran is not a member.</li>
+    <li><b>Expecting a perfect answer.</b> The Hyades have a little more iron and other metals than the Pleiades, which makes their main sequence a little brighter at a given colour: main-sequence fitting is then off by a few percent. Real clusters are messier than these chosen stars, too: many are double stars that sit above the band.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>The lab card gives the Pleiades’ distance from Gaia’s parallaxes. Compare once you are done: how far off is your fit, and in which direction would the metal difference push it?</li>
+    <li>Main-sequence fitting carries the distance ladder out to clusters far beyond the reach of good parallaxes, and it calibrates the next rung: the Cepheids in clusters give the <a href="cepheid-distance.html">period–luminosity law</a> its zero point.</li>
+    <li>The oldest clusters in our galaxy, the globular clusters, have turnoffs near the Sun’s colour: what does that say about their age?</li>
+  </ul>
+</section>

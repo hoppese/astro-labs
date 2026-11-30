@@ -1,0 +1,134 @@
+<!--
+title: Weighing stars: Algol’s eclipses and Spica’s doubled lines
+lede: You cannot put a star on a scale. But most stars have a partner, and two stars in orbit about each other obey the same law as the planets round the Sun: how fast and how far they go round tells you how heavy they are. In this lab you time an eclipse of Algol, then watch Spica’s spectrum lines split in two and weigh its stars.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <ul>
+    <li><b>Part A, Algol</b> (about 20 minutes): how long one of its eclipses lasts, how much of its light is lost, and its <b>period</b>, the time it takes its two stars to go once round each other.</li>
+    <li><b>Part B, Spica</b> (about 25 minutes): the speeds of its two stars from the Doppler shifts of their spectrum lines, and from those and Kepler’s third law, the <b>mass</b> of each star in Suns.</li>
+  </ul>
+  <p>Masses are the hardest thing to learn about a star and the most important: a star’s mass decides how luminous it is, how long it lives and how it dies. Nearly every star mass we know comes from a binary like these two.</p>
+</section>
+
+<section id="algol">
+  <h2>Part A: an eclipsing binary</h2>
+  <p>Algol, in Perseus, was called the Demon Star: every few days it fades for some hours, then recovers. In 1783 John Goodricke, a young deaf astronomer in York, timed its fadings and suggested the cause: a darker companion passes in front of it, once per orbit. Seen from the Earth, the two stars take turns hiding each other.</p>
+  <figure>
+    <!--FIG:dstar_algol-->
+    <figcaption><b>An eclipse and its light curve.</b> Top: a made-up pair at three moments, the big dim star passing in front of the small bright one. Bottom: the light we receive against time. It drops when the edges first touch, reaches its lowest at the middle (the <b>minimum</b>), and is back to full when the edges part. Two times on either side of the dip with the same light (<i>t</i><sub>1</sub> and <i>t</i><sub>2</sub>) have the minimum halfway between them.</figcaption>
+  </figure>
+  <p>Three things come off the light curve:</p>
+  <ul>
+    <li><b>How long the eclipse lasts:</b> from the first drop to full light again.</li>
+    <li><b>The share of the light lost</b> at the bottom:</li>
+  </ul>
+  <div class="eq"><div class="row">share lost = 1 − <span class="frac"><span>counts at the bottom</span><span>counts outside the eclipse</span></span></div></div>
+  <ul>
+    <li><b>The moment of minimum.</b> The bottom of a dip is flat-ish and hard to pin down, but its two sides are steep. The dip is symmetric, so take a time on the way down and a time on the way up with the same counts, and the minimum is halfway between them:</li>
+  </ul>
+  <div class="eq"><div class="row"><span><i>t</i><sub>minimum</sub></span> = <span class="frac"><span><i>t</i><sub>1</sub> + <span><i>t</i><sub>2</sub></span></span><span>2</span></span></div></div>
+  <p>Do it with two different pairs and average. The <b>period</b> is the time from one minimum to the next.</p>
+  <figure class="ix" data-ix="d-eclipse">
+    <p class="ix-ask"><b>Try it.</b> Press Run, or drag the orange dot along the light curve. When is the dip deep, and when shallow? Find two moments with the same light on either side of the deep dip: is the minimum halfway between them?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>Half a period after the deep eclipse the bright star passes in front of the dim one, and a second, much shallower dip follows. How deep each dip is depends on whose surface is being covered: that is how the lab’s optional question about which star gives most of the light can be answered.</p>
+</section>
+
+<section id="algol-steps">
+  <h2>Part A in the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=binaries" target="_blank" rel="noopener">Open “Weighing stars” ↗</a></p>
+  <ol class="steps">
+    <li><b>Algol.</b> The lab opens on Algol at Richmond, a few hours before an eclipse. Click it: its panel has a <b>Photometer</b> row, the counts one exposure collects. The ground and the daylight are off.</li>
+    <li><b>Set up the notebook.</b> <b>Choose what Record copies</b>: <b>Hours since the lab’s start</b> and <b>Counts in one exposure</b>, two columns. Record once now.</li>
+    <li><b>Follow the eclipse.</b> Step the clock by half an hour (<b>+30 min</b> in the date box at the bottom of the sky), Record, and again, until the counts have dropped and come all the way back up: about 20 readings. Graph counts against time.</li>
+    <li><b>Read the curve.</b> How long does the eclipse last? What share of the light is lost? Find the minimum by the halfway rule, with two pairs of times, and average.</li>
+    <li><b>The next eclipse.</b> Press <b>Jump to October 25, 12:00 UTC</b>, step by half an hour, Record, and find that minimum the same way. The period is the time between the two minima (in hours; divide by 24 for days). If there is time, look half a period after a minimum for the shallow dip.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for Part A">
+    <tr><th></th><th>First eclipse</th><th>Second eclipse</th></tr>
+    <tr><td>Counts outside the eclipse</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Counts at the bottom</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Share of the light lost</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Length, first drop to full light (h)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Pair 1: <i>t</i><sub>1</sub>, <i>t</i><sub>2</sub>, halfway (h)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Pair 2: <i>t</i><sub>1</sub>, <i>t</i><sub>2</sub>, halfway (h)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Minimum (average, h)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Period (h, and days)</td><td colspan="2" class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="spica">
+  <h2>Part B: a double-lined binary</h2>
+  <p>Spica, in Virgo, looks like one star even in a big telescope: its two stars are far too close together to see apart. But in 1890 Hermann Vogel found that its spectrum lines shift back and forth every four days. Two stars are going round each other, and the light of each carries its own Doppler shift.</p>
+  <h3>The Doppler shift</h3>
+  <p>Light from a star moving away from us is stretched to longer wavelengths (redshifted); from a star coming toward us, squeezed to shorter ones. The shift is in the same proportion to the wavelength as the star’s speed along the line of sight is to the speed of light:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>v</i></span><span><i>c</i></span></span> = <span class="frac"><span>λ − <span>λ<sub>0</sub></span></span><span>λ<sub>0</sub></span></span></div><div class="row"><span class="so">so</span><i>v</i> = <i>c</i> × <span class="frac"><span>λ − <span>λ<sub>0</sub></span></span><span>λ<sub>0</sub></span></span> <span class="eqnote">(positive: moving away)</span></div></div>
+  <p>Here λ<sub>0</sub> is the wavelength the line has at rest, 587.56 nm for the helium line the lab uses, and <i>c</i> = 3.00 × 10<sup>5</sup> km/s. Shifts are small: a star moving at 100 km/s moves this line by only about 0.2 nm.</p>
+  <h3>Two stars, one centre of mass</h3>
+  <p>The two stars go round their common <b>centre of mass</b>, always on opposite sides of it, and both take the same time to go round. The heavier star sits nearer the centre, on the smaller circle, so it moves more slowly. Seen from the side, each star’s speed toward and away from us rises and falls like a wave, the two waves in opposite step. The height of each wave is that star’s <b>velocity amplitude</b>, <i>K</i>.</p>
+  <figure>
+    <!--FIG:dstar_com-->
+    <figcaption><b>Who moves faster.</b> Left: the heavy star 1 on the small circle, the light star 2 on the big one. Right: their speeds along our line of sight against time: two waves, the light star’s taller. <i>K</i><sub>1</sub> and <i>K</i><sub>2</sub> are their heights. (A made-up pair.)</figcaption>
+  </figure>
+  <p>The centre of mass is where the two stars balance, like a see-saw: <i>M</i><sub>1</sub> <i>a</i><sub>1</sub> = <i>M</i><sub>2</sub> <i>a</i><sub>2</sub>, with <i>a</i> each star’s distance from it. In the same period, each star’s speed is in proportion to the size of its circle. So the mass ratio is the speed ratio, upside down:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>M</i><sub>1</sub></span><span><i>M</i><sub>2</sub></span></span> = <span class="frac"><span><i>a</i><sub>2</sub></span><span><i>a</i><sub>1</sub></span></span> = <span class="frac"><span><i>K</i><sub>2</sub></span><span><i>K</i><sub>1</sub></span></span></div></div>
+  <h3>The total mass: Kepler’s third law</h3>
+  <p>The two speeds added together, times the period, give the size of the orbit: one star goes round its circle while the other goes round its own, so in one period the line between them sweeps out a circle of circumference (<i>K</i><sub>1</sub> + <i>K</i><sub>2</sub>) × <i>P</i> (with the true speeds: see the catch below). Newton’s form of Kepler’s third law then gives the total mass: in Suns, it is the size of the orbit in AU cubed over the period in years squared. Put into the units the lab uses (<i>K</i> in km/s, <i>P</i> in days, the mass in Suns), the numbers come together as:</p>
+  <div class="eq"><div class="row"><span><i>M</i><sub>1</sub></span> + <span><i>M</i><sub>2</sub></span> = <span class="frac"><span>1.036 × <span>10<sup>−7</sup></span> (<span><i>K</i><sub>1</sub></span> + <span><i>K</i><sub>2</sub></span><span>)<sup>3</sup></span> <i>P</i></span><span>sin<sup>3</sup> <i>i</i></span></span></div></div>
+  <p>The <b>sin <i>i</i></b> is the catch. A Doppler shift measures only the part of a star’s velocity along our line of sight. If the orbit is tilted by an angle <i>i</i> from face-on (<i>i</i> = 90° is edge-on), the waves we see are only sin <i>i</i> of the stars’ true speeds, and since the speeds come in cubed, so does sin <i>i</i>. Spica does not eclipse, but its two stars have been seen apart with an interferometer, which gives its tilt: <i>i</i> = 63°. With the total and the ratio you can split the mass between the two stars.</p>
+  <figure class="ix" data-ix="d-sb2">
+    <p class="ix-ask"><b>Try it.</b> Press Run, or drag star 1 round its orbit. Watch the two velocity curves and the helium line splitting and merging below them. Make the stars more unequal in mass: which wave grows? Tilt the orbit toward face-on: what happens to both waves?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+</section>
+
+<section id="spica-steps">
+  <h2>Part B in the planetarium, step by step</h2>
+  <ol class="steps">
+    <li><b>The helium line.</b> Type Spica in the search box. In the <b>Spectrograph</b> card choose <b>Zoom</b>, type 586 to 589.5 nm, and tick <b>Divide by the continuum</b>. Next to the deep dip of helium’s line there is a shallow one: the other star’s.</li>
+    <li><b>Eight times.</b> Add <b>Pin 1</b> and <b>Pin 2</b> (the pinned wavelengths) to what Record copies, with the hours. At each of the eight time buttons: click it, pin the bottom of the <b>deep</b> dip first and then the bottom of the <b>shallow</b> one (click each; the arrow keys nudge the last pin), and <b>Record</b>. If you cannot see two separate bottoms, skip that time. The pins clear when the time changes.</li>
+    <li><b>Velocities.</b> A formula column for each pin turns the wavelength into a velocity with the Doppler formula. Graph both against the hours.</li>
+    <li><b>The amplitudes.</b> Spica’s period is 4.01 days (96.3 hours). Lay a <b>Sine wave</b> model with that period over each set of points and read its <b>amplitude</b>: <i>K</i><sub>1</sub> for the deep-lined star, <i>K</i><sub>2</sub> for the other.</li>
+    <li><b>The masses.</b> The ratio from <span class="frac"><span><i>K</i><sub>2</sub></span><span><i>K</i><sub>1</sub></span></span>, the total from Kepler’s third law with <i>i</i> = 63°, and from both, each star’s mass in Suns.</li>
+    <li><b>Think.</b> Why would astronomers rather have a binary that is double-lined <i>and</i> eclipsing, like Algol? What does an eclipse tell you about <i>i</i>?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for Part B">
+    <tr><th>Time button</th><th>Hours</th><th>Pin 1, deep (nm)</th><th>Pin 2, shallow (nm)</th><th><i>v</i><sub>1</sub> (km/s)</th><th><i>v</i><sub>2</sub> (km/s)</th></tr>
+    <tr><td>1</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>2</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>3</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>4</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>5</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>6</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>7</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>8</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <table class="rec" aria-label="Results for Part B">
+    <tr><th><i>K</i><sub>1</sub> (km/s)</th><th><i>K</i><sub>2</sub> (km/s)</th><th><span class="frac"><span><i>M</i><sub>1</sub></span><span><i>M</i><sub>2</sub></span></span></th><th><i>M</i><sub>1</sub> + <i>M</i><sub>2</sub> (Suns)</th><th><i>M</i><sub>1</sub> (Suns)</th><th><i>M</i><sub>2</sub> (Suns)</th></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Steps too coarse at the bottom of Algol’s dip</b> (Part A). The halfway rule uses the steep sides, so it does not need a reading at the very bottom; but pick pairs at the same counts on the two sides, and read the times off your graph between readings if you must.</li>
+    <li><b>Mixing up the period and the eclipse length.</b> The eclipse lasts hours; the period is the time from one minimum to the next.</li>
+    <li><b>Pins in the wrong order</b> (Part B). Pin 1 must always be the deep dip and Pin 2 the shallow one, or the two stars’ velocities get swapped between rows.</li>
+    <li><b>Times from the clock instead of the hours column.</b> The clock shows local time and changes date; the hours since the lab’s start are what the sine wave needs.</li>
+    <li><b>A sign slip in the Doppler formula.</b> Subtract the rest wavelength from the measured one, not the other way round: positive is away.</li>
+    <li><b>Forgetting the cube.</b> sin 63° is about 0.89, but sin<sup>3</sup> 63° is about 0.71: leaving out the cube makes the masses about a fifth too small.</li>
+    <li><b>Expecting exact published masses.</b> Both stars are models made from published numbers (Spica’s with a round orbit; the real one is slightly oval), each student’s a slightly different version. Classmates should agree within their errors, not to the last digit.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>Heavy stars are hot and luminous (see the <a href="hr-diagram.html">H–R diagram</a>), and they live fast. How long would each of Spica’s stars last, if a star’s lifetime goes roughly as 10 billion years × (<span class="frac"><span><i>M</i></span><span><i>M</i><sub>☉</sub></span></span>)<sup>−2.5</sup>?</li>
+    <li>The same method weighs things that give no light at all: a planet makes its star wobble by a few metres per second, and that wobble found most of the first planets round other stars.</li>
+    <li><a href="jupiter-mass.html">Weighing Jupiter</a> uses the same Kepler’s third law with its moons.</li>
+  </ul>
+</section>

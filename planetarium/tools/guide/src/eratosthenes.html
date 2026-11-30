@@ -65,9 +65,49 @@ lede: On the same day, at noon, the Sun stands at different heights in the sky i
   </ul>
 </section>
 
+<section id="canopus">
+  <h2>Another way: Posidonius and the star Canopus</h2>
+  <p><a class="go" href="../?lab=canopus" target="_blank" rel="noopener">Open the Canopus lab in the planetarium ↗</a></p>
+  <p>Aristotle had noticed that travellers going south, to Egypt, see stars that never rise in Greece. That only makes sense if the Earth is curved, and not very big: a short trip north or south changes which stars you can see. About 100 BC Posidonius turned this into a measurement, using a star instead of the Sun. Canopus, the second-brightest star in the sky, lies far to the south. From Rhodes it only just skims the southern horizon; from Alexandria, farther south, it climbs higher.</p>
+  <p>The idea is Eratosthenes’ idea again. Canopus is so far away that its light, like sunlight, arrives everywhere in parallel rays. So the difference between its altitudes in two cities is the angle between the cities at the centre of the Earth, which is their difference in latitude.</p>
+  <figure>
+    <!--FIG:cn_skim-->
+    <figcaption><b>A southern star from two places.</b> At the northern place the star grazes the horizon; at the southern place it stands higher. The two horizons are tilted against each other by the angle θ between the places, and the starlight is the same direction for both, so the altitudes differ by exactly θ. The angles are made up and exaggerated.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="canopus-star">
+    <p class="ix-ask"><b>Try it.</b> Drag place A and place B north and south. Compare the difference in the star’s altitude with the difference in latitude. Then drag one place north until the star no longer rises there.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>The star does not need to touch the horizon in either city: only the difference matters. With θ the difference of the two altitudes, the proportion is the same as before:</p>
+  <div class="eq"><div class="row"><span class="frac"><span>θ</span><span>360°</span></span> = <span class="frac"><span><i>distance from Rhodes to Alexandria</i></span><span><i>circumference of the Earth</i></span></span></div><div class="row"><span class="so">so</span><i>circumference</i> = <span class="frac"><span>360°</span><span>θ</span></span> × <i>distance from Rhodes to Alexandria</i></div></div>
+  <p>Posidonius took θ to be one forty-eighth of a circle and the distance (a sea voyage, so only an estimate) to be 5000 stadia. Work out what circumference that gives, and then what your own measurement of θ gives.</p>
+  <h3 id="canopus-steps">In the planetarium, step by step</h3>
+  <ol class="steps">
+    <li><b>Rhodes, about 100 BC.</b> The lab puts you in Rhodes looking south, with Canopus selected and the meridian drawn in green. (The clock shows −0099 for 100 BC: astronomers count a year 0.) Step the clock forward (<kbd>Shift</kbd> + <kbd>↑</kbd> is 1 minute, <kbd>Shift</kbd> + <kbd>→</kbd> 1 second) until Canopus is on the green line, where it is highest. Read its altitude, the second number of <b>Az / Alt</b>, to the arcsecond.</li>
+    <li><b>Alexandria.</b> Press <b>Swap observers</b> to stand in Alexandria on the same night. Alexandria is a little east of Rhodes, so Canopus crosses its meridian a few minutes <i>earlier</i>: step the clock back until Canopus is on the green line, and read its altitude.</li>
+    <li><b>Work it out.</b> Subtract to get θ, compare it with Posidonius’s one forty-eighth of a circle, and find the circumference both ways.</li>
+    <li><b>Refraction.</b> Swap back to Rhodes and switch refraction on (<kbd>F</kbd>). How much does the air lift a star this low? Would Posidonius, looking at the real sky, have seen it lifted?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>City</th><th>Canopus on the meridian (time)</th><th>Altitude</th><th>In decimal degrees</th></tr>
+    <tr><td>Rhodes</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Alexandria</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td colspan="3">θ, the difference</td><td class="blank"></td></tr>
+    <tr><td colspan="3">Rhodes, refraction on</td><td class="blank"></td></tr>
+  </table>
+  <h3 id="canopus-wrong">What can go wrong</h3>
+  <ul>
+    <li><b>Refraction near the horizon.</b> Close to the horizon the air bends starlight up by about half a degree, far more than higher up. A star that “just skims” the horizon at Rhodes is exactly where this matters most, and it changes θ a lot when θ is only a few degrees. Does refraction make θ bigger or smaller? Does that explain the gap between Posidonius’s angle and yours? The lab switches refraction off for the measurement.</li>
+    <li><b>Haze.</b> In the real sky a star this low is dimmed and often lost in haze, so “just skims the horizon” is hard to see.</li>
+    <li><b>Not due north–south.</b> Alexandria is a little east of Rhodes; as with Syene, the lab ignores the east–west part of the distance.</li>
+    <li><b>The distance.</b> 5000 stadia was a sailors’ estimate of a sea crossing, and the stadion itself is uncertain. Small errors in θ and in the distance both feed straight into the answer.</li>
+  </ul>
+</section>
+
 <section id="further">
   <h2>Going further</h2>
   <ul>
+    <li>Do the measurement a second way, with a star instead of the Sun: <a href="#canopus">Posidonius and Canopus</a>.</li>
     <li>With the Earth’s size known, the <a href="eclipse-timing.html">eclipse lab</a> gives the Moon’s size, and the <a href="moonrise.html">moonrise lab</a> its distance.</li>
     <li>Instead of the distance between Syene and Alexandria, use their latitudes (in <kbd>Settings</kbd> → Location). How does the difference in latitude compare with your θ? Why should it?</li>
     <li>Try it from home: pick two places due north and south of each other, on any date, and measure the Sun at each one’s noon.</li>

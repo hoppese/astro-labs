@@ -260,7 +260,7 @@ function aboutHtml() {
     <p>Do <i>not</i> get distances from the redshift (many websites quote “distances” that are just cz / H<sub>0</sub>): you would be assuming the answer.</p>
     <h3>Choosing galaxies</h3>
     <ul>
-      <li><b>Avoid nearby galaxies.</b> Galaxies also move through space at a few hundred km/s (up to about 1,000 km/s inside a cluster such as Virgo). For the Local Group and the Virgo cluster that is as large as the expansion itself; M 31 is even approaching us. The list therefore starts at cz ≥ 1,500 km/s; higher is better.</li>
+      <li><b>Avoid nearby galaxies.</b> Galaxies also move through space at a few hundred km/s (up to about 1,000 km/s inside a cluster such as Virgo). For the Local Group and the Virgo cluster that is as large as the expansion itself, and can even run the other way. The list therefore starts at cz ≥ 1,500 km/s; higher is better.</li>
       <li>Spread your choices over a wide range of redshift, and take at least six.</li>
       <li>The line is forced through the origin (zero distance, zero velocity): v = H<sub>0</sub> d.</li>
     </ul>

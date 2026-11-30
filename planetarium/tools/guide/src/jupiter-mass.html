@@ -1,0 +1,88 @@
+<!--
+title: Weighing Jupiter with its moons
+lede: A moon going round a planet is held by the planet’s gravity, and the heavier the planet, the faster a moon at a given distance must go. Time one of Jupiter’s moons round its orbit, measure how far it swings from Jupiter, and Kepler’s third law gives you Jupiter’s mass, from more than 600 million kilometres away.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The mass of Jupiter, in kilograms and as a fraction of the Sun’s mass. Galileo found Jupiter’s four big moons in 1610: the first things ever seen going round something other than the Earth. Newton, in 1687, showed how their periods and distances weigh the planet they orbit.</p>
+  <p>You need: the planetarium (the lab centers on Jupiter, zoomed far in, with the lab notebook and the stopwatch), and a calculator.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: Kepler’s third law weighs the middle</h2>
+  <p>Kepler found that for the planets, the cube of the orbit’s size divided by the square of the period is the same for all of them. Newton explained why, and what that number means: it measures the mass of the body in the middle. For a small body going round a much heavier one of mass <i>M</i>, in an orbit of radius <i>a</i> and period <i>T</i>:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span> = <span class="frac"><span><i>G M</i></span><span>4π²</span></span></div><div class="row"><span class="so">so</span><i>M</i> = <span class="frac"><span>4π² <i>a</i>³</span><span><i>G T</i>²</span></span> <span class="eqnote">(<i>G</i> = 6.674 × 10<sup>−11</sup> N m² kg<sup>−2</sup>, <i>a</i> in metres, <i>T</i> in seconds)</span></div></div>
+  <p>So you need two things about one moon: <b>how far</b> it is from Jupiter (<i>a</i>) and <b>how long</b> it takes to go round (<i>T</i>). The moon’s own mass does not matter, as long as it is much smaller than Jupiter’s.</p>
+  <h3>The ratio way: compare with the Earth and the Sun</h3>
+  <p>You can skip <i>G</i> and the kilograms altogether. The Earth goes round the Sun with <i>a</i> = 1 au and <i>T</i> = 1 year. Write the law for the moon going round Jupiter and for the Earth going round the Sun, and compare the two: <i>G</i> and 4π² cancel, and the ratio of the two masses is the ratio of the two values of <span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span>:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>M</i><sub>Jupiter</sub></span><span><i>M</i><sub>Sun</sub></span></span> = <span class="frac"><span><i>a</i>³ of the moon × ( 1 year )²</span><span>( 1 au )³ × <i>T</i>² of the moon</span></span></div><div class="row"><span class="so">so</span><span class="frac"><span><i>M</i><sub>Jupiter</sub></span><span><i>M</i><sub>Sun</sub></span></span> = <span class="frac"><span>( <i>a</i> in au )³</span><span>( <i>T</i> in years )²</span></span></div></div>
+  <p>With <i>a</i> in au and <i>T</i> in years, the Earth’s ratio is exactly 1, so the moon’s ratio <i>is</i> Jupiter’s mass in Sun masses. Multiply by the Sun’s mass, 1.989 × 10<sup>30</sup> kg, for kilograms. Both ways must agree.</p>
+</section>
+
+<section id="seeing">
+  <h2>What we see: a moon swinging from side to side</h2>
+  <p>We see the moons’ orbits almost exactly edge-on, so each moon seems to slide back and forth along a line through Jupiter, passing in front of it and behind it. It is farthest from Jupiter in our sky, at its <b>greatest elongation</b>, when it is at the side of its orbit. There the angle between the moon and Jupiter’s center, θ, is the orbit’s radius seen from the Earth.</p>
+  <figure>
+    <!--FIG:wp_jmoon-->
+    <figcaption><b>From above and from the Earth.</b> Left: a moon going round Jupiter, and the Earth far away below. Right: what we see, the orbit edge-on. The moon’s distance from Jupiter rises and falls like a wave (bottom right). The top of the wave is the greatest elongation θ, and the time from one top to the next is one period <i>T</i>. Not to scale.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="jupiter-moons">
+    <p class="ix-ask"><b>Try it.</b> Run time on (a made-up moon of a made-up planet). Watch the moon from above and from the Earth at the same time, and see the graph build. When is the moon at its greatest elongation, and how would you time one period?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>From the greatest angle and Jupiter’s distance from the Earth, <i>d</i>, the small-angle rule gives the orbit’s radius. The angle must be in <b>radians</b>:</p>
+  <div class="eq"><div class="row">θ = <span class="frac"><span><i>a</i></span><span><i>d</i></span></span></div><div class="row"><span class="so">so</span><i>a</i> = θ × <i>d</i> <span class="eqnote">with θ in radians = <span class="frac"><span>θ in arcseconds</span><span>3600</span></span> × <span class="frac"><span>π</span><span>180</span></span></span></div></div>
+</section>
+
+<section id="example">
+  <h2>A worked example, with made-up numbers</h2>
+  <p>A made-up moon of a made-up planet 4.00 au away (the one in the figure above) reaches 400″ from the planet at greatest elongation and has a period of 6.00 days.</p>
+  <ul>
+    <li><b>The angle in radians:</b> <span class="frac"><span>400</span><span>3600</span></span> × <span class="frac"><span>π</span><span>180</span></span> = 0.001939.</li>
+    <li><b>The orbit:</b> <i>a</i> = 0.001939 × 4.00 au = 0.007757 au.</li>
+    <li><b>The period in years:</b> <span class="frac"><span>6.00</span><span>365.25</span></span> = 0.016427 yr.</li>
+    <li><b>The ratio way:</b> <span class="frac"><span>0.007757³</span><span>0.016427²</span></span> = <span class="frac"><span>4.667 × 10<sup>−7</sup></span><span>2.698 × 10<sup>−4</sup></span></span> = 0.00173 Sun masses, or 0.00173 × 1.989 × 10<sup>30</sup> kg = 3.44 × 10<sup>27</sup> kg.</li>
+    <li><b>Newton’s way:</b> <i>a</i> = 0.007757 × 1.496 × 10<sup>11</sup> m = 1.160 × 10<sup>9</sup> m, <i>T</i> = 6.00 × 86 400 s = 518 400 s, and <span class="frac"><span>4π² <i>a</i>³</span><span><i>G T</i>²</span></span> = 3.44 × 10<sup>27</sup> kg. The same.</li>
+  </ul>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=jupiter-mass" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>
+  <ol class="steps">
+    <li><b>Pick a moon.</b> Click one to see its name. The four big ones are Io, Europa, Ganymede and Callisto, from the inside out. A middle one is a good first choice: the innermost moves fast, the outermost takes weeks.</li>
+    <li><b>Measure its angle from Jupiter.</b> Open the angle tool (<kbd>R</kbd>) and measure from Jupiter’s center to the moon’s, center to center. With the lab notebook open, a click on Jupiter’s disc snaps to its center; place the moon by eye in the magnifier. <b>Record</b> copies each reading (the time, the separation and the position angle) into your table.</li>
+    <li><b>Step by hours</b> (<kbd>&gt;</kbd> is one hour, <kbd>&lt;</kbd> goes back) and measure again each time, until you have passed its greatest distance on one side. The biggest reading is θ.</li>
+    <li><b>Time one period.</b> Mark the time of that greatest elongation with the stopwatch (<b>Mark time</b>, or <kbd>X</kbd>). Carry on until the moon is back at greatest elongation on the <i>same</i> side, and mark again. The time between is <i>T</i>.</li>
+    <li><b>Jupiter’s distance</b> <i>d</i>: select Jupiter and read its distance from the Earth, in au, in the info panel, at the time of your greatest elongation.</li>
+    <li><b>Work it out,</b> both ways, as in the example. Then do the other moons. Is <span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span> the same for each? Kepler’s third law says it should be: does it come out that way?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Moon</th><th>θ (″)</th><th><i>d</i> (au)</th><th><i>a</i> (au)</th><th><i>T</i> (days)</th><th><i>T</i> (years)</th><th><span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span> = <i>M</i> (Sun masses)</th><th><i>M</i> (kg)</th></tr>
+    <tr><td>Io</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Europa</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Ganymede</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Callisto</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>The top of the wave is flat.</b> Near greatest elongation the moon’s distance from Jupiter hardly changes for hours, so the <i>time</i> of the peak is hard to pin down, even though the angle is easy. Two tricks: time the moment it passes in front of Jupiter’s center, where it moves fastest across the sky (successive passages are one period apart too); or take readings on both sides of the peak and use the time halfway between two readings of equal size.</li>
+    <li><b>The cube.</b> <i>M</i> goes as <i>a</i>³, so a 1% error in θ is a 3% error in the mass. The period counts twice (<i>T</i>²), so a 1% error in <i>T</i> is 2% in the mass. Time several periods if you can and divide.</li>
+    <li><b>Mixed-up moons.</b> The moons pass each other and change order from night to night. Click to check the name each time.</li>
+    <li><b>Units.</b> Radians, not degrees or arcseconds, in θ = <span class="frac"><span><i>a</i></span><span><i>d</i></span></span>. Metres and seconds in Newton’s formula; au and years in the ratio way. Never mix.</li>
+    <li><b>The distance changes.</b> The Earth and Jupiter move during the week you watch, so Jupiter’s distance changes by a percent or two. Use the distance at the time you measured θ.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li><b>Fit a wave.</b> The notebook can graph your separations against time. The readings trace the wave in the figure above: its height is θ and its length is <i>T</i>, and fitting all the readings at once uses every measurement, not just the two at the peaks.</li>
+    <li><b>Jupiter compared with the Sun.</b> Your answer in Sun masses says how many Jupiters would make one Sun. The planets together are a tiny fraction of the Sun’s mass, which is why the Sun sits so nearly still at the middle of the solar system.</li>
+    <li><b>Weighing other things.</b> The same law weighs the Earth from the Moon, the Sun from the planets, and stars from their companions (the <a href="binaries.html">binary stars</a> lab), and the Milky Way from the Sun’s orbit round it.</li>
+    <li><b>The Earth’s mass.</b> The ratio way ignores the Earth’s own mass next to the Sun’s, and the moon’s next to Jupiter’s. Both are well under a tenth of a percent here.</li>
+  </ul>
+</section>

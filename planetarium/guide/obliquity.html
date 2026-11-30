@@ -1,0 +1,235 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seasons and time: the tilt of the axis, the oval orbit, the analemma and the sidereal day · Lab guide</title><meta name="description" content="The Earth spins on a tilted axis and goes round the Sun on a slightly oval path. Those two facts set the height of the noon Sun through the year, the Sun’s size in the sky, the figure 8 the Sun draws at clock noon, and why a star comes back to the same place a little sooner each night than the Sun does. Four labs, one Earth."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="guide.css"></head><body><div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a></div></div><div class="wrap"><header class="lab"><div class="eyebrow">The Sun · lab guide</div><h1>Seasons and time: the tilt of the axis, the oval orbit, the analemma and the sidereal day</h1><p class="who">Eratosthenes; Ptolemy</p><p><a class="go" href="../?lab=obliquity" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p><p class="lede">The Earth spins on a tilted axis and goes round the Sun on a slightly oval path. Those two facts set the height of the noon Sun through the year, the Sun’s size in the sky, the figure 8 the Sun draws at clock noon, and why a star comes back to the same place a little sooner each night than the Sun does. Four labs, one Earth.</p></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goal">What you will find out</a></li><li><a href="#idea">The idea: a tilted axis that keeps pointing the same way</a></li><li><a href="#steps">Tilt of the axis: in the planetarium, step by step</a></li><li><a href="#apsides">The Earth’s oval orbit: the Sun’s size</a></li><li><a href="#analemma">The analemma: the Sun at clock noon</a></li><li><a href="#sidereal-day">The sidereal day: a turn by the stars</a></li><li><a href="#further">Going further</a></li></ol></nav><main>
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>This guide covers four labs about the Earth’s own motion, all done from Richmond, Indiana:</p>
+  <ul>
+    <li><b><a href="#steps">Tilt of the Earth’s axis</a></b> (Eratosthenes; Ptolemy): from the Sun’s noon altitude at the two solstices, the <b>tilt of the Earth’s axis</b> (the <b>obliquity</b>), and something about where you are standing.</li>
+    <li><b><a href="#apsides">The Earth’s oval orbit</a></b> (Hipparchus): from the Sun’s size in January and July, how oval the Earth’s orbit is (its <b>eccentricity</b>).</li>
+    <li><b><a href="#analemma">The analemma</a></b>: the figure 8 the Sun draws if you note where it is at 12:00 on the clock all year, and what its height and width tell you.</li>
+    <li><b><a href="#sidereal-day">The sidereal day</a></b>: how long the Earth takes to turn once against the stars, and why that is not the same as a day by the Sun.</li>
+  </ul>
+  <p>You need: the planetarium and a calculator. The tilt lab comes first, because the other three use what it teaches.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: a tilted axis that keeps pointing the same way</h2>
+  <p>The Earth’s axis is not square to the plane of its orbit: it is tilted. And all year it points the same way in space (toward the pole star). So in June the northern half of the Earth leans toward the Sun, and in December, half an orbit later, it leans away.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 330" role="img" aria-labelledby="ob1t ob1d"><title id="ob1t">The tilted axis at the two solstices</title><desc id="ob1d">The Earth on two opposite sides of its orbit round the Sun. Its axis is tilted, and it points the same way in space all year. At the June solstice the north end of the axis leans toward the Sun; at the December solstice, half a year later, it leans away. The angle between the axis and the line square to the orbit is the tilt of the Earth's axis.</desc><defs><marker id="obh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker><marker id="obho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aheado"/></marker></defs>
+<ellipse class="orbitc" cx="380" cy="165" rx="270" ry="58"/>
+<circle class="sun" cx="380" cy="165" r="34"/><text class="lbl" x="380" y="170" text-anchor="middle">Sun</text>
+<line class="sight" x1="340" y1="165" x2="152" y2="165" marker-end="url(#obh)"/>
+<circle class="earth" cx="110" cy="165" r="34"/>
+<line x1="138.8" y1="183.0" x2="81.2" y2="147.0" style="stroke:#fff;stroke-width:1.2;stroke-dasharray:4 3"/>
+<line x1="74.0" y1="222.7" x2="146.0" y2="107.3" style="stroke:var(--f-ink);stroke-width:2.4"/>
+<text class="lbl sm" x="150.0" y="103.3">N</text>
+<line class="guide-l" x1="110" y1="165" x2="110" y2="91"/>
+<path class="extra" style="stroke-width:2" d="M110,115 A50,50 0 0,1 136.5,122.6"/>
+<text class="lbl" x="118" y="109" style="fill:#d2691e">tilt</text>
+<text class="lbl" x="110" y="245" text-anchor="middle">June solstice</text><text class="lbl sm" x="110" y="263" text-anchor="middle">north end leans toward the Sun</text>
+<line class="sight" x1="420" y1="165" x2="608" y2="165" marker-end="url(#obh)"/>
+<circle class="earth" cx="650" cy="165" r="34"/>
+<line x1="678.8" y1="183.0" x2="621.2" y2="147.0" style="stroke:#fff;stroke-width:1.2;stroke-dasharray:4 3"/>
+<line x1="614.0" y1="222.7" x2="686.0" y2="107.3" style="stroke:var(--f-ink);stroke-width:2.4"/>
+<text class="lbl sm" x="690.0" y="103.3">N</text>
+<line class="guide-l" x1="650" y1="165" x2="650" y2="91"/>
+<path class="extra" style="stroke-width:2" d="M650,115 A50,50 0 0,1 676.5,122.6"/>
+<text class="lbl" x="658" y="109" style="fill:#d2691e">tilt</text>
+<text class="lbl" x="650" y="245" text-anchor="middle">December solstice</text><text class="lbl sm" x="650" y="263" text-anchor="middle">north end leans away from the Sun</text>
+<text class="lbl sm" x="750" y="322" text-anchor="end">seen from the side of the orbit · the tilt exaggerated · not to scale</text>
+</svg>
+    <figcaption><b>The same tilt, two sides of the orbit.</b> The axis points the same way in space all year. At the June solstice its north end leans toward the Sun as far as it ever does; at the December solstice it leans away as far as it ever does. The angle marked “tilt” is the obliquity, what this lab measures. It is drawn bigger than it is.</figcaption>
+  </figure>
+  <p>What you see from the ground is the noon Sun climbing higher in summer and sinking lower in winter. In the sky the Sun’s yearly path (the <b>ecliptic</b>) is tilted against the <b>celestial equator</b> (the Earth’s equator projected onto the sky) by that same angle. At the equinoxes the Sun is on the celestial equator; at the June solstice it is north of it by the tilt; at the December solstice, south of it by the tilt.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 330" role="img" aria-labelledby="ob2t ob2d"><title id="ob2t">The noon Sun through the year</title><desc id="ob2d">Looking south at local noon. The Sun always crosses the meridian, but at a different height through the year. At the equinoxes it is on the celestial equator. At the June solstice it is higher than that by the tilt of the Earth's axis; at the December solstice it is lower by the same angle.</desc><defs><marker id="obh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker><marker id="obho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aheado"/></marker></defs>
+<rect class="ground" x="40" y="280" width="680" height="40"/><line class="horizon" x1="40" y1="280" x2="720" y2="280"/>
+<path d="M150,280 A230,230 0 0,1 610,280" style="fill:none;stroke:#2e9e4f;stroke-width:2"/>
+<text class="lbl sm" x="604" y="240" text-anchor="end" style="fill:#2e9e4f">the meridian</text>
+<line class="dim" x1="380" y1="280" x2="308.9" y2="61.3" style="opacity:.5"/>
+<circle class="sun" cx="308.9" cy="61.3" r="16"/>
+<text class="lbl sm" x="284.9" y="65.3" text-anchor="end">June solstice</text>
+<line class="dim" x1="380" y1="280" x2="232.2" y2="103.8" style="opacity:.5"/>
+<circle class="sun" cx="232.2" cy="103.8" r="13"/>
+<text class="lbl sm" x="211.2" y="107.8" text-anchor="end">equinoxes: on the celestial equator</text>
+<line class="dim" x1="380" y1="280" x2="176.9" y2="172.0" style="opacity:.5"/>
+<circle class="sun" cx="176.9" cy="172.0" r="16"/>
+<text class="lbl sm" x="152.9" y="176.0" text-anchor="end">December solstice</text>
+<path class="extra" style="stroke-width:2.4" d="M283.6,165.1 A150,150 0 0,0 333.6,137.3"/>
+<text class="lbl" x="319.9" y="176.5" text-anchor="middle" style="fill:#d2691e">tilt</text>
+<path class="extra" style="stroke-width:2.4" d="M247.6,209.6 A150,150 0 0,0 283.6,165.1"/>
+<text class="lbl" x="283.6" y="207.0" text-anchor="middle" style="fill:#d2691e">tilt</text>
+<path class="dim" d="M284.0,280.0 A96,96 0 0,1 318.3,206.5"/>
+<text class="lbl sm" x="283.9" y="235.2" text-anchor="end">height of the equator</text>
+<circle cx="380" cy="280" r="5" class="dotc2"/><text class="lbl sm onground" x="380" y="302" text-anchor="middle">you</text>
+<text class="lbl sm onground" x="144" y="302">south</text><text class="lbl sm onground" x="580" y="302">north</text>
+<text class="lbl sm" x="750" y="16" text-anchor="end">angles exaggerated · no real values</text>
+</svg>
+    <figcaption><b>Your noon sky, looking south.</b> Every day at local noon the Sun crosses the meridian (green). Its height there swings, over the year, from the tilt above the celestial equator to the tilt below it. How high the celestial equator stands at your meridian depends only on where you are.</figcaption>
+  </figure>
+  <p>So the two solstice altitudes are the height of the equator plus the tilt, and the height of the equator minus the tilt. Subtract them and the equator drops out; add them and the tilt drops out:</p>
+  <div class="eq"><div class="row"><i>highest</i> − <i>lowest</i> = 2 × <i>tilt</i></div><div class="row"><span class="so">so</span><i>tilt</i> = <span class="frac"><span><i>highest</i> − <i>lowest</i></span><span>2</span></span></div><div class="row"><span class="eqnote">and the average,</span> <span class="frac"><span><i>highest</i> + <i>lowest</i></span><span>2</span></span> = <i>the height of the celestial equator at your meridian</i></div></div>
+  <p>What the height of the equator tells you about where you stand is the lab’s last question. (Hint: the equator is 90° from the celestial pole, and the <a href="polaris-latitude.html">Polaris lab</a> is about how high the pole stands.)</p>
+  <figure class="ix" data-ix="obliquity-noon">
+    <p class="ix-ask"><b>Try it.</b> Slide the date through the year and watch the noon Sun climb and sink. Then change the made-up tilt, and the made-up latitude, and watch the two numbers in the box: which slider changes which?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the two figures above show the same idea.</div>
+  </figure>
+</section>
+
+<section id="steps">
+  <h2>Tilt of the axis: in the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=obliquity" target="_blank" rel="noopener">Open the tilt lab in the planetarium ↗</a></p>
+  <ol class="steps">
+    <li><b>Go to the June solstice.</b> The lab opens in Richmond in June with the Sun selected and followed, the meridian drawn as a green line and the <b>Events finder</b> open on equinoxes and solstices. Click the June solstice: the clock jumps to that instant.</li>
+    <li><b>Find local noon.</b> That instant is probably not noon in Richmond. Step the clock (<kbd>Shift</kbd> + <kbd>↑</kbd> or <kbd>↓</kbd> for a minute, <kbd>Shift</kbd> + <kbd>→</kbd> or <kbd>←</kbd> for a second; <kbd>[</kbd> and <kbd>]</kbd> for a day) until the Sun’s centre sits on the green line. If the solstice instant fell at night, step to the nearest noon: the Sun’s height hardly changes in a day around a solstice.</li>
+    <li><b>Read the altitude.</b> In the Sun’s panel, <b>Az / Alt</b>: the second number is the altitude. Write it down to the arcsecond, and check a minute either side that you have the highest point.</li>
+    <li><b>Do the same in December.</b> Click the December solstice in the Events finder, find noon, read the altitude.</li>
+    <li><b>Work it out.</b> Half the difference is the tilt. Then take the average, and decide what it tells you about Richmond.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Solstice</th><th>Date and time of local noon</th><th>Sun’s altitude at noon</th><th>In decimal degrees</th></tr>
+    <tr><td>June</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>December</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td colspan="3">Half the difference: the tilt</td><td class="blank"></td></tr>
+    <tr><td colspan="3">The average</td><td class="blank"></td></tr>
+  </table>
+  <h3 id="wrong">What can go wrong</h3>
+  <ul>
+    <li><b>Not quite noon.</b> Near noon the altitude changes slowly, but it does change. Look for the highest altitude, or the moment the Sun is on the green line.</li>
+    <li><b>Mixing degrees, minutes and seconds.</b> Turn each altitude into decimal degrees first (1° = 60′, 1′ = 60″).</li>
+    <li><b>Refraction.</b> The air lifts low objects. The lab switches refraction off; with it on, the low December Sun would be lifted more than the high June Sun, which would make the tilt come out a little too small.</li>
+  </ul>
+</section>
+
+<section id="apsides">
+  <h2>The Earth’s oval orbit: the Sun’s size</h2>
+  <p>The Earth’s orbit is not quite a circle. It is an <b>ellipse</b> with the Sun a little off-centre (at a <b>focus</b>). The nearest point is <b>perihelion</b>, the farthest <b>aphelion</b>. Surprise for most people: the Earth is nearest the Sun in early January, in the northern winter. The seasons come from the tilt, not the distance.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 345" role="img" aria-labelledby="ob3t ob3d"><title id="ob3t">The Earth's oval orbit</title><desc id="ob3d">The Earth's orbit seen from above, drawn far more oval than it really is, with the Sun off-centre at one focus. The Earth is nearest the Sun, at perihelion, in early January, and farthest, at aphelion, in early July. Seen from the Earth the Sun looks a little bigger at perihelion than at aphelion.</desc><defs><marker id="obh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker><marker id="obho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aheado"/></marker></defs>
+<ellipse class="orbitc" cx="330" cy="160" rx="170" ry="147.2"/>
+<circle class="sun" cx="245.0" cy="160" r="16"/><text class="lbl sm" x="245.0" y="194" text-anchor="middle">Sun</text>
+<circle class="earth" cx="160.0" cy="160" r="9"/><circle class="earth" cx="500.0" cy="160" r="9"/>
+<line class="sight" x1="170.0" y1="160" x2="228.0" y2="160"/><line class="sight" x1="262.0" y1="160" x2="490.0" y2="160"/>
+<text class="lbl" x="146.0" y="146" text-anchor="end">perihelion</text><text class="lbl sm" x="146.0" y="164" text-anchor="end">early January</text><text class="lbl sm" x="146.0" y="180" text-anchor="end">nearest</text>
+<text class="lbl" x="486.0" y="138" text-anchor="end">aphelion</text><text class="lbl sm" x="486.0" y="154" text-anchor="end">early July · farthest</text>
+<path class="arrow" d="M370,12.3 L340,12.3" marker-end="url(#obh)"/>
+<rect x="546" y="16" width="128" height="122" rx="8" style="fill:var(--sky)"/>
+<circle class="sun" cx="610" cy="70" r="40"/>
+<text class="lbl sm" x="610" y="132" text-anchor="middle" style="fill:#c9d3df">the Sun in January</text>
+<rect x="546" y="166" width="128" height="122" rx="8" style="fill:var(--sky)"/>
+<circle class="sun" cx="610" cy="220" r="33"/>
+<text class="lbl sm" x="610" y="282" text-anchor="middle" style="fill:#c9d3df">the Sun in July</text>
+<text class="lbl sm" x="10" y="337">from above · the oval and the size difference hugely exaggerated</text>
+</svg>
+    <figcaption><b>The Earth’s orbit from above, made far more oval than it is.</b> The real orbit would look like a perfect circle drawn at this size. The Sun’s disc in the insets differs far more than the real one does.</figcaption>
+  </figure>
+  <p>An object looks smaller the farther away it is: its angular size is in proportion to one over its distance. If the average distance is <i>a</i> and the orbit’s eccentricity is <i>e</i>, the Earth is at <i>a</i>(1 − <i>e</i>) at perihelion and <i>a</i>(1 + <i>e</i>) at aphelion. So the Sun’s two sizes compare as</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>big</i></span><span><i>small</i></span></span> = <span class="frac"><span><i>far distance</i></span><span><i>near distance</i></span></span> = <span class="frac"><span>1 + <i>e</i></span><span>1 − <i>e</i></span></span></div><div class="row"><span class="so">so</span><i>e</i> = <span class="frac"><span><i>big</i> − <i>small</i></span><span><i>big</i> + <i>small</i></span></span></div></div>
+  <p>(To get the second row, cross-multiply the first and collect the <i>e</i>’s on one side.) The same method finds the Moon’s oval orbit in the <a href="moon-apsides.html">Moon’s apsides lab</a>.</p>
+  <h3>In the planetarium</h3>
+  <p><a class="go" href="../?lab=sun-apsides" target="_blank" rel="noopener">Open the oval-orbit lab ↗</a></p>
+  <ol class="steps">
+    <li><b>Perihelion.</b> The lab opens at perihelion in January 2027, zoomed in on the Sun (the view is narrow, about 1°, so the Sun fills it). Open the angle tool (<kbd>R</kbd>) and click one edge of the Sun’s disc, then the opposite edge, straight across through the centre. Note the angle.</li>
+    <li><b>Aphelion.</b> In the Events finder, click the next aphelion (July). The angle tool’s row follows the Sun, so it now shows the Sun’s diameter at aphelion: one careful measurement is enough. (You may still re-measure to check.)</li>
+    <li><b>Work it out</b> with the formula above. Keep many digits: the two sizes differ by only a few percent, so the difference <i>big</i> − <i>small</i> is small and easily swamped by rounding.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th></th><th>Date</th><th>Sun’s diameter (arcminutes)</th></tr>
+    <tr><td>Perihelion</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Aphelion</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td colspan="2">e = <span class="frac"><span>big − small</span><span>big + small</span></span></td><td class="blank"></td></tr>
+  </table>
+  <ul>
+    <li><b>Edge to edge, through the centre.</b> A line that misses the centre measures a chord, shorter than the diameter. Click on the edges carefully, as zoomed in as you can.</li>
+    <li><b>Too few digits.</b> Write each diameter to at least three decimal places of an arcminute (or in arcseconds) before subtracting.</li>
+  </ul>
+</section>
+
+<section id="analemma">
+  <h2>The analemma: the Sun at clock noon</h2>
+  <p>If the Sun kept perfect time, it would stand on the meridian at exactly 12:00 every day, and only its height would change through the year. It doesn’t. Mark where the Sun is at 12:00 on the clock every ten days for a year, and the marks draw a tall, thin <b>figure 8</b>, the <b>analemma</b>.</p>
+  <ul>
+    <li><b>Up and down</b>: the noon Sun’s height swings through the year, exactly as in the <a href="#idea">tilt lab</a>.</li>
+    <li><b>East and west</b>: on some dates the Sun gets to the meridian before 12:00 and on others after. The difference between sundial time and clock time is the <b>equation of time</b>. It has two causes. Because of the <b>tilt</b>, the Sun’s eastward motion along the ecliptic makes less progress east–west near the equinoxes (where the ecliptic crosses the equator at a slant) than near the solstices. Because of the <b>oval orbit</b>, the Earth goes faster near perihelion, so the Sun moves faster along the ecliptic then. Either way, “a day by the Sun” is a little longer at some times of year than at others, and the small differences pile up for weeks.</li>
+  </ul>
+  <figure class="ix" data-ix="analemma-model">
+    <p class="ix-ask"><b>Try it.</b> Press Run to watch the Sun at clock noon through a year. Then pull the made-up tilt and the made-up oval to zero, one at a time, and see which part of the figure each one makes.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. Without it: the tilt alone makes a symmetric figure 8; the oval orbit alone makes the Sun swing east and west once a year along a flat line; together they make the lopsided 8 of the real sky.</div>
+  </figure>
+  <p>The sky turns 360° in 24 hours, which is 15° an hour, or 1° in 4 minutes. So an angle east–west in the sky turns into minutes of time:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>minutes</i></span><span>24 × 60 min</span></span> = <span class="frac"><span><i>angle</i></span><span>360°</span></span></div><div class="row"><span class="so">so</span><i>minutes</i> = <span class="frac"><span>24 × 60 min</span><span>360°</span></span> × <i>angle</i></div></div>
+  <p>(Strictly, east–west angles shrink away from the celestial equator, as lines of longitude crowd together near the poles; the Sun is never far from the equator, so the lab ignores this.)</p>
+  <h3>In the planetarium</h3>
+  <p><a class="go" href="../?lab=analemma" target="_blank" rel="noopener">Open the analemma lab ↗</a></p>
+  <ol class="steps">
+    <li><b>Find the ends of the 8.</b> The lab opens looking south from Richmond with the trail already drawn: one tick for the Sun at 12:00 Eastern Standard Time, every ten days, for a year. Which dates are at the top and the bottom? Some ticks carry their date; with the angle tool (<kbd>R</kbd>) open, clicking a tick names it. Compare with the <a href="#idea">tilt lab</a>: do the top and bottom dates make sense?</li>
+    <li><b>Measure the height.</b> With the angle tool, click the top tick and then the bottom tick (it snaps to ticks). Half the height is the tilt of the axis: does it agree with your result from the tilt lab?</li>
+    <li><b>Measure the width.</b> Find the two ticks farthest apart east–west and measure the angle between them. Turn the angle into minutes with the rule above: that is how far apart the fastest and slowest sundial are over the year.</li>
+    <li><b>Look at where the 8 sits.</b> It is not centred on the green meridian. Think about what “12:00 Eastern Standard Time” means: one clock time for a whole zone, set by the Sun at one particular longitude (75° W). Where is Richmond (its longitude is in the bottom-left corner of the planetarium)?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Quantity</th><th>Dates of the ticks</th><th>Angle</th><th>Converted</th></tr>
+    <tr><td>Height of the 8</td><td class="blank"></td><td class="blank"></td><td>half of it: <span class="blank" style="display:inline-block;min-width:6em"></span></td></tr>
+    <tr><td>Greatest width</td><td class="blank"></td><td class="blank"></td><td>in minutes: <span class="blank" style="display:inline-block;min-width:6em"></span></td></tr>
+  </table>
+  <ul>
+    <li><b>Height is not quite north–south.</b> The top and bottom ticks are not exactly above one another, so the angle tool measures a slightly slanted line. Over this tall, thin figure that changes the height by very little.</li>
+    <li><b>Ticks, not the true extremes.</b> Ticks are ten days apart, so the true top, bottom and widest points may fall between them. Your numbers are a little smaller than the real extremes.</li>
+  </ul>
+</section>
+
+<section id="sidereal-day">
+  <h2>The sidereal day: a turn by the stars</h2>
+  <p>There are two ways to say the Earth has turned once. Against the far-off stars (a <b>sidereal day</b>, from the Latin for star) or against the Sun, from noon to noon (a <b>solar day</b>). They are not the same, because while the Earth turns it also moves along its orbit, in the same direction as it spins.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 360" role="img" aria-labelledby="ob4t ob4d"><title id="ob4t">A turn by the stars and a day by the Sun</title><desc id="ob4d">Seen from above the North Pole. Today at noon, a person on the Earth faces the Sun. While the Earth turns once, it also moves along its orbit. After exactly one turn, measured against the far-off stars, the person faces the same direction in space again, but the Sun is no longer straight in front of them: the Earth has to turn a little more to bring the Sun back to the meridian. A day by the Sun is a turn by the stars plus that little bit.</desc><defs><marker id="obh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker><marker id="obho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aheado"/></marker></defs>
+<path class="orbitc" d="M222.1,34.6 A300,300 0 0,1 451.9,227.4"/>
+<circle class="sun" cx="170" cy="330" r="26"/><text class="lbl" x="204" y="334">Sun</text>
+<circle class="earth" cx="399.8" cy="137.2" r="30"/>
+<line class="sight" x1="373.8" y1="159.0" x2="307.9" y2="214.3" style="opacity:.6"/>
+<line x1="399.8" y1="137.2" x2="360.0" y2="170.6" style="stroke:var(--f-ink);stroke-width:2.6" marker-end="url(#obh)"/>
+<circle class="earth" cx="310.8" cy="65.1" r="30"/>
+<line class="sight" x1="294.9" y1="95.1" x2="254.5" y2="171.1" style="opacity:.6"/>
+<line x1="310.8" y1="65.1" x2="271.0" y2="98.5" style="stroke:var(--f-ink);stroke-width:2.6" marker-end="url(#obh)"/>
+<path class="extra" style="stroke-width:2.4" d="M277.1,93.4 A44,44 0 0,0 290.2,104.0" marker-end="url(#obho)"/>
+<text class="lbl" x="439.8" y="117.2">noon today</text><text class="lbl sm" x="439.8" y="133.2">the arrow points at the Sun</text>
+<text class="lbl" x="350.8" y="35.1">one turn later, by the stars</text><text class="lbl sm" x="350.8" y="51.1">the arrow points the same way in space,</text><text class="lbl sm" x="350.8" y="67.1">but not at the Sun yet: the extra bit</text><text class="lbl sm" x="350.8" y="83.1" style="fill:#d2691e">(orange) is still to turn</text>
+<text class="lbl sm" x="750" y="352" text-anchor="end">looking down on the North Pole · the day's motion hugely exaggerated · not to scale</text>
+</svg>
+    <figcaption><b>Why a day by the Sun is longer than a turn by the stars.</b> After one turn by the stars, the person faces the same direction in space, but the Earth has moved along its orbit, so the Sun is now a little to one side. The Earth must turn a little more (orange) before it is noon again. The Earth’s move along its orbit in one day is hugely exaggerated here.</figcaption>
+  </figure>
+  <p>This is the same reasoning as in the <a href="moonrise.html">moonrise lab</a>, where the Moon’s motion makes the lunar day longer than 24 hours, and in the <a href="months.html">months lab</a>.</p>
+  <figure class="ix" data-ix="sidereal-turns">
+    <p class="ix-ask"><b>Try it.</b> This made-up planet has a year only a few days long, so you can count. Run one whole year and count the turns by the star and the noons. Change the length of the year and run it again.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <h3>In the planetarium</h3>
+  <p><a class="go" href="../?lab=sidereal-day" target="_blank" rel="noopener">Open the sidereal-day lab ↗</a></p>
+  <ol class="steps">
+    <li><b>A star on the meridian.</b> The lab opens in Richmond on a November night, looking south with the meridian drawn. Click a bright star just left (east) of the green line. In its panel, <b>Hour angle</b> is how far past the meridian it is, in time; it is negative before the star gets there. Step the clock (<kbd>Shift</kbd> + <kbd>↑</kbd> for a minute, <kbd>Shift</kbd> + <kbd>→</kbd> for a second) until the hour angle is +00h 00m 00s. Mark the time (<kbd>X</kbd>).</li>
+    <li><b>The next night.</b> Step forward one day (<kbd>]</kbd>), then adjust until the same star is on the meridian again. Mark. The time between the marks is one sidereal day.</li>
+    <li><b>The Sun, noon to noon.</b> Do the same with the Sun on a few dates through the year (it is on the meridian when its hour angle is zero). Is the solar day always the same length? Compare with the <a href="#analemma">analemma</a>.</li>
+    <li><b>Count the turns.</b> Use your two day lengths to work out how many turns by the stars the Earth makes in a year of 365.24 solar days. How many more turns than days? The made-up planet above is the clue.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Object</th><th>Date</th><th>On the meridian</th><th>Next day, on the meridian</th><th>Length of its day</th></tr>
+    <tr><td>Star: <span class="blank" style="display:inline-block;min-width:5em"></span></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Sun</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Sun</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <ul>
+    <li><b>Rounding the difference away.</b> The two kinds of day differ by minutes out of a whole day. Work to the second, and convert everything to seconds before subtracting.</li>
+    <li><b>Read the hour angle, not your eye.</b> Near the meridian a star moves sideways slowly on the screen; the panel’s hour angle tells you to the second.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>Run the tilt lab from somewhere far south of the equator (<kbd>Settings</kbd> → Location). Which solstice now gives the higher noon Sun? Does the tilt come out the same?</li>
+    <li>The tilt itself is not quite constant: it slowly changes by a couple of degrees, back and forth, over some 41,000 years. Much faster, the direction of the axis swings round: see the <a href="precession-pole.html">wandering pole</a>.</li>
+    <li>Since the Earth is nearest the Sun in January, why is the northern winter not warmer than the southern one? (Think about how much of the year each hemisphere spends near perihelion, and how fast the Earth goes then.)</li>
+    <li>Photograph the Sun’s shadow tip at the same clock time every week for a year: you will draw an analemma on the ground.</li>
+  </ul>
+</section>
+</main></div><script type="module" src="guide.js"></script></body></html>

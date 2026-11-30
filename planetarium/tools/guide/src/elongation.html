@@ -1,0 +1,97 @@
+<!--
+title: How big are the orbits of Venus and Mercury? Greatest elongation
+lede: Venus and Mercury never stray far from the Sun in our sky: they are evening or morning stars, never seen at midnight. The farthest each gets from the Sun gives the size of its orbit, compared with the Earth’s, with one right triangle. And watching Venus change shape and size through a telescope shows that it goes round the Sun, not the Earth.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The radius of the orbits of Venus and Mercury, in units of the Earth’s distance from the Sun (the <b>astronomical unit</b>, au). This is how Copernicus, in 1543, first worked out the layout of the solar system to scale, long before anyone knew how big an astronomical unit was in kilometres.</p>
+  <p>The guide also covers <a href="#venus-phases">the phases of Venus</a>, Galileo’s telescope observation of 1610 that an Earth-centred system could not explain.</p>
+  <p>You need: the planetarium (the lab puts you in Richmond, Indiana, in December 2026, with Venus in the evening sky), the angle tool, and a calculator with a sine key.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: the sight line grazes the orbit</h2>
+  <p>An inner planet goes round the Sun inside the Earth’s orbit. Seen from the Earth, its angle from the Sun, its <b>elongation</b> ε (“epsilon”), grows and shrinks as it goes round. It is biggest when the line from the Earth to the planet just grazes the planet’s orbit. A line that just touches a circle meets the radius at a <b>right angle</b>, so at that moment the Sun, the planet and the Earth make a right triangle.</p>
+  <figure>
+    <!--FIG:wp_elong-->
+    <figcaption><b>Greatest elongation, from above.</b> The right angle is at the planet. The hypotenuse, the long side across from it, is the Earth–Sun distance, 1 au. The side across from the angle ε is the planet’s distance from the Sun, <i>r</i>. A model orbit, not to scale.</figcaption>
+  </figure>
+  <p>In a right triangle the side across from an angle, divided by the hypotenuse, is the angle’s <b>sine</b>:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>r</i></span><span>1 au</span></span> = sin ε<sub>greatest</sub></div><div class="row"><span class="so">so</span><i>r</i> = sin ε<sub>greatest</sub> × 1 au</div></div>
+  <p>A small orbit gives a small greatest elongation; an orbit nearly as big as the Earth’s lets the planet get nearly 90° from the Sun. No inner planet can ever get farther than 90° from the Sun, so it can never be seen opposite the Sun, in the middle of the night.</p>
+  <figure class="ix" data-ix="elongation">
+    <p class="ix-ask"><b>Try it.</b> Drag the planet round its orbit and watch ε. Find the place where ε is biggest: a right angle appears at the planet. The box on the right shows the planet through a telescope; keep an eye on its shape and size for the <a href="#venus-phases">phases</a> below. Then try other model orbits.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=elongation" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>
+  <ol class="steps">
+    <li><b>Measure Sun to Venus.</b> Open the angle tool (<kbd>R</kbd>) and click the Sun, then Venus, both at their centers. The tool’s row follows both bodies as the date changes, so you measure once and then just read it.</li>
+    <li><b>Step through the days.</b> Step forward a few days at a time (<kbd>]</kbd> is one day; <kbd>[</kbd> goes back). Write down the date and the angle each time. The angle grows, stops growing, and shrinks.</li>
+    <li><b>Find the top.</b> Near the largest value, go back and step one day at a time. The angle changes very little from day to day there, so read it to 0.01° and take the largest value, and its date.</li>
+    <li><b>Work it out:</b> <i>r</i> = sin ε (calculator in degrees). That is Venus’s distance from the Sun in au.</li>
+    <li><b>Mercury.</b> From January 2027 on, do the same for Mercury. It moves fast: about every two months it reaches a greatest elongation, first on one side of the Sun (evening), then on the other (morning). Find three or four of them, each a day at a time near the top.</li>
+    <li><b>Compare Mercury’s.</b> They are not all the same. Why not? Think about what the right triangle assumes about the orbit.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Planet</th><th>Date of greatest elongation</th><th>Evening (east) or morning (west)?</th><th>ε<sub>greatest</sub></th><th><i>r</i> = sin ε (au)</th></tr>
+    <tr><td>Venus</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Mercury 1</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Mercury 2</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Mercury 3</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Mercury 4</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>A flat top.</b> Near greatest elongation the angle hardly changes for a week or more. That makes the date uncertain but the angle easy: the largest value is what matters, not exactly when.</li>
+    <li><b>Edges instead of centers.</b> The Sun is half a degree across. Clicking its edge instead of its center puts ε off by a quarter of a degree.</li>
+    <li><b>Degrees and radians.</b> Check your calculator: sin 30° should be 0.5.</li>
+    <li><b>Circles assumed.</b> The triangle gives the planet’s distance from the Sun <i>on that date</i>, in units of the Earth’s distance <i>on that date</i>. If an orbit is oval, the distance changes round the orbit. The Earth’s own distance changes by about 1.7% either way during the year, which is small; whether the planet’s does too is the point of the Mercury question.</li>
+  </ul>
+</section>
+
+<section id="venus-phases">
+  <h2>The phases of Venus</h2>
+  <p><a class="go" href="../?lab=venus-phases" target="_blank" rel="noopener">Open “The phases of Venus” in the planetarium ↗</a></p>
+  <p>In 1610 Galileo turned his new telescope on Venus and saw that it has phases, like the Moon, and that it changes size. That was a test the two pictures of the solar system could not both pass.</p>
+  <p>Venus, like the Moon, shines by sunlight: the half facing the Sun is lit. How much of that lit half we see depends on where Venus is compared with the Sun and the Earth. Its size in the sky depends on how far it is from us: twice as far, half as big.</p>
+  <figure>
+    <!--FIG:wp_phases-->
+    <figcaption><b>Two pictures of Venus’s motion.</b> Left: Venus goes round the Sun. At A it is beyond the Sun and we see most of its lit half, but it is far away. At D it is nearly between us and the Sun, close but turned mostly away. The row at the bottom shows how each place would look through a telescope (lit side toward the Sun). Right: Ptolemy’s picture, in which Venus rides on a small circle (an <b>epicycle</b>) whose center always stays on the line from the Earth to the Sun, which is why Venus never gets far from the Sun in the sky. Work out for yourself what phases Venus would show from the Earth in that picture. Not to scale.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>The first month.</b> The lab starts in June 2026 with Venus selected and followed, zoomed right in. Write down the date and the fraction of Venus that is lit (its panel: <b>Illuminated</b>).</li>
+    <li><b>Its size.</b> Measure its angular diameter, edge to edge, with the angle tool (<kbd>R</kbd>). The row follows Venus, so one measurement is enough: from then on just read it.</li>
+    <li><b>Month by month.</b> Step forward a month at a time (click the date and time: <b>+1 month</b>) until Venus has passed between us and the Sun, recording the lit fraction and the size each time.</li>
+    <li><b>Compare.</b> Tabulate the phase against the size. Then answer the lab’s question: can an Earth-centred system in which Venus always stays between us and the Sun produce a nearly full Venus?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for the phases of Venus">
+    <tr><th>Date</th><th>Lit (%)</th><th>Angular diameter (″)</th><th>Distance (au), from the panel</th></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <ul>
+    <li><b>Measuring a crescent.</b> Measure the full width of the disc, from one tip of the crescent across to the other (or along the lit edge’s full diameter), not the width of the lit part.</li>
+    <li><b>A check:</b> multiply each diameter by Venus’s distance from the panel. If the size really goes as <span class="frac"><span>1</span><span>distance</span></span>, what should you get each month?</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li><b>The layout to scale.</b> With these radii and the outer planets’ distances from <a href="kepler-mars.html">Kepler’s triangulation</a>, draw the inner solar system to scale in au. Copernicus had all of this, but not the size of the au itself; that took the <a href="venus-transit-1769.html">transit of Venus</a>.</li>
+    <li><b>Periods.</b> With the periods from the <a href="synodic.html">synodic period</a> lab, check Kepler’s third law for Venus and Mercury: is <span class="frac"><span><i>r</i>³</span><span><i>P</i>²</span></span> the same for both (in au and years)?</li>
+    <li>Read Terence Tao’s account of this rung of the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>
+  </ul>
+</section>

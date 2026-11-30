@@ -1,0 +1,99 @@
+<!--
+title: The wandering pole: precession of the Earth’s axis
+lede: Polaris has not always been the pole star. The Earth’s axis swings slowly round, like the axis of a spinning top, so over thousands of years the celestial pole drifts among the stars, and the equinoxes drift along the ecliptic with it. Hipparchus noticed the drift about 130 BC by comparing his star positions with older ones.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>This guide covers two labs about one slow motion, <b>precession</b>:</p>
+  <ul>
+    <li><b><a href="#steps">The wandering pole</a></b>: which star marked the north celestial pole when the pyramids at Giza were built, when Polaris comes closest to the pole, and how far the pole moves in a lifetime.</li>
+    <li><b><a href="#equinox">Precession of the equinoxes</a></b> (Hipparchus): how fast the equinox point slides along the ecliptic, from a star’s position measured at two dates, and how long it takes to go once round the sky.</li>
+  </ul>
+  <p>You need: the planetarium and a calculator.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: a spinning top</h2>
+  <p>The Earth is not quite a sphere: the spin makes it bulge at the equator. The Moon and the Sun pull on that bulge and try to twist the tilted axis upright, square to the orbit. A spinning object answers a twist sideways: instead of standing up, its axis swings slowly round, keeping the same tilt. A top on a table does the same thing.</p>
+  <figure>
+    <!--FIG:pc_cone-->
+    <figcaption><b>The axis traces a cone.</b> The tilt stays (nearly) the same, but the direction of the axis swings round the line square to the orbit, which points at the <b>ecliptic pole</b>. The north end of the axis, carried out to the sky, is the <b>north celestial pole</b>, so the celestial pole travels round a circle on the sky centred on the ecliptic pole. The radius of that circle is the tilt of the axis. The swing runs the opposite way to the daily spin.</figcaption>
+  </figure>
+  <p>The stars themselves hardly move. It is the grid we measure them on that moves: the celestial pole and the celestial equator (and with them every star’s <b>declination</b> and <b>right ascension</b>) are tied to the Earth’s axis. That is why the planetarium’s panel gives positions “<b>of date</b>”: measured on the grid as it was at the date on the clock.</p>
+  <figure class="ix" data-ix="precession-circle">
+    <p class="ix-ask"><b>Try it.</b> Drag the pole (the gold dot) round its circle. Which bright stars does it pass near? Going round clockwise is going forward in time; the readout says what fraction of a full cycle you have moved.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. Without it: the north celestial pole moves round a circle on the sky whose centre is the ecliptic pole in Draco, passing near Thuban, Kochab, Polaris, then stars of Cepheus, Deneb and Vega, and back.</div>
+  </figure>
+  <p>A star’s <b>declination</b> is its angle north of the celestial equator. The pole has declination +90°, so</p>
+  <div class="eq"><div class="row"><i>distance of a star from the pole</i> = 90° − <i>declination</i></div></div>
+</section>
+
+<section id="steps">
+  <h2>The wandering pole: in the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=precession-pole" target="_blank" rel="noopener">Open the wandering-pole lab ↗</a></p>
+  <ol class="steps">
+    <li><b>2701 BC, at Giza.</b> The lab opens at Giza in 2701 BC (the clock shows −2700: astronomers count a year 0, so the two differ by one). The blue equatorial grid is the grid of that date, and its centre is the celestial pole of that date. Thuban, in Draco, is selected. In its panel, read its declination <b>of date</b> (not the J2000 one), and work out how far it was from the pole.</li>
+    <li><b>Polaris then.</b> Find Polaris (search box, <kbd>/</kbd>) and read its declination of date, also for 2701 BC. How far from the pole was it?</li>
+    <li><b>Century by century.</b> Click the date and time and use <b>+100 yr</b> to step forward a century at a time, to the present and a little beyond, reading Polaris’s declination of date each time. In which century is it closest to the pole? Step back and forth around the closest one to be sure.</li>
+    <li><b>Your lifetime.</b> The lab gives you how long the pole takes to go round its circle once, and the circle’s radius. Use the proportion below to find how far the pole moves in, say, 80 years.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Year</th><th>Star</th><th>Declination of date</th><th>Distance from the pole</th></tr>
+    <tr><td>2701 BC</td><td>Thuban</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>2701 BC</td><td>Polaris</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td>Polaris</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td>Polaris</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td class="blank"></td><td>Polaris</td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <p>For the last step: in a time <i>t</i>, the pole covers the same fraction of its circle as <i>t</i> is of the full period <i>P</i>.</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>distance moved</i></span><span><i>circumference of the circle</i></span></span> = <span class="frac"><span><i>t</i></span><span><i>P</i></span></span></div><div class="row"><span class="so">so</span><i>distance moved</i> = <span class="frac"><span><i>t</i></span><span><i>P</i></span></span> × <i>circumference of the circle</i></div></div>
+  <p>Careful with the circumference. The circle is drawn on the sky, which is a sphere, and a circle of angular radius <i>r</i> on a sphere is shorter than 2π<i>r</i>: its circumference is 360° × sin <i>r</i> (just as a line of latitude on the Earth is shorter than the equator). For a radius of a couple of dozen degrees, 2π<i>r</i> is only a few percent too big, so either answer shows the idea; the sine one is right.</p>
+  <h3 id="wrong">What can go wrong</h3>
+  <ul>
+    <li><b>The J2000 declination.</b> The panel can show positions on the grid of the year 2000 as well as of date. Only the <b>of date</b> numbers move with precession.</li>
+    <li><b>Year 0.</b> 2701 BC shows as −2700 on the clock.</li>
+    <li><b>Stars move too.</b> Over thousands of years the stars themselves drift a little (their proper motion). For bright stars like these it is small next to precession, and the planetarium includes it.</li>
+    <li><b>Out of range.</b> The planetarium runs from 3000 BC to AD 3000, so it cannot show the pole near Vega, thousands of years from now.</li>
+  </ul>
+</section>
+
+<section id="equinox">
+  <h2>Precession of the equinoxes: Hipparchus and Spica</h2>
+  <p>The <b>equinoxes</b> are the two places where the ecliptic (the Sun’s yearly path) crosses the celestial equator. As the axis precesses, the equator swings with it, and the crossing points slide slowly west along the ecliptic. Hipparchus found this about 130 BC: the bright star Spica was closer to the autumn equinox in his measurements than in those of Timocharis, who had observed in Alexandria some 165 years earlier.</p>
+  <p>A star’s <b>ecliptic longitude</b> is its angle along the ecliptic, counted eastward from the spring equinox; the autumn equinox is at longitude 180°. The stars stay put, but the zero point moves, so every star’s longitude creeps up year by year, all at the same rate.</p>
+  <figure>
+    <!--FIG:pc_equinox-->
+    <figcaption><b>The crossing point slides.</b> The ecliptic stays put among the stars; the celestial equator swings, and its crossing with the ecliptic (the equinox) slides west. A star west of the autumn equinox is therefore a shrinking gap short of it. The angles and the size of the shift are made up.</figcaption>
+  </figure>
+  <p>If the longitude grows by Δλ in a time Δ<i>t</i>, then going once round (360°) takes</p>
+  <div class="eq"><div class="row"><span class="frac"><span>Δλ</span><span>Δ<i>t</i></span></span> = <span class="frac"><span>360°</span><span><i>P</i></span></span></div><div class="row"><span class="so">so</span><i>P</i> = <span class="frac"><span>360°</span><span>Δλ</span></span> × Δ<i>t</i></div></div>
+  <p>Count the years carefully across 1 BC to AD 1: there is no year 0 in BC/AD counting. The planetarium’s year numbers (with a year 0) are simplest: subtract them directly.</p>
+  <h3>In the planetarium</h3>
+  <p><a class="go" href="../?lab=precession-equinox" target="_blank" rel="noopener">Open the equinox lab ↗</a></p>
+  <ol class="steps">
+    <li><b>294 BC: Timocharis.</b> The lab opens in Alexandria in 294 BC (−293 on the clock), with the equator (blue) and the ecliptic (yellow) drawn and Spica selected. In Spica’s panel, read <b>Ecliptic lon / lat</b>, the first number (of date). How far short of 180° is it?</li>
+    <li><b>129 BC: Hipparchus.</b> Click the date and type −128 in the Year box. Read Spica’s ecliptic longitude again.</li>
+    <li><b>The rate.</b> Work out how many degrees per century the longitude grew, and from it how long the equinox takes to go once round the sky.</li>
+    <li><b>Today.</b> Do the same between 129 BC and today. With the longer baseline, which estimate do you trust more?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Observer</th><th>Year (as on the clock)</th><th>Spica’s ecliptic longitude of date</th><th>Short of 180° by</th></tr>
+    <tr><td>Timocharis</td><td>−293</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Hipparchus</td><td>−128</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>You</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <ul>
+    <li><b>A small change over a short time.</b> Between Timocharis and Hipparchus the longitude changes by only a few degrees, and the ancient observers could measure only to a fraction of a degree. That is why Hipparchus could only say “at least” a certain rate. The long baseline to today gives a much better rate.</li>
+    <li><b>Ecliptic, not equatorial.</b> Right ascension and declination also change with precession, but not at one steady rate for every star. The ecliptic longitude does, which is why the lab uses it.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>The signs of the zodiac were fixed about 2000 years ago, when the spring equinox was near the stars of Aries. Where is the spring equinox now? (Find where the yellow and blue lines cross, at ecliptic longitude 0°.)</li>
+    <li>Does the south celestial pole wander too? Set your location far into the southern hemisphere and step through the centuries.</li>
+    <li>The time from one spring equinox to the next (the year of the seasons, which the calendar follows) is a little shorter than one trip round the Sun measured against the stars. Use your rate to work out by how many minutes.</li>
+    <li>Read Terence Tao’s account of how the ancient astronomers built the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>
+  </ul>
+</section>

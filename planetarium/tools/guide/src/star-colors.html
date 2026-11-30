@@ -1,0 +1,154 @@
+<!--
+title: How hot is a star? Its colour, and its spectrum
+lede: Heat a poker and it glows dull red, then orange, then yellow-white: the hotter, the bluer. Stars do the same. In Part 1 you measure eleven stars through a blue and a red filter and read their temperatures from their colour; in Part 2 you spread the same stars’ light into spectra, sort them by their dark lines as Annie Jump Cannon did, and find their temperatures a second way.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The temperatures of the stars’ surfaces, from thousands of light-years away, without touching anything but their light. There are two labs, and they measure the same eleven stars (ten in Part 2) on the same night, so that you can compare the two answers:</p>
+  <ul>
+    <li><b>Part 1, colours</b> (“The colors of the stars”, a notebook lab): the photometer counts each star’s light through a blue and a red filter. The bluer the light, the hotter the star.</li>
+    <li><b>Part 2, spectra</b> (“Spectra: sorting the stars”): the Spectrograph shows each star’s light spread out by wavelength, with the dark lines its atoms cut into it. You sort the stars by their lines, then find their temperatures from where each spectrum is brightest.</li>
+  </ul>
+  <p>The temperature is the first of the two numbers every star gets on the <a href="hr-diagram.html">H–R diagram</a>.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: hotter is bluer</h2>
+  <p>Anything hot glows, and the colour of the glow depends on its temperature. A body that absorbs every colour falling on it and glows only because it is hot is called a <b>blackbody</b>, and its light depends on nothing but its temperature: a stove ring, a light-bulb filament and, roughly, a star. As the temperature rises, a blackbody gives out more light at every wavelength, but the extra goes mostly into the short (blue) wavelengths. A cool star’s light is mostly red; a hot star’s is mostly blue.</p>
+  <figure>
+    <!--FIG:dstar_bb-->
+    <figcaption><b>Three blackbodies through three filters.</b> Each curve counts the photons a blackbody sends at each wavelength, scaled so that all three are the same height at 550 nm (the G filter). Under them are the photometer’s filters: <b>B</b> (blue, centred on 440 nm), <b>G</b> (green, 550 nm) and <b>R</b> (red, 640 nm). The 15,000 K curve is high in B and low in R; the 3,500 K curve is the other way round. Compare the counts through B with the counts through R, and you have the colour as a number.</figcaption>
+  </figure>
+  <p>So the photometer’s <b>colour ratio</b> is</p>
+  <div class="eq"><div class="row">colour ratio = <span class="frac"><span>B counts</span><span>R counts</span></span></div></div>
+  <p>A star whose light is mostly blue has a big ratio; a red star, a small one. The filters are scaled the way astronomers scale their magnitudes: a star of type A0, about 9,700 K (like Vega), gives the same counts through all three, so its ratio is 1.</p>
+  <figure class="ix" data-ix="d-filters">
+    <p class="ix-ask"><b>Try it.</b> Slide the temperature from cool to hot and watch the curve, the three bars and the ratio. Then try the two changes the readout suggests: where on the scale does the colour ratio tell temperatures apart well, and where badly?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+</section>
+
+<section id="table">
+  <h2>From the ratio to the temperature</h2>
+  <p>The lab gives you a table: the ratio a blackbody gives through these filters, at temperatures from 3,000 to 40,000 K. It is the same calculation the figure above makes. Your star’s ratio will usually fall between two rows. Go between them <b>in proportion</b>: if the ratio is a third of the way from one row to the next, so is the temperature.</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>T</i> − <span><i>T</i><sub>below</sub></span></span><span><i>T</i><sub>above</sub> − <span><i>T</i><sub>below</sub></span></span></span> = <span class="frac"><span>ratio − <span>ratio<sub>below</sub></span></span><span>ratio<sub>above</sub> − <span>ratio<sub>below</sub></span></span></span></div><div class="row"><span class="so">so</span><i>T</i> = <span><i>T</i><sub>below</sub></span> + (<span><i>T</i><sub>above</sub></span> − <span><i>T</i><sub>below</sub></span>) × <span class="frac"><span>ratio − <span>ratio<sub>below</sub></span></span><span>ratio<sub>above</sub> − <span>ratio<sub>below</sub></span></span></span></div></div>
+  <p>Here “below” and “above” are the two rows your ratio falls between. Look at how the steps in the table change as you go down it. Near the cool end a small change in temperature makes a big change in the ratio; near the hot end the ratio hardly moves while the temperature doubles. That matters when you ask how well you know each temperature (the last step of the lab).</p>
+</section>
+
+<section id="steps">
+  <h2>Part 1 in the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=star-colors" target="_blank" rel="noopener">Open “The colors of the stars” ↗</a></p>
+  <ol class="steps">
+    <li><b>The photometer.</b> The lab opens at Richmond on a February evening with Rigel selected and the notebook open. Rigel’s panel has a <b>Photometer</b> row: the counts one exposure collects, and four buttons for what is in front of the detector, <b>Clear</b>, <b>B</b>, <b>G</b> and <b>R</b>. (If the panel shrinks to a name at the top left, click the name.) The first click on a filter may say “measuring…” for a moment while the star catalogue loads.</li>
+    <li><b>Look first.</b> Click B, then R. Which lets through more of Rigel’s light? Then select Betelgeuse (upper left of Orion) and do the same.</li>
+    <li><b>Set up the notebook.</b> <b>Choose what Record copies</b>: the star’s <b>Name</b> into a column <i>star</i>, the <b>Last exposure through the B (blue) filter</b> into <i>B counts</i>, and the <b>… R (red) filter</b> into <i>R counts</i>. They become columns A, B and C.</li>
+    <li><b>Eleven stars.</b> For each one (the search box finds them): select it, click <b>B</b>, then <b>R</b>, then <b>Record</b>. One row per star.</li>
+    <li><b>The ratio.</b> <b>Add Column</b>, Calculate, with the formula <code>B / C</code> (a formula names columns by their letters). Put the stars in order of their ratio.</li>
+    <li><b>The temperatures.</b> Read each star’s temperature from the lab’s table, going between rows in proportion. Then answer the lab’s last question: your ratios are good to about 1%; how many kelvin is that near 3,500 K, and near 30,000 K?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for Part 1">
+    <tr><th>Star</th><th>B counts</th><th>R counts</th><th><span class="frac"><span>B</span><span>R</span></span></th><th>Temperature (K)</th></tr>
+    <tr><td>Alnitak</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Bellatrix</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Rigel</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Sirius</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Castor</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Procyon</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Polaris</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Capella</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Pollux</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Aldebaran</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Betelgeuse</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <h3 id="wrong1">What can go wrong in Part 1</h3>
+  <ul>
+    <li><b>Comparing a filter with Clear.</b> The filters are scaled so that G reads the same as Clear; B and R are what carry the colour. Always compare B with R.</li>
+    <li><b>Recording before both filters.</b> Record copies the <i>last</i> exposure through each filter. Click B and R for every star before you press Record, or a row can carry the previous star’s count.</li>
+    <li><b>Reading the table in a straight line where it bends.</b> Go between neighbouring rows only, never across several at once.</li>
+    <li><b>Trusting the hottest temperatures as much as the coolest.</b> Near 30,000 K the ratio barely changes with temperature, so a tiny error in the ratio is a big error in kelvin.</li>
+    <li><b>Expecting a star to be a perfect blackbody.</b> Real stars are not: their absorption lines take light out of the blue, so a colour temperature is an estimate. The counts here are a model built that way, with a little noise in each exposure (step the clock a second for a fresh one).</li>
+  </ul>
+</section>
+
+<section id="spectra">
+  <h2>Part 2: spectra (the Spectra lab)</h2>
+  <p><a class="go" href="../?lab=star-spectra" target="_blank" rel="noopener">Open “Spectra: sorting the stars, and their temperatures” ↗</a></p>
+  <p>A filter adds up the light over a broad band. A spectrograph spreads the light out wavelength by wavelength, as a prism spreads sunlight into a rainbow. Two things show up that the filters cannot see:</p>
+  <ul>
+    <li><b>The shape of the continuum,</b> the smooth curve of the star’s glow, with a peak whose place depends on the temperature (<a href="#wien">below</a>).</li>
+    <li><b>Dark absorption lines.</b> The star’s cooler outer layers absorb light at the particular wavelengths their atoms and molecules take in: hydrogen at 656, 486, 434 and 410 nm, sodium at 589 nm, and so on. Each kind of atom has its own set of lines, like a barcode.</li>
+  </ul>
+  <figure>
+    <!--FIG:dstar_lines-->
+    <figcaption><b>Where to look.</b> Every line the lab asks about, drawn in one strip. No real star shows all of them: which ones a star shows, and how deep they are, is what sorts the stars. “Ca II” is calcium that has lost one electron (ionized), “Ca I” neutral calcium, “He II” ionized helium.</figcaption>
+  </figure>
+  <h3>Dividing by the continuum</h3>
+  <p>A line’s depth is hard to judge on a curve that slopes. The Spectrograph’s <b>Divide by the continuum</b> box divides the spectrum by the smooth curve it would have without the lines, so that the continuum becomes a flat line at 1 and each dip can be measured from it.</p>
+  <figure>
+    <!--FIG:dstar_rect-->
+    <figcaption><b>The same piece of spectrum, two ways.</b> Left, as it comes: the dips sit on a sloping continuum. Right, divided by the continuum: the dips hang from a flat line at 1, and the depth of each is 1 minus the reading at its bottom. (A made-up spectrum.)</figcaption>
+  </figure>
+  <h3>Cannon’s sequence</h3>
+  <p>At Harvard around 1900, Annie Jump Cannon sorted hundreds of thousands of stellar spectra by their lines alone. She found that they fall into <b>one</b> sequence in which the lines change gradually from star to star, and gave its steps the letters <b>O, B, A, F, G, K, M</b> (left over, in a new order, from an older alphabetical scheme). Along the sequence:</p>
+  <ul>
+    <li>helium lines come first, ionized helium only at the very start;</li>
+    <li>then the hydrogen lines grow to their strongest;</li>
+    <li>then calcium grows, and sodium and the G band appear;</li>
+    <li>and the broad saw-tooth bands of molecules (titanium oxide) come last.</li>
+  </ul>
+  <p>Nobody then knew why. In 1925 Cecilia Payne showed that the stars are made of much the same mix of elements, and that the sequence is one of <i>something else</i> that decides which atoms can absorb which lines. What that something is, and which way the sequence runs, is what the second half of the lab lets you find out.</p>
+  <p>The lab gives two measurable rules for the cool end, both comparisons of depths: an <b>F</b> star’s hydrogen line at 410 nm is at least half as deep as its G band at 430 nm, a <b>G</b> star’s much less; and in a <b>K</b> star the calcium line at 422.7 nm is deeper than the G band, in a G star shallower.</p>
+</section>
+
+<section id="wien">
+  <h2>Temperatures from the peak: Wien’s law</h2>
+  <p>Without the lines, a star’s spectrum is the smooth glowing curve of a blackbody, and the hotter it is, the shorter the wavelength at which it is brightest. Wilhelm Wien found the rule in 1893: the wavelength of the peak times the temperature is always the same number.</p>
+  <div class="eq"><div class="row"><span>λ<sub>peak</sub></span> × <i>T</i> = 2.898 × <span>10<sup>6</sup></span> nm K</div><div class="row"><span class="so">so</span><i>T</i> = <span class="frac"><span>2.898 × <span>10<sup>6</sup></span> nm K</span><span>λ<sub>peak</sub></span></span></div></div>
+  <p>The Sun, at about 5,800 K, peaks near 500 nm, in the green. A star twice as hot peaks at half the wavelength.</p>
+  <figure class="ix" data-ix="d-wien">
+    <p class="ix-ask"><b>Try it.</b> Drag the peak, or slide the temperature. The plot covers 300 to 1000 nm, like the Spectrograph’s Wide view. What happens to the peak for the hottest bodies, and what can you still say about their temperature?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. A blackbody’s brightness rises to a single peak and falls off more slowly on the long-wavelength side; the hotter it is, the farther left the peak.</div>
+  </figure>
+  <p>For the hottest stars the peak lies in the ultraviolet, to the left of 300 nm, and the curve on the card is still rising at its left end. Then all you can say is that the peak is shorter than 300 nm, so the temperature is more than 2.898 × 10<sup>6</sup> nm K over 300 nm. To put those stars in order anyway, compare how bright each is at 300 nm with how bright it is at 700 nm: the hotter the star, the bigger that ratio.</p>
+</section>
+
+<section id="spectra-steps">
+  <h2>Part 2 in the planetarium, step by step</h2>
+  <ol class="steps">
+    <li><b>The Spectrograph card.</b> It shows the selected star’s spectrum: brightness against wavelength, and under it the colours with their dark lines. Rigel is selected. Click Sirius, then Betelgeuse, and watch the lines change. Point at the plot to read a wavelength; click to pin one.</li>
+    <li><b>The lines.</b> Tick <b>Divide by the continuum</b>. For each of the ten stars (Alnitak, Bellatrix, Rigel, Sirius, Castor, Procyon, Polaris, Capella, Aldebaran, Betelgeuse) note which lines it shows and how deep: point at the bottom of a dip, and its depth is 1 minus the reading.</li>
+    <li><b>Sort them.</b> Put the ten in one sequence in which the lines change gradually, as Cannon did, and give each a letter (two stars can share one). Use the two depth rules for the cool end.</li>
+    <li><b>The peaks.</b> <b>Untick Divide by the continuum</b> (with it on, the curve is flat and has no peak) and choose <b>Wide</b>. Find where each spectrum is brightest: trace the top of the curve, over the dips, not into them. Wien’s law gives the temperature; where the curve is still rising at 300 nm, write “more than …”, and rank those stars by their brightness at 300 nm compared with 700 nm.</li>
+    <li><b>Compare.</b> List the stars in your letter order with their peaks and temperatures. Is the order of the lines the order of temperature? Which way does it run? How do these temperatures compare with your colour temperatures from Part 1?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for Part 2">
+    <tr><th>Star</th><th>Lines seen (and how deep)</th><th>Letter</th><th>λ<sub>peak</sub> (nm)</th><th>Temperature (K)</th></tr>
+    <tr><td>Alnitak</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Bellatrix</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Rigel</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Sirius</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Castor</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Procyon</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Polaris</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Capella</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Aldebaran</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Betelgeuse</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <h3 id="wrong2">What can go wrong in Part 2</h3>
+  <ul>
+    <li><b>Looking for the peak with the continuum divided out.</b> The curve is then flat: untick the box first.</li>
+    <li><b>Reading the peak in the Visible view.</b> It stops at 380 nm; many peaks lie outside it. Use Wide.</li>
+    <li><b>Following the curve into a dip.</b> The peak belongs to the smooth continuum, over the top of the lines. In the coolest stars the molecular bands bite into the top of the curve, so their peaks are rough.</li>
+    <li><b>Sorting by one line alone.</b> Hydrogen is strong in the middle of the sequence and weak at both ends, so a star with weak hydrogen could be at either end. Look at the other lines too.</li>
+    <li><b>Expecting real spectra.</b> These are models built from each star’s catalogued type: a blackbody at that type’s temperature with schematic lines, and a little noise. Real stars are not perfect blackbodies, so a temperature from the peak is a rough one.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>Plot your colour temperatures (Part 1) against your peak temperatures (Part 2). Where do they agree, and where does each method struggle?</li>
+    <li>The temperature is half of a star’s place on the <a href="hr-diagram.html">H–R diagram</a>; its luminosity, from its brightness and distance, is the other half.</li>
+    <li>Astronomers today write the colour as a difference of magnitudes, B − V, rather than a ratio of counts. Since magnitudes are logarithms, a difference of magnitudes is a ratio of counts in disguise.</li>
+  </ul>
+</section>

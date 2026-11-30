@@ -1,0 +1,124 @@
+<!--
+title: The wandering planets: how long is a planet’s year?
+lede: The Earth and the other planets all go round the Sun, the inner ones faster. Every so often the Earth catches up with an outer planet and passes it, like a runner lapping a slower one on a track. Time the laps, and you can work out how long the planet takes to go round the Sun, although you are riding on a moving Earth. Along the way: why the planets stay near one line in the sky, and why Mars sometimes goes backward.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>How long each planet takes to go once round the Sun: its <b>orbital period</b>, or its own “year”. You cannot watch that directly, because you watch from the Earth, which is going round too. What you can see is how often the Earth and a planet line up with the Sun. That is the <b>synodic period</b>, and one short rule turns it into the orbital period. Copernicus did this in 1543; it was one of the strongest arguments for putting the Sun in the middle.</p>
+  <p>This guide also covers two shorter labs about how the planets move in our sky:</p>
+  <ul>
+    <li><a href="#zodiac">The planets keep to one band</a>: how far the planets and the Moon stray from the Sun’s path, and what that says about the shape of the solar system.</li>
+    <li><a href="#retrograde">The retrograde loop of Mars</a>: why Mars stops, goes backward for a while and then forward again, and how the Earth overtaking it explains that.</li>
+  </ul>
+  <p>You need: the planetarium (the lab opens the <b>Events finder</b> on oppositions and conjunctions) and a calculator.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: the Earth laps the planet</h2>
+  <p>Picture two runners on a circular track, the Earth on the inside lane and an outer planet farther out. The Earth goes round faster. When the Sun, the Earth and the planet are in one line, with the Earth in the middle, the planet is at <b>opposition</b>: opposite the Sun in our sky, up all night. The next opposition comes when the Earth has caught up with the planet again: when the Earth has gone round <b>exactly one lap more</b> than the planet.</p>
+  <figure>
+    <!--FIG:wp_laps-->
+    <figcaption><b>From one opposition to the next.</b> Looking down on the solar system from above the Earth’s North Pole, everything goes round counterclockwise. In this model the planet takes 3 years to go round. At opposition 1 the Earth and the planet are in a line on the right of the Sun. A year and a half later they are in a line again, on the left: the Earth has gone round one and a half times (orange spiral) and the planet half a time. The Earth has gained one lap. That time, from opposition to opposition, is the planet’s <b>synodic period S</b>.</figcaption>
+  </figure>
+  <p>Now count in “laps per day”. A planet with period <i>P</i> days goes round <span class="frac"><span>1</span><span><i>P</i></span></span> of a lap each day. The Earth goes round <span class="frac"><span>1</span><span><i>E</i></span></span> of a lap each day, where <i>E</i> = 365.25 days is the Earth’s year. The Earth gains on the planet by the difference, and it gains one whole lap in <i>S</i> days:</p>
+  <div class="eq"><div class="row"><span class="frac"><span>1</span><span><i>S</i></span></span> = <span class="frac"><span>1</span><span><i>E</i></span></span> − <span class="frac"><span>1</span><span><i>P</i></span></span></div><div class="row"><span class="so">so</span><span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span><i>E</i></span></span> − <span class="frac"><span>1</span><span><i>S</i></span></span> <span class="eqnote">(an outer planet: Mars, Jupiter, Saturn)</span></div></div>
+  <p>For an inner planet (Venus, Mercury) it is the other way round: the planet is the faster runner and laps the Earth. The line-up to time is <b>inferior conjunction</b>, the planet between the Earth and the Sun, and the planet gains one lap in <i>S</i> days:</p>
+  <div class="eq"><div class="row"><span class="frac"><span>1</span><span><i>S</i></span></span> = <span class="frac"><span>1</span><span><i>P</i></span></span> − <span class="frac"><span>1</span><span><i>E</i></span></span></div><div class="row"><span class="so">so</span><span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span><i>E</i></span></span> + <span class="frac"><span>1</span><span><i>S</i></span></span> <span class="eqnote">(an inner planet)</span></div></div>
+  <p><b>An example, with made-up numbers.</b> Suppose a planet came to opposition every 500 days. Then <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> − <span class="frac"><span>1</span><span>500</span></span> = 0.002738 − 0.002000 = 0.000738 per day, so <i>P</i> = <span class="frac"><span>1</span><span>0.000738</span></span> ≈ 1355 days, about 3.7 years. Keep plenty of digits: the answer comes from the difference of two numbers that are close together.</p>
+  <figure class="ix" data-ix="synodic">
+    <p class="ix-ask"><b>Try it.</b> Run time on and watch the laps: the tick lights up at each line-up. Then pick other model planets, slow ones and fast ones, inner ones (shorter than a year) and outer ones. Which kind of planet has a synodic period close to a year? Which has a long one?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=synodic" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>
+  <ol class="steps">
+    <li><b>A run of oppositions.</b> The Events finder is already on <b>Oppositions and conjunctions</b>, starting in 2020. Choose Mars and write down the dates of its oppositions in order. <b>Later ▶</b> shows more. Get as long a run as you can, at least six.</li>
+    <li><b>The intervals.</b> Work out the number of days between each opposition and the next. (A date calculator helps, or count from the Julian Dates if the finder shows them.) Look at them before you average: are they all the same?</li>
+    <li><b>The synodic period S.</b> The best average is not the mean of the intervals you rounded, but the whole span, from the first date to the last, divided by the number of intervals (one fewer than the number of dates).</li>
+    <li><b>The orbital period P,</b> from <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> − <span class="frac"><span>1</span><span><i>S</i></span></span>, all in days. For Jupiter and Saturn, also give it in years.</li>
+    <li><b>Jupiter and Saturn,</b> the same way. Their synodic periods are only a little over a year: why does that make sense for slow planets?</li>
+    <li><b>Venus.</b> Choose Venus and its <b>inferior conjunctions</b>, and use <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> + <span class="frac"><span>1</span><span><i>S</i></span></span>.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Planet</th><th>First date</th><th>Last date</th><th>Number of intervals</th><th>Days, first to last</th><th><i>S</i> (days)</th><th><i>P</i> (days)</th><th><i>P</i> (years)</th></tr>
+    <tr><td>Mars</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Jupiter</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Saturn</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Venus (inferior conj.)</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Unequal intervals.</b> The rule assumes that both runners keep a steady pace round circular tracks. If your Mars intervals are not all the same, one of those assumptions is not quite right: which one, and where in its orbit is Mars at the long and the short intervals? That is the lab’s last question. Whatever the cause, averaging over a long run, ideally one that takes the planet all the way round its orbit, evens it out.</li>
+    <li><b>Subtracting nearly equal numbers.</b> For Jupiter and Saturn, <span class="frac"><span>1</span><span><i>S</i></span></span> is only a little smaller than <span class="frac"><span>1</span><span>365.25</span></span>, and <i>P</i> comes from the small difference. Rounding <i>S</i> by a day changes <i>P</i> a lot. Keep every digit until the end.</li>
+    <li><b>The wrong line-up.</b> For Venus, superior conjunction (Venus behind the Sun) also comes once per synodic period. Using it works too, but do not mix the two kinds in one run.</li>
+    <li><b>Off-by-one.</b> Eight dates make seven intervals.</li>
+  </ul>
+</section>
+
+<section id="zodiac">
+  <h2>The planets keep to one band</h2>
+  <p><a class="go" href="../?lab=zodiac" target="_blank" rel="noopener">Open “The planets keep to one band” in the planetarium ↗</a></p>
+  <p>The Sun’s yearly path round the sky is the <b>ecliptic</b> (the yellow line in the planetarium). It is the plane of the Earth’s own orbit, seen from inside. The Moon and the planets are never found just anywhere in the sky: they wander along a narrow band around the ecliptic, the band that the ancients divided into the twelve constellations of the <b>zodiac</b>. How narrow?</p>
+  <p>A body’s <b>ecliptic latitude</b> (β, “beta”) is how far it is north (+) or south (−) of the ecliptic, as an angle. Its ecliptic longitude is how far along the ecliptic it is. The planetarium shows both in the object panel as <b>Ecliptic lon / lat</b>.</p>
+  <figure>
+    <!--FIG:wp_band-->
+    <figcaption><b>Edge-on.</b> If all the orbits were in exactly one plane, every planet would sit exactly on the ecliptic. Each orbit is tilted a little to the Earth’s, so a planet is seen a little above or below it, by its ecliptic latitude β. The tilts are drawn several times bigger than they really are.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Find them.</b> The lab shows almost the whole sky with the ecliptic on. Find every planet and the Moon (search, <kbd>/</kbd>).</li>
+    <li><b>Read the latitude.</b> Click each and read its ecliptic latitude (the second number of <b>Ecliptic lon / lat</b>).</li>
+    <li><b>A year, month by month.</b> Step forward a month at a time (click the date and time: <b>+1 month</b>) for a year. The panel stays open and follows the body you chose. Record the latitude each month.</li>
+    <li><b>The largest.</b> What is the largest latitude, north or south, that each one reaches? What does that say about the shape of the solar system?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for the zodiac lab">
+    <tr><th></th><th>Moon</th><th>Mercury</th><th>Venus</th><th>Mars</th><th>Jupiter</th><th>Saturn</th></tr>
+    <tr><td>Largest north (+)</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Largest south (−)</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <ul>
+    <li><b>Once a month is coarse</b> for the fast movers. The Moon goes from its farthest north to its farthest south in two weeks, and Mercury changes quickly too, so monthly readings can miss their extremes. Try a few extra dates in between.</li>
+    <li><b>Nearer looks bigger.</b> The same tilt looks like a bigger angle when the planet is near the Earth than when it is far beyond the Sun. Watch Mars’s latitude: is it largest when Mars is close to us?</li>
+  </ul>
+</section>
+
+<section id="retrograde">
+  <h2>The retrograde loop of Mars</h2>
+  <p><a class="go" href="../?lab=retrograde" target="_blank" rel="noopener">Open “The retrograde loop of Mars” in the planetarium ↗</a></p>
+  <p>Night after night, a planet creeps eastward among the stars. But for some weeks around opposition an outer planet slows down, stops, goes <b>backward</b> (westward, “retrograde”), stops again, and then carries on eastward. Ptolemy explained this with small circles riding on big ones (epicycles). Copernicus explained it far more simply: it is what you see when the faster Earth overtakes the planet on the inside lane.</p>
+  <figure>
+    <!--FIG:wp_loop-->
+    <figcaption><b>Overtaking.</b> Seven places of the Earth and of a model outer planet, a few weeks apart, with opposition at place 4. Each line of sight from the Earth through the planet points toward the far stars, so its direction is where we see the planet among them; the strip on the right shows those directions (exaggerated), spread sideways in time order. From 1 to 2 the planet moves east against the stars. From 2 to 6, while the Earth passes it, the sight lines swing back: it moves west. After 6 it moves east again.</figcaption>
+  </figure>
+  <p>It is the same as passing a slower car on the highway: for a moment the slower car seems to slide backward against the distant hills, although both of you are going forward.</p>
+  <figure class="ix" data-ix="retrograde">
+    <p class="ix-ask"><b>Try it.</b> Run time on, and watch the planet’s track against the stars (east is to the left, as in the sky when you face south). Where is the Earth when the planet turns round? Then try a model planet farther out.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>Why a loop and not just a back-and-forth line? Because Mars’s orbit is tilted a little to the Earth’s (see <a href="#zodiac">above</a>), its path also drifts a little north or south while it doubles back, and the zigzag opens into a loop or an S.</p>
+  <ol class="steps">
+    <li><b>The path.</b> The lab draws the path of Mars against the stars (the pink line) over 300 days, with a tick every 5 days. Zoom in: some ticks carry their date, and clicking a tick with the angle tool (<kbd>R</kbd>) names its date.</li>
+    <li><b>The stationary points.</b> On which dates does Mars stop and turn round? Find the two ticks where the path turns. (With ticks 5 days apart, each date is good to a few days.)</li>
+    <li><b>The length of the backward part.</b> With the angle tool, measure from one turning tick to the other: it snaps to the ticks.</li>
+    <li><b>Compare with opposition.</b> Open the Events finder (Labs menu, <b>Events finder</b>, Oppositions and conjunctions) and find the opposition of Mars in this stretch. Where does it fall in the loop?</li>
+    <li><b>Explain it</b> with a sketch like the one above: the Earth overtaking Mars.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for the retrograde lab">
+    <tr><th>First stationary point</th><th>Second stationary point</th><th>Days retrograde</th><th>Length of the backward arc</th><th>Date of opposition</th></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li><b>Which is which?</b> Copernicus found the order of the planets from their periods: the longer the period, the farther out. With the <a href="elongation.html">greatest elongation</a> lab for the inner planets and <a href="kepler-mars.html">Kepler’s triangulation</a> for Mars you get their distances too, and with the periods you can test Kepler’s third law: is <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> the same for every planet?</li>
+    <li><b>The Moon’s two months</b> follow the same rule, with the Earth going round the Sun as the slow runner: see the <a href="months.html">two kinds of month</a> lab.</li>
+    <li>Read Terence Tao’s account of this rung of the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>
+  </ul>
+</section>

@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Hubble law: the faster, the farther · Lab guide</title><meta name="description" content="Spread a galaxy’s light into a spectrum and its familiar dark lines sit at the wrong wavelengths: shifted toward the red, by more for fainter, smaller, more distant galaxies. Measure the shifts, estimate the distances, and the two together give the expansion rate of the universe, and roughly how long ago it began."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="guide.css"></head><body><div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a></div></div><div class="wrap"><header class="lab"><div class="eyebrow">Standard candles · lab guide</div><h1>The Hubble law: the faster, the farther</h1><p class="who">Slipher, 1912–1917; Hubble, 1929</p><p><a class="go" href="../?lab=hubble" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p><p class="lede">Spread a galaxy’s light into a spectrum and its familiar dark lines sit at the wrong wavelengths: shifted toward the red, by more for fainter, smaller, more distant galaxies. Measure the shifts, estimate the distances, and the two together give the expansion rate of the universe, and roughly how long ago it began.</p></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goal">What you will find out</a></li><li><a href="#idea">The idea: redshifts and distances</a></li><li><a href="#tools">The two tools</a></li><li><a href="#steps">In the planetarium, step by step</a></li><li><a href="#wrong">What can go wrong</a></li><li><a href="#further">Going further</a></li></ol></nav><main>
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>How fast a dozen galaxies are moving away from us, measured from their spectra with the planetarium’s spectrograph; how far away they are, estimated from their sizes in the sky; and from the two together, the <b>Hubble constant</b> H<sub>0</sub>, the rate at which the universe is expanding. Turned upside down, it gives a rough age of the universe.</p>
+  <p>You need: the planetarium (the lab opens the <b>Spectrograph</b> and selects M101 for you), its <b>Hubble’s-law lab</b> panel, and a calculator.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: redshifts and distances</h2>
+  <h3>A velocity from a spectrum</h3>
+  <p>A galaxy’s light is the light of billions of stars and their glowing gas, and its spectrum has the dark and bright lines you know from the stars. The strongest pair at the blue end are calcium’s <b>K and H lines</b>, at 393.37 and 396.85 nm in a laboratory; a spiral galaxy’s gas also shines in hydrogen α at 656.28 nm.</p>
+  <p>If the galaxy is moving away from us, every wavelength of its light arrives stretched: the lines are shifted toward the red, a <b>redshift</b>. (Moving toward us, they shift toward the blue.) For speeds much smaller than the speed of light <i>c</i>, the fractional shift is the speed as a fraction of <i>c</i>:</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 250" role="img" aria-labelledby="cdf9t cdf9d"><title id="cdf9t">A redshift</title><desc id="cdf9d">Two strips of spectrum from 380 to 420 nanometres. Top: in the laboratory, the dark calcium K and H lines at 393.37 and 396.85 nm. Bottom: in the light of a galaxy moving away from us, the same pair of lines shifted to longer wavelengths, toward the red. The shift of the K line is marked delta lambda.</desc><defs><marker id="cdh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>
+<defs><linearGradient id="cdsp" x1="0" x2="1" y1="0" y2="0"><stop offset="0.000" stop-color="rgb(97, 0, 97)"/><stop offset="0.100" stop-color="rgb(109, 0, 115)"/><stop offset="0.200" stop-color="rgb(118, 0, 132)"/><stop offset="0.300" stop-color="rgb(124, 0, 149)"/><stop offset="0.400" stop-color="rgb(129, 0, 165)"/><stop offset="0.500" stop-color="rgb(131, 0, 181)"/><stop offset="0.600" stop-color="rgb(130, 0, 196)"/><stop offset="0.700" stop-color="rgb(128, 0, 211)"/><stop offset="0.800" stop-color="rgb(123, 0, 226)"/><stop offset="0.900" stop-color="rgb(116, 0, 241)"/><stop offset="1.000" stop-color="rgb(106, 0, 255)"/></linearGradient></defs>
+<rect x="60" y="30" width="660" height="40" style="fill:url(#cdsp)"/>
+<rect x="278.1" y="30" width="5" height="40" style="fill:#05070a"/>
+<rect x="335.5" y="30" width="5" height="40" style="fill:#05070a"/>
+<text class="lbl" x="60" y="22">in the laboratory</text>
+<rect x="60" y="130" width="660" height="40" style="fill:url(#cdsp)"/>
+<rect x="505.3" y="130" width="5" height="40" style="fill:#05070a"/>
+<rect x="564.7" y="130" width="5" height="40" style="fill:#05070a"/>
+<text class="lbl" x="60" y="122">a galaxy moving away</text>
+<text class="lbl sm" x="280.6" y="88" text-anchor="middle">K</text>
+<line class="guide-l" x1="280.6" y1="100" x2="280.6" y2="210"/>
+<text class="lbl sm" x="338.0" y="88" text-anchor="middle">H</text>
+<line class="guide-l" x1="338.0" y1="100" x2="338.0" y2="210"/>
+<path class="arrow" style="stroke:#d2691e;stroke-width:2" marker-end="url(#cdh)" d="M280.6,206 L505.8,206"/><text class="lbl" x="394.2" y="226" text-anchor="middle" style="fill:#d2691e">Δλ</text>
+<text class="lbl sm" x="60.0" y="188" text-anchor="middle">380 nm</text>
+<text class="lbl sm" x="225.0" y="188" text-anchor="middle">390 nm</text>
+<text class="lbl sm" x="390.0" y="188" text-anchor="middle">400 nm</text>
+<text class="lbl sm" x="555.0" y="188" text-anchor="middle">410 nm</text>
+<text class="lbl sm" x="720.0" y="188" text-anchor="middle">420 nm</text>
+<text class="lbl sm" x="752" y="244" text-anchor="end">the shift is made up and exaggerated</text>
+</svg>
+    <figcaption><b>A redshift.</b> The same pair of calcium lines in the laboratory (top) and in a galaxy moving away (bottom). Every line shifts by the same <i>fraction</i> of its wavelength, so the pattern of lines is still recognisable: that is how you know which line is which. The shift drawn here is made up and exaggerated.</figcaption>
+  </figure>
+  <div class="eq"><div class="row"><span class="frac"><span><i>v</i></span><span><i>c</i></span></span> = <span class="frac"><span>Δλ</span><span>λ<sub>lab</sub></span></span></div><div class="row"><span class="so">so</span><i>v</i> = <i>c</i> × <span class="frac"><span>Δλ</span><span>λ<sub>lab</sub></span></span> <span class="eqnote">(<i>c</i> = 3.00 × 10<sup>5</sup> km/s; Δλ = λ<sub>measured</sub> − λ<sub>lab</sub>)</span></div></div>
+  <p>A shift of 1 nm in the K line is about 760 km/s. To measure a few thousand km/s to within a hundred, you must place the line to about a tenth of a nanometre: zoom in.</p>
+  <figure class="ix" data-ix="hub-redshift">
+    <p class="ix-ask"><b>Try it.</b> Drag the pin onto the middle of this made-up galaxy’s K line, the first deep dip to the right of the dashed “K in the lab” mark, and read off its velocity. Then pin the H line: same answer? Press <b>Another galaxy</b> to try again.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the equation above is the whole method.</div>
+  </figure>
+  <h3>A distance from a size</h3>
+  <p>Here is the hard part, as it was for Hubble. No catalogue lists these galaxies’ distances. The lab uses the crudest method there is, a <b>standard ruler</b>: <i>assume</i> every big spiral is as large as one whose distance you know. A galaxy twice as far looks half as big.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 260" role="img" aria-labelledby="cdf10t cdf10d"><title id="cdf10t">Angular size and distance</title><desc id="cdf10d">An eye on the left. Two galaxies of the same true diameter D, one at distance d and one at 2d. Lines from the eye to the edges of each show the angle it covers: the farther one covers half the angle.</desc><defs><marker id="cdh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>
+<circle cx="60" cy="130" r="7" class="dotc2"/><text class="lbl sm" x="60" y="156" text-anchor="middle">you</text>
+<line class="sight" x1="60" y1="130" x2="330" y2="82.0"/><line class="sight" x1="60" y1="130" x2="330" y2="178.0"/>
+<ellipse cx="330.0" cy="130.0" rx="15.4" ry="48.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="330.0" cy="130.0" rx="4.8" ry="10.6" style="fill:#f1e4bd"/>
+<text class="lbl" x="330" y="200.0" text-anchor="middle">at <tspan font-style="italic">d</tspan></text>
+<line class="dim" x1="60" y1="130" x2="600" y2="82.0"/><line class="dim" x1="60" y1="130" x2="600" y2="178.0"/>
+<ellipse cx="600.0" cy="130.0" rx="15.4" ry="48.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="600.0" cy="130.0" rx="4.8" ry="10.6" style="fill:#f1e4bd"/>
+<text class="lbl" x="600" y="200.0" text-anchor="middle">at 2<tspan font-style="italic">d</tspan></text>
+<path class="brk" d="M630,82.0 h8 v96 h-8"/><text class="lbl" x="646" y="126">true size <tspan font-style="italic">D</tspan>,</text><text class="lbl" x="646" y="144">the same</text>
+<path class="extra" d="M119.1,119.5 A60,60 0 0,1 119.1,140.5"/>
+<text class="lbl" x="128" y="135">θ</text>
+<text class="lbl sm" x="752" y="254" text-anchor="end">twice as far, half the angle · the angles drawn far larger than any galaxy’s</text>
+</svg>
+    <figcaption><b>Angular size.</b> The same true diameter <i>D</i> covers the angle θ at distance <i>d</i>, and half that at 2<i>d</i>. For small angles, measured in radians, θ is <i>D</i> divided by <i>d</i>.</figcaption>
+  </figure>
+  <div class="eq"><div class="row">θ = <span class="frac"><span><i>D</i></span><span><i>d</i></span></span> <span class="eqnote">(θ in radians)</span></div><div class="row"><span class="so">so</span><i>D</i> = θ × <i>d</i> <span class="eqnote">(calibrate on a galaxy whose <i>d</i> you know)</span> &ensp; and &ensp; <i>d</i> = <span class="frac"><span><i>D</i></span><span>θ</span></span> <span class="eqnote">(use it on the others)</span></div><div class="row"><span class="eqnote">To put θ in radians:</span> <span class="frac"><span>θ in radians</span><span>π</span></span> = <span class="frac"><span>θ in arcminutes</span><span>60 × 180</span></span></div></div>
+  <p>The calibrator is M101, whose distance the Cepheids give (6.85 million parsecs; the <a href="sn-ia.html">supernova lab</a> uses it too). Real spirals differ in size by a factor of several, so expect your points to scatter.</p>
+  <h3>The Hubble law</h3>
+  <p>In 1929 Edwin Hubble put Vesto Slipher’s galaxy velocities (measured at Lowell Observatory from 1912 on) together with his own distances, and found that the farther a galaxy, the faster it is moving away: velocity in proportion to distance.</p>
+  <div class="eq"><div class="row"><i>v</i> = H<sub>0</sub> × <i>d</i></div><div class="row"><span class="so">so</span>H<sub>0</sub> = <span class="frac"><span><i>v</i></span><span><i>d</i></span></span> <span class="eqnote">(the slope of the line through the origin, in km/s per megaparsec)</span></div></div>
+  <p>That is just what you would see if the whole universe were stretching uniformly. Every gap grows by the same factor, so in the same time a galaxy twice as far moves twice as far, and from <i>every</i> galaxy all the others seem to rush away. There is no centre.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 230" role="img" aria-labelledby="cdf11t cdf11d"><title id="cdf11t">Everything moves away from everything</title><desc id="cdf11d">Two rows of five galaxies, A to E, equally spaced. In the lower row, a while later, every gap has grown by half. Seen from A, B has moved half a gap, C a whole gap, D one and a half, E two: the farther the galaxy, the farther it has moved in the same time, so the faster it is moving away.</desc><defs><marker id="cdh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>
+<text class="lbl sm" x="50" y="38">earlier</text>
+<ellipse cx="70.0" cy="60.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="70.0" cy="60.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="70.0" y="92" text-anchor="middle">A</text>
+<ellipse cx="170.0" cy="60.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="170.0" cy="60.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="170.0" y="92" text-anchor="middle">B</text>
+<ellipse cx="270.0" cy="60.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="270.0" cy="60.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="270.0" y="92" text-anchor="middle">C</text>
+<ellipse cx="370.0" cy="60.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="370.0" cy="60.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="370.0" y="92" text-anchor="middle">D</text>
+<ellipse cx="470.0" cy="60.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="470.0" cy="60.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="470.0" y="92" text-anchor="middle">E</text>
+<text class="lbl sm" x="50" y="128">later: every gap 1.5 times as big</text>
+<ellipse cx="70.0" cy="150.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="70.0" cy="150.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="70.0" y="182" text-anchor="middle">A</text>
+<ellipse cx="220.0" cy="150.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="220.0" cy="150.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="220.0" y="182" text-anchor="middle">B</text>
+<path class="arrow" style="stroke:#d2691e;stroke-width:2" marker-end="url(#cdh)" d="M170.0,130 L217.0,130"/>
+<line class="guide-l" x1="170.0" y1="66" x2="170.0" y2="130"/>
+<ellipse cx="370.0" cy="150.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="370.0" cy="150.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="370.0" y="182" text-anchor="middle">C</text>
+<path class="arrow" style="stroke:#d2691e;stroke-width:2" marker-end="url(#cdh)" d="M270.0,130 L367.0,130"/>
+<line class="guide-l" x1="270.0" y1="66" x2="270.0" y2="130"/>
+<ellipse cx="520.0" cy="150.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="520.0" cy="150.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="520.0" y="182" text-anchor="middle">D</text>
+<path class="arrow" style="stroke:#d2691e;stroke-width:2" marker-end="url(#cdh)" d="M370.0,130 L517.0,130"/>
+<line class="guide-l" x1="370.0" y1="66" x2="370.0" y2="130"/>
+<ellipse cx="670.0" cy="150.0" rx="4.2" ry="13.0" style="fill:color-mix(in srgb, #c9b98f 45%, transparent);stroke:#8e7a4a;stroke-width:1"/><ellipse cx="670.0" cy="150.0" rx="1.3" ry="2.9" style="fill:#f1e4bd"/><text class="lbl" x="670.0" y="182" text-anchor="middle">E</text>
+<path class="arrow" style="stroke:#d2691e;stroke-width:2" marker-end="url(#cdh)" d="M470.0,130 L667.0,130"/>
+<line class="guide-l" x1="470.0" y1="66" x2="470.0" y2="130"/>
+<text class="lbl sm" x="752" y="224" text-anchor="end">orange: how far each moved, seen from A · not to scale</text>
+</svg>
+    <figcaption><b>Stretching.</b> Five galaxies, before and after every gap has grown by half. Seen from A, each has moved in proportion to its distance. Seen from C, or any other, the same is true.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="hub-expand">
+    <p class="ix-ask"><b>Try it.</b> Run time forward and watch from galaxy A. Then click another galaxy to watch from there instead. Does any galaxy see itself at the centre?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+</section>
+
+<section id="tools">
+  <h2>The two tools</h2>
+  <h3>The Spectrograph</h3>
+  <p>The Spectrograph card shows the spectrum of whatever you select: brightness against wavelength, and under it the same spectrum as a strip of colour with its dark lines. For a galaxy it is a <b>model</b> spectrum, built from the galaxy’s type and its catalogued redshift (which the lab hides from you).</p>
+  <ul>
+    <li><b>Visible</b>, <b>Wide</b> and <b>Zoom</b> set the range of wavelengths. In this lab, <b>Zoom</b> starts at 385–410 nm, around the K and H lines; type your own range in the two boxes (for example 392–395 nm for a nearly unshifted K line).</li>
+    <li><b>Point</b> at the spectrum to read the wavelength and brightness there. <b>Click</b> to pin a wavelength (up to two pins; the card gives the difference between them). After clicking the plot, the <kbd>←</kbd> and <kbd>→</kbd> keys nudge the last pin a quarter of a pixel at a time (<kbd>Shift</kbd>: ten times as far).</li>
+    <li><b>Divide by the continuum</b> flattens the spectrum so that the lines stand out against a level 1. <b>Label the lines</b> names them. <b>Clear pins</b> starts again.</li>
+    <li>Pin the <b>bottom</b> of the line, its middle, not an edge. The more you zoom, the more finely you can place it.</li>
+  </ul>
+  <h3>The Hubble’s-law lab</h3>
+  <p>Open it with <kbd>H</kbd>, or from the menu. It has three tabs:</p>
+  <ul>
+    <li><b>1 · Choose galaxies</b>: the catalogue’s galaxies, with filters (<b>Brighter than</b>, <b>Shape</b>, <b>Name</b>). Tick a galaxy to add it to your table; click its name to select it on the sky (and in the Spectrograph).</li>
+    <li><b>2 · My table &amp; plot</b>: one row per galaxy, with a velocity column (km/s) and a distance column (Mpc) that you fill in. Under it, <b>Estimate distances from angular size</b> fills the empty distances with <i>d</i> = <i>D</i> divided by θ, for an assumed true diameter <i>D</i> that <i>you</i> type, <b>in kiloparsecs</b> (1 Mpc = 1,000 kpc). The plot shows velocity against distance, with the best line through the origin; once five galaxies have both numbers, it gives its slope, H<sub>0</sub>.</li>
+    <li><b>Distances?</b>: what the catalogue gives and does not give, and other ways to estimate a distance.</li>
+  </ul>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=hubble" target="_blank" rel="noopener">Open “The Hubble law: the faster, the farther” ↗</a></p>
+  <p>The lab selects M101, the Pinwheel Galaxy, and opens the Spectrograph on its light. The catalogue’s redshifts and velocities are hidden while the lab runs.</p>
+  <ol class="steps">
+    <li><b>Find the lines.</b> Choose <b>Zoom</b> and look at 385–410 nm. Find calcium K and H, the deepest pair at the blue end.</li>
+    <li><b>Three nearby galaxies.</b> Pin the middle of M101’s K line and work out its shift Δλ from 393.37 nm and its velocity. Check with H, or with hydrogen α. For M101 the shift is tiny: zoom to about 392–395 nm and nudge the pin with the arrow keys. Then search for <b>M 82</b> and <b>M 31</b> and do the same (Andromeda is low tonight; the spectrograph works anyway). What is odd about M 31?</li>
+    <li><b>Eleven more.</b> Open the Hubble’s-law lab (<kbd>H</kbd>). In <b>1 · Choose galaxies</b>, set <b>Brighter than</b> to Any and add these by name: NGC 4254 (M 99), NGC 5987, NGC 5908, NGC 5533, NGC 3646, NGC 2998, NGC 4921, NGC 3891, NGC 2955, NGC 4662, NGC 6195. For each, click its name to select it, measure its velocity in the Spectrograph, and type it into <b>2 · My table</b>. These are much farther than M101: the K line will be several nanometres from 393.37.</li>
+    <li><b>Calibrate the ruler.</b> M101’s panel gives its <b>Size</b> (the first number, in arcminutes). Turn it into radians and, with M101 at 6.85 Mpc, find its true diameter <i>D</i> = θ × <i>d</i>. Convert it to kiloparsecs.</li>
+    <li><b>Distances.</b> <b>Assume</b> the other spirals are as big as M101. Type your <i>D</i> into <b>Estimate distances from angular size</b> and press <b>Fill empty rows</b>.</li>
+    <li><b>The slope.</b> The plot shows velocity against distance with a line through the origin. Its slope is H<sub>0</sub>, in km/s per megaparsec. What do you get?</li>
+    <li><b>The age.</b> Run the film backwards: a galaxy at distance <i>d</i>, moving away at <i>v</i>, was here a time
+      <div class="eq"><div class="row"><i>t</i> = <span class="frac"><span><i>d</i></span><span><i>v</i></span></span> = <span class="frac"><span>1</span><span>H<sub>0</sub></span></span></div></div>
+      ago, the same for every galaxy. To turn it into years, change the megaparsec into kilometres so that the units cancel, leaving seconds: 1 Mpc = 3.086 × 10<sup>19</sup> km and 1 year = 3.156 × 10<sup>7</sup> s. (For a made-up H<sub>0</sub> of 50 km/s per Mpc: 3.086 × 10<sup>19</sup> km divided by 50 km/s is 6.17 × 10<sup>17</sup> s, about 19.6 billion years.)</li>
+    <li><b>Think.</b> Where would M101, M 82 and M 31, at a few million parsecs, sit on your plot, and why do nearby galaxies not follow the law? And your distances all rest on one assumption: if spirals were really 20% smaller than M101, what would that do to your H<sub>0</sub>? (Try it: M 31’s distance from the Cepheid lab, 0.78 Mpc, and its size give a second calibration.)</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Galaxy</th><th>K line (nm)</th><th>Δλ (nm)</th><th><i>v</i> (km/s)</th><th>Size θ (′)</th><th><i>d</i> (Mpc)</th></tr>
+    <tr><td>M101</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td>6.85 (given)</td></tr>
+    <tr><td>M 82</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td></td><td></td></tr>
+    <tr><td>M 31</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td>0.78 (given)</td></tr>
+    <tr><td>NGC 4254 (M 99)</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>… and ten more</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <p>Your results: M101’s true diameter <i>D</i> = <span style="display:inline-block;min-width:7em;border-bottom:1px solid var(--rule)">&nbsp;</span> kpc; H<sub>0</sub> = <span style="display:inline-block;min-width:7em;border-bottom:1px solid var(--rule)">&nbsp;</span> km/s per Mpc; <span class="frac"><span>1</span><span>H<sub>0</sub></span></span> = <span style="display:inline-block;min-width:7em;border-bottom:1px solid var(--rule)">&nbsp;</span> billion years.</p>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>The wrong line.</b> At a few thousand km/s the K line has moved several nanometres: do not pin a different dip that happens to sit near 393.37 nm. Look for the <i>pair</i>, K and H, the same distance apart as in the laboratory (stretched a little, by the same fraction).</li>
+    <li><b>An edge instead of the middle,</b> or a pin placed at a coarse zoom. A tenth of a nanometre is about 80 km/s.</li>
+    <li><b>Units.</b> The table wants velocities in km/s, distances in Mpc, and the diameter in kpc. θ must be in radians when you calibrate <i>D</i>.</li>
+    <li><b>Galaxies are not all the same size.</b> This is by far the biggest error, and it is in every point.</li>
+    <li><b>The plot needs five points</b> with both a velocity and a distance before it shows a slope.</li>
+    <li><b>The age is only rough.</b> <span class="frac"><span>1</span><span>H<sub>0</sub></span></span> assumes the galaxies have always moved at today’s speeds. Gravity slowed the expansion for billions of years and dark energy has since sped it up; by luck the two nearly cancel, and the real age is close to <span class="frac"><span>1</span><span>H<sub>0</sub></span></span>.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li><b>Hubble’s own number.</b> His 1929 distances were too small by a factor of about seven (the Cepheid calibration was wrong, as the <a href="cepheid-distance.html#calibrate">calibration lab</a> explains, and he mistook bright gas clouds for stars), so he found H<sub>0</sub> of about 500 km/s per Mpc, and a universe younger than the Earth. Today’s values are near 70.</li>
+    <li><b>The Hubble tension.</b> The two best methods today, the Cepheid and supernova ladder and the glow left over from the early universe, disagree slightly (about 73 against 67). Nobody yet knows why.</li>
+    <li><b>Better distances.</b> Replace your angular-size distances with Type Ia supernova distances, the way it is really done: see the <a href="sn-ia.html">supernova guide</a>. And the <b>Distances?</b> tab of the Hubble’s-law lab lists other ways.</li>
+    <li><b>Free exploration.</b> Outside the lab, the Hubble’s-law panel shows every galaxy’s catalogued redshift. Compare them with your measured velocities after you finish.</li>
+  </ul>
+</section>
+</main></div><script type="module" src="guide.js"></script></body></html>

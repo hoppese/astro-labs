@@ -1,0 +1,126 @@
+<!--
+title: A Type Ia supernova as a standard candle
+lede: For a few weeks, an exploding white dwarf outshines a whole galaxy, and every one of them peaks at nearly the same luminosity. Calibrate one in a galaxy whose distance the Cepheids give, and you can measure galaxies far too distant for any Cepheid to be seen.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The luminosity of a Type Ia supernova at its peak, from one whose galaxy’s distance you know, and then, using that, the distance of another galaxy. This is the rung of the distance ladder above the Cepheids: it reaches billions of light-years, and in 1998 it showed that the expansion of the universe is speeding up.</p>
+  <p>This guide covers two labs:</p>
+  <ul>
+    <li><b>A Type Ia supernova as a standard candle</b> (the main lab): SN 2011fe in the Pinwheel Galaxy, M101, calibrated with M101’s Cepheid distance, then used on SN 2014J in M82.</li>
+    <li><b><a href="#sn-types">Two supernovae in one galaxy</a></b>: M101 had two bright supernovae twelve years apart. Tell which kind each was from its light curve.</li>
+  </ul>
+  <p>You need: the planetarium with its notebook and photometer (the lab opens both), a calculator, and the magnitude and distance-modulus equations from the <a href="cepheid-distance.html#idea">Cepheid guide</a>.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: a bomb with a fixed size</h2>
+  <p>A <b>white dwarf</b> is what is left when a star like the Sun dies: a ball of carbon and oxygen about the size of the Earth with about the Sun’s mass. There is a strict limit to how heavy a white dwarf can be, about 1.4 times the Sun’s mass (the Chandrasekhar limit): heavier, and nothing can hold it up.</p>
+  <figure>
+    <!--FIG:cand_wd-->
+    <figcaption><b>One road to a Type Ia.</b> A white dwarf in a close pair pulls gas off its companion and grows. As it nears the limit, carbon ignites in its core, the burning runs away through the whole star in a second or two, and the white dwarf is blown completely apart. (Another road is two white dwarfs spiralling together and merging. Astronomers still argue about which is more common.)</figcaption>
+  </figure>
+  <p>Because the star that explodes is so nearly the same every time, the explosion is too: about the same mass of radioactive nickel is made, and its decay (to cobalt, then iron) powers the glow for months. So Type Ia supernovae reach nearly the same peak luminosity. They are standard candles, and so bright that they can be seen across most of the observable universe.</p>
+  <h3 id="phillips">Nearly the same: the brighter, the slower</h3>
+  <p>Not exactly the same, though. In 1993 Mark Phillips showed that the brighter ones fade more slowly after the peak. So measuring how fast a supernova fades (for example, how many magnitudes it drops in the 15 days after its peak) tells you how to correct its peak brightness. With that correction, Type Ia supernovae give distances good to a few percent.</p>
+  <figure>
+    <!--FIG:cand_sncurve-->
+    <figcaption><b>A Type Ia light curve</b> (schematic: no real supernova’s numbers). A rise of two to three weeks to the peak, then a fade that slows into a long tail, powered by the radioactive decay of cobalt. The drop in the first 15 days after the peak measures how fast it fades.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="sn-stretch">
+    <p class="ix-ask"><b>Try it.</b> Make this made-up supernova evolve more slowly, then more quickly. How does its peak compare with the standard one’s? Drag the cursor to day 15 and read off its fade. If you took it for a standard supernova, how wrong would its distance be?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: Type Ia supernovae that fade more slowly are a little brighter at their peak; measuring the fade lets you correct for it.</div>
+  </figure>
+  <p>The lab keeps it simple and treats SN 2011fe and SN 2014J as if they were exactly alike. It does ask you to measure the 15-day fade, so you can see whether they are.</p>
+</section>
+
+<section id="method">
+  <h2>From a light curve to a distance</h2>
+  <p>The lab has two halves, and each is the distance modulus used a different way round. (1 megaparsec, Mpc, is a million parsecs.)</p>
+  <ul>
+    <li><b>Calibrate</b> on SN 2011fe. Cepheids in M101, measured with the Hubble Space Telescope, give M101’s distance modulus, <i>m</i> − <i>M</i> = 29.19 (6.85 million parsecs). You measure the supernova’s peak apparent magnitude <i>m</i><sub>peak</sub>; then
+      <div class="eq"><div class="row"><i>m</i><sub>peak</sub> − <i>M</i><sub>peak</sub> = 29.19</div><div class="row"><span class="so">so</span><i>M</i><sub>peak</sub> = <i>m</i><sub>peak</sub> − 29.19</div></div></li>
+    <li><b>Use it</b> on SN 2014J. Now <i>M</i><sub>peak</sub> is known (yours), you measure the new peak <i>m</i>, and the distance is unknown:
+      <div class="eq"><div class="row"><i>m</i> − <i>M</i><sub>peak</sub> = 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div><div class="row"><span class="so">so</span><i>d</i> = 10 pc × 10<sup>0.2 (<i>m</i> − <i>M</i><sub>peak</sub>)</sup></div></div></li>
+  </ul>
+  <p>Brightness comes from counts against a steady comparison star in the same field, as in the Cepheid labs:</p>
+  <div class="eq"><div class="row"><i>m</i> = <i>m</i><sub>comparison</sub> − 2.5 log <span class="frac"><span>counts</span><span>counts<sub>comparison</sub></span></span></div></div>
+  <p>Finding the peak is the hard part: a reading once a night may fall a little either side of it. Plot the readings around the top and judge where the curve through them peaks, rather than just taking the brightest single reading.</p>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=sn-ia" target="_blank" rel="noopener">Open “A Type Ia supernova as a standard candle” ↗</a></p>
+  <p>The lab starts on 25 August 2011, the day after SN 2011fe was found, with the supernova in the middle of a field 0.6° across. The ground and daylight are off. Its current magnitude is hidden: you measure it.</p>
+  <ol class="steps">
+    <li><b>The supernova.</b> Click the star in the middle: its panel has a <b>Photometer</b> row.</li>
+    <li><b>A comparison star</b> in the same field, with a magnitude in its panel. Average a few readings of its counts, stepping the clock a second between them (<kbd>Shift</kbd> + <kbd>→</kbd>): each second is a new exposure.</li>
+    <li><b>About two months, once a night.</b> Set up the notebook (date and counts; <b>Choose what Record copies</b>), select the supernova, and <b>Record</b> its counts; then step a day (<kbd>]</kbd>) and do it again. Add a formula column for the magnitude.</li>
+    <li><b>The light curve.</b> Graph magnitude against date (flip the vertical axis so brighter is up). When did it peak, and how bright was it? How many magnitudes did it fade in the 15 days after the peak?</li>
+    <li><b>Calibrate.</b> With M101’s distance modulus, 29.19, its absolute magnitude at the peak.</li>
+    <li><b>Use it.</b> Search for <b>SN 2014J</b> in the Cigar Galaxy, M82, which went off in January 2014. Set the date (click the date and time at the bottom), step to the end of January, and measure its peak the same way, with a comparison star in its own field. With your calibration, the distance to M82.</li>
+    <li><b>Check.</b> Red giant stars put M82 about 3.5 million parsecs away. Does your answer agree? What could make a supernova look fainter than it should, and what would that do to the distance you work out? (Its spectrum showed it to be unusually red.)</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th></th><th>SN 2011fe (M101)</th><th>SN 2014J (M82)</th></tr>
+    <tr><td>Comparison star and its magnitude</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Date of the peak</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Peak apparent magnitude <i>m</i></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Fade in the 15 days after the peak</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Distance modulus <i>m</i> − <i>M</i></td><td>29.19 (given)</td><td class="blank"></td></tr>
+    <tr><td>Peak absolute magnitude <i>M</i></td><td class="blank"></td><td>(the same: yours)</td></tr>
+    <tr><td>Distance (Mpc)</td><td>6.85 (given)</td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Missing the peak.</b> Read more often around the top, and judge where the curve peaks rather than taking the single brightest reading.</li>
+    <li><b>A comparison star from the wrong field.</b> Each supernova needs its own comparison star, in its own galaxy’s field.</li>
+    <li><b>The galaxy’s own light.</b> In the real sky a supernova sits on top of its galaxy’s glow, which has to be subtracted. The lab’s photometer measures the supernova alone; real astronomers are not so lucky.</li>
+    <li><b>Not all Type Ia are alike.</b> Compare the two supernovae’s 15-day fades. If they differ, the brighter-slower rule says their peaks differ too.</li>
+    <li><b>The line of sight.</b> The distance modulus assumes all the light that left the supernova reaches you, as it would through empty space. For step 7, think about what lies between us and each supernova, and use the <a href="cepheid-distance.html#idea">inverse-square law</a> to reason out which way it would push the distance.</li>
+    <li><b>Expecting your classmate’s answer exactly:</b> each student’s sky is a slightly different version of the model, with the published uncertainties. Agree within your uncertainties.</li>
+  </ul>
+</section>
+
+<section id="sn-types">
+  <h2>Two supernovae in one galaxy: Type Ia or Type II?</h2>
+  <p><a class="go" href="../?lab=sn-types" target="_blank" rel="noopener">Open “Two supernovae in one galaxy” ↗</a></p>
+  <p>Not every supernova is a standard candle. In 1941 Rudolph Minkowski split them into two types by their spectra: <b>Type I</b>, with no hydrogen lines, and <b>Type II</b>, with hydrogen. They turned out to be two quite different events:</p>
+  <ul>
+    <li><b>Type Ia</b>: a white dwarf blown apart (see <a href="#idea">above</a>). It has no hydrogen left. It rises over two to three weeks, then fades steadily, about three magnitudes in two months, and then slowly.</li>
+    <li><b>Type II</b>: a massive star, at least about eight times the Sun’s mass, whose iron core collapses at the end of its life. The collapse blasts off the star’s thick hydrogen envelope. It rises in days, then stays nearly level for two or three months, a <b>plateau</b>, while the expanding envelope cools and lets its light out at a steady rate; then it drops suddenly. How bright it gets depends on the star that exploded, so it is a poor standard candle.</li>
+  </ul>
+  <figure>
+    <!--FIG:cand_sntypes-->
+    <figcaption><b>Two shapes</b> (schematic, each drawn from its own peak; not their real brightness and not any particular supernova). Look at three things: how long the rise takes, what happens in the month after the peak, and what happens in the month after that.</figcaption>
+  </figure>
+  <p>The Pinwheel Galaxy, M101, had two bright supernovae: <b>SN 2011fe</b> (found 24 August 2011) and <b>SN 2023ixf</b> (found 19 May 2023). In this lab neither panel tells you its type: their light curves must.</p>
+  <ol class="steps">
+    <li><b>A comparison star</b> in the field, with a magnitude in its panel; average a few readings of its counts (step a second between them, <kbd>Shift</kbd> + <kbd>→</kbd>).</li>
+    <li><b>Each supernova, from the day it was found.</b> Set the date to its discovery day (click the date and time), then record its counts every few days for three months (<kbd>]</kbd> steps a day): about 20 to 25 readings each, closer together in the first two weeks. Turn counts into magnitudes.</li>
+    <li><b>Days since discovery.</b> Add a column: the date minus the discovery date. Graph each supernova’s magnitude against it, one at a time, with the vertical axis flipped. Sketch both curves on one set of axes on paper.</li>
+    <li><b>Which is which?</b> Compare your sketches with the two descriptions above: the rise, the month after the peak, the month after that.</li>
+    <li><b>How much more luminous?</b> Both are in the same galaxy, so at the same distance: the difference in their peak magnitudes is the difference in their luminosities. Turn it into a ratio (5 magnitudes is a factor of 100, so a difference Δ<i>m</i> is a factor of 10<sup>0.4 Δ<i>m</i></sup>). Which kind would you trust as a standard candle?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for the two supernovae">
+    <tr><th></th><th>SN 2011fe</th><th>SN 2023ixf</th></tr>
+    <tr><td>Days from discovery to peak</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Peak magnitude</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Change in the month after the peak</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Change in the month after that</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Type</td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <p><b>What can go wrong:</b> starting on the wrong date (each supernova appears in the field only from its own date); comparing them by calendar date instead of days since discovery; readings too far apart early on, so a fast rise is missed; and forgetting that a smaller magnitude is brighter when you work out which was more luminous.</p>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li><b>The accelerating universe.</b> In 1998 two teams (led by Saul Perlmutter, and by Brian Schmidt and Adam Riess) measured Type Ia supernovae billions of light-years away. They were fainter, so farther, than a universe slowing down under gravity allowed: the expansion is speeding up. The cause, called <b>dark energy</b>, is still unknown. The three shared the 2011 Nobel Prize.</li>
+    <li><b>A third kind.</b> In the planetarium, search for <b>SN 1987A</b> in the Large Magellanic Cloud (February 1987), the nearest supernova seen since the telescope was invented. Its light curve fits neither picture above: its star was a compact blue supergiant, not a swollen red one.</li>
+    <li><b>The rungs below and above.</b> The <a href="cepheid-distance.html">Cepheid guide</a> shows where M101’s distance comes from; the <a href="hubble.html">Hubble-law guide</a> uses galaxy distances to measure how fast the universe expands.</li>
+  </ul>
+</section>

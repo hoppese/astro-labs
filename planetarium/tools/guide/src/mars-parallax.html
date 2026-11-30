@@ -1,0 +1,90 @@
+<!--
+title: How far is the Sun? The parallax of Mars, 1672
+lede: In 1672 Giovanni Domenico Cassini watched Mars from Paris while Jean Richer watched it from Cayenne, in South America. Mars was close to the Earth, and from the two places it sat in slightly different spots among the stars. That tiny shift gave its distance in kilometres, and with Kepler’s laws, the first decent value for the distance of the Sun.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The distance to Mars in kilometres, and from it the length of the <b>astronomical unit</b> (au), the Earth’s average distance from the Sun. This is the same goal as the <a href="venus-transit-1769.html">transits of Venus</a>, reached a century earlier by a different route: Mars measured against the stars instead of Venus against the Sun.</p>
+  <p>You need: the planetarium (the lab sets the night of 5 September 1672, with Paris and Cayenne as the two observers), its angle tool, and a calculator.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: one distance sets the scale</h2>
+  <p>By Cassini’s time Kepler’s laws gave the whole solar system to scale: every planet’s distance from the Sun, and so the distance between any two planets on any date, <i>in au</i>. What nobody knew was how many kilometres an au is. A map without a scale bar.</p>
+  <figure>
+    <!--FIG:mp_map-->
+    <figcaption><b>The map and its scale.</b> Kepler’s laws give the Earth–Mars distance on any date in au; the lab gives you that number. Measure the same distance in kilometres and you have the scale for the whole map.</figcaption>
+  </figure>
+  <p>The best time to measure Mars is at a close <b>opposition</b>, when the Earth passes between Mars and the Sun and Mars is near the closest point of its oval orbit. Mars is then as close as it ever comes, and its shift is as big as it ever gets. 1672 was such a year.</p>
+</section>
+
+<section id="shift">
+  <h2>Two places, two directions</h2>
+  <p>Seen at the same instant from two places far apart on the Earth, a nearby object is in two slightly different directions, while the far stars behind it are not (they are far too distant to shift at all). So Mars sits in a slightly different spot among the stars for each observer.</p>
+  <figure>
+    <!--FIG:mp_two-->
+    <figcaption><b>Paris and Cayenne.</b> Paris is far north of Cayenne. The line of sight from Paris through Mars reaches the stars farther south than the one from Cayenne, so from Paris Mars appears a little south of where Cayenne sees it. The inset shows what the planetarium draws: Mars from Paris, and a dashed circle for Mars as Cayenne sees it at the same moment. In reality the shift is a few tens of arcseconds, far smaller than drawn.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="parallax" data-mode="line" data-a="observer" data-near="Mars" data-far="distant stars">
+    <p class="ix-ask"><b>Try it.</b> Drag the observer along the baseline, from one end to the other, and watch where Mars appears among the stars. Then move Mars farther away. How does the shift change?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>The stars are so far away that they do not shift at all, so the shift of Mars against them is the whole parallax: no subtraction, as there is for Venus against the Sun. For a small angle in radians,</p>
+  <div class="eq"><div class="row">shift = <span class="frac"><span>baseline</span><span>distance of Mars</span></span> <span class="eqnote">(shift in radians)</span></div><div class="row"><span class="so">so</span>distance of Mars = <span class="frac"><span>baseline</span><span>shift</span></span></div></div>
+  <div class="eq"><div class="row"><span class="frac"><span>shift in radians</span><span>π</span></span> = <span class="frac"><span>shift in degrees</span><span>180°</span></span> <span class="eqnote">and 1° = 60′ = 3600″</span></div></div>
+</section>
+
+<section id="baseline">
+  <h2>The baseline: square-on to Mars</h2>
+  <p>Paris and Cayenne are 6,720 km apart in a straight line (through the Earth). But what makes Mars shift is only how far apart they are <i>across</i> the line of sight, as Mars sees them: the part of that straight line that is square-on to Mars. That night it was 6,610 km, and the lab gives it to you.</p>
+  <figure>
+    <!--FIG:mp_square-->
+    <figcaption><b>The baseline that counts.</b> A cut through the Earth, with Mars far to the right. The straight line between the two places (dashed) is longer than its shadow on a screen square-on to Mars (orange). Only the square-on part makes the shift.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="square-on" data-target="Mars" data-p1="Cayenne" data-p2="Paris">
+    <p class="ix-ask"><b>Try it.</b> Drag the two places round the Earth. When is the square-on baseline as long as the straight line? When does it shrink to nothing? (The places in this cut are made up.)</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+</section>
+
+<section id="au">
+  <h2>From Mars to the Sun</h2>
+  <p>Kepler’s laws say Mars was 0.381 au from the Earth that night. Once you know the same distance in kilometres:</p>
+  <div class="eq"><div class="row"><span class="frac"><span>distance of Mars in km</span><span>1 au in km</span></span> = <span class="frac"><span>0.381 au</span><span>1 au</span></span></div><div class="row"><span class="so">so</span>1 au = <span class="frac"><span>distance of Mars in km</span><span>0.381</span></span></div></div>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=mars-parallax" target="_blank" rel="noopener">Open “Parallax of Mars, 1672” ↗</a></p>
+  <ol class="steps">
+    <li><b>The view.</b> The lab puts you in Paris on the night of 5 September 1672, with Mars followed and zoomed far in, and the air, the ground and refraction switched off. The <b>Two observers</b> card adds Cayenne as the second observer and lines the two views up on the stars (<b>Line up on: the stars</b>). The solid Mars is what Paris sees; the dashed circle is Mars as seen from Cayenne at the same instant.</li>
+    <li><b>The shift.</b> With the angle tool (<kbd>R</kbd>) measure from Mars to the dashed Mars, centre to centre: click near each and, in the magnifier, put the cross on the centre of each disc. Write it down in arcseconds.</li>
+    <li><b>The distance of Mars.</b> Turn the shift into radians and divide the square-on baseline, 6,610 km, by it.</li>
+    <li><b>The au.</b> Divide the distance of Mars in kilometres by 0.381.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Shift (″)</th><th>Shift (radians)</th><th>Baseline (km)</th><th>Distance of Mars (km)</th><th>1 au (km)</th></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td>6,610</td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <p>If you have done a <a href="venus-transit-1769.html">transit of Venus</a> lab, compare the two values of the au.</p>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Using the straight-line distance</b> (6,720 km) instead of the square-on one: the au comes out a little too big.</li>
+    <li><b>Halving the shift.</b> For a star’s parallax you halve the yearly shift, because there the baseline is the diameter of the Earth’s orbit and the parallax is defined for its radius. Here the baseline is the whole distance between the two observers, and the shift goes with all of it: don’t halve it.</li>
+    <li><b>Measuring edge to edge</b> instead of centre to centre: the shift is small, and an error of a few arcseconds matters. Zoom in until Mars is a clear disc.</li>
+    <li><b>Forgetting the radians.</b> The formula only works with the angle in radians.</li>
+    <li><b>What Cassini and Richer faced.</b> They could not see each other’s view. Each measured Mars against nearby stars at agreed times, and the comparison was made only when Richer sailed home, a year later. With the telescopes and clocks of 1672 a shift of a few tens of arcseconds was at the edge of what could be measured, so their value of the au was rough. The planetarium makes the measurement much easier than it was.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>The <a href="venus-transit-1769.html">transits of Venus</a> of 1761 and 1769 were meant to do better than Mars, by timing instead of measuring an angle.</li>
+    <li>In Cayenne Richer also found that his pendulum clock ran slow, by about two and a half minutes a day: gravity is weaker near the equator. Newton later used this to show the Earth bulges at the equator.</li>
+    <li>With the au in kilometres, the time light takes to cross it gives the <a href="romer.html">speed of light</a>, and the au becomes the baseline for the <a href="parallax.html">parallax of the stars</a>.</li>
+  </ul>
+</section>

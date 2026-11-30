@@ -1,0 +1,181 @@
+<!--
+title: How far is δ Cephei? Cepheids and RR Lyrae stars as standard candles
+lede: A lamp of known wattage tells you how far away it is from how bright it looks. Henrietta Leavitt found a kind of star whose wattage you can read from a clock: the slower it pulses, the more light it gives out. Time its pulse, measure how bright it looks, and the inverse-square law gives its distance.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The distance to a star far beyond the reach of an ordinary telescope’s parallax, from two things you measure yourself: how long the star takes to pulse once (its <b>period</b>) and how bright it looks on average. This is the second rung of the distance ladder, the one that took astronomers out of the Milky Way and to other galaxies.</p>
+  <p>This guide covers three labs:</p>
+  <ul>
+    <li><b>δ Cephei</b> (the main lab): a Cepheid, a star that pulses every few days. You measure its light curve and use the period–luminosity law the lab gives you.</li>
+    <li><b><a href="#rr-lyrae">RR Lyrae</a></b>: a different pulsating star that changes within hours, and whose luminosity needs no period at all.</li>
+    <li><b><a href="#calibrate">Make the law yourself, then measure Andromeda</a></b> (advanced): you build the period–luminosity law from Cepheids with known parallaxes, then use it on a star in another galaxy.</li>
+  </ul>
+  <p>You need: the planetarium, its notebook and photometer (the lab opens both), a calculator, and a few sessions of patience: a light curve is many readings, night after night.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: a standard candle</h2>
+  <p>A star’s <b>luminosity</b> is how much light it gives out; its <b>brightness</b> is how much of that light reaches you. Light from a star spreads out in all directions, so the farther you are, the more thinly it is spread.</p>
+  <figure>
+    <!--FIG:cand_inverse-->
+    <figcaption><b>The inverse-square law.</b> The light that crosses one square at distance <i>d</i> has spread over four such squares at 2<i>d</i> and nine at 3<i>d</i>. So twice as far is a quarter as bright, and ten times as far is a hundredth as bright.</figcaption>
+  </figure>
+  <div class="eq"><div class="row"><span class="frac"><span>brightness of a far star</span><span>brightness of the same star, near</span></span> = <span class="frac"><span>(near distance)²</span><span>(far distance)²</span></span></div></div>
+  <p>So if you know a star’s luminosity, how bright it looks tells you how far away it is. A star whose luminosity you can know without knowing its distance is called a <b>standard candle</b>. The whole trick is finding one.</p>
+  <h3 id="magnitudes">Magnitudes</h3>
+  <p>Astronomers measure brightness in <b>magnitudes</b>, a backward, logarithmic scale inherited from the Greeks: a <i>smaller</i> magnitude is a <i>brighter</i> star, and 5 magnitudes is exactly a factor of 100 in brightness. For two stars, 1 and 2:</p>
+  <div class="eq"><div class="row"><i>m</i><sub>1</sub> − <i>m</i><sub>2</sub> = −2.5 log <span class="frac"><span>brightness<sub>1</sub></span><span>brightness<sub>2</sub></span></span></div></div>
+  <ul>
+    <li>The <b>apparent magnitude</b> <i>m</i> is how bright the star looks from here.</li>
+    <li>The <b>absolute magnitude</b> <i>M</i> is how bright it would look from a standard distance of 10 parsecs (1 parsec = 3.26 light-years). It measures the star’s luminosity.</li>
+  </ul>
+  <p>Put the inverse-square law and the magnitude scale together and you get the <b>distance modulus</b>, which the lab uses:</p>
+  <div class="eq"><div class="row"><i>m</i> − <i>M</i> = 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div><div class="row"><span class="so">so</span><i>d</i> = 10 pc × 10<sup>0.2 (<i>m</i> − <i>M</i>)</sup></div></div>
+  <p>(Check: a star 10 times farther than 10 pc is 100 times fainter, which is 5 magnitudes, and 5 log 10 = 5.)</p>
+  <figure class="ix" data-ix="cand-modulus">
+    <p class="ix-ask"><b>Try it.</b> Drag the star farther away. How much fainter is it at 100 pc than at 10 pc? At 1,000 pc? How many magnitudes does each tenfold step add?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the equations above say the same thing.</div>
+  </figure>
+</section>
+
+<section id="leavitt">
+  <h2>Leavitt’s law: the period gives the luminosity</h2>
+  <p>A <b>Cepheid</b> (named after δ Cephei, the first one noticed, in 1784) is a yellow supergiant that swells and shrinks, regularly, every few days to a few months. Its brightness rises quickly and then fades slowly, over and over, like clockwork.</p>
+  <figure>
+    <!--FIG:cand_lightcurve-->
+    <figcaption><b>A light curve</b>: brightness against time. Magnitudes are drawn upside down, brighter higher, as astronomers do. The <b>period</b> is the time from one maximum to the next (or from any point of the cycle to the same point in the next). The average brightness is not halfway between the brightest and the faintest, because the star spends more of its time fading than rising.</figcaption>
+  </figure>
+  <p>In 1912 Henrietta Swan Leavitt, at Harvard College Observatory, published the periods of 25 variable stars in the Small Magellanic Cloud. They are all at nearly the same distance from us, so the ones that <i>looked</i> brighter really <i>were</i> brighter. She found that the brighter they were, the longer their periods: a smooth law. Measure a Cepheid’s period and the law tells you its luminosity, without knowing its distance. A standard candle at last.</p>
+  <p>Leavitt’s law gave luminosities only relative to each other. To use it you need to know the true luminosity of a few Cepheids, which means knowing their distances some other way: by parallax. Calibrated on Cepheids whose parallaxes the Hubble Space Telescope measured, the law the lab gives you is</p>
+  <div class="eq"><div class="row"><i>M</i><sub>V</sub> = −2.43 (log <i>P</i> − 1) − 4.05 <span class="eqnote">(<i>P</i> in days; Benedict et al. 2007)</span></div></div>
+  <figure>
+    <!--FIG:cand_pl-->
+    <figcaption><b>Reading the law.</b> Take the logarithm of your period (log 10 = 1, so a 10-day Cepheid sits at 1), go up to the line, and across to the absolute magnitude. The 16-day period here is only an example. Note the direction: the longer the period, the more negative <i>M</i>, the more luminous the star.</figcaption>
+  </figure>
+  <p><b>Why does it work?</b> A star pulses at a rate set by how long a sound wave takes to cross it, and a bigger, more tenuous star rings more slowly, as a big bell has a lower note than a small one. Cepheids that are more luminous are bigger, so they pulse more slowly. They keep pulsing because a layer of helium in the star acts as a valve: when compressed it traps heat, pushes the star out, then lets the heat go and falls back.</p>
+</section>
+
+<section id="photometry">
+  <h2>Measuring brightness: counts and a comparison star</h2>
+  <p>The lab gives you a <b>photometer</b>: select a star and its panel has a <b>Photometer</b> row, the number of counts a detector collects from it in one exposure. More light, more counts. Counts are not magnitudes, so you compare with a steady <b>comparison star</b> whose magnitude you know (its panel gives it):</p>
+  <div class="eq"><div class="row"><i>m</i> − <i>m</i><sub>comparison</sub> = −2.5 log <span class="frac"><span>counts</span><span>counts<sub>comparison</sub></span></span></div><div class="row"><span class="so">so</span><i>m</i> = <i>m</i><sub>comparison</sub> − 2.5 log <span class="frac"><span>counts</span><span>counts<sub>comparison</sub></span></span></div></div>
+  <p>Twice the comparison star’s counts gives a magnitude 0.75 smaller (brighter); a hundred times its counts, 5 smaller. As at a real telescope, every exposure is a little different (photon noise and a small wobble), so read the comparison star several times and average. Each clock second is a new exposure.</p>
+</section>
+
+<section id="sampling">
+  <h2>How often to read the star</h2>
+  <p>You will read the Cepheid once a night or so, and join up the dots. That only works if you read it often enough: several times per cycle. If you read a star less than twice per cycle, the dots trace a slower wave that is not there at all.</p>
+  <figure class="ix" data-ix="cand-sampling">
+    <p class="ix-ask"><b>Try it.</b> This is a made-up pulsating star. Read it once a day, then make its period shorter than a day: what do your joined-up readings show? Now press <b>Fold on the period</b>.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: read a variable star several times per cycle, or the readings joined up show a false, slower wave.</div>
+  </figure>
+  <p><b>Folding</b> is the astronomers’ way to use readings spread over many cycles. If you know (or guess) the period <i>P</i>, the <b>phase</b> of each reading is the fraction of a cycle since some maximum: the time since that maximum divided by <i>P</i>, keeping only what is after the decimal point. Plot brightness against phase and all the cycles pile onto one curve. With the right period, the points make a clean curve; with a wrong one, they scatter. That is also a sharp way to <i>check</i> a period.</p>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium: δ Cephei, step by step</h2>
+  <p><a class="go" href="../?lab=cepheid-distance" target="_blank" rel="noopener">Open “How far is δ Cephei?” ↗</a></p>
+  <p>The lab centres δ Cephei, follows it, and switches off the ground and the daylight, so any date and hour will do. Its distance and the catalogue’s facts about its variability are hidden while the lab runs.</p>
+  <ol class="steps">
+    <li><b>The photometer.</b> Click δ Cephei (if its panel shrinks to a name at the top left, click the name). Find its <b>Photometer</b> row.</li>
+    <li><b>A comparison star.</b> Pick a steady star nearby with a magnitude in its panel (the lab suggests ε Cephei, about 2° to the southwest, or ζ Cephei). Write down its magnitude. Read its counts several times, stepping the clock one second between readings (<kbd>Shift</kbd> + <kbd>→</kbd>, or <b>+1 s</b> in the date box), and average them.</li>
+    <li><b>Set up the notebook.</b> Columns of your own, with names and units. <b>Choose what Record copies</b>: the Julian Date and the counts are among the readings. Select δ Cephei again before you press <b>Record</b>. Add a formula column for the magnitude (the equation above).</li>
+    <li><b>Night after night.</b> Step one day at a time (<kbd>]</kbd>; <kbd>&gt;</kbd> steps an hour) and record δ Cephei’s counts every night for at least three weeks. Some nights, take two readings a few hours apart: they fill in the fast rise.</li>
+    <li><b>The light curve.</b> Graph magnitude against date. You may flip the vertical axis so brighter is higher. Find the <b>period</b>: the time between maxima, using as many cycles as you can (time across several cycles and divide by their number), or lay the notebook’s <b>Sine wave</b> model over your points. Find the <b>average magnitude</b> <i>m</i>.</li>
+    <li><b>The luminosity.</b> Put your period into the law above to get the absolute magnitude <i>M</i>.</li>
+    <li><b>The distance.</b> From <i>m</i> − <i>M</i>, the distance in parsecs, then in light-years. Then close the lab and compare with the distance in δ Cephei’s panel, which comes from its parallax.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for δ Cephei">
+    <tr><th>Quantity</th><th>Value</th><th>How you got it</th></tr>
+    <tr><td>Comparison star, its magnitude</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Its average counts</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Period <i>P</i> (days)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Average apparent magnitude <i>m</i></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Absolute magnitude <i>M</i></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Distance (pc and light-years)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Parallax distance (after closing the lab)</td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Magnitudes upside down.</b> Brighter is a <i>smaller</i> magnitude, and more counts. A sign slip in the counts formula turns the light curve over.</li>
+    <li><b>Too few readings per cycle,</b> or all at one hour of the night: see <a href="#sampling">above</a>. The fast rise is the easiest part to miss.</li>
+    <li><b>A period from one cycle.</b> Time across as many cycles as you have, and divide: an error of half a day spreads over all of them.</li>
+    <li><b>The middle is not the average.</b> Halfway between the brightest and faintest magnitudes is not quite the average of the curve, because the curve is lopsided. Average all your readings over whole cycles, or use the Sine wave model’s middle value, and say which you did.</li>
+    <li><b>A variable comparison star,</b> or a planet: choose one whose panel gives a steady magnitude, and check that its counts don’t drift from night to night.</li>
+    <li><b>Dust.</b> Dust between us and the star dims it a little; the lab ignores it. Which way would it push your distance?</li>
+    <li><b>Expecting the catalogue value exactly:</b> each student’s sky is a slightly different version of the model, and the readings are noisy, as at a real telescope. Agree with your classmates within your uncertainties, not to the last digit.</li>
+  </ul>
+</section>
+
+<section id="rr-lyrae">
+  <h2>RR Lyrae: a standard candle in one night</h2>
+  <p><a class="go" href="../?lab=rr-lyrae" target="_blank" rel="noopener">Open “RR Lyrae: a standard candle in one night” ↗</a></p>
+  <p>RR Lyrae stars pulse too, but they are a different kind of star: old, low-mass stars that have already been red giants and now burn helium in their cores. They pulse in well under a day, brightening by about a factor of two in an hour or so. Williamina Fleming found RR Lyrae’s variability on Harvard photographs in 1901.</p>
+  <figure>
+    <!--FIG:cand_strip-->
+    <figcaption><b>Where the pulsators live.</b> On a Hertzsprung–Russell diagram (luminosity against temperature) a narrow band, the <b>instability strip</b>, holds the stars whose outer layers pulse. High up, among the supergiants, it holds the Cepheids, and there the luminosity changes along the strip, which is why their period matters. Lower down it crosses the <b>horizontal branch</b>, where old helium-burning stars all have nearly the same luminosity: the RR Lyrae stars. So for them you do not need the period to know the luminosity at all.</figcaption>
+  </figure>
+  <p>The lab gives the absolute magnitude: about <i>M</i><sub>V</sub> = +0.6 for every RR Lyrae star (it depends a little on how much metal the star has). The rest is the same as for δ Cephei: a light curve, an average magnitude, and the distance modulus.</p>
+  <ol class="steps">
+    <li><b>Photometer and comparison star,</b> exactly as for δ Cephei: click RR Lyrae, choose a steady comparison star with a magnitude in its panel, average a few readings of its counts, and set up the notebook.</li>
+    <li><b>Read it often.</b> This star changes fast: record its counts every 20 to 30 minutes (<kbd>&gt;</kbd> steps an hour, <kbd>Shift</kbd> + <kbd>↑</kbd> a minute) for a day and a half. Once a night would be hopeless: try a period shorter than a day in the <a href="#sampling">sampling figure</a> with readings a day apart.</li>
+    <li><b>The light curve.</b> Graph magnitude against time. How long is one cycle? How long does the star take to brighten, and to fade? What is its average magnitude?</li>
+    <li><b>The distance,</b> from <i>m</i> − <i>M</i> with <i>M</i> = +0.6. Close the lab afterward and compare with its parallax distance.</li>
+    <li><b>Think:</b> an RR Lyrae star gives out about a hundredth of a Cepheid’s light. Why are they still the tool of choice for the globular clusters and the centre of our Galaxy? (Where are old stars found, and where are young ones?)</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for RR Lyrae">
+    <tr><th>Period</th><th>Rise time</th><th>Fade time</th><th>Average <i>m</i></th><th><i>m</i> − <i>M</i></th><th>Distance (pc)</th></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="calibrate">
+  <h2><span class="tag">Advanced</span> Make the law yourself, then measure Andromeda</h2>
+  <p><a class="go" href="../?lab=cepheid-calibrate" target="_blank" rel="noopener">Open “Make the period–luminosity law yourself” ↗</a></p>
+  <p>In the δ Cephei lab the law was handed to you. Here you build it, as Ejnar Hertzsprung first did in 1913, and then use it as Edwin Hubble did in 1925, when a Cepheid in the Andromeda “nebula” showed that it is a galaxy far outside our own. It is the distance ladder in miniature: parallaxes calibrate the Cepheids, and the Cepheids reach another galaxy.</p>
+  <figure>
+    <!--FIG:cand_ladder-->
+    <figcaption><b>The distance ladder.</b> Each method reaches farther than the one below it, and each is calibrated where it overlaps the one below. An error in a lower rung is carried up into every rung above it. The ranges are rough.</figcaption>
+  </figure>
+  <p>This is a long lab: share the eight Cepheids out in your group, and expect a couple of hours even so.</p>
+  <h3>Rung one: Cepheids with parallaxes</h3>
+  <ol class="steps">
+    <li><b>Eight calibrators.</b> δ Cephei, η Aquilae, ζ Geminorum, β Doradus, ℓ Carinae, X Sagittarii, Y Sagittarii and T Vulpeculae: search for each by name. Each one’s panel gives its distance from its parallax (Hipparcos), and a <b>Photometer</b> row. The ground is off, so the southern ones can be seen too.</li>
+    <li><b>Light curves.</b> For each: a steady comparison star near it with a magnitude in its panel (not a planet or another variable), a few averaged readings of it, then the Cepheid’s counts night after night (<kbd>]</kbd> steps a day) until you have at least two cycles. ℓ Carinae is slow: give it two months.</li>
+    <li><b>Each Cepheid’s <i>M</i>.</b> From its light curve, the period <i>P</i> and the average magnitude <i>m</i>. Then turn the distance modulus round: here <i>d</i> is known and <i>M</i> is not.
+      <div class="eq"><div class="row"><i>m</i> − <i>M</i> = 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div><div class="row"><span class="so">so</span><i>M</i> = <i>m</i> − 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div></div></li>
+    <li><b>Your law.</b> A new notebook table, one row per Cepheid: log <i>P</i> and <i>M</i>. Graph <i>M</i> against log <i>P</i> (flip the vertical axis so brighter is up) and fit a <b>Straight line</b> by hand. That line is your period–luminosity law. How much do the stars scatter about it, and why might they?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for the eight calibrators">
+    <tr><th>Cepheid</th><th><i>P</i> (d)</th><th>log <i>P</i></th><th>average <i>m</i></th><th><i>d</i> (pc, panel)</th><th><i>M</i></th></tr>
+    <tr><td>δ Cephei</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>η Aquilae</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>ζ Geminorum</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>β Doradus</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>ℓ Carinae</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>X Sagittarii</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Y Sagittarii</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>T Vulpeculae</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <h3>Rung two: Andromeda</h3>
+  <ol class="steps">
+    <li><b>M31 V1.</b> Search for <b>M31 V1</b>, the star in which Hubble recognized a Cepheid in 1923. It is about 19th magnitude: zoom in and use a comparison star in the same field (if the field is dark at first, wait a few seconds for the faint stars to load). Faint stars’ panels give a Gaia G magnitude; for a comparison star of ordinary colour that is close enough to V.</li>
+    <li><b>Its light curve</b> over two or three months: its period and average magnitude.</li>
+    <li><b>The distance.</b> Your own law gives V1’s <i>M</i>; the distance modulus gives Andromeda’s distance. Hubble found about 285,000 parsecs in 1925; today’s value is about 765,000. Which way is yours off, and what in your calibration could push it that way? (Think about dust in front of your calibrators, and about the parallaxes.)</li>
+  </ol>
+  <p>Hubble’s own answer was too small by more than a factor of two, and nobody knew why until 1952, when Walter Baade showed that there are two kinds of Cepheid, and that the calibration had mixed them up. Every galaxy distance in the universe roughly doubled overnight. Errors in a low rung travel all the way up.</p>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li><b>Fold your light curve.</b> In the notebook, add a column for the phase (the time since your first maximum divided by your period, keeping only the fractional part) and graph magnitude against it. Change the period a little: how sharply does the curve fall apart? That tells you how well you know <i>P</i>.</li>
+    <li><b>The next rung.</b> Cepheids are bright, but not bright enough to see in distant galaxies. Type Ia supernovae are, and they are calibrated in galaxies that also have Cepheids: see the <a href="sn-ia.html">supernova guide</a>. Then on to the <a href="hubble.html">Hubble law</a>.</li>
+    <li><b>Today’s ladder.</b> The Gaia satellite has measured parallaxes for many Milky Way Cepheids, and the Hubble and James Webb telescopes measure Cepheids in galaxies tens of millions of parsecs away. Their combined answer for the expansion rate of the universe disagrees slightly with the one from the early universe: the “Hubble tension”, still unexplained.</li>
+    <li>Read about <a href="https://en.wikipedia.org/wiki/Henrietta_Swan_Leavitt" target="_blank" rel="noopener">Henrietta Swan Leavitt</a>, and Terence Tao’s account of the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>
+  </ul>
+</section>

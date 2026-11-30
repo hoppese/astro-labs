@@ -25,7 +25,15 @@ LABS = [dict(id=m[0], group=m[1], title=m[2].replace('\\’', '’'), who=m[3]) 
 BY = {l['id']: l for l in LABS}
 ready = sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.html'))
 # lab id -> (the guide that covers it, the section id there)
-ALIASES = {'proxima-parallax': ('parallax', 'proxima'), 'barnard-parallax': ('parallax', 'barnard')}
+ALIASES = {'proxima-parallax': ('parallax', 'proxima'), 'barnard-parallax': ('parallax', 'barnard'),
+           'proper-motion': ('parallax', 'proper-motion'), 'canopus': ('eratosthenes', 'canopus'),
+           'sun-apsides': ('obliquity', 'apsides'), 'analemma': ('obliquity', 'analemma'), 'sidereal-day': ('obliquity', 'sidereal-day'),
+           'zodiac': ('synodic', 'zodiac'), 'retrograde': ('synodic', 'retrograde'), 'venus-phases': ('elongation', 'venus-phases'),
+           'kepler-earth': ('kepler-mars', 'kepler-earth'), 'kepler-orbit': ('kepler-mars', 'kepler-orbit'),
+           'venus-transit-2012': ('venus-transit-1769', 'transit-2012'), 'mercury-transit': ('venus-transit-1769', 'mercury'),
+           'precession-equinox': ('precession-pole', 'equinox'), 'aberration': ('romer', 'aberration'),
+           'star-spectra': ('star-colors', 'spectra'), 'rr-lyrae': ('cepheid-distance', 'rr-lyrae'),
+           'cepheid-calibrate': ('cepheid-distance', 'calibrate'), 'sn-types': ('sn-ia', 'sn-types')}
 ALIASES = {k: v for k, v in ALIASES.items() if v[0] in ready and k not in ready}
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' \

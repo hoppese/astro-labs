@@ -1,0 +1,125 @@
+<!--
+title: How fast is light? Rømer’s moons and Bradley’s stars
+lede: Light is fast, but not infinitely fast. In 1676 Ole Rømer noticed that the eclipses of Jupiter’s moon Io came late when Jupiter was far from the Earth and early when it was near: the light was taking time to cross the distance. Fifty years later James Bradley found a second way, from a tiny yearly wobble of every star. Both give the speed of light from the size of the Earth’s orbit.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The speed of light, in kilometres per second, twice:</p>
+  <ul>
+    <li><b>From Io</b> (the main part): how much later you see Io’s eclipses when Jupiter is farther away.</li>
+    <li><a href="#aberration"><b>From the aberration of starlight</b></a>: how far a star seems to tilt toward the way the Earth is moving.</li>
+  </ul>
+  <p>Both need the size of the Earth’s orbit in kilometres: the astronomical unit (au), which the <a href="venus-transit-1769.html">transits of Venus</a> and the <a href="mars-parallax.html">parallax of Mars</a> measure. Here the labs give it: 1 au = 149.6 million km.</p>
+  <p>You need: the planetarium, its stopwatch and its <b>Corrections</b> card, and a calculator.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: a clock that runs late</h2>
+  <p>Io goes round Jupiter every 42.5 hours, and once every orbit it passes through Jupiter’s shadow and disappears. That is as regular as a clock: astronomers in Rømer’s day hoped to use it to tell the time at sea. But the eclipses did not keep time. When the Earth was moving away from Jupiter they came later and later than a steady schedule, and when it was moving toward Jupiter, earlier and earlier.</p>
+  <p>Rømer’s explanation: you do not see an eclipse when it happens, but when its light reaches you. The farther away Jupiter is, the longer the light takes, and the later you see it.</p>
+  <figure>
+    <!--FIG:ro_orbits-->
+    <figcaption><b>Near and farther.</b> The Earth goes round the Sun in a year, while Jupiter, far out, hardly moves. When the Earth is on the side of its orbit nearest Jupiter, the light from Io’s eclipse has the least way to come. Months later the Earth has moved round, away from Jupiter, and the light must come farther (orange): the eclipse looks late. Between the nearest and the farthest the difference is the whole width of the Earth’s orbit, 2 au, but when the Earth is farthest Jupiter is behind the Sun and cannot be watched.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="romer-delay">
+    <p class="ix-ask"><b>Try it.</b> Run the year, or slide the time. Watch the distance from the Earth to Jupiter change, and the eclipses run later or earlier. When can you not watch Io at all?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>So the lateness is the distance divided by the speed of light. Compare two dates: the change in the distance over the change in the lateness is the speed of light.</p>
+  <div class="eq"><div class="row">change in the delay = <span class="frac"><span>change in the distance</span><span>speed of light</span></span></div><div class="row"><span class="so">so</span>speed of light = <span class="frac"><span>difference of the distances</span><span>difference of the delays</span></span></div></div>
+</section>
+
+<section id="shadow">
+  <h2>Into Jupiter’s shadow</h2>
+  <p>Io does not switch off at once: it takes a few minutes to fade as it moves into the shadow. Time the moment it is <b>completely gone</b>, and time the same moment every time.</p>
+  <figure>
+    <!--FIG:ro_shadow-->
+    <figcaption><b>Io and the shadow, from above.</b> Jupiter’s shadow points straight away from the Sun. Seen from the Earth, well off to one side of that line, the shadow lies beside the planet, and you see Io fade into it in clear sky. Near opposition, when the Earth is almost straight between the Sun and Jupiter, you look along the shadow: it is hidden behind Jupiter, and Io slips behind the planet’s edge before it can fade. Before opposition you see Io disappear into the shadow; after it, you see Io reappear out of it.</figcaption>
+  </figure>
+  <p>That is why the lab’s two dates are a few weeks after Jupiter was behind the Sun and a month before opposition: Io fades in clear sky on both.</p>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=romer" target="_blank" rel="noopener">Open “The speed of light from Io” ↗</a></p>
+  <p>The planetarium normally shows everything as you would really see it, light-travel time included. The <b>Corrections</b> card has a switch, <b>Light-travel time on / off</b>: with it off, the sky shows where things really are at each instant. Rømer had no such switch; you can use it to measure the delay directly.</p>
+  <ol class="steps">
+    <li><b>Io gone, as seen.</b> The lab starts on 4 August 2025, with Jupiter followed and Io about to go into the shadow, just beside the planet. Run the clock (<kbd>L</kbd> faster, <kbd>J</kbd> slower, <kbd>7</kbd> stop), then step a second at a time (<kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd>; <kbd>Shift</kbd> + <kbd>↓</kbd> <kbd>↑</kbd> steps a minute) to the instant Io is completely gone, and mark it (<kbd>X</kbd>).</li>
+    <li><b>The distance.</b> Click Jupiter and write down its distance from you (its panel, in au).</li>
+    <li><b>Io gone, really.</b> Switch light-travel time <b>off</b>. Io is already gone, so step back an hour (<kbd>&lt;</kbd>), run on, and mark the same moment: Io completely gone.</li>
+    <li><b>The delay</b> is the time between the two marks (press the two mark numbers in the stopwatch). Write it beside the distance.</li>
+    <li><b>Jupiter nearer.</b> Switch light-travel time back <b>on</b>, and press <b>Go to 11 December 2025</b>. Do it all again: mark Io gone, read the distance, switch light-travel time off, step back an hour, mark Io gone.</li>
+    <li><b>Work it out.</b> The difference of the two distances, in kilometres (1 au = 149.6 million km), over the difference of the two delays, in seconds.</li>
+    <li><b>Rømer’s way.</b> With light-travel time on, time several eclipses of Io (one every 42.5 hours) as Jupiter comes nearer. Work out a steady period from the first two, and predict the last one from the first. How far off is your prediction, and which way?</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for Io">
+    <tr><th>Date</th><th>Io gone, light time on (UTC)</th><th>Io gone, light time off (UTC)</th><th>Delay (s)</th><th>Jupiter’s distance (au)</th></tr>
+    <tr><td>4 August 2025</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>11 December 2025</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Difference</td><td></td><td></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Marking different moments.</b> “Half faded” on one date and “completely gone” on the other is off by a minute or more. Use the same moment every time: completely gone.</li>
+    <li><b>Forgetting to switch light-travel time back on</b> before the second date: your second “as seen” time is then the real one, and the delay comes out zero.</li>
+    <li><b>Mixing units.</b> Distances in au, times in seconds: turn the au into kilometres before you divide.</li>
+    <li><b>A steady schedule over months</b> (step 7) is not perfect even without light-travel time: Jupiter’s orbit is an oval, so its shadow shifts slowly too. Comparing light-travel time on and off is what isolates the light.</li>
+  </ul>
+</section>
+
+<section id="aberration">
+  <h2>Aberration of starlight: Bradley, 1727</h2>
+  <p><a class="go" href="../?lab=aberration" target="_blank" rel="noopener">Open “Aberration of starlight” ↗</a></p>
+  <p>James Bradley was looking for the parallax of a star: the yearly shift caused by the Earth going round the Sun. He watched γ Draconis, a star that passes almost straight overhead in London, with a long telescope fixed to a chimney so it pointed straight up. The star did shift through the year, but too much, and at the wrong times of year for parallax. The explanation came to him, the story goes, on a boat on the Thames, watching the wind-vane on the mast swing whenever the boat changed course.</p>
+  <h3>Rain on a moving telescope</h3>
+  <p>Walk through rain that falls straight down, and it seems to come at you from in front: to keep it off you, you tilt your umbrella forward. Light from a star does the same to a telescope carried along by the moving Earth. To catch the light down the middle of the tube, the telescope must lean a little toward the way the Earth is moving, and so the star seems displaced that way.</p>
+  <figure>
+    <!--FIG:ro_rain-->
+    <figcaption><b>The tilted tube.</b> While a drop falls the length of the tube at the speed of the rain, the tube moves sideways at its own speed. To keep the drop in the middle, the tube must lean forward by the angle α, with tan α equal to the tube’s speed over the rain’s. For light the angle is tiny, so tan α is just α in radians.</figcaption>
+  </figure>
+  <div class="eq"><div class="row">α = <span class="frac"><span>Earth’s speed</span><span>speed of light</span></span> <span class="eqnote">(α in radians)</span></div><div class="row"><span class="so">so</span>speed of light = <span class="frac"><span>Earth’s speed</span><span>α</span></span></div></div>
+  <p>The Earth’s speed round the Sun is the length of its orbit, 2π × 1 au, divided by a year. The angle α for the full effect is 20.5″ (the lab gives it). As the Earth goes round the Sun its direction of motion turns, so every star traces a small yearly ellipse, its long axis 20.5″ either side of the star’s true place.</p>
+  <figure class="ix" data-ix="aberration">
+    <p class="ix-ask"><b>Try it.</b> Slide the telescope’s speed and watch the tilt. Then drag the Earth round its orbit and watch where the star seems to be. Why did Bradley see the shift at the wrong times of year for parallax?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure below shows the same idea.</div>
+  </figure>
+  <figure>
+    <!--FIG:ro_compare-->
+    <figcaption><b>Two shifts, a quarter of a year apart.</b> Seen from above, the Earth at four places in its orbit. Parallax pushes a star’s image away from where the Earth is (grey); aberration pushes it the way the Earth is moving (orange). The two are always at right angles, so each reaches its greatest shift in a given direction three months before or after the other. And for every star, aberration is far bigger than parallax.</figcaption>
+  </figure>
+  <h3>In the planetarium, step by step</h3>
+  <ol class="steps">
+    <li><b>The star.</b> The lab puts you at Greenwich on 21 March 2026, with γ Draconis (Eltanin) followed and zoomed so far in that its panel gives its coordinates to 0.01″.</li>
+    <li><b>A year of declinations.</b> Write down its declination (<b>RA / Dec (J2000)</b>, the second value). Then step forward a month at a time for a year: click the date and time at the bottom, then <b>+1 month</b>.</li>
+    <li><b>Plot</b> declination against the date. Find the half-range (half of highest minus lowest), in arcseconds, and the months of the extremes.</li>
+    <li><b>Switch it off.</b> In the <b>Corrections</b> card switch <b>Annual aberration</b> off and step through the year again. What is left, and how big is it?</li>
+    <li><b>The speed of light.</b> Work out the Earth’s speed (2π × 1 au over one year, in km/s; a year is 365.25 days), turn 20.5″ into radians, and divide.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for aberration">
+    <tr><th>Date</th><th>Dec, aberration on</th><th>Dec, aberration off</th></tr>
+    <tr><td>21 March</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>21 April</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>21 May</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>… each month to …</td><td></td><td></td></tr>
+    <tr><td>21 March next year</td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <h3>What can go wrong</h3>
+  <ul>
+    <li><b>Writing down too few digits.</b> The whole swing is well under a minute of arc: keep the declination to 0.01″, and work with the arcseconds only.</li>
+    <li><b>The half-range is not quite 20.5″.</b> The full 20.5″ is the long axis of the star’s ellipse; declination only follows its north–south part, and γ Draconis is not exactly at the pole of the Earth’s orbit. Use 20.5″ in the formula, as the lab says.</li>
+    <li><b>Forgetting the radians</b>, or using a year in days when the distance is in kilometres and you want km/s: turn the year into seconds.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>With light-travel time switched on and off, each date on its own also gives a speed: the distance over the delay. Do your two dates agree with each other and with the difference?</li>
+    <li>Aberration was the first direct proof that the Earth moves round the Sun, a century before anyone saw a star’s <a href="parallax.html">parallax</a>. The planetarium’s parallax lab switches aberration off so that the much smaller parallax can be seen.</li>
+    <li>Both methods need the au in kilometres. Where does that come from? The <a href="venus-transit-1769.html">transits of Venus</a> and the <a href="mars-parallax.html">parallax of Mars</a>.</li>
+    <li>Read Terence Tao’s account of this rung of the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>
+  </ul>
+</section>

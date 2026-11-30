@@ -1,0 +1,132 @@
+<!--
+title: Kepler’s triangulation of Mars
+lede: Mars goes round the Sun in 687 days and is then back at exactly the same point of its orbit. The Earth is not: it is somewhere else in its own orbit. So two sightings of Mars, one Mars year apart, are two sight lines from two known places to one point. Where they cross is Mars. That is how Kepler, with Tycho Brahe’s observations, mapped the orbits of the planets.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>How far Mars is from the Sun, in astronomical units (au), by drawing one triangle. This is the heart of Kepler’s <i>Astronomia Nova</i> (1609): the same trick, repeated for many pairs of dates, gave him the true shapes of the Earth’s orbit and of Mars’s, and led him to his first two laws.</p>
+  <p>Two advanced notebook labs carry the method through, as Kepler did:</p>
+  <ul>
+    <li><a href="#kepler-earth">Kepler I: the Earth’s orbit, seen from Mars</a>. Use Mars as a fixed lighthouse to map the Earth’s orbit, and find that the Sun is not at its center.</li>
+    <li><a href="#kepler-orbit">Kepler II: the shape of Mars’s orbit and the law of areas</a>. Triangulate Mars from a dozen pairs of dates, map its orbit, and find how its speed changes.</li>
+  </ul>
+  <p>You need: the planetarium, the angle tool, a protractor, a ruler and paper (or a calculator and some trigonometry).</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: two sight lines to the same point</h2>
+  <p>To find how far away something is, look at it from two places a known distance apart and draw the two sight lines: they cross at the object. Surveyors do it with a measured baseline on the ground. Kepler’s problem was that his “baseline” was the Earth itself, moving round the Sun, and Mars was moving too.</p>
+  <p>His key: Mars takes 686.98 days, one <b>Mars year</b>, to go round the Sun (from its synodic period, as in the <a href="synodic.html">periods of the planets</a> lab). After one Mars year, <b>Mars is back at the same point</b> of its orbit. The Earth is not: 686.98 days is a little short of two Earth years, so the Earth has not quite finished its second lap. So, one Mars year apart, we see the <i>same</i> Mars from two <i>different</i> places on the Earth’s orbit.</p>
+  <figure>
+    <!--FIG:wp_kmars-->
+    <figcaption><b>Kepler’s triangle, from above.</b> E1 and E2 are the Earth’s places one Mars year apart, both 1 au from the Sun (taking the Earth’s orbit as a circle). The orange arc is how far short of two full laps the Earth falls. At each Earth place you measure the angle in the sky from the Sun to Mars (black arcs). Lay those angles off from the lines to the Sun, and the two sight lines cross at Mars. The angles and the distance in this drawing are made up, not the real ones.</figcaption>
+  </figure>
+  <p>You need three angles, all of which the planetarium lets you measure:</p>
+  <ul>
+    <li>the angle from the Sun to Mars on date 1 (and whether Mars is east or west of the Sun);</li>
+    <li>the same one Mars year later;</li>
+    <li>the angle between the Earth’s two places, seen from the Sun. You cannot stand on the Sun, but you can see the same angle from the Earth: the Sun’s place among the stars is exactly opposite the Earth’s place as seen from the Sun, so the Sun moves among the stars by just as much as the Earth moves round it.</li>
+  </ul>
+  <figure class="ix" data-ix="kepler-tri">
+    <p class="ix-ask"><b>Try it.</b> Drag the Earth’s first place (E1) round its orbit; E2, one Mars year later, follows. Watch the two sight lines to Mars. Where do they cross cleanly, and where do they become nearly parallel? See how far a small error in the angles moves the crossing.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+</section>
+
+<section id="steps">
+  <h2>In the planetarium, step by step</h2>
+  <p><a class="go" href="../?lab=kepler-mars" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>
+  <ol class="steps">
+    <li><b>Date 1: Sun to Mars.</b> The lab starts on date 1 with a wide view. The Sun is the bright one on the yellow line (the ecliptic); Mars is labeled. With the angle tool (<kbd>R</kbd>) click the Sun, then Mars. Write the angle down, and note which side of the Sun Mars is on along the yellow line: left is east, right is west.</li>
+    <li><b>How far short of two laps.</b> Two pink dots with dates mark the Sun’s place among the stars today (on the Sun itself) and one Mars year later. Drag the sky to the left until you see the second one. Measure from the Sun to that dot and write the angle down.</li>
+    <li><b>Date 2: Sun to Mars again.</b> Step the clock forward one Mars year (click the date and time: <b>+1 Mars yr</b>). The angle tool’s row follows the Sun and Mars, so read the angle again. Note the side: drag the sky until you see both, or search for Mars (<kbd>/</kbd>).</li>
+    <li><b>Draw it.</b> See below.</li>
+  </ol>
+  <h3>The drawing</h3>
+  <p>Work on a large sheet, looking down from above the Earth’s North Pole, so that the Earth goes round counterclockwise and, seen from the Earth, <b>east is counterclockwise</b> from the Sun.</p>
+  <ol class="steps">
+    <li><b>The Earth’s orbit.</b> Draw the Sun and a circle of radius 1 au round it: 10 cm is a good size.</li>
+    <li><b>The Earth’s two places.</b> Mark E2 anywhere on the circle. The Earth, falling short of two full laps, reaches E2 <i>before</i> it gets back to E1, so mark E1 <b>counterclockwise</b> from E2 by the angle from step 2, measured at the Sun.</li>
+    <li><b>The first sight line.</b> At E1 draw the line toward the Sun, then turn from it by the Sun–Mars angle from step 1, counterclockwise if Mars was east of the Sun, clockwise if west. Draw that sight line long.</li>
+    <li><b>The second sight line.</b> Do the same at E2 with the angle from step 3.</li>
+    <li><b>Mars.</b> Where the two sight lines cross is Mars. Measure its distance from the Sun and divide by your 1 au (10 cm).</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Measurement</th><th>Angle</th><th>Mars east or west of the Sun?</th></tr>
+    <tr><td>1: Sun to Mars, date 1</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>2: the Sun’s two places (the Earth’s shortfall)</td><td class="blank"></td><td></td></tr>
+    <tr><td>3: Sun to Mars, one Mars year later</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Mars’s distance from the Sun (au)</td><td class="blank"></td><td></td></tr>
+  </table>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Nearly parallel sight lines.</b> If Mars is near opposition or conjunction on either date, the two sight lines are nearly parallel and a tiny error moves the crossing a long way (try it in the figure above). The lab’s dates were picked so that the lines cross well. Kepler too chose his pairs of dates with care.</li>
+    <li><b>East and west.</b> Turning the wrong way from the Sun line puts Mars on the wrong side altogether. Check against the sky: on date 1, is Mars to the left (east) of the Sun?</li>
+    <li><b>The drawing.</b> A protractor reads to about half a degree; draw large and sharp. Or skip the drawing: put the Sun at (0, 0), the Earth’s places at (cos, sin) of their angles, and find where the two lines meet with algebra.</li>
+    <li><b>A circular Earth orbit.</b> The method takes the Earth to be 1 au from the Sun on both dates. It is not quite (the Earth’s orbit is slightly off-center, as Kepler I shows), which leaves an error of up to a percent or two.</li>
+  </ul>
+</section>
+
+<section id="kepler-earth">
+  <h2>Advanced: Kepler I, the Earth’s orbit seen from Mars</h2>
+  <p><a class="go" href="../?lab=kepler-earth" target="_blank" rel="noopener">Open “Kepler I” in the planetarium ↗</a></p>
+  <p>The lab above assumed the Earth’s orbit is a circle centered on the Sun. Kepler could not assume that. So he turned the method round: Mars, back at the same point every Mars year, is a fixed lighthouse, and from it he surveyed the <i>Earth’s</i> orbit.</p>
+  <p>Start at an <b>opposition</b>, when the Sun, the Earth and Mars are in a line: then Mars’s direction from the Earth is also its direction from the Sun. Call that ecliptic longitude λ<sub>0</sub> (“lambda zero”). Every Mars year after that, Mars is back at the same place, in the same direction λ<sub>0</sub> from the Sun, while the Earth is somewhere else. Each date gives a triangle: Sun, Earth, Mars.</p>
+  <figure>
+    <!--FIG:wp_ktri-->
+    <figcaption><b>One date’s triangle.</b> From the Earth you measure the longitudes of the Sun (λ<sub>Sun</sub>) and of Mars (λ<sub>Mars</sub>). The angle at the Earth is their difference. The angle at Mars is the difference between the direction from the Sun to Mars (λ<sub>0</sub>) and from the Earth to Mars. Take the Sun–Mars side as the unit of length; the Sun–Earth side is <i>r</i>.</figcaption>
+  </figure>
+  <p>The <b>law of sines</b> says that in any triangle each side divided by the sine of the angle across from it gives the same number. The side <i>r</i> is across from the angle at Mars; the side 1 is across from the angle at the Earth:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>r</i></span><span>sin( λ<sub>0</sub> − λ<sub>Mars</sub> )</span></span> = <span class="frac"><span>1</span><span>sin( λ<sub>Mars</sub> − λ<sub>Sun</sub> )</span></span></div><div class="row"><span class="so">so</span><i>r</i> = <span class="frac"><span>sin( λ<sub>0</sub> − λ<sub>Mars</sub> )</span><span>sin( λ<sub>Mars</sub> − λ<sub>Sun</sub> )</span></span></div></div>
+  <p>The Earth’s direction from the Sun is opposite the Sun’s direction from the Earth, λ<sub>Sun</sub> + 180°. With a distance and a direction, the Earth’s place on each date is <i>x</i> = <i>r</i> cos( λ<sub>Sun</sub> + 180° ), <i>y</i> = <i>r</i> sin( λ<sub>Sun</sub> + 180° ). Plot the places, and they lie on a circle.</p>
+  <figure>
+    <!--FIG:wp_offcenter-->
+    <figcaption><b>A circle, but not round the Sun.</b> Made-up points, with the offset drawn many times too big. The questions are where the circle’s center is, how far it is from the Sun as a fraction of the radius, and in what direction.</figcaption>
+  </figure>
+  <p>The circle’s radius <i>R</i> is the Earth’s distance from the Sun in Sun–Mars units. Since the Earth’s orbit is 1 au by definition:</p>
+  <div class="eq"><div class="row"><i>R</i> = <span class="frac"><span>1 au</span><span><i>Sun–Mars distance</i></span></span></div><div class="row"><span class="so">so</span><i>Sun–Mars distance</i> = <span class="frac"><span>1 au</span><span><i>R</i></span></span></div></div>
+  <ol class="steps">
+    <li><b>The reference row.</b> The lab starts at an opposition in April 2014, with Mars tracked and the lab notebook open. Select Mars, open the notebook’s <b>Choose what Record copies</b>, and record the date and the <b>ecliptic longitudes</b> of the Sun and of Mars. Mars’s longitude now is λ<sub>0</sub>. This first row is your reference: leave it out of the graph.</li>
+    <li><b>Ten Mars years.</b> Step one Mars year (the date box at the bottom of the sky: <b>+1 Mars yr</b>) and record again, with Mars still selected. Repeat for 9 more dates, to 2031. Each reading carries about 1′ of simulated error, as Tycho’s did, so no two students get exactly the same orbit.</li>
+    <li><b>The Earth’s places.</b> Add formula columns for <i>r</i> and the Earth’s direction, then <i>x</i> and <i>y</i>, as above.</li>
+    <li><b>The circle.</b> Graph <i>y</i> against <i>x</i>, tick <b>Same scale on both axes</b>, and lay a <b>Circle</b> over the points. Read its radius and center.</li>
+    <li><b>The results.</b> Work out Mars’s distance from the Sun at λ<sub>0</sub> in au; how far off center the Sun is, as a fraction of the radius; and the direction of the center seen from the Sun (atan of <span class="frac"><span><i>y</i></span><span><i>x</i></span></span>, plus 180° if <i>x</i> is negative). Keep these: Kepler II needs them.</li>
+  </ol>
+  <ul>
+    <li><b>A tiny offset.</b> The Sun is off center by a small fraction of the radius. With 1′ errors the direction of the offset is the least certain thing you find: expect it to wander by a few tens of degrees from student to student.</li>
+    <li><b>Sines of angles near 0° or 180°</b> make <i>r</i> very sensitive to error. If one point sits well off the circle, look at its triangle.</li>
+  </ul>
+</section>
+
+<section id="kepler-orbit">
+  <h2>Advanced: Kepler II, the shape of Mars’s orbit and the law of areas</h2>
+  <p><a class="go" href="../?lab=kepler-orbit" target="_blank" rel="noopener">Open “Kepler II” in the planetarium ↗</a></p>
+  <p>Now that the Earth’s orbit is known (a circle of radius 1 au whose center is <i>c</i> au from the Sun toward longitude φ, from Kepler I), the Earth’s place on any date is known too, and the main lab’s triangulation can be done again and again with no assumptions about Mars at all. Each pair of dates one Mars year apart gives one point of Mars’s orbit. Twelve pairs, two months apart, map it all the way round.</p>
+  <ol class="steps">
+    <li><b>The Earth’s place on each date.</b> Its direction from the Sun is λ<sub>E</sub> = λ<sub>Sun</sub> + 180°. On a circle whose center is off the Sun, its distance depends on the direction: with <i>k</i> = <i>c</i> cos( λ<sub>E</sub> − φ ), <i>r</i><sub>E</sub> = <i>k</i> + √( 1 − <i>c</i>² + <i>k</i>² ). (This comes from asking where a line from the Sun in direction λ<sub>E</sub> meets the circle.)</li>
+    <li><b>Record pairs.</b> Record the date and the longitudes of the Sun and Mars; step <b>+1 Mars yr</b> and record again. Then go back a Mars year and on two months, and repeat: 12 pairs over two years, each pair on two rows one after the other. The lab explains how the notebook’s <code>next( … )</code> lets a row use its partner’s numbers.</li>
+    <li><b>Mars is where the two sight lines cross.</b> The lab gives the formula. Leave out any pair whose two sight lines are within about 9° of parallel (the lab’s test: sin( λ<sub>2</sub> − λ<sub>1</sub> ) smaller than 0.15). You saw why in the figure above.</li>
+    <li><b>The shape.</b> Graph Mars’s places and lay a circle over them. From the nearest and farthest points, <i>r</i><sub>min</sub> and <i>r</i><sub>max</sub>, the size of the orbit and how oval it is:
+      <div class="eq"><div class="row"><i>a</i> = <span class="frac"><span><i>r</i><sub>max</sub> + <i>r</i><sub>min</sub></span><span>2</span></span> &emsp; <i>e</i> = <span class="frac"><span><i>r</i><sub>max</sub> − <i>r</i><sub>min</sub></span><span><i>r</i><sub>max</sub> + <i>r</i><sub>min</sub></span></span></div></div></li>
+    <li><b>The law of areas.</b> For each two consecutive first dates (two months apart), find the angle Δθ that Mars moved round the Sun and the area of the thin triangle it swept, about ½ <i>r</i><sub>1</sub> <i>r</i><sub>2</sub> sin Δθ. Does Mars move through equal angles in equal times? Through equal areas?</li>
+  </ol>
+  <figure class="ix" data-ix="kepler-areas">
+    <p class="ix-ask"><b>Try it.</b> A model planet on a much more oval orbit than Mars’s. Each wedge is what the line from the Sun sweeps in one twelfth of a period. Run it: how does the angle per twelfth change round the orbit? How does the area?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript.</div>
+  </figure>
+  <ul>
+    <li><b>Ellipse or off-center circle?</b> Mars’s orbit is so nearly round that its width is all but equal to its length. Telling an ellipse from an off-center circle by shape alone takes better than 1′ measurements: with your data, both fit. What shows plainly is that the Sun is off center and that the swept areas match. Kepler had Tycho’s best data and found an 8′ disagreement with his circles, and that was enough to make him give them up.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li><b>Kepler’s third law.</b> With Mars’s distance from here, the inner planets’ from the <a href="elongation.html">greatest elongation</a> lab, and the periods from the <a href="synodic.html">periods of the planets</a> lab, check whether <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> is the same for every planet (in au and years). Then use the same law on Jupiter’s moons to <a href="jupiter-mass.html">weigh Jupiter</a>.</li>
+    <li><b>Another pair of dates.</b> Try the main lab’s triangulation from a different date 1, a few weeks earlier or later. Do you get the same distance? (Mars is at a different point of its orbit, so it need not be quite the same.)</li>
+    <li>Read Terence Tao’s account of this rung of the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>
+  </ul>
+</section>

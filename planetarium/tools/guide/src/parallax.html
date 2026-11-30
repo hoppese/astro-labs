@@ -139,7 +139,7 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
   </ol>
   <h3 id="barnard">Barnard’s star: parallax and proper motion</h3>
   <p><a class="go" href="../?lab=barnard-parallax" target="_blank" rel="noopener">Open “Barnard’s star: parallax and proper motion” ↗</a></p>
-  <p>The same steps as for Proxima, from Richmond. Barnard’s star crosses the sky faster than any other star, so here the drift is large and the yearly wave rides on top of it (the right-hand picture above). Separate the two: the wave’s size gives the distance, the drift’s rate gives how fast it crosses the sky. The lab “A star that moves” turns that rate into a speed in km/s.</p>
+  <p>The same steps as for Proxima, from Richmond. Barnard’s star crosses the sky faster than any other star, so here the drift is large and the yearly wave rides on top of it (the right-hand picture above). Separate the two: the wave’s size gives the distance, the drift’s rate gives how fast it crosses the sky. The lab “A star that moves” (<a href="#proper-motion">below</a>) turns that rate into a speed in km/s.</p>
   <table class="rec" aria-label="A table to fill in for Part 2">
     <tr><th>Star</th><th>Parallax <i>p</i> (″)</th><th>Distance (pc)</th><th>Distance (light-years)</th></tr>
     <tr><td>61 Cygni A</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
@@ -153,6 +153,46 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
     <li><b>Too few dates, or all in one season:</b> you need the star at both ends of its ellipse. A year and a half, spread out, lets you tell the drift from the wave.</li>
     <li><b>Mixing up east and north</b> when you split the separation: check with position angles of 0° and 90°.</li>
     <li><b>Expecting the exact catalogue value:</b> the star images are simulated with measurement error, so two students get slightly different answers, as two astronomers would. The background star also has a tiny parallax and motion of its own.</li>
+  </ul>
+</section>
+
+<section id="proper-motion">
+  <h2>A star that moves: proper motion</h2>
+  <p><a class="go" href="../?lab=proper-motion" target="_blank" rel="noopener">Open “A star that moves” ↗</a></p>
+  <p>The stars are not fixed. Each one is moving through space, and the nearer and faster ones drift slowly across the sky, year after year, in a straight line. That drift is the star’s <b>proper motion</b>, written μ (the Greek letter mu) and measured in arcseconds per year. Edmond Halley noticed it first, in 1718: Sirius, Arcturus and Aldebaran were no longer quite where Ptolemy’s catalogue had put them some 1,600 years before. In 1916 E. E. Barnard found the record holder, a faint red star in Ophiuchus that now bears his name.</p>
+  <h3>What you will find out</h3>
+  <p>How fast Barnard’s star crosses the sky, in arcseconds per year, and then, with its distance from the <a href="#barnard">parallax lab</a>, how fast it is really moving across our line of sight, in kilometres per second.</p>
+  <h3>The idea: across and along</h3>
+  <p>A star’s velocity through space points in some direction. Split it in two: the part <b>along</b> our line of sight (toward us or away), and the part <b>across</b> it. Only the part across moves the star on the sky. The part along changes nothing you can see in a picture; it shows up as a Doppler shift in the star’s spectrum (the <b>radial velocity</b>), which is how astronomers measure it.</p>
+  <figure>
+    <!--FIG:dstar_pm-->
+    <figcaption><b>One velocity, two parts.</b> Seen from above, the star’s velocity (black) splits into a part along the line of sight (blue) and a part across it (orange). In one year the part across carries the star a short way sideways, and from the Sun that short way spans a tiny angle: the proper motion μ.</figcaption>
+  </figure>
+  <h3>From arcseconds per year to kilometres per second</h3>
+  <p>The angle a star moves through depends on how far away it is: the same speed across the sky is a big drift for a near star and a small one for a far star. The parsec makes the conversion easy. By its definition, at a distance of <i>d</i> parsecs an angle of 1″ spans <i>d</i> AU. So a star that drifts μ arcseconds in a year moves sideways μ × <i>d</i> AU in that year. And 1 AU per year is 149.6 million km in 31.56 million seconds, or <b>4.74 km/s</b>. Put together:</p>
+  <div class="eq"><div class="row"><span class="frac"><span><i>v</i><sub>across</sub></span><span>4.74 km/s</span></span> = <span class="frac"><span>μ</span><span>1″ per year</span></span> × <span class="frac"><span><i>d</i></span><span>1 pc</span></span></div><div class="row"><span class="so">so</span><span><i>v</i><sub>across</sub></span> = 4.74 km/s × μ × <i>d</i> <span class="eqnote">(μ in arcseconds per year, <i>d</i> in parsecs)</span></div></div>
+  <figure class="ix" data-ix="d-proper-motion">
+    <p class="ix-ask"><b>Try it.</b> Drag the tip of the made-up star’s velocity arrow round, then move the star farther away. Which part of the velocity makes it drift on the sky? Why does the same speed give a smaller drift for a farther star?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <h3>In the planetarium, step by step</h3>
+  <ol class="steps">
+    <li><b>The star.</b> The lab opens on Barnard’s star in a tiny field of view, from Richmond. Only its proper motion is switched on: parallax and aberration are off, so nothing else moves it.</li>
+    <li><b>Mark where it is now.</b> Open the angle tool (<kbd>R</kbd>) and switch <b>Snap</b> off, so that a click marks a place on the sky and does not jump to the nearest star. Click on the centre of the star once, and write down the date.</li>
+    <li><b>Ten years on.</b> Click the date and time at the bottom of the sky and press <b>+1 year</b> ten times. The star walks away from your mark. Click on its centre again: the angle tool gives the separation between your two clicks.</li>
+    <li><b>The proper motion.</b> Divide the separation by the number of years.</li>
+    <li><b>The speed.</b> Use the distance you found in the <a href="#barnard">Barnard’s star parallax lab</a> (or the one your instructor gives you) and the equation above.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in for the proper-motion lab">
+    <tr><th>First date</th><th>Second date</th><th>Years apart</th><th>Separation (″)</th><th>μ (″ per year)</th><th>Distance (pc)</th><th><i>v</i><sub>across</sub> (km/s)</th></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+  <h3>What can go wrong</h3>
+  <ul>
+    <li><b>Snap left on.</b> Both clicks then land on the star itself, wherever it is, and the separation comes out near zero.</li>
+    <li><b>Too short a wait.</b> A misplaced click costs the same few arcseconds however long you wait, so the longer the wait, the smaller that error is compared with the drift. Ten years is better than one.</li>
+    <li><b>Stepping by something other than whole years.</b> Here parallax is off, but in the real sky the star also swings round its small yearly ellipse. Comparing the same date in different years puts the Earth back in the same place, so the parallax cancels out.</li>
+    <li><b>Calling it the star’s speed.</b> It is only the part across the line of sight. The whole speed needs the part along it too, from a spectrum: the two are the sides of a right-angled triangle, so the speed through space is √(<i>v</i><sub>across</sub><sup>2</sup> + <i>v</i><sub>along</sub><sup>2</sup>).</li>
   </ul>
 </section>
 
