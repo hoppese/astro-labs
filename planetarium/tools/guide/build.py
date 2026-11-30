@@ -57,7 +57,8 @@ def page(lab_id):
             f'<p class="who">{lab["who"]}</p><p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>'
             f'<p class="lede">{meta.get("lede", "")}</p></header>')
     out += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
-    out += '<main>' + body + '</main></div></body></html>\n'
+    js = '<script type="module" src="guide.js"></script>' if 'class="ix"' in body else ''      # interactive figures (guide/guide.js)
+    out += '<main>' + body + '</main></div>' + js + '</body></html>\n'
     open(os.path.join(OUT, lab_id + '.html'), 'w', encoding='utf8').write(out)
 
 def index():
