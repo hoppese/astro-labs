@@ -28,6 +28,8 @@ and Saturn's moons and Saturn's rings.</p>
 <div class="keys">
   ${K('Search', ['/', 'F3'])}
   ${K('Pan', ['←', '↑', '↓', '→'])}
+  ${K('Face north · east · south · west on the horizon', ['Shift N', 'Shift E', 'Shift S', 'Shift W'])}
+  ${K('Look straight up (the zenith)', ['Shift Z'])}
   ${K('Zoom in / out', ['+', '−'])}
   ${K('Center the selection (or what is tracked)', ['Space'])}
   ${K('This help', ['?'])}

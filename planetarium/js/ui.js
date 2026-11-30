@@ -12,13 +12,13 @@ import { findCities } from './fuzzy.js';
 import { readNumber, toast } from './xui.js';
 import { fmtFov, fmtLat, fmtLon, azAltToHor, horToAzAlt } from './astro.js';
 import { BORTLE_NAMES, BORTLE_NELM } from './render/sky.js';
-import { centerOn, toggleTracking, select, stopTracking } from './nav.js';
+import { centerOn, toggleTracking, select, stopTracking, flyTo } from './nav.js';
 import { navKey } from './input.js';
 import { latitudeHidden, running, stepHidden } from './labs/hidden.js';
 import { keyReached, takesKeys } from './focus.js';
 import { ICON, TICON } from './icons.js';
 import { measure, toggleMeasure } from './measure.js';
-import { aimAbove, homeAbove } from './orbitcam.js';
+import { aimAbove, homeAbove, orbitMode } from './orbitcam.js';
 import { INFO_HTML, CREDITS_HTML } from './about.js';
 import { deep, netUsable, netWhy, depthNow, deepSource } from './deepstars.js';
 
@@ -60,6 +60,17 @@ const STEPS = [['\u22121 s', -1000], ['+1 s', 1000], ['\u22121 min', -60000], ['
   // labs: the Moon's months, Mars's year (Kepler), centuries (precession)
   ['\u22121 syn. mo', -29.530588853 * DAY], ['+1 syn. mo', 29.530588853 * DAY], ['\u22121 sid. mo', -27.321661547 * DAY], ['+1 sid. mo', 27.321661547 * DAY],
   ['\u22121 Mars yr', -686.9796 * DAY], ['+1 Mars yr', 686.9796 * DAY], ['\u2212100 yr', 'y-100'], ['+100 yr', 'y100']];
+
+// Shift + N / E / S / W: face that point of the horizon (the horizon low in the view, the point at the bottom middle);
+// Shift + Z: look straight up. The field of view is kept; tracking stops. Uses the local horizon wherever you stand
+// (another body's surface too); ignored in the solar-system view.
+const FACE = { N: 0, E: 90, S: 180, W: 270, Z: -1 };
+function faceDirection(key) {
+  if (orbitMode()) return;
+  const az = FACE[key], alt = az < 0 ? 90 : Math.min(40, Math.max(2, cam.fov * 0.3));
+  stopTracking();
+  flyTo(azAltToHor(az < 0 ? 180 : az, alt), { dur: 600 });
+}
 
 export function initUI({ search }) {
   buildToolbar();
@@ -476,6 +487,7 @@ function buildShortcuts(search) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     // a button reached with Tab keeps Space / Enter; one that was merely clicked does not (focus.js)
     if ((e.key === ' ' || e.key === 'Enter') && keyReached(el)) return;
+    if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1 && FACE[e.key.toUpperCase()] != null) { e.preventDefault(); faceDirection(e.key.toUpperCase()); return; }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const t = byKey[k];
     if (t) { e.preventDefault(); runTool(t); return; }

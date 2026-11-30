@@ -42,5 +42,15 @@ export async function checkDrag({ line }) {
   line('  3 s after the finger lifts the picture is level again (roll < 0.01 deg) in every case');
   need(worst < 0.5, 'the sky slipped from the finger by ' + worst.toFixed(2) + ' px, ' + worstAt);
   need(crossed > 0, 'no drag went over the pole');
+  // panning along the horizon in the alt-az mount: the horizon stays level (no tilt) and the altitude holds, through 180 deg of azimuth
+  { state.mount = 'altaz'; const f = getFrame(); cam.fov = 60; cam.roll = 0; cam.lon = 0; cam.lat = 10; K.update(f);
+    let tilt = 0, drift = 0, turned = 0;
+    for (let n = 0; n < 12; n++) {
+      const g = K.mountAt(60, 380);
+      for (let k = 1; k <= 30; k++) { const l0 = cam.lon; K.bringUnder(g, 60 + 270 * k / 30, 380, f); turned += Math.abs(((cam.lon - l0 + 540) % 360) - 180); tilt = Math.max(tilt, Math.abs(cam.roll)); drift = Math.max(drift, Math.abs(cam.lat - 10)); }
+    }
+    line(`  panning sideways along the horizon (alt-az, altitude 10 deg, ${turned.toFixed(0)} deg of azimuth): tilt at most ${tilt.toFixed(4)} deg; the view rises at most ${drift.toFixed(2)} deg (the grabbed point is not on the 10 deg circle)`);
+    need(tilt < 1e-6 && drift < 0.5 && turned > 180, 'panning along the horizon tilted it ' + tilt + ' or drifted ' + drift + ' (turned ' + turned + ')');
+  }
   const s = JSON.parse(saved); state.timeMs = s.t; state.loc = s.loc; state.mount = s.mount; state.playing = s.playing; cam.roll = 0;
 }
