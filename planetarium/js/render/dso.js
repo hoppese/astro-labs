@@ -55,6 +55,7 @@ export function drawDso(ctx) {
     if (pics.shown.has(o.idx)) ctx.globalAlpha *= 1 - smooth(16, 60, 2 * r);
     else if (cls === 'neb' && pics.shown.size) ctx.globalAlpha *= 1 - smooth(120, 320, 2 * r);      // no huge box round a neighbour's picture (IC 434)
     ctx.beginPath();
+    const area = { rx: r, ry: r, rot: 0, cls };          // the drawn outline, so a click anywhere inside it can reach the object (picks.js)
     if (cls === 'gal') {
       const ratio = o.maj && o.min ? clamp(o.min / o.maj, 0.25, 1) : 0.55;
       let rot = 0;
@@ -64,6 +65,7 @@ export function drawDso(ctx) {
         rot = Math.atan2(ny, nx) - o.pa * DEG;
       } else rot = -0.5;
       ctx.ellipse(p[0], p[1], r, r * ratio, rot, 0, 2 * Math.PI);
+      area.ry = r * ratio; area.rot = rot;
     } else if (cls === 'oc') {
       ctx.setLineDash([3, 3]); ctx.arc(p[0], p[1], r, 0, 2 * Math.PI);
     } else if (cls === 'gc') {
@@ -79,7 +81,7 @@ export function drawDso(ctx) {
     }
     if (!(pics.shown.has(o.idx) && 2 * r > 60)) ctx.stroke();
     ctx.setLineDash([]);
-    addPick(p[0], p[1], Math.min(r, 14), (o.mag ?? 12) + 3, { kind: 'dso', idx: o.idx });
+    addPick(p[0], p[1], Math.min(r, 14), (o.mag ?? 12) + 3, { kind: 'dso', idx: o.idx }, area);
     const labelLim = o.mag == null ? 99 : lim - (o.m ? 0 : 1.0);
     if ((o.mag ?? 0) < labelLim) labels.add(p[0], p[1], o.label, 'dso', 44 - (o.mag ?? 9) + (o.m ? 3 : 0), { gap: Math.min(r, 30) + 4 });
   }
