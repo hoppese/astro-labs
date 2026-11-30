@@ -38,10 +38,12 @@ ALIASES = {k: v for k, v in ALIASES.items() if v[0] in ready and k not in ready}
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' \
         '<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">'
+import hashlib
+CSSV = hashlib.md5(open(os.path.join(OUT, 'guide.css'), 'rb').read()).hexdigest()[:8]     # a version on the stylesheet's URL, so an edit is never hidden by a cache
 def head(title, desc):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css"></head><body>')
-BAND = '<div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a></div></div>'
+            f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}"></head><body>')
+BAND = '<div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a><a href="book/index.html">Book</a></div></div>'
 
 def fix_links(body):
     def sub(m):
@@ -106,3 +108,6 @@ import sys; sys.path.insert(0, HERE)
 import course_build
 _n, _w = course_build.build(HERE, OUT, BY, ready, ALIASES, head, fix_links)
 print(f'course: {_n} class pages, {_w} lesson plans written')
+import book_build, course_data
+_bw, _ = book_build.build(HERE, OUT, course_data.SEMESTERS, BY, ready, ALIASES, head, fix_links)
+print(f'book: {len(book_build.CHAPTERS)} chapters, {_bw} written')

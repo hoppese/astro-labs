@@ -1648,3 +1648,6 @@ W['hub-expand'] = {
 // ================================================= end GROUP E
 
 for (const fig of document.querySelectorAll('figure.ix[data-ix]')) mount(fig);
+
+// The book (guide/book/book.js) adds its own widgets to these and mounts them.
+export { W, mount, NS, D2R, R2D, f, clamp, frac, circ, line, text, handle, phase };

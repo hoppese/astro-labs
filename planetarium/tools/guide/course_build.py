@@ -8,6 +8,8 @@ The site is public: lesson plans and topics only, never quiz or test questions o
 """
 import html, os, re
 from course_data import SEMESTERS
+from book_data import CHAPTERS
+BOOK = {(c['sem'], d): c for c in CHAPTERS for d in c['days']}
 
 TYPE = {'L': ('Lecture', 'lec'), 'A': ('Activity', 'act'), 'Q': ('Quiz', 'quiz'), 'T': ('Exam', 'test'), 'R': ('Review', 'rev'), 'P': ('Project', 'proj')}
 OPENSTAX = 'https://openstax.org/details/books/astronomy-2e'
@@ -17,9 +19,9 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
     src_dir, out = os.path.join(here, 'course'), os.path.join(out_root, 'course')
     os.makedirs(out, exist_ok=True)
     esc = html.escape
-    page_head = lambda t, d: head(t, d).replace('href="guide.css"', 'href="../guide.css"')
+    page_head = lambda t, d: head(t, d).replace('href="guide.css', 'href="../guide.css')
     band = lambda extra='': ('<div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../index.html">Lab guides</a>'
-                             f'<span class="crumb">›</span><a href="index.html">Course</a>{extra}<span class="sp"></span></div></div>')
+                             f'<span class="crumb">›</span><a href="index.html">Course</a>{extra}<span class="sp"></span><a href="../book/index.html">Book</a></div></div>')
 
     def lab_link(lid):
         if lid.startswith('new:'): return f'<span class="tbd">{esc(lid[4:].replace("-", " "))} lab (to be built)</span>'
@@ -70,6 +72,7 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
             body = fix_links(body).replace('href="../?lab=', 'href="../../?lab=')
             toc = re.findall(r'<section id="([^"]+)">\s*<h2>(.*?)</h2>', body)
             facts = [('Reading', (f'<a href="{OPENSTAX}" target="_blank" rel="noopener">OpenStax Astronomy 2e</a> ' + readings(r['rd'])) if r['rd'] else '—'),
+                     ('Book', (lambda c: f'<a href="../book/{c["id"]}.html">{esc(c["title"])}</a>' if c else '—')(BOOK.get((s['id'], r['i'])))),
                      ('Slides', ', '.join(esc(x) + '.key' for x in r['decks']) or '—'),
                      ('Planetarium', '<br>'.join(lab_link(l) for l in r['labs']) or '—'),
                      ('Due', ', '.join(r['due']) or '—')]
