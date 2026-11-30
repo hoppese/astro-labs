@@ -40,6 +40,7 @@ FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
         '<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">'
 import hashlib
 CSSV = hashlib.md5(open(os.path.join(OUT, 'guide.css'), 'rb').read()).hexdigest()[:8]     # a version on the stylesheet's URL, so an edit is never hidden by a cache
+JSV = hashlib.md5(open(os.path.join(OUT, 'guide.js'), 'rb').read()).hexdigest()[:8]
 def head(title, desc):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}"></head><body>')
@@ -67,7 +68,7 @@ def page(lab_id):
             f'<p class="who">{lab["who"]}</p><p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>'
             f'<p class="lede">{meta.get("lede", "")}</p></header>')
     out += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
-    js = '<script type="module" src="guide.js"></script>' if 'class="ix"' in body else ''      # interactive figures (guide/guide.js)
+    js = f'<script type="module" src="guide.js?v={JSV}"></script>' if 'class="ix"' in body else ''      # interactive figures (guide/guide.js)
     out += '<main>' + body + '</main></div>' + js + '</body></html>\n'
     open(os.path.join(OUT, lab_id + '.html'), 'w', encoding='utf8').write(out)
 

@@ -389,7 +389,7 @@ W['moon-apsides'] = {
   drag(h, p, s) { const g = this.g(s); s.nu = (Math.atan2(-(p.y - g.F[1]), -(p.x - g.F[0])) * R2D + 360) % 360; },
   key(h, d, s) { s.nu = (s.nu + d * 2 + 360) % 360; },
   render(s) {
-    const g = this.g(s), b = g.a * Math.sqrt(1 - s.e * s.e), C = [g.F[0] - g.a * s.e, g.F[1]];
+    const g = this.g(s), b = g.a * Math.sqrt(1 - s.e * s.e), C = [g.F[0] + g.a * s.e, g.F[1]];
     let o = `<ellipse class="orbitc" cx="${f(C[0])}" cy="${f(C[1])}" rx="${g.a}" ry="${f(b)}"/>` + circ(...g.F, 14, 'earth') + text(g.F[0], g.F[1] + 30, 'Earth', 'lbl sm', 'middle');
     o += text(C[0] - g.a - 6, C[1] - 8, 'perigee', 'lbl sm', 'end') + text(C[0] + g.a + 6, C[1] - 8, 'apogee');
     o += line(...g.F, ...g.M, 'sight');
