@@ -55,10 +55,11 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
             body = ''
             if os.path.exists(src):
                 raw = open(src, encoding='utf8').read()
-                body = raw[raw.index('-->') + 3:] if raw.lstrip().startswith('<!--') else raw
+                qm = re.search(r'<!--QUESTION:(.*?)-->', raw, re.S); question = qm.group(1).strip() if qm else ''
+                raw = re.sub(r'<!--QUESTION:.*?-->', '', raw, flags=re.S)
+                body = raw[raw.index('-->') + 3:] if raw.lstrip().startswith('<!--') and not re.match(r'\s*<!--\s*(SIM|VIDEO|OPENSTAX|DRILL|FIG|GAME)', raw) else raw
                 written += 1
                 warns.extend(lint(k, body))
-                qm = re.search(r'<!--QUESTION:(.*?)-->', body, re.S); question = qm.group(1).strip() if qm else ''
                 body = tags.expand(here, body, f'homework {k}', wanted, os_after='Optional: this page already has what you need.', os_lead='Dig deeper in the textbook (optional)')
             else:
                 question = ''
