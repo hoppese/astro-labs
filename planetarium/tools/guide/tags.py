@@ -4,7 +4,7 @@ Both kinds of page sit one folder below guide/ (guide/book/, guide/homework/), s
   <!--FIG:name-->                      a static figure, tools/guide/<name>.svg.html
   <!--SIM:folder-->                    an astro-labs sim, loaded into the page on request (guide/book/book.js)
   <!--OPENSTAX:4.5|Subsection title--> a folded "Read it in the textbook" box: openstax.org in a frame at that subsection
-  <!--VIDEO:youtube-id|title-->        a video, loaded on request; an id of 'todo' is left out and listed as wanted
+  <!--VIDEO:youtube-id|title-->        a video, loaded on request; an id of 'todo' shows a marked "Video to come" space and is listed as wanted
 """
 import html, json, os, re
 from book_data import SIMS
@@ -60,4 +60,9 @@ def expand(here, body, where, wanted, os_after=None):
     body = re.sub(r'<!--OPENSTAX:([\d.]+)(?:\|([^>]*?))?-->', lambda m: os_embed(here, m.group(1), (m.group(2) or '').strip(), **kw), body)
     for vid, vt in re.findall(r'<!--VIDEO:([\w-]+)\|([^>]*?)-->', body):
         if vid == 'todo': wanted.append(f'{where}: {vt}')
-    return re.sub(r'<!--VIDEO:([\w-]+)\|([^>]*?)-->', lambda m: '' if m.group(1) == 'todo' else video(m.group(1), m.group(2)), body)
+    return re.sub(r'<!--VIDEO:([\w-]+)\|([^>]*?)-->', lambda m: video_todo(m.group(2)) if m.group(1) == 'todo' else video(m.group(1), m.group(2)), body)
+
+def video_todo(title):
+    # a video Seth still has to make: a marked space, so the page reads the way it will once the video is in
+    return (f'<figure class="sim vid vid-todo"><div class="sim-head"><b>▶ {esc(title)}</b></div>'
+            '<div class="sim-slot"><span>Video to come</span></div></figure>')
