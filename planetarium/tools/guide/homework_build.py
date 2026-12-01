@@ -15,7 +15,18 @@ esc = html.escape
 WD = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 BOOK = {(c['sem'], d): c for c in CHAPTERS for d in c['days']}
 ABOUT = ('<p class="hw-how">Homework is a Moodle quiz with two tries per question, due at the start of the next class. '
-         'This page is the guide: what to read, watch and try, and which questions go with which part.</p>')
+         'Everything you need for it is on this page: what to learn, watch and try, and which questions go with which part.</p>')
+
+def lint(k, body):
+    """Seth's rules (2026-11-30): never more than 2 sentences in a row before a list, a figure or a sim; and every
+    written page ends with a 'Memorize me' section."""
+    out = []
+    for m in re.finditer(r'<p(?: class="[^"]*")?>(.*?)</p>', body, re.S):
+        if 'bk-credit' in m.group(0): continue
+        n = len(re.findall(r'[.?!](?:\s|$)', re.sub(r'<[^>]+>', '', m.group(1))))
+        if n > 2: out.append(f'  homework {k}: {n} sentences in a row: "{re.sub("<[^>]+>", "", m.group(1)).strip()[:70]}…"')
+    if 'id="memorize"' not in body: out.append(f'  homework {k}: no Memorize me section')
+    return out
 
 def day(d): return f'{WD[d.weekday()]}, {d.strftime("%B")} {d.day}'
 
@@ -27,7 +38,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
     band = lambda extra='': ('<div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../course/index.html">PHYS 115</a>'
                              f'{extra}<span class="sp"></span><a href="../book/index.html">Book</a></div></div>')
     JSV = hashlib.md5(open(os.path.join(out_root, 'book', 'book.js'), 'rb').read() + open(os.path.join(out_root, 'guide.js'), 'rb').read()).hexdigest()[:8]
-    written, wanted = 0, []
+    written, wanted, warns = 0, [], []
 
     def lab_li(lid):
         if lid.startswith('new:'): return ''
@@ -46,7 +57,8 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
                 raw = open(src, encoding='utf8').read()
                 body = raw[raw.index('-->') + 3:] if raw.lstrip().startswith('<!--') else raw
                 written += 1
-                body = tags.expand(here, body, f'homework {k}', wanted, os_after='Read what the page above asks for; the rest is optional.')
+                warns.extend(lint(k, body))
+                body = tags.expand(here, body, f'homework {k}', wanted, os_after='Optional: this page already has what you need.', os_lead='Dig deeper in the textbook (optional)')
             else:
                 ch = BOOK.get((s['id'], nxt['i']))
                 rd = ', '.join(f'<a href="{esc(tags.os_url(here, x.split("-")[0])[0])}" target="_blank" rel="noopener">§{esc(x)}</a>' if x[0].isdigit() else esc(x) for x in nxt['rd'])
@@ -75,4 +87,5 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
             o += f'<main>{body}<p class="daynav">{nav}</p></main></div><script type="module" src="../book/book.js?v={JSV}"></script></body></html>\n'
             open(os.path.join(out, k + '.html'), 'w', encoding='utf8').write(o)
     if wanted: print('  videos wanted: ' + '; '.join(wanted))
+    if warns: print('  STYLE:\n' + '\n'.join(warns))
     return written

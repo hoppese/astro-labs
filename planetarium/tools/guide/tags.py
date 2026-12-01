@@ -36,10 +36,10 @@ def os_url(here, sec, part=None):
     if part and not a: print(f'  OpenStax §{sec}: no subsection "{part}" (the frame opens at the top)')
     return (u + (f'#{a}' if a else '')), e['title']
 
-def os_embed(here, sec, part, after='The full textbook is more than this course asks; the <b>Know it</b> list above is what to take from it.'):
+def os_embed(here, sec, part, lead='Read it in the textbook', after='The full textbook is more than this course asks; the <b>Know it</b> list above is what to take from it.'):
     u, t = os_url(here, sec, part or None)
     name = f'§{sec} {t}' if t else f'§{sec}'
-    return (f'<details class="deeper osx"><summary>Read it in the textbook: OpenStax <i>Astronomy 2e</i> {esc(name)}{(" · " + esc(part)) if part else ""}</summary><div>'
+    return (f'<details class="deeper osx"><summary>{lead}: OpenStax <i>Astronomy 2e</i> {esc(name)}{(" · " + esc(part)) if part else ""}</summary><div>'
             f'<figure class="sim" data-os="{esc(u)}"><div class="sim-head"><b>OpenStax <i>Astronomy 2e</i>, {esc(name)}</b><span class="sp"></span>'
             f'<a href="{esc(u)}" target="_blank" rel="noopener">Open in OpenStax ↗</a></div><div class="sim-slot"><span class="sketch-note">Loading the textbook…</span></div></figure>'
             '<p class="bk-credit">Shown from openstax.org: <i>Astronomy 2e</i> by Andrew Fraknoi, David Morrison and Sidney C. Wolff, OpenStax, '
@@ -52,11 +52,12 @@ def video(vid, title):
             f'<a href="https://www.youtube.com/watch?v={esc(vid)}" target="_blank" rel="noopener">YouTube ↗</a></div>'
             f'<div class="sim-slot"><button type="button" class="ix-btn vid-load">Play the video here</button></div></figure>')
 
-def expand(here, body, where, wanted, os_after=None):
+def expand(here, body, where, wanted, os_after=None, os_lead=None):
     """Replace the tags in body. where names the page for the list of wanted videos."""
     body = re.sub(r'<!--FIG:([\w-]+)-->', lambda m: open(os.path.join(here, m.group(1) + '.svg.html'), encoding='utf8').read(), body)
     body = re.sub(r'<!--SIM:([\w-]+)(\?[^>]*?)?-->', lambda m: sim_card(m.group(1), m.group(2) or ''), body)
     kw = {} if os_after is None else {'after': os_after}
+    if os_lead: kw['lead'] = os_lead
     body = re.sub(r'<!--OPENSTAX:([\d.]+)(?:\|([^>]*?))?-->', lambda m: os_embed(here, m.group(1), (m.group(2) or '').strip(), **kw), body)
     for vid, vt in re.findall(r'<!--VIDEO:([\w-]+)\|([^>]*?)-->', body):
         if vid == 'todo': wanted.append(f'{where}: {vt}')
