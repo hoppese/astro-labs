@@ -38,8 +38,8 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
         for i, ((typ, title, rd, decks, labs, note), d) in enumerate(zip(s['days'], s['dates'])):
             due = []
             if typ not in 'TP' and i > 0: ko += 1; due.append(f'Kickoff {ko}')
-            if d.weekday() == 4 and i >= 5 and typ != 'T' and hw < 11: hw += 1; due.append(f'HW {hw}')
-            rows.append(dict(i=i + 1, typ=typ, title=title, rd=rd, decks=decks, labs=labs, note=note, d=d, due=due, wk=(d - s['dates'][0]).days // 7 + 1))
+            if i > 0: due.append(f'Homework {i}')   # homework i: after class i, due at the start of class i+1
+            rows.append(dict(i=i + 1, typ=typ, title=title, rd=rd, decks=decks, labs=labs, note=note, d=d, due=due, hw=i + 1 if i + 1 < n else None, wk=(d - s['dates'][0]).days // 7 + 1))
         s['rows'] = rows
 
         # the schedule page
@@ -75,7 +75,8 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
                      ('Book', (lambda c: f'<a href="../book/{c["id"]}.html">{esc(c["title"])}</a>' if c else '—')(BOOK.get((s['id'], r['i'])))),
                      ('Slides', ', '.join(esc(x) + '.key' for x in r['decks']) or '—'),
                      ('Planetarium', '<br>'.join(lab_link(l) for l in r['labs']) or '—'),
-                     ('Due', ', '.join(r['due']) or '—')]
+                     ('Due', ', '.join(r['due']) or '—'),
+                     ('Homework', f'<a href="../homework/{k}.html">Homework {r["hw"]}</a>: after this class, due next class' if r['hw'] else '—')]
             nav = (f'<a href="{s["id"]}-{r["i"] - 1:02d}.html">‹ previous class</a>' if r['i'] > 1 else '<span></span>') + \
                   f'<a href="{s["id"]}.html">{esc(s["term"])} schedule</a>' + \
                   (f'<a href="{s["id"]}-{r["i"] + 1:02d}.html">next class ›</a>' if r['i'] < n else '<span></span>')
@@ -104,7 +105,7 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
     o += ('<section id="how"><h2>How a week runs</h2><ul>'
           '<li><b>Three 50-minute classes</b> (Monday, Wednesday, Friday), each opening with a <b>kickoff</b>: a short collaborative Moodle quiz on the reading or the last class.</li>'
           '<li><b>Activities are planetarium labs</b>, done in class: each has a lab guide with background, diagrams and the steps in detail.</li>'
-          '<li><b>Homework</b> is due on Fridays (Moodle, two tries per problem).</li>'
+          '<li><b>Homework after every class</b>: a Moodle quiz (two tries per question) due at the start of the next class. Part of it looks back at the class just finished, part gets you ready for the next one. Each has a page here with the reading, a video and a sim to try.</li>'
           '<li><b>Quizzes</b> take 20 to 30 minutes at the start of a class; a midterm, and a final in exam week. In semester 2, a group project on an underrepresented astronomer or culture.</li>'
           '</ul><p class="sketch-note">Weights and counts follow the Fall 2025 syllabus for now (10 of 11 HWs, 30 of 33 kickoffs, activities, 3 quizzes, midterm, final, project); '
           'with a planetarium lab most weeks there are more activities than the 6 of Fall 2025, so their weighting needs a decision.</p></section>')

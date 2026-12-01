@@ -288,3 +288,12 @@ figure.vid iframe { height: auto; aspect-ratio: 16 / 9; }
 .bk-list .sketch { align-self: flex-start; margin-left: 0; }
 details.osx figure.sim iframe { height: 640px; background: #fff; }
 details.osx .bk-credit { border-top: 0; padding-top: 0; margin-top: -8px; }
+
+/* homework pages (guide/homework/) */
+.hw-go { display: inline-block; margin: 10px 0 4px; padding: 9px 16px; border-radius: 8px; background: var(--link); color: var(--paper); font-weight: 600; text-decoration: none; }
+.hw-go:hover { filter: brightness(1.1); }
+.hw-go.off { background: var(--note); color: var(--muted); border: 1px dashed var(--note-line); font-weight: 400; }
+.hw-how { color: var(--muted); font-size: 15px; max-width: 72ch; margin: 6px 0 0; }
+.hw-moodle { max-width: 72ch; background: var(--note); border: 1px solid var(--note-line); border-radius: 8px; padding: 8px 14px; }
+.hw-try { max-width: 72ch; margin: 14px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--paper); }
+ol.hw-steps { max-width: 72ch; display: grid; gap: 6px; }
