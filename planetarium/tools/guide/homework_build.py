@@ -89,6 +89,6 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
             o += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
             o += f'<main>{body}<p class="daynav">{nav}</p></main></div><script type="module" src="../book/book.js?v={JSV}"></script></body></html>\n'
             open(os.path.join(out, k + '.html'), 'w', encoding='utf8').write(o)
-    if wanted: print('  videos wanted: ' + '; '.join(wanted))
+    if wanted: print(f'  videos wanted: {len(wanted)} (list: tools/guide/videos-wanted.txt)'); open(os.path.join(here, 'videos-wanted.txt'), 'w', encoding='utf8').write('\n'.join(wanted) + '\n')
     if warns: print('  STYLE:\n' + '\n'.join(warns))
     return written
