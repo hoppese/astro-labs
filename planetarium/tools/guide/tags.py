@@ -2,6 +2,7 @@
 
 Both kinds of page sit one folder below guide/ (guide/book/, guide/homework/), so the relative paths here are the same.
   <!--FIG:name-->                      a static figure, tools/guide/<name>.svg.html
+  <!--DRILL:scaling|graphs-->          an optional streak drill (hosted on the physics sims site)
   <!--SIM:folder-->                    an astro-labs sim, loaded into the page on request (guide/book/book.js)
   <!--OPENSTAX:4.5|Subsection title--> a folded "Read it in the textbook" box: openstax.org in a frame at that subsection
   <!--VIDEO:youtube-id|title-->        a video, loaded on request; an id of 'todo' shows a marked "Video to come" space and is listed as wanted
@@ -26,6 +27,14 @@ def sim_card(sid, query=''):
     return (f'<figure class="sim" data-sim="{esc(u)}"><div class="sim-head"><b>{t}</b><span class="sp"></span>'
             f'<a href="{esc(u)}" target="_blank" rel="noopener">Open full size ↗</a></div>'
             f'<div class="sim-slot"><button type="button" class="ix-btn sim-load">Load the sim here</button></div></figure>')
+
+def drill_card(name):
+    # a streak drill from the physics sims site (optional "go for gold" practice)
+    title = {'scaling': 'Drill: by what factor? (scaling)', 'graphs': 'Drill: reading graphs'}.get(name, 'Drill: ' + name)
+    u = f'https://hoppese.github.io/Intro-physics-sims/drills/{name}/'
+    return (f'<figure class="sim" data-sim="{u}"><div class="sim-head"><b>{esc(title)}</b><span class="sp"></span>'
+            f'<a href="{u}" target="_blank" rel="noopener">Open full size ↗</a></div>'
+            f'<div class="sim-slot"><button type="button" class="ix-btn sim-load">Load the drill here</button></div></figure>')
 
 def os_url(here, sec, part=None):
     T = toc(here)
@@ -56,6 +65,7 @@ def expand(here, body, where, wanted, os_after=None, os_lead=None):
     """Replace the tags in body. where names the page for the list of wanted videos."""
     body = re.sub(r'<!--FIG:([\w-]+)-->', lambda m: open(os.path.join(here, m.group(1) + '.svg.html'), encoding='utf8').read(), body)
     body = re.sub(r'<!--SIM:([\w-]+)(\?[^>]*?)?-->', lambda m: sim_card(m.group(1), m.group(2) or ''), body)
+    body = re.sub(r'<!--DRILL:([\w-]+)-->', lambda m: drill_card(m.group(1)), body)
     kw = {} if os_after is None else {'after': os_after}
     if os_lead: kw['lead'] = os_lead
     body = re.sub(r'<!--OPENSTAX:([\d.]+)(?:\|([^>]*?))?-->', lambda m: os_embed(here, m.group(1), (m.group(2) or '').strip(), **kw), body)

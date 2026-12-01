@@ -58,8 +58,10 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
                 body = raw[raw.index('-->') + 3:] if raw.lstrip().startswith('<!--') else raw
                 written += 1
                 warns.extend(lint(k, body))
+                qm = re.search(r'<!--QUESTION:(.*?)-->', body, re.S); question = qm.group(1).strip() if qm else ''
                 body = tags.expand(here, body, f'homework {k}', wanted, os_after='Optional: this page already has what you need.', os_lead='Dig deeper in the textbook (optional)')
             else:
+                question = ''
                 ch = BOOK.get((s['id'], nxt['i']))
                 rd = ', '.join(f'<a href="{esc(tags.os_url(here, x.split("-")[0])[0])}" target="_blank" rel="noopener">§{esc(x)}</a>' if x[0].isdigit() else esc(x) for x in nxt['rd'])
                 labs = ''.join(lab_li(l) for l in nxt['labs'])
@@ -82,7 +84,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
             o += (f'<header class="lab"><div class="eyebrow">{esc(s["term"])} · between class {r["i"]} and class {nxt["i"]}</div><h1>Homework {n}</h1>'
                   f'<dl class="facts"><dt>After</dt><dd><a href="../course/{k}.html">{esc(r["title"])}</a> ({day(r["d"])})</dd>'
                   f'<dt>Before</dt><dd><a href="../course/{s["id"]}-{nxt["i"]:02d}.html">{esc(nxt["title"])}</a></dd>'
-                  f'<dt>Due</dt><dd><b>{day(nxt["d"])}, at the start of class</b></dd></dl>{mbtn}{ABOUT}</header>')
+                  f'<dt>Due</dt><dd><b>{day(nxt["d"])}, at the start of class</b></dd></dl>' + (f'<p class="hw-q"><b>The question</b> {question}</p>' if question else '') + f'{mbtn}{ABOUT}</header>')
             o += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
             o += f'<main>{body}<p class="daynav">{nav}</p></main></div><script type="module" src="../book/book.js?v={JSV}"></script></body></html>\n'
             open(os.path.join(out, k + '.html'), 'w', encoding='utf8').write(o)
