@@ -7,12 +7,13 @@ import { air } from '../air.js';
 import { DEG, lerp, clamp, smooth } from '../astro.js';
 import { state } from '../state.js';
 import { cam, projectHor } from '../camera.js';
+import { landPaint } from './landscape.js';
 
 // degrees below the horizon: many thin steps, so the eye sees a gradient and not bands
 const STEPS = []; for (let d = 0.45; d < 76; d *= 1.115) STEPS.push(d);
 
 /** Add to the current path the screen region more than `dep` degrees below the horizon. Returns false if it is off screen. */
-function capPath(ctx, dep) {
+export function capPath(ctx, dep) {
   const V = cam.V, nx = -V[2], ny = -V[5], nz = -V[8];             // nadir in view space
   const th = Math.acos(clamp(nz, -1, 1)), rho = (90 - dep) * DEG;
   const hyp = Math.hypot(nx, ny);
@@ -66,8 +67,8 @@ export function drawGroundShade(ctx, sky, bodies) {
     lightOn(bodies.moon, 0.10 * (1 - d) * Math.pow(bodies.moon.phaseFrac || 0, 2) * smooth(0, 12, sky.moonAlt), '150,165,200');
   }
   // 3. darker toward your feet
-  // (on another body: its own ground colour, darker; the Earth's is grass)
-  const own = state.vantage && bodies && bodies.byId[state.vantage] && bodies.byId[state.vantage].color, oc = own ? [1, 3, 5].map((i) => parseInt(own.slice(i, i + 2), 16) * 0.22) : [37, 51, 30];
+  // (on another body: its own ground colour, darker; on the Earth the landscape's: grass, sand, the sea)
+  const own = state.vantage && bodies && bodies.byId[state.vantage] && bodies.byId[state.vantage].color, oc = own ? [1, 3, 5].map((i) => parseInt(own.slice(i, i + 2), 16) * 0.22) : landPaint().deep;
   const deep = [lerp(5 + 6 * lp, oc[0], d), lerp(7 + 6 * lp, oc[1], d), lerp(7 + 5 * lp, oc[2], d)].map(Math.round);
   const stepA = lerp(0.042, 0.056, d);
   // zoomed in on the ground most of these steps cover the whole window: lay those down as one fill of the combined opacity (50 full-window fills cost 8 ms)

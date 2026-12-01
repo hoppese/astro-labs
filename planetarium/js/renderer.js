@@ -21,6 +21,7 @@ import { drawConstellations } from './render/constellations.js';
 import { drawBodies } from './render/planets.js';
 import { drawDso } from './render/dso.js';
 import { drawGround } from './render/ground.js';
+import { landHiddenAt } from './render/landscape.js';
 import { drawMilkyWay } from './milkyway.js';
 import { drawSkyImages } from './skyimages.js';
 import { drawDeepStars, deep } from './deepstars.js';
@@ -32,6 +33,7 @@ import { sameRef } from './objects.js';
 
 let canvas, ctx, dpr = 1, dirty = true, lastDraw = 0;
 const labels = new LabelLayer();
+labels.hidden = landHiddenAt;          // a star or planet behind a hill is not named (render/landscape.js)
 const overlays = [];          // extra draw callbacks (measure tool, quiz, ...): fn(ctx, R)
 export const perf = { frameMs: 0, avgMs: 0, stars: 0, limMag: 0, fov: 0, stage: {} };
 

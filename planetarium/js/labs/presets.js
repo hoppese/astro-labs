@@ -141,7 +141,7 @@ export const LABS = [
     about: `Only a sphere casts a round shadow from every direction: Aristotle’s argument that the Earth is a ball. The Moon passes almost through the center of the shadow in this eclipse. The Sun is not a point, so the Earth’s shadow tapers: at the Moon it is narrower than the Earth by about one Moon diameter (because the Sun and Moon look the same size). Earth’s diameter ≈ (shadow + 1) Moon diameters. The model enlarges the shadow by 1.4% for the Earth’s atmosphere, as eclipse predictions do. ${STEPKEYS} See ${tao}.` },
   { id: 'moonrise', group: 'Earth and Moon', title: 'Angular size of the Moon from the time it takes to rise', who: 'Aristarchus',
     blurb: 'How long does the Moon take to climb over the horizon?',
-    setup: { t: '2027-09-15T23:04:30Z', loc: P.quito, look: { az: 89.65, alt: 0.25 }, target: 'Moon', fov: 1.6, show: { refraction: false, atmosphere: false, azGrid: false, conLines: false, conNames: false }, tools: ['stopwatch'] },
+    setup: { t: '2027-09-15T23:04:30Z', loc: P.quito, land: 'flat', look: { az: 89.65, alt: 0.25 }, target: 'Moon', fov: 1.6, show: { refraction: false, atmosphere: false, azGrid: false, conLines: false, conNames: false }, tools: ['stopwatch'] },
     steps: [
       `You are on the equator looking due east; the full Moon is about to rise straight up. Refraction is off. Step the clock to the instant the Moon’s top edge reaches the horizon and press <b>Mark time</b>.${FINE}`,
       `Step on to the instant the bottom edge clears the horizon and mark again. How long did the Moon take to rise by its own diameter?`,
@@ -503,7 +503,7 @@ export const LABS = [
     about: 'Both stars are <b>models</b> built from published numbers, not records. Algol’s light curve: the General Catalogue of Variable Stars (period, depth, date of a minimum, eclipse length), with an eclipse shape of our own; the real star’s minima wander by hours. Spica: the period, masses and tilt of Tkachenko et al. (2016), from which the velocity amplitudes follow; the real orbit is slightly oval and its phase on a given date is not predicted here. Its second star gives about a fifth of the light, and its lines are drawn much narrower and quieter than Spica’s fast spin and a real spectrograph would show them, so that the two stars’ lines split clearly. Each student’s two stars are a slightly different version (by your notebook seed), so classmates agree within their errors, not to the last digit.' },
   { id: 'canopus', group: 'The stars', title: 'A star you cannot see from Greece', who: 'Aristotle; Posidonius, about 100 BC',
     blurb: 'Canopus skims the horizon at Rhodes and stands higher at Alexandria.',
-    setup: { t: '-000099-01-20T19:30:00Z', loc: P.rhodes, obs2: P.alexandria, align: 'stars', target: 'Canopus', track: true, fov: 40, show: { meridian: true, azGrid: true, refraction: false, atmosphere: false }, tools: ['compare'] },
+    setup: { t: '-000099-01-20T19:30:00Z', loc: P.rhodes, land: 'ocean', obs2: P.alexandria, align: 'stars', target: 'Canopus', track: true, fov: 40, show: { meridian: true, azGrid: true, refraction: false, atmosphere: false }, tools: ['compare'] },
     steps: [
       `You are in Rhodes about 100 BC, looking south. Step the clock forward until Canopus is on the meridian, the green line (<kbd>Shift</kbd> + <kbd>↑</kbd> is 1 minute), and read its altitude (<b>Az / Alt</b>).${YEAR0(100)}`,
       `${SWAP} to stand in Alexandria. Step (back, this time) until Canopus is on the meridian there, and read its altitude.`,

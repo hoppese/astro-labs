@@ -182,10 +182,12 @@ export function repaintSky(ctx, sky) {
   if (!sky.atmo || !off) { const l = sky.held ? (state.bortle - 1) / 8 : -1; ctx.fillStyle = l < 0 ? '#01030a' : `rgb(${3 + 16 * l},${5 + 16 * l},${12 + 18 * l})`; ctx.fillRect(0, 0, cam.w, cam.h); return; }
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(off, 0, 0, GW, GH, 0, 0, cam.w, cam.h);
 }
-/** Ground colour for the current light. */
-export function groundColour(sky) {
-  const d = sky.day, lp = sky.atmo && air().lightPollution ? (state.bortle - 1) / 8 : 0;
-  const n = [9 + 10 * lp, 12 + 9 * lp, 11 + 8 * lp], dd = [58, 72, 48];
-  const c = n.map((v, i) => Math.round(lerp(v, dd[i], d)));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+/** The sky's colour right at the horizon, away from the Sun (the same blend as the background image above, at hz = 1):
+ *  the haze that distant hills fade into (render/landscape.js). [r, g, b]. */
+export function horizonSkyRGB(sky) {
+  if (!sky.atmo) { const l = sky.held ? (state.bortle - 1) / 8 : -1; return l < 0 ? [1, 3, 10] : [3 + 16 * l, 5 + 16 * l, 12 + 18 * l]; }
+  const ai = air(), lp = ai.lightPollution ? (state.bortle - 1) / 8 : 0;
+  const hN = ai.hN || [9 + 78 * lp, 12 + 62 * lp, 22 + 46 * lp];
+  const day = smooth(-9, 6, sky.sunAlt) * sky.sunDim, tw = smooth(-18, -5, sky.sunAlt) * (1 - day);
+  return [0, 1, 2].map((c) => lerp(lerp(hN[c], ai.hT[c], tw), ai.hD[c], day));
 }

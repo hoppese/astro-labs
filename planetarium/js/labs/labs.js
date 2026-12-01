@@ -1,7 +1,7 @@
 // labs/labs.js: the Labs list (a dialog with every preset, grouped) and the lab card that stays on
 // screen with the prompt: what to measure, never the answer.
 
-import { state, emit, set } from '../state.js';
+import { state, emit, set, homeLand } from '../state.js';
 import { LABS, GROUPS, labById, truthFor } from './presets.js';
 import { GUIDES } from './guides.js';
 import { INSTRUCTOR } from './hidden.js';
@@ -23,6 +23,7 @@ import { closePanels, toast } from '../xui.js';
 import { linkTerms } from '../glossary.js';
 
 export const lab = { current: null };
+// (each lab also puts back the viewer's own landscape, `land: homeLand()`, unless its setup forces one: the horizon labs want it flat)
 const LAB_SHOW = { refraction: true, atmosphere: true, ground: true, meridian: false, azGrid: false, eqGrid: false, ecliptic: false, equator: false, conLines: true, conNames: true, starNames: true, planetNames: true, dso: true, conBounds: false };
 let card = null, modal = null, step = 0, all = false;      // all: every step at once
 
@@ -40,7 +41,7 @@ export async function startLab(id, { extra = null, at = 0, fresh = false, marks 
   lab.current = L; running.id = L.id; running.photometer = !!L.photometer; phot.filter = 'clear'; running.lonErr = L.lonErr || 0; state.keepTracked = false;
   clearMarks(); closePanels(); closeBoxes();
   // start clean: no leftovers from another lab
-  const base = { closeOthers: true, tools: [], obs2: null, trail: null, clearMeasures: true, lightTime: true, play: false, rate: 1, mount: 'altaz',
+  const base = { closeOthers: true, tools: [], obs2: null, trail: null, clearMeasures: true, lightTime: true, land: homeLand(), play: false, rate: 1, mount: 'altaz',
     fx: { aberration: true, parallax: true, properMotion: true, earthShadow: false },
     show: { ...LAB_SHOW } };
   const s = { ...base, ...L.setup, fx: { ...base.fx, ...(L.setup.fx || {}) }, show: { ...base.show, ...(L.setup.show || {}) } };
@@ -83,7 +84,7 @@ async function endLab() {
   if (!lab.current) return;
   card.close();
   for (const id of ['stopwatch', 'events', 'compare', 'squareon', 'trails', 'corrections', 'spectro']) getCard(id).close();
-  await applySetup({ closeOthers: true, tools: [], obs2: null, trail: null, clearMeasures: true, lightTime: true, t: Date.now(), play: true, rate: 1, mount: 'altaz', target: '', fov: 90,
+  await applySetup({ closeOthers: true, tools: [], obs2: null, trail: null, clearMeasures: true, lightTime: true, land: homeLand(), t: Date.now(), play: true, rate: 1, mount: 'altaz', target: '', fov: 90,
     fx: { aberration: true, parallax: true, properMotion: true, earthShadow: false }, show: { ...LAB_SHOW } });
 }
 function closeBoxes() { const p = document.getElementById('timePop'); if (p) p.hidden = true; }

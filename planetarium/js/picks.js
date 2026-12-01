@@ -1,6 +1,8 @@
 // picks.js: every drawn object registers its screen position here each frame, so a click can be
 // resolved to "the thing the user meant" without re-projecting the catalogs.
 
+import { landHiddenAt } from './render/landscape.js';
+
 const items = [];
 export function beginPicks() { items.length = 0; }
 /** r = drawn radius in px (bigger things are easier to hit), mag = brightness for tie-breaking. */
@@ -17,8 +19,11 @@ export function pickAt(x, y, slop = 12) {
   let best = null, bestScore = Infinity;
   // a star or deep-sky object behind the disc of the Sun, the Moon or a resolved planet cannot be seen, so it cannot be picked
   const discs = items.filter((it) => it.ref && it.ref.kind === 'body' && it.r >= 9);
+  // nor can anything behind a hill or a tree of the landscape (render/landscape.js); a click on the land itself reaches no outline
+  const onLand = landHiddenAt(x, y);
   for (const it of items) {
     const d = Math.hypot(it.x - x, it.y - y);
+    if (d <= Math.max(slop, it.r + 4) && landHiddenAt(it.x, it.y)) continue;
     if (discs.length && it.ref.kind !== 'body') { let hidden = false; for (const b of discs) if (Math.hypot(it.x - b.x, it.y - b.y) < b.r - 0.5) { hidden = true; break; } if (hidden) continue; }
     const reach = Math.max(slop, it.r + 4);
     if (d > reach) continue;
@@ -30,7 +35,7 @@ export function pickAt(x, y, slop = 12) {
   // stars inside a galaxy's outline are foreground stars; the faint field stars used to win every click there).
   // Of nested outlines (M32 inside M31) the smallest.
   const POINT = { star: 1, gaia: 1, tr: 1, con: 1 };       // things drawn as a dot or a label: they keep a click right on them
-  if (!best || POINT[best.ref.kind] || best.ref.kind === 'dso') {
+  if (!onLand && (!best || POINT[best.ref.kind] || best.ref.kind === 'dso')) {
     let inner = null;
     for (const it of items) if (it.area && it.ref.kind === 'dso' && inside(it, x, y) && (!inner || it.area.rx * it.area.ry < inner.area.rx * inner.area.ry)) inner = it;
     if (inner) {

@@ -8,12 +8,14 @@
 //   look: {az, alt} or {ra, dec} in degrees (used when there is no target)
 //   mount: 'altaz' | 'eq'            show: {key: bool}  (state.show)   fx: {key: bool} (state.fx)
 //   lightTime: bool                  rate: number        play: bool
+//   land: landscape id (js/landscape.js: meadow, ocean, plains, mountains, flat): labs that need a clean horizon force one
 //   tools: ['stopwatch', 'events', 'compare', 'squareon', 'trails', 'corrections', 'spectro', 'measure']
 //   obs2: {name, lat, lon, tz}       align: 'stars' | 'sun'
 //   trail: {body, step, before, after, frame}       events: category id
 
 import { DEG, RAD, sph, mulMV, azAltToHor, horToAzAlt, toSph, refractHor } from '../astro.js';
 import { state, emit, eff, SHOW_DEFAULTS } from '../state.js';
+import { landId, LAND_DEFAULT } from '../landscape.js';
 import { cam, update, lookAtHor, centerHor, setMount } from '../camera.js';
 import { getFrame } from '../skyframe.js';
 import { getBodies, VANTAGES } from '../ephem.js';
@@ -66,6 +68,7 @@ export async function applySetup(s, { ephemeral = true } = {}) {
   emit('rate');
   if (s.show) for (const k of Object.keys(s.show)) if (k in state.show) { state.show[k] = !!s.show[k]; emit('show', k); }
   if (s.fx) for (const k of Object.keys(s.fx)) if (k in state.fx) setFx(k, s.fx[k]);
+  if (s.land != null && landId(s.land) && landId(s.land) !== state.land) { state.land = landId(s.land); emit('land'); }
   if (s.lightTime != null) { state.lightTime = !!s.lightTime; emit('lightTime', state.lightTime); const c = document.getElementById('lightTimeChk'); if (c) c.checked = state.lightTime; }
   if (s.mount === 'eq' || s.mount === 'altaz') { setMount(s.mount, getFrame()); emit('mount'); }
   if ('obs2' in s) setObserver2(s.obs2 ? { region: '', elev: 0, tz: zoneFromLongitude(s.obs2.lon), ...s.obs2 } : null);
@@ -122,6 +125,7 @@ export function describeView() {
   for (const k of Object.keys(SHOW_DEFAULTS)) if (state.show[k] !== SHOW_DEFAULTS[k]) (state.show[k] ? onL : offL).push(k);
   for (const k of Object.keys(FX_DEFAULTS)) if (state.fx[k] !== FX_DEFAULTS[k]) (state.fx[k] ? onL : offL).push(k);
   if (!state.lightTime) offL.push('lightTime');
+  if ((landId(state.land) || LAND_DEFAULT) !== LAND_DEFAULT) q.set('land', landId(state.land));
   if (onL.length) q.set('on', onL.join(','));
   if (offL.length) q.set('off', offL.join(','));
   if (state.playing) { q.set('play', '1'); if (state.rate !== 1) q.set('rate', String(state.rate)); }
@@ -154,6 +158,7 @@ export function setupFromQuery(q) {
     }
   };
   flags(q.get('on'), true); flags(q.get('off'), false);
+  if (landId(q.get('land'))) { s.land = landId(q.get('land')); any = true; }
   if (q.get('play') != null) { s.play = q.get('play') === '1'; any = true; }
   if (num('rate') != null) { s.rate = num('rate'); any = true; }
   if (q.get('obs2')) { const [la, lo, ...nm] = q.get('obs2').split(','); if (isFinite(+la) && isFinite(+lo)) { s.obs2 = { lat: +la, lon: +lo, name: nm.join(',') || 'Observer 2' }; any = true; } }

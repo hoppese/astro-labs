@@ -21,6 +21,7 @@ import { measure, toggleMeasure } from './measure.js';
 import { aimAbove, homeAbove, orbitMode } from './orbitcam.js';
 import { INFO_HTML, CREDITS_HTML } from './about.js';
 import { deep, netUsable, netWhy, depthNow, deepSource } from './deepstars.js';
+import { LAND_IDS, LAND_LABELS, LAND_DEFAULT, landId } from './landscape.js';
 
 /** A finger: do not open the keyboard unasked. */
 const touchy = () => window.matchMedia('(pointer: coarse)').matches;
@@ -228,6 +229,18 @@ function buildDrawer() {
   const pr = $('bortlePresets');
   for (const [label, v] of PRESETS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.v = v; b.addEventListener('click', () => set('bortle', v)); pr.appendChild(b); }
   on('bortle', syncBortle);
+  // the landscape round the horizon (js/landscape.js): a menu next to the Ground switch
+  const ls = $('landSel');
+  ls.innerHTML = LAND_IDS.map((id) => `<option value="${id}">${LAND_LABELS[id]}</option>`).join('');
+  ls.addEventListener('change', () => { set('land', ls.value); if (!state.show.ground) toggle('ground', true); });
+  const syncLand = () => {
+    const id = landId(state.land) || LAND_DEFAULT;
+    if (![...ls.options].some((o) => o.value === id)) ls.insertAdjacentHTML('beforeend', `<option value="${id}">${LAND_LABELS[id] || id}</option>`);      // a landscape defined from data
+    ls.value = id;
+    $('landHint').textContent = eff.onSurface ? (id === 'flat' ? 'Standing on another world: flat ground on the mathematical horizon.' : 'Standing on another world: bare ground in its own colour, low rises and no plants (choose None for a flat horizon).')
+      : 'Hills and trees only hide what is behind them: altitudes and rising and setting times are always for the flat, mathematical horizon.';
+  };
+  on('land', syncLand); on('loc', syncLand); on('lab', syncLand); syncLand();
   $('lightTimeChk').addEventListener('change', (e) => set('lightTime', e.target.checked));
   on('lightTime', () => { $('lightTimeChk').checked = state.lightTime; });      // also switched from Labs > Corrections
 
@@ -265,10 +278,10 @@ function buildDrawer() {
     const b = e.currentTarget;
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Really reset? Click again'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset display to defaults'; }, 3500); return; }
     delete b.dataset.sure; b.textContent = 'Reset display to defaults';
-    Object.assign(state.show, SHOW_DEFAULTS); state.bortle = 4; state.lightTime = true;
+    Object.assign(state.show, SHOW_DEFAULTS); state.bortle = 4; state.lightTime = true; state.land = LAND_DEFAULT;
     for (const k of Object.keys(state.fx)) { state.fx[k] = k !== 'earthShadow'; emit('fx', k); }
     if (state.mount !== 'altaz') switchMount();
-    save(); emit('show'); emit('bortle'); emit('lightTime', true); emit('display-reset');
+    save(); emit('show'); emit('bortle'); emit('lightTime', true); emit('land'); emit('display-reset');
   });
   // where the observer is: on the Earth (the place below), or floating at the center of another body
   {

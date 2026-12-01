@@ -11,6 +11,8 @@ Last updated 2026-11-24 (late): "Saturn's moons in front; the installed app" at 
   works under the GitHub Pages subpath and from an iframe.
 - `node tools/check.mjs` runs the correctness checks against the same modules the page loads
   (it loads `vendor/astronomy.browser.min.js` into `globalThis.Astronomy` and serves `fetch()` from disk).
+- `node tools/check-landscape.mjs` checks the landscapes (js/landscape.js): silhouettes continuous at north, within their
+  stated heights, the same on every build, and hiding exactly what is below them (exit code 1 on a failure).
 - `node tools/fit_saturn_moons.mjs` re-derives the Saturn-moon table and prints its error vs JPL Horizons.
 - `tools/frame-test.html?sizes=390x700,700x400` shows the app in same-origin iframes (phone / embed sizes)
   so layouts can be tested without resizing the browser window.
@@ -1427,3 +1429,40 @@ moonlight) and extinction per air mass `k` (Earth 0.2, Mars 0.5, Titan 5; stars.
 40 deg). Mars: butterscotch day, blue glow round the low Sun. Titan: dim orange day; at night stars brighter than about mag 2.6. eff.atmosphere is on
 there (Settings: Atmosphere), refraction stays off. sky.js planetGlare skips discs over 0.25 deg in radius (Saturn from Titan, mag -14
 and more, hid every star). The ground shading uses the body's colour (groundshade.js), not the Earth's grass.
+
+## Landscapes (2026-12-01)
+The ground now has a landscape round it (Settings > Sky > Landscape; `land=meadow|ocean|plains|mountains|flat` in a link,
+`desert` and `none` accepted too; saved with the other settings). Model in `js/landscape.js` (no DOM; height tables every
+0.02 deg of azimuth, built once from fixed seeds, plus tree polygons in azimuth/altitude), drawing in `js/render/landscape.js`
+(called from `render/ground.js` after the ground fill and its shading).
+- **Meadow** (default): far rolling country with woods, three middle-distance hills (highest 2.3 deg; 93% of the horizon under
+  1 deg, 15% truly flat), hedgerows, 14 broad-leaved trees (up to 2.7 deg), none in front of due south. **Ocean**: the
+  mathematical horizon with sea-coloured ground and a glitter path under a low Sun or a bright Moon. **Desert plain**: flat,
+  sandy, two far mesas (0.6 deg). **Mountains**: a ridge 1.1 to 5.5 deg all round, forested near ridge, snow above about 4.3 deg.
+  **None**: the old flat ground, unchanged.
+- Colour: each part's day colour times the light (sky.day), faded toward the sky's horizon colour (`sky.js horizonSkyRGB`) by
+  distance; at night a dark silhouette against the sky. On another body (`eff.onSurface`) any choice but None gives `regolith`:
+  bare low rises (under 0.9 deg) in the body's own colour; no plants or sea off the Earth.
+- **Honest numbers**: the ground is still cut at the mathematical horizon and every number (altitudes, rise/set, cardinal
+  points, meridian, Events finder) is unchanged. The land only paints over what is behind it; `landHiddenAt(x, y)` keeps
+  clicks (`picks.js`), object names (`labels.js`) and quiz clicks (`quiz.js`) off anything behind a hill or tree. No
+  horizon line is drawn where there is land (the land is the horizon); flat and ocean keep the old haze line.
+- **Labs**: each lab puts back the viewer's own landscape (`homeLand()`) unless its setup has `land:`. Forced: `moonrise`
+  (`flat`: it times the Moon's limb crossing the horizon) and `canopus` (`ocean`: Canopus is a degree up over the sea south of
+  Rhodes). Every other lab with the ground on looks 25 deg or more above the horizon, or has the ground off.
+- Performance: 0.6 to 0.8 ms a frame for the ground with the meadow (1512 x 707 window, DPR 2).
+- Not done: the hills are not lit by the low Sun's warm wash (the flat ground is); `quiz.js`'s overlay still clips at the
+  mathematical horizon; the panorama-image path (below) is written but untested with a real photograph.
+
+### A photographed horizon (for later)
+`defineLand(id, {heights, image, label, colour})` in `js/landscape.js` makes a landscape from data: `heights` are horizon
+altitudes in degrees at equal steps of azimuth from north through east; `image` (optional) is `{src, az0, altTop,
+altBottom}`, a 360-degree equirectangular panorama whose left edge is at azimuth `az0`, clipped to the silhouette. Then
+`land=<id>` picks it. What to photograph, for a Richmond horizon:
+- A level camera on a tripod (use its bubble level or the phone's level), at eye height, lens at its widest but not fisheye,
+  in portrait orientation. Overcast or evenly lit day; lock exposure and white balance.
+- Turn the camera in steps so neighbouring shots overlap by a third: about 12 shots for a 70-degree lens, 18 for a
+  phone's main camera. Make one full turn and a bit more.
+- Note which shot is due north (a compass app, corrected for the 6 deg west magnetic declination at Richmond, or a
+  landmark on a map), and the camera height. Do not move the tripod between shots.
+Stitching (Hugin or the phone's panorama mode, then masking the sky to transparent) and reading off the heights are later work.

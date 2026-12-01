@@ -1,14 +1,16 @@
-// render/ground.js: the opaque ground, the horizon line and the cardinal points.
+// render/ground.js: the opaque ground, the landscape on it, the horizon line and the cardinal points.
 // Under a stereographic projection the horizon is exactly a circle (or a straight line) on
-// screen, so the ground is filled analytically rather than from sampled points.
+// screen, so the ground is filled analytically rather than from sampled points. The ground is always cut at the
+// mathematical horizon; hills, trees and the sea (render/landscape.js) are painted on top of it and only hide things.
 
 import { air } from '../air.js';
 import { DEG, azAltToHor, smooth } from '../astro.js';
 import { state, eff } from '../state.js';
 import { cam, projectHor } from '../camera.js';
 import { R } from './proj.js';
-import { groundColour } from './sky.js';
-import { drawGroundShade } from './groundshade.js';
+import { drawGroundShade, capPath } from './groundshade.js';
+import { drawLandscape, drawSea, groundFill } from './landscape.js';
+import { activeLand } from '../landscape.js';
 
 /** Screen-space circle of the horizon: {cx, cy, r, groundInside} or a half-plane {line: true, px, py, nx, ny}. */
 export function horizonCircle() {
@@ -64,7 +66,7 @@ export function drawGround(ctx) {
   const sky = R.sky;
   const rel = hc.line ? 'cross' : screenVsCircle(hc);
   if (eff.ground) {
-    ctx.fillStyle = eff.onSurface ? surfaceColour(sky) : groundColour(sky);
+    ctx.fillStyle = eff.onSurface ? surfaceColour(sky) : groundFill(sky, air());
     ctx.beginPath();
     if (hc.line) {
       // half-plane on the nadir side of the line
@@ -82,7 +84,12 @@ export function drawGround(ctx) {
       traceInside(ctx, hc, false); ctx.fill('evenodd');
     }
   }
-  if (eff.ground) drawGroundShade(ctx, sky, R.bodies);
+  const land = eff.ground ? activeLand() : null;
+  if (eff.ground) {
+    drawGroundShade(ctx, sky, R.bodies);
+    drawSea(ctx, sky, R.bodies, (c) => capPath(c, 0));
+    drawLandscape(ctx, sky, R.bodies, eff.onSurface ? ((R.bodies && R.bodies.byId[state.vantage] && R.bodies.byId[state.vantage].color) || '#9a948a') : null);
+  }
   // horizon: a soft haze band plus a thin line
   const stroke = (w, style) => {
     ctx.lineWidth = w; ctx.strokeStyle = style; ctx.beginPath();
@@ -90,7 +97,7 @@ export function drawGround(ctx) {
     else traceInside(ctx, hc, true);
     ctx.stroke();
   };
-  if (rel === 'cross') {
+  if (rel === 'cross' && !land) {          // (with hills there is no line along the mathematical horizon: the land is the horizon)
     if (eff.ground) {
       const hz = sky.atmo ? 0.5 + 0.5 * sky.day : 0.25;
       const ah = air().haze, tint = !sky.atmo ? '90,100,120' : state.vantage ? (sky.day > 0.5 ? ah.join(',') : ah.map((v) => Math.round(v * 0.6)).join(',')) : sky.day > 0.5 ? '190,205,220' : '120,135,160';

@@ -16,8 +16,11 @@ export const STYLES = {
 
 const widthCache = new Map();
 
+// the names of things in the sky (not grid figures or compass points): dropped when the thing is behind the landscape
+const OBJECT_STYLES = new Set(['star', 'starDim', 'planet', 'moon', 'dso']);
+
 export class LabelLayer {
-  constructor() { this.items = []; }
+  constructor() { this.items = []; this.hidden = null; }      // hidden(x, y): is that point behind the land? (renderer.js sets it)
   begin() { this.items.length = 0; }
   /** prio: larger wins. anchor: 'right' (text to the right of the point), 'center', 'below'. */
   add(x, y, text, style, prio, { anchor = 'right', gap = 6, color = null } = {}) {
@@ -34,6 +37,7 @@ export class LabelLayer {
     ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const it of this.items) {
       if (it.block) { if (it.only) soft.push(it); else placed.push(it.block); continue; }
+      if (this.hidden && OBJECT_STYLES.has(it.style) && this.hidden(it.x, it.y)) continue;
       const st = STYLES[it.style];
       const text = st.upper ? it.text.toUpperCase() : it.text;
       const key = it.style + '|' + text;

@@ -16,6 +16,7 @@ import { constellations, stars, starRecord, starLabel } from './catalog.js';
 import { select, flyTo, track, stopTracking } from './nav.js';
 import { projEqj } from './render/proj.js';
 import { clipToSky } from './render/groundshade.js';
+import { landHiddenAt } from './render/landscape.js';
 import { makePanel, esc, toast, loadJSON, saveJSON } from './xui.js';
 import { keepFocus } from './focus.js';
 import { strokeConstellation } from './skymarks.js';
@@ -178,7 +179,7 @@ function click(x, y) {
   if (q.confirm) { q.confirm = false; renderPanel(); return true; }
   if (q.phase !== 'ask' || opt.mode === 'name') return true;
   const say = (t) => { q.hint = t; renderPanel(); return true; };      // not an answer: nothing is counted
-  if (eff.ground && unproject(x, y)[2] < 0) return say('That is the ground. Click on the sky: this one does not count.');
+  if (eff.ground && (unproject(x, y)[2] < 0 || landHiddenAt(x, y))) return say('That is the ground. Click on the sky: this one does not count.');
   const v = eqjAt(x, y);
   q.click = v;
   if (opt.mode === 'find') {
