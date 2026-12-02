@@ -29,6 +29,7 @@ import { clustersClick } from './labs/clusters.js';
 import { initDeepStars, deep } from './deepstars.js';
 import { initPoint } from './point/index.js';
 import { fieldAdjust } from './render/density.js';
+import { drawScope } from './render/scope.js';
 
 async function start() {
   const loading = document.getElementById('loading');
@@ -75,6 +76,7 @@ async function start() {
   initPoint();                  // pointing a phone at the sky (js/point/)
   addUnderlay(drawAuGrid);      // the solar-system view's distance grid, under the orbits
   addUnderlay(drawOrbits);      // under the planets: a disc hides the lines behind it
+  addOverlay(drawScope);        // the telescope and camera frame (js/scope.js), under the angle tool's lines
   addOverlay(drawMeasures);     // last: over the Earth's shadow and the second observer's circles
 }
 start();

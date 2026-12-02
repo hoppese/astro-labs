@@ -22,6 +22,9 @@ import { aimAbove, homeAbove, orbitMode } from './orbitcam.js';
 import { INFO_HTML, CREDITS_HTML } from './about.js';
 import { deep, netUsable, netWhy, depthNow, deepSource } from './deepstars.js';
 import { LAND_IDS, LAND_LABELS, LAND_DEFAULT, landId } from './landscape.js';
+import { TELESCOPES, CAMERAS, scopeSpec, scopeValid, scopeReadout, pinOf } from './scope.js';
+import { scopeCentre } from './render/scope.js';
+import { refName } from './objects.js';
 
 /** A finger: do not open the keyboard unasked. */
 const touchy = () => window.matchMedia('(pointer: coarse)').matches;
@@ -241,6 +244,7 @@ function buildDrawer() {
       : 'Hills and trees only hide what is behind them: altitudes and rising and setting times are always for the flat, mathematical horizon.';
   };
   on('land', syncLand); on('loc', syncLand); on('lab', syncLand); syncLand();
+  buildScope();
   $('lightTimeChk').addEventListener('change', (e) => set('lightTime', e.target.checked));
   on('lightTime', () => { $('lightTimeChk').checked = state.lightTime; });      // also switched from Labs > Corrections
 
@@ -279,6 +283,7 @@ function buildDrawer() {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Really reset? Click again'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset display to defaults'; }, 3500); return; }
     delete b.dataset.sure; b.textContent = 'Reset display to defaults';
     Object.assign(state.show, SHOW_DEFAULTS); state.bortle = 4; state.lightTime = true; state.land = LAND_DEFAULT;
+    state.scope.on = false; state.scope.pin = null; emit('scope');      // (the telescope and camera chosen stay)
     for (const k of Object.keys(state.fx)) { state.fx[k] = k !== 'earthShadow'; emit('fx', k); }
     if (state.mount !== 'altaz') switchMount();
     save(); emit('show'); emit('bortle'); emit('lightTime', true); emit('land'); emit('display-reset');
@@ -304,6 +309,63 @@ function buildDrawer() {
   }
   on('loc', () => { fillLocation(); syncPlace(); });
   on('lab', () => { fillLocation(); syncPlace(); });        // a lab may hide the latitude (labs/hidden.js)
+}
+// the telescope and camera frame (js/scope.js; drawn by render/scope.js): its own group in the drawer
+function buildScope() {
+  const sc = state.scope, opt = (v, t) => `<option value="${v}">${t}</option>`;
+  $('scopeTel').innerHTML = TELESCOPES.map((t) => opt(t.id, t.label)).join('') + opt('custom', 'Custom…');
+  $('scopeCam').innerHTML = CAMERAS.map((c) => opt(c.id, `${c.label} (${c.w} × ${c.h}, ${c.pix} µm)`)).join('') + opt('custom', 'Custom…') + opt('field', 'Custom field…');
+  const changed = () => { save(); emit('scope'); };
+  $('scopeOn').addEventListener('change', (e) => { sc.on = e.target.checked; changed(); });
+  $('scopeTel').addEventListener('change', (e) => { sc.tel = e.target.value; sc.on = true; changed(); });
+  $('scopeCam').addEventListener('change', (e) => { sc.cam = e.target.value; sc.on = true; changed(); });
+  // typed numbers: each box is read when it is left (or on Enter); a number that cannot be right is refused with a word why
+  const BOX = { scopeFocal: ['focal', 'focal length', 10, 100000], scopeAp: ['aperture', 'aperture', 0, 10000], scopeCw: ['cw', 'width in pixels', 1, 100000], scopeCh: ['ch', 'height in pixels', 1, 100000],
+    scopePix: ['pix', 'pixel size', 0.1, 100], scopeFw: ['fw', 'width', 0.01, 5000], scopeFh: ['fh', 'height', 0.01, 5000] };
+  for (const [id, [k, what, lo, hi]] of Object.entries(BOX)) {
+    const box = $(id);
+    box.addEventListener('change', () => {
+      const r = readNumber(box.value), m = $('scopeMsg');
+      const err = k === 'aperture' && r.empty ? '' : r.empty ? `Type the ${what}.` : r.err ? r.err : r.v < lo || r.v > hi ? `The ${what} must be between ${lo} and ${hi.toLocaleString('en-US')}.` : '';
+      m.hidden = !err; m.textContent = err;
+      if (err) return;
+      sc[k] = r.empty ? 0 : r.v; sc.on = true; changed();
+    });
+    box.addEventListener('keydown', (e) => { if (e.key === 'Enter') box.dispatchEvent(new Event('change')); });
+  }
+  const setPa = (v) => { sc.pa = Math.round(((v % 360) + 360) % 360 * 10) / 10; sc.on = true; changed(); };
+  $('scopePa').addEventListener('input', (e) => setPa(+e.target.value));
+  $('scopePaIn').addEventListener('change', (e) => { const r = readNumber(e.target.value.replace('°', '')); if (r.empty || r.err) { e.target.value = sc.pa; return; } setPa(r.v); });
+  $('scopePaIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.dispatchEvent(new Event('change')); });
+  $('scopePin').addEventListener('click', () => {
+    if (sc.pin) sc.pin = null;
+    else {      // fix the frame where it is now: the J2000 place, aberration taken back out (as a catalogue position)
+      const f = getFrame(), c = scopeCentre(f, getBodies(f)), b = f.beta;
+      sc.pin = pinOf([c[0] - b[0], c[1] - b[1], c[2] - b[2]]);
+    }
+    sc.on = true; emit('scope');
+  });
+  const sync = () => {
+    $('scopeOn').checked = sc.on;
+    $('scopeTel').value = TELESCOPES.some((t) => t.id === sc.tel) ? sc.tel : 'custom';
+    const own = !!(TELESCOPES.find((t) => t.id === sc.tel) || {}).camera;
+    $('scopeCam').value = sc.cam;
+    $('scopeTelCustom').hidden = sc.tel !== 'custom';
+    $('scopeCamRow').hidden = own;
+    $('scopeCamCustom').hidden = own || sc.cam !== 'custom';
+    $('scopeFieldCustom').hidden = own || sc.cam !== 'field';
+    const act = document.activeElement;
+    for (const [id, [k]] of Object.entries(BOX)) if (act !== $(id)) $(id).value = k === 'aperture' && !sc.aperture ? '' : sc[k];
+    $('scopePa').value = sc.pa; if (act !== $('scopePaIn')) $('scopePaIn').value = sc.pa;
+    const s = scopeSpec(sc);
+    $('scopeOut').textContent = scopeValid(sc) ? (own ? `${s.camLabel} ${s.wPx} × ${s.hPx}, ${s.pix} µm: ` : '') + scopeReadout(s) : 'This frame is too big to draw (over 90°).';
+    $('scopePin').textContent = sc.pin ? 'Follow again' : 'Pin here';
+    const ref = state.selected && state.selected.kind !== 'con' ? state.selected : state.tracking && state.trackRef && state.trackRef.kind !== 'con' ? state.trackRef : null;
+    $('scopeHint').textContent = (sc.pin ? 'Pinned to the sky here, so you can look around it.'
+      : ref ? `On ${refName(ref)}: it follows as time runs.` : 'In the middle of the view. Select an object to put it there.') +
+      ' Camera angle: which way the top side (▲) points, from north through east.';
+  };
+  on('scope', sync); on('selection', sync); sync();
 }
 function locMsg(text, err = false) { const m = $('locMsg'); m.textContent = text; m.classList.toggle('err', err); }
 function nearestCity(lat, lon) {

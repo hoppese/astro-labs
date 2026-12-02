@@ -147,6 +147,24 @@
       <div class="row"><button class="btn" id="resetShow" type="button">Reset display to defaults</button></div>
       <div class="hint">Puts every switch in this drawer back as it is for a new visitor (mount and light pollution too). The place and the time stay.</div>
     </section>
+    <section id="secScope">
+      <h3>Telescope frame</h3>
+      <label class="check"><input type="checkbox" id="scopeOn"> Show what a camera sees</label>
+      <label class="vantage">Telescope <select class="field" id="scopeTel" aria-label="Telescope"></select></label>
+      <div class="scope-row" id="scopeTelCustom" hidden><label>Focal length (mm) <input class="field" id="scopeFocal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label>Aperture (mm) <input class="field" id="scopeAp" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="optional"></label></div>
+      <label class="vantage" id="scopeCamRow">Camera <select class="field" id="scopeCam" aria-label="Camera"></select></label>
+      <div class="scope-row" id="scopeCamCustom" hidden><label>Width (px) <input class="field" id="scopeCw" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"></label><label>Height (px) <input class="field" id="scopeCh" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"></label><label>Pixel (µm) <input class="field" id="scopePix" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label></div>
+      <div class="scope-row" id="scopeFieldCustom" hidden><label>Width (′) <input class="field" id="scopeFw" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label>Height (′) <input class="field" id="scopeFh" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label></div>
+      <p class="hint err" id="scopeMsg" hidden></p>
+      <div class="scope-out" id="scopeOut"></div>
+      <div class="slider-row scope-angle">
+        <label for="scopePa">Camera angle</label>
+        <input id="scopePa" type="range" min="0" max="360" step="1">
+        <input class="field" id="scopePaIn" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Camera angle in degrees"><span>°</span>
+      </div>
+      <div class="row"><button class="btn" id="scopePin" type="button">Pin here</button></div>
+      <div class="hint" id="scopeHint"></div>
+    </section>
     <section>
       <h3>Solar system</h3>
       <label class="check"><input type="checkbox" id="lightTimeChk"> Light-travel time</label>

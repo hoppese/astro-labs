@@ -1,6 +1,8 @@
 // state.js: the single shared application state, a tiny event bus, and persistence.
 // Modules read `state` directly and call `set()` / `emit()` so everything else can react.
 
+import { scopeDefaults } from './scope.js';
+
 const listeners = new Map();
 const QUIET = new Set(['render', 'frame', 'tick']);     // events that do not by themselves need a redraw
 export function on(evt, fn) {
@@ -32,6 +34,8 @@ export const state = {
   mount: 'altaz',          // 'altaz' | 'eq'
   bortle: 4,               // 1 (pristine) .. 9 (inner city)
   land: 'meadow',          // the landscape round the horizon (js/landscape.js LAND_IDS): meadow, ocean, plains, mountains, flat
+  scope: scopeDefaults(),  // the telescope and camera frame (js/scope.js): {on, tel, cam, pa, pin, custom numbers}; event 'scope'. The
+                           //   equipment and angle are saved between visits; on and pin are not (each visit, and every lab, starts without a frame)
   show: {
     atmosphere: true,        // sky glow, daylight, extinction, light pollution
     refraction: true,        // bending of light near the horizon; independent of the glow so limb timings can be done without it
@@ -92,7 +96,7 @@ export function save() {
   if (state.ephemeral || state.holdSave) return;      // (holdSave: a quiz has switched things off for the time being)
   // a lab preset or a shared link is showing: do not overwrite the viewer's own settings
   try {
-    localStorage.setItem(KEY, JSON.stringify({ loc: state.homeLoc || state.loc, mount: state.mount, bortle: state.bortle, land: state.land, show: state.show, lightTime: state.lightTime }));
+    localStorage.setItem(KEY, JSON.stringify({ loc: state.homeLoc || state.loc, mount: state.mount, bortle: state.bortle, land: state.land, show: state.show, lightTime: state.lightTime, scope: scopeSaved() }));
   } catch (e) { /* storage unavailable: fine */ }
 }
 export function load() {
@@ -104,9 +108,12 @@ export function load() {
     if (o.bortle >= 1 && o.bortle <= 9) state.bortle = Math.round(o.bortle);
     if (typeof o.lightTime === 'boolean') state.lightTime = o.lightTime;
     if (typeof o.land === 'string' && /^[a-z0-9-]{1,24}$/.test(o.land)) state.land = o.land;      // (an unknown name falls back to the meadow: landscape.js landNow)
+    if (o.scope && typeof o.scope === 'object') { const d = scopeDefaults(); for (const k of Object.keys(d)) if (k !== 'on' && k !== 'pin' && typeof o.scope[k] === typeof d[k]) state.scope[k] = o.scope[k]; }
     if (o.show) for (const k of Object.keys(state.show)) if (typeof o.show[k] === 'boolean') state.show[k] = o.show[k];
   } catch (e) { /* ignore */ }
 }
+/** The frame's equipment as stored: not whether it is on, not where it is pinned. */
+function scopeSaved() { const { on, pin, ...rest } = state.scope; return rest; }
 /** The landscape the viewer chose and saved (labs put it back when they end: a lab may have forced the flat horizon). */
 export function homeLand() {
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o.land === 'string') return o.land; } catch (e) { /* ignore */ }

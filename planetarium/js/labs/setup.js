@@ -12,10 +12,12 @@
 //   tools: ['stopwatch', 'events', 'compare', 'squareon', 'trails', 'corrections', 'spectro', 'measure']
 //   obs2: {name, lat, lon, tz}       align: 'stars' | 'sun'
 //   trail: {body, step, before, after, frame}       events: category id
+//   scope: the telescope and camera frame, a partial state.scope (js/scope.js) with on: true; a lab (closeOthers) without it has no frame
 
 import { DEG, RAD, sph, mulMV, azAltToHor, horToAzAlt, toSph, refractHor } from '../astro.js';
 import { state, emit, eff, SHOW_DEFAULTS } from '../state.js';
 import { landId, LAND_DEFAULT } from '../landscape.js';
+import { scopeToQuery, scopeFromQuery } from '../scope.js';
 import { cam, update, lookAtHor, centerHor, setMount } from '../camera.js';
 import { getFrame } from '../skyframe.js';
 import { getBodies, VANTAGES } from '../ephem.js';
@@ -69,6 +71,8 @@ export async function applySetup(s, { ephemeral = true } = {}) {
   if (s.show) for (const k of Object.keys(s.show)) if (k in state.show) { state.show[k] = !!s.show[k]; emit('show', k); }
   if (s.fx) for (const k of Object.keys(s.fx)) if (k in state.fx) setFx(k, s.fx[k]);
   if (s.land != null && landId(s.land) && landId(s.land) !== state.land) { state.land = landId(s.land); emit('land'); }
+  if (s.scope) { Object.assign(state.scope, s.scope); emit('scope'); }
+  else if (s.closeOthers && (state.scope.on || state.scope.pin)) { state.scope.on = false; state.scope.pin = null; emit('scope'); }
   if (s.lightTime != null) { state.lightTime = !!s.lightTime; emit('lightTime', state.lightTime); const c = document.getElementById('lightTimeChk'); if (c) c.checked = state.lightTime; }
   if (s.mount === 'eq' || s.mount === 'altaz') { setMount(s.mount, getFrame()); emit('mount'); }
   if ('obs2' in s) setObserver2(s.obs2 ? { region: '', elev: 0, tz: zoneFromLongitude(s.obs2.lon), ...s.obs2 } : null);
@@ -135,6 +139,7 @@ export function describeView() {
   if (trail.on) q.set('trail', [trail.body, trail.step / 86400000, trail.before, trail.after, trail.frame, new Date(trail.t0).toISOString().slice(0, 19) + 'Z'].join(','));
   const tools = openCards().filter((id) => id !== 'lab'); if (measure.active) tools.push('measure');
   if (tools.length) q.set('tools', tools.join(','));
+  scopeToQuery(state.scope, q);
   return q;
 }
 
@@ -166,6 +171,7 @@ export function setupFromQuery(q) {
   if (q.get('trail')) { const [body, step, before, after, frame, t0] = q.get('trail').split(','); s.trail = { body, step: (+step || 1) * 86400000, before: +before || 0, after: +after || 0, frame: frame === 'horizon' ? 'horizon' : 'stars' }; if (t0) s.trail.t0 = t0; any = true; }
   if (q.get('tools')) { s.tools = q.get('tools').split(','); any = true; }
   if (q.get('from') && VANTAGES.includes(q.get('from'))) { s.vantage = q.get('from'); any = true; }
+  { const sc = scopeFromQuery(q); if (sc) { s.scope = sc; any = true; } }
   if (s.vantage && q.get('at')) { const [la, lo] = q.get('at').split(',').map(Number); if (Math.abs(la) <= 90 && Math.abs(lo) <= 360) s.surface = { lat: la, lon: lo }; }
   return any ? s : null;
 }

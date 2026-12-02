@@ -13,6 +13,8 @@ Last updated 2026-11-24 (late): "Saturn's moons in front; the installed app" at 
   (it loads `vendor/astronomy.browser.min.js` into `globalThis.Astronomy` and serves `fetch()` from disk).
 - `node tools/check-landscape.mjs` checks the landscapes (js/landscape.js): silhouettes continuous at north, within their
   stated heights, the same on every build, and hiding exactly what is below them (exit code 1 on a failure).
+- `node tools/check-scope.mjs` checks the telescope frame (js/scope.js): the field of every built-in telescope and camera
+  against hand-worked numbers, the corners of a turned frame, the frame at the poles, its URL parameters there and back.
 - `node tools/fit_saturn_moons.mjs` re-derives the Saturn-moon table and prints its error vs JPL Horizons.
 - `tools/frame-test.html?sizes=390x700,700x400` shows the app in same-origin iframes (phone / embed sizes)
   so layouts can be tested without resizing the browser window.
@@ -508,7 +510,8 @@ No two modules claim the same key. Core (`ui.js`): `C` lines · `V` constellatio
 Extras (`extras.js`): `W` Milky Way · `N` night mode · `O` deep-sky list · `H` Hubble lab · `Ctrl/⌘ S` screenshot.
 Labs (`labs/index.js`): `X` mark time · `Shift ←/→` ±1 s · `Shift ↓/↑` ±1 min.
 Quiz (only while one runs): `1`–`4` answer · `Enter` / `Space` next; `C V B S D P` are swallowed.
-Menus: `↑ ↓ Home End Esc` in the right-click menu; `↑ ↓ Enter Esc` in search. Free letters: `I U Y`.
+Menus: `↑ ↓ Home End Esc` in the right-click menu; `↑ ↓ Enter Esc` in search. Free letters: `I U Y`. (Later: `I` pictures,
+`U` orbits, `Y` au grid; as of 2026-12-01 every letter is taken, so the telescope frame has no key.)
 
 ## Not tested, or not done
 - Sydney's third contact (2012) was not judged by eye; only one Sydney contact was. Sub-labs not re-run: the 28 others.
@@ -1466,3 +1469,54 @@ altBottom}`, a 360-degree equirectangular panorama whose left edge is at azimuth
 - Note which shot is due north (a compass app, corrected for the 6 deg west magnetic declination at Richmond, or a
   landmark on a map), and the camera height. Do not move the tripod between shots.
 Stitching (Hugin or the phone's panorama mode, then masking the sky to transparent) and reading off the heights are later work.
+
+## Telescope and camera frame (2026-12-01)
+A rectangle on the sky showing what a camera sees through a telescope, for planning a night's imaging (Settings > Telescope
+frame; off by default; no key, as no letter is free). Model in `js/scope.js` (no DOM: the telescopes and cameras, field,
+pixel scale, corners, URL parameters), drawing in `js/render/scope.js` (a renderer overlay, before the angle tool's), controls
+in `ui.js buildScope()` and `index.html #secScope`, state in `state.scope` (event `scope`).
+- **Size**: each side is 2 atan(sensor side / 2f), sensor side = pixels × pixel size. The rectangle is built in the tangent
+  plane at its centre with half-sides side / 2f (what a lens without distortion does), so its sides are great-circle arcs
+  and it is a true rectangle at any zoom, near the horizon (refraction applied like the stars) and at the pole (where north
+  has no direction, the limit along RA 0h is used: no jump).
+- **Where**: on the selected object (or the followed one), following it as time runs; with nothing selected, the middle of
+  the view. **Pin here** fixes it at that J2000 place (aberration taken out), so the view can be panned round it; **Follow
+  again** undoes that. Clicking a star inside it selects the star and, unless pinned, moves the frame there (it registers
+  no picks and is not hidden by the land). Not drawn during a quiz (html.quizzing) or in the solar-system view (Above).
+- **Camera angle**: position angle of the frame's top side from J2000 north through east (as the angle tool and plate
+  solvers give it), 0 to 360; a small triangle marks the top side. The field's size is written under the bottom side
+  once the frame is 90 px wide.
+- **Read-out** under the menus: field (arcminutes; degrees once the long side passes 2°), arcseconds per pixel, focal ratio.
+  Built in (field, scale, ratio, checked in check-scope.mjs):
+
+  | | ASI071MC-Pro | ASI183MC | ASI290MC | ASI174MM | ASI220MM Mini |
+  |---|---|---|---|---|---|
+  | C14 Edge HD, 3910 mm, f/11.0 | 20.8′ × 13.8′, 0.25″ | 11.6′ × 7.7′, 0.13″ | 4.9′ × 2.8′, 0.15″ | 10.0′ × 6.3′, 0.31″ | 6.8′ × 3.8′, 0.21″ |
+  | + 0.7× reducer, 2737 mm, f/7.7 | 29.7′ × 19.7′, 0.36″ | 16.6′ × 11.1′, 0.18″ | 7.1′ × 4.0′, 0.22″ | 14.2′ × 9.0′, 0.44″ | 9.6′ × 5.4′, 0.30″ |
+  | Lunt 100 mm solar, 714 mm, f/7.1 | 113.8′ × 75.6′, 1.38″ | 63.5′ × 42.4′, 0.69″ | 27.0′ × 15.3′, 0.84″ | 54.6′ × 34.3′, 1.69″ | 37.0′ × 20.8′, 1.16″ |
+
+  **Dwarf 3 (telephoto)** is camera and lens in one (choosing it hides the camera menu): 150 mm, 35 mm aperture (f/4.3),
+  3840 × 2160 pixels of 2 µm: 2.93° × 1.65°, 2.75″/px. Sources, looked up 2026-12-01: DWARFLAB help centre, "DWARF 3
+  Unboxing and Quick Setup" (https://help.dwarflab.com/docs/DWARF-3-Unboxing-and-Quick-Setup: aperture 35 mm, focal length
+  150 mm, telephoto picture 3840 × 2160, Sony IMX678) and DWARFLAB's own DWARF 3 page
+  (https://dwarflab.com/pages/birding-with-dwarf-3-smart-telescope: single pixel 2 µm). Default: C14 + reducer, ASI071MC-Pro.
+- **Custom…**: a telescope's focal length (and, optionally, aperture for the focal ratio); a camera's pixels and pixel size;
+  or "Custom field…" typed in arcminutes (no pixel scale then). Numbers are read with `readNumber` and refused with a word why.
+- **Kept**: the telescope, camera, custom numbers and angle are saved with the other settings; whether it is on and the pin
+  are not, so every visit and every lab starts without a frame. A lab (`closeOthers`) switches it off unless its setup
+  has `scope:`; "Reset display to defaults" switches it off and unpins it (the equipment stays).
+- **Colour**: pale green over a dark halo: clear on the blue day sky, on the night sky and through night mode's red filter.
+
+URL parameters (`scopeToQuery` / `scopeFromQuery` in js/scope.js; written by "Copy link" when the frame is on; any one
+shows the frame): `scope=c14|c14r|lunt|dwarf3|<focal mm>[,<aperture mm>]` · `cam=asi071|asi183|asi290|asi174|asi220|<w>x<h>x<µm>`
+· `field=<w>x<h>` (arcminutes, in place of a camera) · `angle=<deg>` · `pin=<ra>,<dec>` (J2000 degrees; without it the frame
+follows the target). E.g. `?target=M31&fov=4&scope=lunt&cam=asi183&angle=35`.
+
+Seen in Chrome (2026-12-01, 1483 × 812 window): the Moon with the C14 + reducer and ASI071 (29.7′ × 19.7′ against the 31.9′
+disc; angle 30 tips the top toward the north-east) and ASI183, by night, by day (blue sky) and in night mode; M31 with the
+Lunt and the ASI071 (M32 and M110 inside the 114′ × 76′ frame) and on a 390 × 760 phone frame (tools/frame-test.html) with
+the ASI183 at angle 35; M13 with the C14 and ASI290 at angle 90 (top to the east); pinned on the north celestial pole.
+Clicks on stars inside it select them; a lab started after it switches it off; the drawer group fits the phone width.
+Not done / not tested: a quiz started with the frame on was not run by hand (the code skips drawing under `html.quizzing`);
+no right-click "frame here" item; no mosaic panels; no camera-angle readout from the sky (e.g. dragging the frame round);
+Safari, Firefox, a real phone.
