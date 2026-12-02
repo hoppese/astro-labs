@@ -379,6 +379,13 @@ function buildScope() {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
   };
   $('scopeCopyTsx').addEventListener('click', () => { fillList(); if (scopeValid(sc)) copy(planScript(plan()), 'the script for TheSkyX'); });
+  $('scopeSaveTsx').addEventListener('click', () => {      // the same script as a .js file (TheSkyX's Run Java Script window can open one)
+    fillList(); if (!scopeValid(sc)) return;
+    const p = plan(), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([planScript(p)], { type: 'text/javascript' }));
+    a.download = String((p.target || p.name || 'Frame')).replace(/[^A-Za-z0-9 _-]+/g, '').trim().slice(0, 40) + ' for TheSkyX.js';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
   $('scopeCopyTxt').addEventListener('click', () => { fillList(); if (scopeValid(sc)) copy(planText(plan()), 'the panel list'); });
   $('scopePin').addEventListener('click', () => {
     if (sc.pin) sc.pin = null;

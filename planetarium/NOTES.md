@@ -1596,3 +1596,9 @@ buttons (the copied text and script checked); "Copy link" carrying `mosaic=3x2`;
 390 × 760 phone frame (no sideways scroll). Not done: running the script in TheSkyX; a quiz started with a mosaic on; a
 mosaic drawn in the solar-system view is skipped like the frame (not looked at); dragging panels; a per-panel exposure plan.
 
+
+### Mosaic follow-up (2026-12-01, Seth's answers)
+- The mosaic (columns × rows) is no longer kept between visits: every visit starts with a single frame, like the frame's on/off and pin. The equipment, the camera angle and the overlap are still kept.
+- Panel list: a third button, "Save script as a file", downloads the TheSkyX script as `<target> for TheSkyX.js` (TheSkyX's Run Java Script window can open a file).
+- How a plan gets from the planning laptop (a Mac) to the telescope computer (a Dell PC running TheSkyX Professional): the LINK is the plan. "Copy link" on the laptop, open it in a browser on the telescope computer, and copy or save the script there. Nothing has to be transferred by hand except the link.
+- The observatory's rotator (ZWO) has not been used with TheSkyX yet: the rotator line in the script stays switched off until that is tried.

@@ -113,7 +113,7 @@ export function load() {
   } catch (e) { /* ignore */ }
 }
 /** The frame's equipment as stored: not whether it is on, not where it is pinned. */
-function scopeSaved() { const { on, pin, ...rest } = state.scope; return rest; }
+function scopeSaved() { const { on, pin, mc, mr, ...rest } = state.scope; return rest; }   // every visit starts with the frame off, unpinned, and a single frame (no mosaic)
 /** The landscape the viewer chose and saved (labs put it back when they end: a lab may have forced the flat horizon). */
 export function homeLand() {
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o.land === 'string') return o.land; } catch (e) { /* ignore */ }
