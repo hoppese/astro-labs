@@ -1518,5 +1518,81 @@ Lunt and the ASI071 (M32 and M110 inside the 114′ × 76′ frame) and on a 390
 the ASI183 at angle 35; M13 with the C14 and ASI290 at angle 90 (top to the east); pinned on the north celestial pole.
 Clicks on stars inside it select them; a lab started after it switches it off; the drawer group fits the phone width.
 Not done / not tested: a quiz started with the frame on was not run by hand (the code skips drawing under `html.quizzing`);
-no right-click "frame here" item; no mosaic panels; no camera-angle readout from the sky (e.g. dragging the frame round);
+no right-click "frame here" item; no camera-angle readout from the sky (e.g. dragging the frame round);
 Safari, Firefox, a real phone.
+
+### Mosaic panels and the panel list (2026-12-01)
+- **Mosaic**: Settings > Telescope frame > "Mosaic: columns", "Rows" (1 to 6 each; 1 × 1 is the single frame, as before)
+  and "Overlap (%)" (0 to 50, default 15). The mosaic sits where the single frame did (selected object, middle of the
+  view, or pinned). Model in `js/scope.js` (`mosaicOf`, `mosaicLayout`, `mosaicPanels`, `panelCorners`), drawing in
+  `js/render/scope.js`, state `state.scope.mc / mr / ov` (saved with the equipment; "Reset display" puts it back to 1 × 1).
+- **Geometry**: panel centres are points of the mosaic's own tangent plane about its centre, on the camera angle's axes
+  (columns along "right", rows along "up"), de-projected onto the sky: no angles added to RA and Dec, so it is right near
+  the pole and for wide mosaics. Steps between centres are 2 tan((1 − overlap) w / 2) across and the same with h down, so
+  the two panels either side of the middle overlap by exactly the overlap on the sky; further out the plane's scale makes
+  the outer panels overlap a little more, never less (15.005% for the outer pair of a 4 × 1 at 15%). Each panel is drawn
+  as what the camera sees pointed at its centre: a frame of the camera's size in the panel's own tangent plane, its top
+  side along the mosaic's columns. (The brief said a rectangle "in the mosaic's own tangent plane"; a rectangle of the
+  camera's size in that plane is a little smaller on the sky than the camera's field away from the middle, so the true
+  field is drawn. The difference is about 0.01″ for a C14 + reducer 3 × 2, about half an arcminute at the edge of a 6 × 6 with the Lunt.) That direction seen from the panel's centre is the panel's
+  own **position angle**, which drifts from the camera angle away from the middle as the meridians converge (0.7° at the
+  corners of a 3 × 2 at Dec +60°; tens of degrees over the pole).
+- **Drawn**: every panel, thinner lines than a single frame, its number small just inside its top-left corner (row by row
+  from the top left as the camera sees it, like the planning tools) once a panel is 34 px wide; the ▲ on the middle of the
+  mosaic's top side; "6 panels, 80.1′ × 36.5′" under it once the mosaic is 90 px wide. **Read-out** under the menus:
+  "3 × 2 = 6 panels, 15% overlap: 80.1′ × 36.5′" (the whole mosaic's size through its middle: the outer panels' centres
+  plus half a frame each side).
+- **Panel list** (button by "Pin here"; a dialog): panel, RA and Dec (J2000, h m s and ° ′ ″), the panel's position angle,
+  worked out at the moment shown (it matters for the Moon and planets, and the list says the time). The place is the
+  frame's centre with aberration taken out, as for "Pin here". Two buttons:
+  - **Copy as text**: target, mosaic, telescope and camera, field, camera angle, centre, then one line per panel.
+  - **Copy script for TheSkyX (not confirmed)**: a short JavaScript for TheSkyX Professional's Tools > Run Java Script
+    window (the observatory runs TheSkyX Professional; the ASIAir is no longer used, so the Telescopius CSV idea was dropped).
+    Plain ASCII, the panels as data at the top (name, RA in hours, Dec in degrees, both J2000, and position angle). As
+    pasted it only sets the star chart's centre and field of view to panel `SHOW` and lists the panels in the output box.
+    Slewing the mount and turning the rotator are commented-out lines the user switches on by deleting `//`.
+  - Example (pinned at RA 0, Dec 0, C14 with a typed 60′ × 40′ field, 2 × 1, no overlap; checked character for character
+    in check-scope.mjs): `var PANELS = [ ["Test panel 1", 0.033333, 0.00000, 0.0], ["Test panel 2", 23.966667, 0.00000, 0.0] ];`
+    then `sky6StarChart.RightAscension = p[1]; sky6StarChart.Declination = p[2]; sky6StarChart.FieldOfView = FOV;
+    sky6StarChart.Refresh();`, then the opt-in lines
+    `// sky6RASCOMTele.Connect(); sky6Utils.Precess2000ToNow(p[1], p[2]); sky6RASCOMTele.SlewToRaDec(sky6Utils.dOut0, sky6Utils.dOut1, p[0]);`
+    and `// ccdsoftCamera.rotatorConnect(); ccdsoftCamera.rotatorGotoPositionAngle(p[3]);`, and `out = …` (the last
+    assignment is what the Run Java Script window prints).
+- **Epoch decision**: the script carries J2000. Software Bisque's scripting reference (Script TheSky 1.33,
+  https://bisque.com/wp-content/scriptthesky/classsky6_star_chart.html) says `sky6StarChart.RightAscension` and
+  `.Declination` are "Epoch 2000", so the chart is set with J2000 directly. The same reference for
+  `sky6RASCOMTele.SlewToRaDec` (https://bisque.com/wp-content/scriptthesky/classsky6_r_a_s_c_o_m_tele.html) says
+  "Coordinates used to slew the telescope are normally for the current epoch", so the opt-in slew line first precesses with
+  `sky6Utils.Precess2000ToNow` (https://bisque.com/wp-content/scriptthesky/classsky6_utils.html; result in `dOut0`,
+  `dOut1`). The rotator calls are from the `ccdsoftCamera` page
+  (https://bisque.com/wp-content/scriptthesky/classccdsoft_camera.html; TheSkyX build 9223 or later). Running scripts from
+  Tools > Run JavaScript and over the TCP server: https://www.bisque.com/scriptthesky and its Quick Start
+  (`out = Application.build` example). The `/* Java Script */` first line is what scripts sent to the TCP server
+  (port 3040) start with (forum.indilib.org, "Bisque Paramount INDI driver for TSX TCP API"); in the Run window it is just a
+  comment. Looked up 2026-12-01.
+- **Not confirmed** (to try on the observatory's TheSkyX Professional; hence "(not confirmed)" on the button): the units of
+  `sky6StarChart.RightAscension` and of `Precess2000ToNow` (hours for RA, degrees for Dec, as all community scripts use; the
+  reference does not say); whether `SlewToRaDec` ever takes J2000 when TheSkyX is set so (its "normally"); whether
+  `rotatorGotoPositionAngle` takes a sky position angle (north through east, as here) or the rotator's own mechanical angle
+  (the reference gives neither units nor zero), so the rotator line warns to match the rotator to the sky (plate solve)
+  first. No observing-list or import-file route was found in Software Bisque's public pages (the user guide's observing
+  list import format could not be read), so the script is the only export to TheSkyX. TheSkyX's own mosaic tool was not
+  looked into.
+
+URL parameters, added to the frame's: `mosaic=<cols>x<rows>` (1 to 6; absent or 1x1: single frame) · `overlap=<percent>`
+(0 to 50; absent: 15; written only for a mosaic whose overlap is not 15). A link with frame parameters but no `mosaic` is a
+single frame whatever was kept. E.g. `?target=M31&fov=2.5&scope=c14r&cam=asi071&mosaic=3x2&angle=35`.
+
+Checks (tools/check-scope.mjs, "mosaic panels" onward): panel centres and position angles of 2 × 2 and 3 × 2 mosaics at the
+equator, Dec +60° and over the pole (Dec +89.9° and −89.95°, turned), and a 6 × 6 Lunt mosaic, against the textbook inverse
+gnomonic formula and the spherical position-angle formula (to 1e-6″ and 1e-4°); a 2 × 2 on the equator against numbers
+worked on paper; overlap (middle pair exact, outer pairs not less, facing edges); every panel a true rectangle; the whole
+mosaic's size; URL round trip and refusals; the TheSkyX script and the text list for one case, character for character;
+the script ASCII-only and with every slew/rotator line commented out.
+
+Seen in Chrome (2026-12-01): a 2 × 2 on the Moon (C14 + reducer, ASI071) at angle 0 and 30, numbers 1 to 4 in the right
+corners, the ▲ on the top side; a 3 × 2 on M31 at angle 35 (M110 and M32 at the edges); the panel list for both; both copy
+buttons (the copied text and script checked); "Copy link" carrying `mosaic=3x2`; the drawer group and the panel list on a
+390 × 760 phone frame (no sideways scroll). Not done: running the script in TheSkyX; a quiz started with a mosaic on; a
+mosaic drawn in the solar-system view is skipped like the frame (not looked at); dragging panels; a per-panel exposure plan.
+

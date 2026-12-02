@@ -333,4 +333,8 @@ label.vantage { display: flex; align-items: center; gap: 8px; font-size: 13px; m
 /* Settings: the telescope and camera frame (js/scope.js) */
 .scope-row { display: flex; gap: 8px; align-items: flex-end; margin: 0 0 8px; } .scope-row label { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; } .scope-row input { width: 100%; }
 .scope-out { font-family: var(--mono); font-size: 12.5px; color: #c8d3e0; margin: 2px 0 4px; }
+.scope-mosaic { margin-top: 8px; } .scope-mosaic label:last-child { flex: 1.2; }
+.scope-list { max-width: 560px; } .scope-table-wrap { max-height: calc(var(--wh) * 0.45); overflow: auto; margin: 4px 0 6px; }
+.scope-table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 12.5px; color: #dbe4ee; } .scope-table th { font: 600 11.5px var(--font); color: var(--muted); text-align: left; position: sticky; top: 0; background: rgba(17, 26, 38, 0.98); }
+.scope-table th, .scope-table td { padding: 3px 8px 3px 0; border-bottom: 1px dotted rgba(255, 255, 255, 0.08); white-space: nowrap; } .scope-table td:last-child, .scope-table th:last-child { text-align: right; }
 .scope-angle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .scope-angle input[type=range] { flex: 1; min-width: 120px; width: auto; margin: 0; } .scope-angle input.field { width: 4.5em; text-align: right; }

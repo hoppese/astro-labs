@@ -22,7 +22,7 @@ import { aimAbove, homeAbove, orbitMode } from './orbitcam.js';
 import { INFO_HTML, CREDITS_HTML } from './about.js';
 import { deep, netUsable, netWhy, depthNow, deepSource } from './deepstars.js';
 import { LAND_IDS, LAND_LABELS, LAND_DEFAULT, landId } from './landscape.js';
-import { TELESCOPES, CAMERAS, scopeSpec, scopeValid, scopeReadout, pinOf } from './scope.js';
+import { TELESCOPES, CAMERAS, MOSAIC_MAX, OVERLAP_MAX, scopeSpec, scopeValid, scopeReadout, mosaicReadout, scopePlan, planText, planScript, raHMS, decDMS, pinOf } from './scope.js';
 import { scopeCentre } from './render/scope.js';
 import { refName } from './objects.js';
 
@@ -283,7 +283,7 @@ function buildDrawer() {
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Really reset? Click again'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset display to defaults'; }, 3500); return; }
     delete b.dataset.sure; b.textContent = 'Reset display to defaults';
     Object.assign(state.show, SHOW_DEFAULTS); state.bortle = 4; state.lightTime = true; state.land = LAND_DEFAULT;
-    state.scope.on = false; state.scope.pin = null; emit('scope');      // (the telescope and camera chosen stay)
+    state.scope.on = false; state.scope.pin = null; state.scope.mc = 1; state.scope.mr = 1; emit('scope');      // (the telescope and camera chosen stay; a mosaic goes back to one frame)
     for (const k of Object.keys(state.fx)) { state.fx[k] = k !== 'earthShadow'; emit('fx', k); }
     if (state.mount !== 'altaz') switchMount();
     save(); emit('show'); emit('bortle'); emit('lightTime', true); emit('land'); emit('display-reset');
@@ -337,6 +337,49 @@ function buildScope() {
   $('scopePa').addEventListener('input', (e) => setPa(+e.target.value));
   $('scopePaIn').addEventListener('change', (e) => { const r = readNumber(e.target.value.replace('°', '')); if (r.empty || r.err) { e.target.value = sc.pa; return; } setPa(r.v); });
   $('scopePaIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.dispatchEvent(new Event('change')); });
+  // mosaic: columns and rows (1 x 1: a single frame), overlap in percent
+  const nums = Array.from({ length: MOSAIC_MAX }, (_, i) => opt(i + 1, i + 1)).join('');
+  $('scopeMc').innerHTML = nums; $('scopeMr').innerHTML = nums;
+  $('scopeMc').addEventListener('change', (e) => { sc.mc = +e.target.value; sc.on = true; changed(); });
+  $('scopeMr').addEventListener('change', (e) => { sc.mr = +e.target.value; sc.on = true; changed(); });
+  $('scopeOv').addEventListener('change', (e) => {
+    const r = readNumber(e.target.value.replace('%', '')), m = $('scopeMsg');
+    const err = r.empty ? 'Type the overlap.' : r.err ? r.err : r.v < 0 || r.v > OVERLAP_MAX ? `The overlap must be between 0 and ${OVERLAP_MAX}%.` : '';
+    m.hidden = !err; m.textContent = err;
+    if (err) return;
+    sc.ov = Math.round(r.v * 10) / 10; sc.on = true; changed();
+  });
+  $('scopeOv').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.dispatchEvent(new Event('change')); });
+  // the panel list: J2000 places of the panels now, to carry to the telescope (as text, or as a script for TheSkyX Professional)
+  const plan = () => {
+    const f = getFrame(), c = scopeCentre(f, getBodies(f)), b = f.beta;
+    const ref = !sc.pin && (state.selected && state.selected.kind !== 'con' ? state.selected : state.tracking && state.trackRef && state.trackRef.kind !== 'con' ? state.trackRef : null);
+    const when = new Date(state.timeMs).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+    const v = [c[0] - b[0], c[1] - b[1], c[2] - b[2]], r = Math.hypot(v[0], v[1], v[2]);      // aberration taken out: a catalogue (J2000) place
+    return scopePlan(sc, [v[0] / r, v[1] / r, v[2] / r], ref ? refName(ref) : '', when);
+  };
+  const fillList = () => {
+    if (!$('scopeListModal').classList.contains('show')) return;
+    if (!scopeValid(sc)) { $('scopeListHead').textContent = 'This frame is too big to draw (over 90°).'; $('scopeTable').innerHTML = ''; return; }
+    const P = plan(), one = P.panels.length === 1;
+    $('scopeListHead').textContent = `${P.name ? P.name + ', ' : ''}${one ? 'one frame' : `${P.cols} × ${P.rows} = ${P.panels.length} panels, ${P.ov}% overlap`}; ${P.spec.telLabel}, ${P.spec.camLabel}; camera angle ${P.pa}°. ` +
+      `Positions J2000, for ${P.when}. Angle: each panel’s position angle (top side, from north through east).`;
+    $('scopeTable').innerHTML = '<thead><tr><th>Panel</th><th>RA (J2000)</th><th>Dec (J2000)</th><th>Angle</th></tr></thead><tbody>' +
+      P.panels.map((p) => `<tr><td>${p.n}</td><td>${raHMS(p.ra)}</td><td>${decDMS(p.dec)}</td><td>${(Math.round(p.pa * 10) / 10 % 360).toFixed(1)}°</td></tr>`).join('') + '</tbody>';
+  };
+  $('scopeList').addEventListener('click', () => { $('scopeListModal').classList.add('show'); fillList(); $('scopeListModal').querySelector('.close').focus(); });
+  const copy = (text, what) => {
+    const ok = () => toast(`Copied ${what}.`, { ms: 2600 });
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(ta); ta.select();
+      let done = false; try { done = document.execCommand('copy'); } catch (e) { done = false; }
+      ta.remove();
+      if (done) ok(); else toast('The browser did not allow copying.', { ms: 5000, kind: 'warn' });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+  };
+  $('scopeCopyTsx').addEventListener('click', () => { fillList(); if (scopeValid(sc)) copy(planScript(plan()), 'the script for TheSkyX'); });
+  $('scopeCopyTxt').addEventListener('click', () => { fillList(); if (scopeValid(sc)) copy(planText(plan()), 'the panel list'); });
   $('scopePin').addEventListener('click', () => {
     if (sc.pin) sc.pin = null;
     else {      // fix the frame where it is now: the J2000 place, aberration taken back out (as a catalogue position)
@@ -359,7 +402,11 @@ function buildScope() {
     $('scopePa').value = sc.pa; if (act !== $('scopePaIn')) $('scopePaIn').value = sc.pa;
     const s = scopeSpec(sc);
     $('scopeOut').textContent = scopeValid(sc) ? (own ? `${s.camLabel} ${s.wPx} × ${s.hPx}, ${s.pix} µm: ` : '') + scopeReadout(s) : 'This frame is too big to draw (over 90°).';
+    $('scopeMc').value = sc.mc; $('scopeMr').value = sc.mr; if (act !== $('scopeOv')) $('scopeOv').value = sc.ov;
+    const mo = scopeValid(sc) ? mosaicReadout(s, sc) : '';
+    $('scopeMosOut').hidden = !mo; $('scopeMosOut').textContent = mo;
     $('scopePin').textContent = sc.pin ? 'Follow again' : 'Pin here';
+    fillList();
     const ref = state.selected && state.selected.kind !== 'con' ? state.selected : state.tracking && state.trackRef && state.trackRef.kind !== 'con' ? state.trackRef : null;
     $('scopeHint').textContent = (sc.pin ? 'Pinned to the sky here, so you can look around it.'
       : ref ? `On ${refName(ref)}: it follows as time runs.` : 'In the middle of the view. Select an object to put it there.') +

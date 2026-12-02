@@ -34,7 +34,7 @@ export const state = {
   mount: 'altaz',          // 'altaz' | 'eq'
   bortle: 4,               // 1 (pristine) .. 9 (inner city)
   land: 'meadow',          // the landscape round the horizon (js/landscape.js LAND_IDS): meadow, ocean, plains, mountains, flat
-  scope: scopeDefaults(),  // the telescope and camera frame (js/scope.js): {on, tel, cam, pa, pin, custom numbers}; event 'scope'. The
+  scope: scopeDefaults(),  // the telescope and camera frame (js/scope.js): {on, tel, cam, pa, pin, custom numbers, mosaic mc x mr, overlap ov}; event 'scope'. The
                            //   equipment and angle are saved between visits; on and pin are not (each visit, and every lab, starts without a frame)
   show: {
     atmosphere: true,        // sky glow, daylight, extinction, light pollution
