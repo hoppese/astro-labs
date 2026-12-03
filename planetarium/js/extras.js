@@ -249,6 +249,7 @@ function onKey(e) {
   if (quiz.active() && quiz.key(e)) { e.preventDefault(); e.stopPropagation(); return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const used = () => { e.preventDefault(); e.stopPropagation(); };
+  if (e.shiftKey && 'neswz'.includes(k)) return;          // Shift + N / E / S / W / Z turns the view (ui.js), so they are not ours
   if (k === 'w') { setMilkyWay(); used(); }
   else if (k === 'i') { setPictures(); used(); }
   else if (k === 'n') { setNight(!xs.night); used(); }
