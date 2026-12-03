@@ -1,0 +1,65 @@
+/* homework/edit/editor.css: the Edit switch, toolbar and pop-ups. Loaded only by edit/serve.py. Colours come from hw.css. */
+.ed-switch { position: fixed; top: 10px; right: 12px; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--rule); font: 600 14px 'Source Sans 3', system-ui, sans-serif; color: var(--ink); cursor: pointer; box-shadow: 0 2px 10px rgb(0 0 0 / .12); }
+.ed-switch input { position: absolute; opacity: 0; }
+.ed-track { width: 34px; height: 20px; border-radius: 999px; background: var(--rule); position: relative; transition: background .15s; }
+.ed-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: left .15s; }
+.ed-switch input:checked + .ed-track { background: var(--good); } .ed-switch input:checked + .ed-track::after { left: 16px; }
+.ed-switch input:focus-visible + .ed-track { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+body.ed-on { padding-top: 52px; }
+.ed-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 110px 8px 12px; background: var(--paper); border-bottom: 1px solid var(--rule); box-shadow: 0 2px 10px rgb(0 0 0 / .08); font: 14px 'Source Sans 3', system-ui, sans-serif; }
+.ed-bar button, .ed-pop button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 9px; cursor: pointer; white-space: nowrap; }
+.ed-bar button:hover, .ed-pop button:hover { border-color: var(--acc); }
+.ed-bar button:focus-visible, .ed-pop button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.ed-bar .ed-save, .ed-pop .ed-save { background: var(--acc); border-color: var(--acc); color: var(--paper); font-weight: 700; }
+.ed-pop button.on { background: var(--acc-soft); border-color: var(--acc); }
+.ed-sep { width: 1px; height: 20px; background: var(--rule); margin: 0 4px; }
+.ed-grow { flex: 1; }
+.ed-status { color: var(--muted); margin-right: 6px; white-space: nowrap; }
+.ed-bar.dirty .ed-status { color: var(--ink); font-weight: 600; }
+.ed-warn { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; max-width: 760px; margin: 0 auto; padding: 10px 14px; border-radius: 10px; background: var(--know); border: 1px solid var(--know-line); font-size: 15px; box-shadow: 0 4px 18px rgb(0 0 0 / .18); }
+.ed-warn ul { margin: 4px 0 0; padding-left: 20px; }
+.ed-toast { position: fixed; top: 56px; right: 12px; z-index: 60; max-width: min(460px, calc(100vw - 24px)); padding: 8px 12px; font-weight: 600; border-left: 4px solid var(--acc); border-radius: 8px; background: var(--paper); border: 1px solid var(--rule); font-size: 14px; box-shadow: 0 2px 10px rgb(0 0 0 / .12); }
+
+/* the page while it is being edited */
+body.ed-on main > section, .ed-q { outline: 1px dashed var(--rule); outline-offset: 8px; border-radius: 4px; }
+body.ed-on main > section:focus, .ed-q:focus { outline: 1px dashed var(--acc); }
+.ed-q { display: inline-block; min-width: 60%; outline-offset: 3px; }
+.ed-q:empty::before { content: attr(data-ph); color: var(--muted); font-weight: 400; }
+.ed-tex { cursor: pointer; border-radius: 4px; padding: 0 2px; background: var(--acc-soft); }
+.ed-tex:hover { box-shadow: 0 0 0 2px var(--acc); }
+.ed-tex.ed-display { display: block; margin: 8px 0; padding: 4px; text-align: center; }
+.ed-tex mjx-container[display="true"] { margin: 0 !important; }
+.ed-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; padding: 8px 12px; border: 1px solid var(--rule); border-left: 4px solid var(--acc); border-radius: 8px; background: var(--paper); font: 400 14px/1.4 'Source Sans 3', system-ui, sans-serif; color: var(--ink); cursor: default; }
+.ed-chip b { color: var(--acc); }
+.ed-chip input { flex: 1 1 220px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; }
+.ed-chip input.id { flex: 0 1 260px; }
+.ed-chip .ed-x { font: inherit; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.ed-chip.note { border-left-color: var(--rule); color: var(--muted); font-size: 13px; }
+.ed-chip.note b { color: var(--muted); } .ed-note { flex: 1 1 100%; white-space: pre-wrap; }
+body.ed-on figure.fig img { cursor: pointer; } body.ed-on figure.fig img:hover { box-shadow: 0 0 0 2px var(--acc); }
+body.ed-on figure.fig figcaption { outline: 1px dashed var(--rule); outline-offset: 3px; }
+
+.ed-pop { position: absolute; z-index: 70; width: min(520px, calc(100vw - 16px)); padding: 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 8px 30px rgb(0 0 0 / .25); font: 14px 'Source Sans 3', system-ui, sans-serif; color: var(--ink); display: grid; gap: 8px; }
+.ed-pop label { display: grid; gap: 4px; color: var(--muted); font-weight: 600; }
+.ed-pop textarea, .ed-pop input:not([type]) { width: 100%; font: 15px/1.4 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; resize: vertical; }
+.ed-pop input.ed-alt { font-family: inherit; }
+.ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ed-pop .ed-check { display: flex; align-items: center; gap: 6px; font-weight: 400; color: var(--ink); }
+.ed-hint { margin: 0; color: var(--muted); font-size: 13px; }
+.ed-bar button:disabled { opacity: .4; cursor: default; border-color: var(--rule); }
+.ed-vers { display: grid; gap: 4px; max-height: min(52vh, 420px); overflow-y: auto; }
+.ed-pop .ed-ver { display: grid; gap: 1px; text-align: left; white-space: normal; padding: 6px 10px; }
+.ed-ver span { color: var(--muted); font-size: 13px; }
+
+/* looking at an earlier version: read-only, with what that save changed marked */
+ins { text-decoration: none; background: color-mix(in srgb, var(--good) 22%, transparent); border-bottom: 2px solid var(--good); border-radius: 2px; }
+del { color: #b3261e; background: color-mix(in srgb, #b3261e 12%, transparent); text-decoration: line-through; border-radius: 2px; }
+@media (prefers-color-scheme: dark) { del { color: #f2a59f; } }
+ins.ed-blk, del.ed-blk { display: block; margin: 8px 0; padding: 4px 8px; }
+ins .ed-chip { border-color: var(--good); } del .ed-chip { opacity: .6; }
+.ed-pbar { z-index: 55; padding-right: 110px; background: var(--know); border-bottom-color: var(--know-line); }
+.ed-vlabel { display: grid; line-height: 1.3; } .ed-vlabel small { color: var(--muted); font-size: 13px; }
+body.ed-viewing main > section, body.ed-viewing .ed-q { outline-style: solid; }
+body.ed-viewing .ed-tex { cursor: default; } body.ed-viewing .ed-tex:hover { box-shadow: none; }
+.ed-pop ins, .ed-pop del { padding: 0 3px; }
