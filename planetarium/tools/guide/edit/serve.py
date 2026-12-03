@@ -84,7 +84,7 @@ def config(kind, pid, page):
     if kind == 'homework': label = name + (', second semester' if pid.startswith('s2') else '')
     else: label = 'Book: ' + name
     return {'key': f'{kind}/{pid}', 'label': label, 'end': 'p.daynav', 'q': {'cls': 'hw-q', 'before': 'header.lab .hw-go'} if kind == 'homework' else None,
-            'keyClass': 'knowlist', 'math': False}
+            'keyClass': 'knowlist', 'math': True, 'supsub': True, 'calc': False}
 
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=REPO, **k)

@@ -5,12 +5,15 @@ Both kinds of page sit one folder below guide/ (guide/book/, guide/homework/), s
   <!--DRILL:scaling|graphs-->          an optional streak drill (hosted on the physics sims site)
   <!--SIM:folder-->                    an astro-labs sim, loaded into the page on request (guide/book/book.js)
   <!--OPENSTAX:4.5|Subsection title--> a folded "Read it in the textbook" box: openstax.org in a frame at that subsection
+  \\( ... \\) and \\[ ... \\]             equations in LaTeX, drawn by MathJax (in a line, or centered on their own line)
   <!--VIDEO:youtube-id|title-->        a video, loaded on request; an id of 'todo' shows a marked "Video to come" space and is listed as wanted
 """
 import html, json, os, re
 from book_data import SIMS
 
 OPENSTAX = 'https://openstax.org/books/astronomy-2e/pages/1-introduction'
+MATHJAX = ('<script>window.MathJax={tex:{inlineMath:[[\'\\\\(\',\'\\\\)\']]}};</script>'
+           '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>')      # equations written as LaTeX: \\( ... \\) in a line, \\[ ... \\] on their own
 esc = html.escape
 _TOC = None
 

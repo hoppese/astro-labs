@@ -31,7 +31,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links):
     src_dir, out = os.path.join(here, 'book'), os.path.join(out_root, 'book')
     os.makedirs(out, exist_ok=True)
     sem = {s['id']: s for s in semesters}
-    page_head = lambda t, d: head(t, d).replace('href="guide.css', 'href="../guide.css')
+    page_head = lambda t, d: head(t, d).replace('href="guide.css', 'href="../guide.css').replace('</head>', tags.MATHJAX + '</head>')
     band = lambda extra='': ('<div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../course/index.html">PHYS 115</a>'
                              f'<span class="crumb">›</span><a href="index.html">Book</a>{extra}<span class="sp"></span><a href="../index.html">Lab guides</a></div></div>')
 

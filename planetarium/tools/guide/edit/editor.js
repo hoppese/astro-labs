@@ -63,7 +63,7 @@
     if (!window.MathJax || !MathJax.tex2chtmlPromise) { span.textContent = tex; return; }
     MathJax.tex2chtmlPromise(tex || '\\square', { display }).then((node) => {
       span.replaceChildren(node);
-      clearTimeout(mjCss); mjCss = setTimeout(() => { const old = document.getElementById('MJX-CHTML-styles'); if (old) old.remove(); document.head.appendChild(MathJax.chtmlStylesheet()); }, 30);
+      clearTimeout(mjCss); mjCss = setTimeout(() => { try { MathJax.startup.document.clear(); MathJax.startup.document.updateDocument(); } catch (e) {} }, 30);   // MathJax's own way to bring its styles up to date, also on a page that had no equations
     }).catch(() => { span.textContent = tex; });
   }
   function mkTex(raw, display) { const s = $('span', { class: 'ed-tex', contenteditable: 'false', title: 'Click to edit the LaTeX' }); s.dataset.tex = raw; s.dataset.d = display ? '1' : '0'; draw(s); return s; }
@@ -151,7 +151,7 @@
   ];
   function buildBar() {
     bar = $('div', { class: 'ed-bar' });
-    const skip = C.math ? ['sup', 'sub'] : ['eq', 'calc'];
+    const skip = [...(C.math ? [] : ['eq']), ...(C.math && !C.supsub ? ['sup', 'sub'] : []), ...(C.calc === false || !C.math ? ['calc'] : [])];
     for (const [id, label, title] of BUTTONS.filter((b) => !skip.includes(b[0]))) bar.append(id === '|' ? $('i', { class: 'ed-sep' }) : $('button', { type: 'button', 'data-cmd': id, title }, label));
     statusEl = $('span', { class: 'ed-status' });
     bar.append($('span', { class: 'ed-grow' }), statusEl, $('button', { type: 'button', 'data-cmd': 'undo', title: 'Undo the last change (⌘Z)' }, '↶ Undo'), $('button', { type: 'button', 'data-cmd': 'redo', title: 'Redo (⇧⌘Z)' }, '↷ Redo'), $('button', { type: 'button', 'data-cmd': 'history', title: 'Earlier versions of this page, with what changed in each' }, 'History'), $('button', { type: 'button', 'data-cmd': 'discard', title: 'Throw away everything since the last save' }, 'Discard'), $('button', { type: 'button', 'data-cmd': 'save', class: 'ed-save', title: 'Save (⌘S)' }, 'Save'));
