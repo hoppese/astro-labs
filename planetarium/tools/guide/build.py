@@ -28,7 +28,9 @@ TELESCOPE = [dict(id='skynet-first-images', title='Your first telescope images: 
              dict(id='skynet-moon-size', title='The class’s Moon images: does the Moon change size?'),
              dict(id='skynet-venus-phases', title='Your Venus images: fuller when smaller'),
              dict(id='skynet-jupiter-moons', title='Weighing Jupiter with your own images of its moons'),
-             dict(id='skynet-asteroid-parallax', title='The astronomical unit in kilometres, from an asteroid seen from two continents')]
+             dict(id='skynet-asteroid-parallax', title='The astronomical unit in kilometres, from an asteroid seen from two continents'),
+             dict(id='skynet-color-images', title='The Moon and Jupiter in color, from your own black-and-white images'),
+             dict(id='skynet-observing-project', title='The observing project: one kind of object, your own images, its history')]
 GROUPS.append('Your own telescope images')
 LABS += [dict(t, group='Your own telescope images', who='With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)', scope=True) for t in TELESCOPE]
 BY = {l['id']: l for l in LABS}

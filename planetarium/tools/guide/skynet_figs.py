@@ -1,5 +1,5 @@
 """Figures for the telescope-lab guides, guide/skynet-first-images.html, skynet-moon-size.html, skynet-venus-phases.html,
-skynet-jupiter-moons.html and skynet-asteroid-parallax.html:
+skynet-jupiter-moons.html, skynet-asteroid-parallax.html, skynet-color-images.html and skynet-observing-project.html:
 how a request becomes an image, pixels and the image scale (the same planet on two cameras), big-and-far against
 small-and-near, and where to measure a Moon that is not full (cusp to cusp, never across the terminator).
 No figure gives a measured value: the pixel counts are made up and nothing is to scale."""
@@ -403,8 +403,108 @@ def apmap():
     s.append('</svg>')
     return '\n'.join(s)
 
+def filters():
+    """One made-up planet, three filters: through each filter the camera records only brightness, a gray picture. The band and the
+    spot are bright through one filter and dark through another. Combined as red, green and blue, the three grays give the colors.
+    The colors are made up (not Jupiter's); only the idea matters."""
+    W, H = 760, 300
+    BODY, BAND, SPOT = (232, 214, 170), (170, 92, 58), (120, 170, 230)      # made-up colors, 0-255
+    s = tsvg(W, H, 'sk13', 'Three filters, three gray pictures, one color picture',
+             'A made-up striped planet photographed three times. Through the red filter its dark band looks fairly bright and its spot dark; '
+             'through the blue filter the band is dark and the spot bright; through the green filter both are in between. Each picture is only shades of gray. '
+             'On the right the three grays are put back together, the red-filter picture shown in red, the green in green and the blue in blue, and the colors reappear.')
+    r = 62
+    def planet(cx, cy, col, idx, tag):
+        g = (lambda c: f'rgb({c[idx]},{c[idx]},{c[idx]})') if idx is not None else (lambda c: f'rgb({c[0]},{c[1]},{c[2]})')
+        s.append(f'<clipPath id="sk13c{tag}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>')
+        s.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" style="fill:{g(BODY)}"/>')
+        s.append(f'<g clip-path="url(#sk13c{tag})"><rect x="{cx - r}" y="{cy - 16}" width="{2*r}" height="18" style="fill:{g(BAND)}"/>'
+                 f'<rect x="{cx - r}" y="{cy + 22}" width="{2*r}" height="8" style="fill:{g(BAND)}"/>'
+                 f'<ellipse cx="{cx + 18}" cy="{cy + 10}" rx="15" ry="9" style="fill:{g(SPOT)}"/></g>')
+    names = (('red filter', '#d9534f'), ('green filter', '#4caf50'), ('blue filter', '#3f78c4'))
+    for k, (nm, col) in enumerate(names):
+        cx = 92 + k * 165
+        s.append(f'<rect x="{cx - 80}" y="22" width="160" height="196" rx="10" style="fill:{SKY}"/>')
+        planet(cx, 112, col, k, str(k))
+        s.append(f'<rect x="{cx - 46}" y="190" width="92" height="18" rx="9" style="fill:{col}"/>'
+                 f'<text class="lbl sm" x="{cx}" y="204" text-anchor="middle" style="fill:#fff">{nm}</text>')
+    cx = 640
+    s.append(f'<rect x="{cx - 92}" y="22" width="184" height="196" rx="10" style="fill:{SKY}"/>')
+    planet(cx, 112, None, None, 'c')
+    s.append(f'<text class="lbl sm" x="{cx}" y="204" text-anchor="middle" style="fill:{LIGHT}">combined</text>')
+    s.append(f'<path class="arrow" marker-end="url(#tvh)" d="M{92 + 2*165 + 84},120 H{cx - 98}"/>')
+    s.append(f'<text class="lbl sm" x="257" y="244" text-anchor="middle">what the camera records: three gray pictures</text>')
+    s.append(f'<text class="lbl sm" x="{cx}" y="244" text-anchor="middle">red + green + blue</text>')
+    s.append(f'<text class="lbl sm" x="{W - 10}" y="{H - 8}" text-anchor="end">a made-up planet, not Jupiter · colors made up</text>')
+    s.append('</svg>')
+    return '\n'.join(s)
+
+def fringe():
+    """Three single-color copies of a planet on black, added (screen). Lined up they make one disc; shifted, every edge gets a red
+    fringe on one side and a blue one on the other: color that comes from the camera, not the planet."""
+    W, H = 760, 270
+    s = tsvg(W, H, 'sk14', 'Lined up, and not lined up',
+             'Left: the red, green and blue pictures of a planet lie exactly on top of each other, and the planet comes out one even color. '
+             'Right: the three pictures are shifted a little against each other, as happens if they are not lined up. '
+             'Now one edge of the planet has a red rim and the opposite edge a blue one, with other colors where only two of the three overlap: '
+             'colors made by the shift, not by the planet.')
+    r = 70
+    for k, (cx, d, lab) in enumerate(((190, 0, 'lined up'), (570, 9, 'shifted a few pixels'))):
+        s.append(f'<rect x="{cx - 170}" y="18" width="340" height="200" rx="10" style="fill:#000"/>')
+        s.append('<g style="isolation:isolate">')
+        for dx, col in ((d, '#ff0000'), (0, '#00ff00'), (-d, '#0000ff')):
+            s.append(f'<circle cx="{cx + dx}" cy="118" r="{r}" style="fill:{col};mix-blend-mode:screen"/>')
+        s.append('</g>')
+        s.append(f'<text class="lbl" x="{cx}" y="244" text-anchor="middle">{lab}</text>')
+    s.append(f'<text class="lbl sm" x="{W - 10}" y="{H - 6}" text-anchor="end">the shift exaggerated</text>')
+    s.append('</svg>')
+    return '\n'.join(s)
+
+def timeline():
+    """The observing project's dates, 5 April to 7 May 2027, with the Moon's phases (new 6 Apr, first quarter 13/14 Apr, full 20 Apr,
+    last quarter 28 Apr, new 6 May: computed with astropy for the instructor notes) and the Moon's lit fraction, roughly."""
+    W, H = 760, 360
+    s = tsvg(W, H, 'sk15', 'The project’s weeks and the Moon',
+             'A time line from 5 April to 7 May 2027. Above it, the project’s dates: the project begins on Wednesday 7 April, the proposal is due Wednesday 14 April, '
+             'requests go in on Monday 19 April, the class checks the images on Friday 30 April, and the groups present on Wednesday 5 May. '
+             'Below it, the Moon: new on 6 April, first quarter on 13 April, full on 20 April, last quarter on 28 April, new again on 6 May, '
+             'and a curve of how much of the Moon is lit, highest at full Moon. Your images are taken between 19 April and the date your request is cancelled.')
+    x0, x1, y = 40, 730, 150
+    d0, d1 = 5, 37                                         # day numbers counted from 1 April (37 = 7 May)
+    X = lambda d: x0 + (d - d0) / (d1 - d0) * (x1 - x0)
+    s.append(f'<line class="dim" x1="{x0}" y1="{y}" x2="{x1}" y2="{y}"/>')
+    for d in range(d0, d1 + 1):
+        s.append(f'<line class="dim" x1="{f(X(d))}" y1="{y - 4}" x2="{f(X(d))}" y2="{y + 4}" style="stroke-width:.8"/>')
+    for d, lab in ((5, '5 Apr'), (12, '12'), (19, '19'), (26, '26'), (33, '3 May')):
+        s.append(f'<text class="lbl sm" x="{f(X(d))}" y="{y + 22}" text-anchor="middle">{lab}</text>')
+    # the window for images
+    s.append(f'<rect x="{f(X(19))}" y="{y - 14}" width="{f(X(33.5) - X(19))}" height="10" rx="3" style="fill:{ORANGE};opacity:.35"/>')
+    s.append(f'<text class="lbl sm" x="{f((X(19) + X(33.5)) / 2)}" y="{y + 42}" text-anchor="middle">↑ your images are taken in here (you choose when it ends)</text>')
+    ev = ((7, 'begin', 'Wed 7'), (14, 'proposal due', 'Wed 14'), (19, 'requests in', 'Mon 19'), (30, 'images back?', 'Fri 30'), (35, 'talks', 'Wed 5 May'))
+    for k, (d, a, b) in enumerate(ev):
+        yy = 62 if k % 2 == 0 else 92
+        s.append(f'<line x1="{f(X(d))}" y1="{yy + 6}" x2="{f(X(d))}" y2="{y - 16 if 19 <= d <= 33 else y}" style="stroke:var(--f-ink);stroke-width:1;stroke-dasharray:2 3"/>'
+                 f'<circle cx="{f(X(d))}" cy="{y}" r="4" style="fill:var(--f-ink)"/>')
+        s.append(f'<text class="lbl sm" x="{f(X(d))}" y="{yy - 12}" text-anchor="middle">{b}</text><text class="lbl" x="{f(X(d))}" y="{yy + 4}" text-anchor="middle">{a}</text>')
+    # the Moon: lit fraction (rough: a cosine through the computed new Moons) and the phases
+    base, top = 322, 268
+    pts = []
+    for i in range(0, 321):
+        d = d0 + i * (d1 - d0) / 320
+        k = (1 - math.cos(2 * math.pi * (d - 6.99) / 29.53)) / 2
+        pts.append(f'{f(X(d))},{f(base - k * (base - top))}')
+    s.append(f'<polyline points="{" ".join(pts)}" style="fill:none;stroke:var(--f-muted);stroke-width:1.6"/>')
+    s.append(f'<line class="dim" x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" style="stroke-width:.6"/>')
+    s.append(f'<text class="lbl sm" x="{x0}" y="{base + 18}">the Moon’s lit part, roughly: low means dark nights</text>')
+    for d, k, right, lab in ((6.99, 0, True, 'new'), (13.95, .5, True, 'first quarter'), (20.93, 1, True, 'full'), (28.84, .5, False, 'last quarter'), (36.45, 0, True, 'new')):
+        g, _, _ = disc(X(d), 222, 11, k if k > 0 else 0.001, right)
+        s.append(g + f'<text class="lbl sm" x="{f(X(d))}" y="254" text-anchor="middle">{lab}</text>')
+    s.append('</svg>')
+    return '\n'.join(s)
+
 for name, fn in (('sk_sagitta', sagitta), ('sk_mosaic', mosaic), ('sk_flow', flow), ('sk_pixels', pixels), ('sk_wedge', wedge), ('sk_cusps', cusps),
                  ('sk_venuslit', venuslit), ('sk_jmeasure', jmeasure), ('sk_blink', blink), ('sk_apside', apside), ('sk_aptracks', aptracks),
-                 ('sk_apsquare', lambda: tsquare('sk12', 'the asteroid', ('Chile', 'North Carolina'))), ('sk_apmap', apmap)):
+                 ('sk_apsquare', lambda: tsquare('sk12', 'the asteroid', ('Chile', 'North Carolina'))), ('sk_apmap', apmap),
+                 ('sk_filters', filters), ('sk_fringe', fringe), ('sk_timeline', timeline)):
     open(os.path.join(HERE, name + '.svg.html'), 'w').write(fn())
 print('skynet figures written')
