@@ -1,8 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Math tools: powers of ten and ratios, on your first telescope images · PHYS 115 class 5</title><meta name="description" content="Telescope: first images are back. Open them in Afterglow and measure how big Jupiter and the Moon look. Use F_ratio, not F_new (Ideas.txt)"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../guide.css?v=815d3d07"></head><body><div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../index.html">Lab guides</a><span class="crumb">›</span><a href="index.html">Course</a><span class="crumb">›</span><a href="s1.html">Spring 2027</a><span class="sp"></span><a href="../book/index.html">Book</a></div></div><div class="wrap"><header class="lab"><div class="eyebrow">Spring 2027 · week 2 · class 5 of 41 · Wednesday, February 3</div><h1>Math tools: powers of ten and ratios, on your first telescope images</h1><p><span class="tag lec">Lecture</span> Telescope: first images are back. Open them in Afterglow and measure how big Jupiter and the Moon look. Use F_ratio, not F_new (Ideas.txt)</p><dl class="facts"><dt>Reading</dt><dd><a href="https://openstax.org/details/books/astronomy-2e" target="_blank" rel="noopener">OpenStax Astronomy 2e</a> §1.5, App. C</dd><dt>Book</dt><dd><a href="../book/scale.html">How far away is everything?</a></dd><dt>Slides</dt><dd>ScientificNotation.key, Graphs.key</dd><dt>Planetarium</dt><dd><a href="../skynet-first-images.html">Your first telescope images: how big do Jupiter and the Moon look?</a> · telescope lab guide</dd><dt>Due</dt><dd>Kickoff 4, Homework 4</dd><dt>Homework</dt><dd><a href="../homework/s1-05.html">Homework 5</a>: after this class, due next class</dd></dl></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goals">By the end of class, students can</a></li><li><a href="#before">Before class</a></li><li><a href="#kickoff">Kickoff</a></li><li><a href="#question">The question</a></li><li><a href="#flow">The 50 minutes</a></li><li><a href="#explore">Explore</a></li><li><a href="#watch">Watch for</a></li><li><a href="#exit">Exit ticket</a></li><li><a href="#after">After class</a></li></ol></nav><main><section id="goals">
   <h2>By the end of class, students can</h2>
   <ul>
-    <li>write large and small numbers in powers of ten and take a ratio of two of them (“how many times farther is the Sun than the Moon?”) without a calculator’s help on the exponents;</li>
-    <li>find, from their own data, how the light received from a source changes with distance, and write it as a ratio equation: <i>F</i><sub>ratio</sub> = 1 / <i>d</i><sub>ratio</sub><sup>2</sup>;</li>
+    <li>measure how big the Moon and Jupiter look, as angles, in their own telescope images: pixels times the image scale;</li>
+    <li>write large and small numbers in powers of ten and take a ratio of two of them (“how many times wider does the Moon look than Jupiter?”, “how many times farther is the Sun than the Moon?”) without a calculator’s help on the exponents;</li>
+    <li>say how the light received from a source changes with distance, and write it as a ratio equation: <i>F</i><sub>ratio</sub> = 1 / <i>d</i><sub>ratio</sub><sup>2</sup>;</li>
     <li>use the course’s four-step ratio method on a new problem;</li>
     <li>sketch a ratio graph (<i>y</i><sub>ratio</sub> against <i>x</i><sub>ratio</sub>) and tell a 1/<i>x</i><sup>2</sup> curve from a straight line.</li>
   </ul>
@@ -12,8 +13,10 @@
   <h2>Before class</h2>
   <ul>
     <li><b>ScientificNotation.key</b> (11 slides) and <b>Graphs.key</b> (8 slides). Use the ratio slides (“how much longer is a than b”), the metric prefixes, and the Graphs deck’s F<sub>ratio</sub> = 1/r<sub>ratio</sub><sup>2</sup> slide. Skip the photon-frequency worked example (it belongs with light, in semester 2). Write it as <b>F<sub>ratio</sub></b> throughout, never F<sub>new</sub>.</li>
-    <li>Graph paper, one sheet per student. For the hands-on station: a phone flashlight per pair, a sheet of graph paper taped to the wall, a meter stick.</li>
-    <li>Students on laptops for the sim.</li>
+    <li><b>The images</b>, two days ahead: open the class’s observation pages and count who has a Moon and a Jupiter back. Open one Moon in Afterglow yourself, stitch it and measure it (the <a href="../skynet-first-images.html">first-images guide</a> lists what is still to check: whether Skynet already stitches the mosaic, and the FOV or SECPIX row). Keep your own stitched Moon and a Jupiter as spares.</li>
+    <li>A student whose request did not come back measures a classmate’s images (and writes down whose), as the guide says, and keeps the request running. If almost nothing has come back, swap the day around: run the flashlight and sim explore below as the main activity, and move the images to the next class that has room.</li>
+    <li>Students on laptops, with their Skynet sign-in and a calculator. Graph paper, one sheet per student.</li>
+    <li>The <a href="../../../inverse-square-brightness/" target="_blank" rel="noopener">Inverse-Square Brightness</a> sim on the projector, for the make-sense part.</li>
   </ul>
 </section>
 
@@ -25,24 +28,32 @@
 <section id="question">
   <h2>The question</h2>
   <p><b>“Jupiter is about 5 times farther from the Sun than we are. How bright is sunlight there, compared with here: 1/5 as bright? 1/10? 1/25? Something else?”</b></p>
-  <p>Vote by holding up fingers for a choice (1, 2, 3 or 4 for something else), and write one sentence of reasoning. Most students say 1/5. Leave the tally up: the data decide it.</p>
+  <p>Vote by holding up fingers for a choice (1, 2, 3 or 4 for something else), and write one sentence of reasoning. Most students say 1/5. Leave the tally up until the end of class.</p>
 </section>
 
 <section id="flow">
   <h2>The 50 minutes</h2>
   <table class="plan-flow">
     <tr><td>0–7</td><td>Kickoff.</td></tr>
-    <tr><td>7–17</td><td><b>Powers of ten, by doing.</b> On the board: the Moon is 3.8 × 10<sup>5</sup> km away, the Sun 1.5 × 10<sup>8</sup> km. Pairs answer “how many times farther is the Sun?” on paper (divide the fronts, subtract the exponents: about 4 × 10<sup>2</sup>, the 400 from the first day’s bead model). Then two from ScientificNotation.key: absolute vs. ratio (“the Sun is 150 million km farther” vs. “400 times farther”), and the prefixes (kilo, mega, giga; milli, micro, nano).</td></tr>
-    <tr><td>17–20</td><td><b>Predict:</b> the Jupiter question (above).</td></tr>
-    <tr><td>20–32</td><td><b>Explore</b> (details below): pairs collect data, either at the flashlight station or in the <a href="../../../inverse-square-brightness/" target="_blank" rel="noopener">Inverse-Square Brightness</a> sim (half the room each, then swap one measurement). Each pair builds a table of <i>d</i><sub>ratio</sub> and <i>F</i><sub>ratio</sub> and plots it.</td></tr>
-    <tr><td>32–42</td><td><b>Make sense</b> (Graphs.key). Pairs’ graphs side by side on the document camera: none is a straight line. The rule from the data: twice as far, a quarter as much; three times, a ninth. Why: the same light spreads over a sphere, and the area goes as the radius squared (the sim’s 1, 4, 9 squares). Then the four-step ratio method: (1) which equation; (2) what changes, what stays the same, what are we looking for; (3) the ratio equation with the constants set to 1; (4) plug in the change. Back to Jupiter: 1/5<sup>2</sup> = 1/25.</td></tr>
-    <tr><td>42–47</td><td><b>Apply</b>, think-pair-share: the Earth is 3% closer to the Sun in early January than in early July. By about what percent is the sunlight stronger? (Ratio 1/0.97<sup>2</sup> ≈ 1.06: about 6–7%. Keep the answer: it comes back in the seasons class.) Then one Graphs.key question: which of the sketched curves is <i>F</i><sub>ratio</sub> against <i>d</i><sub>ratio</sub>?</td></tr>
+    <tr><td>7–10</td><td><b>Predict:</b> the Jupiter question (above).</td></tr>
+    <tr><td>10–33</td><td><b>Your first images</b> (Part B of the <a href="../skynet-first-images.html">first-images lab</a>; details below). Five minutes projected: opening an observation in Afterglow, stitching the Moon’s tiles, File Info for the image scale, the Plotter with Centroid clicks off. Then pairs, each on their own images: the image scale, the Moon cusp to cusp and Jupiter across, three times each, into their own table. Circulate; at minute 25, every pair says its image scale aloud: are they all the same? (Not if the images came from different telescopes.)</td></tr>
+    <tr><td>33–42</td><td><b>Make sense: ratios and powers of ten.</b> How many Jupiters across the Moon? A few pairs’ ratios on the board, then: what if you had divided the pixel counts instead? Then the true widths from the guide (3,474 km and 142,984 km) in powers of ten, and the guide’s chain of ratios, worked at the board with the class calling the steps: how much wider Jupiter really is, so how many times farther away it must be. That is the four-step ratio method: (1) which equation; (2) what changes, what stays the same, what are we looking for; (3) the ratio equation with the constants set to 1; (4) plug in the change. One more from ScientificNotation.key: the Sun is 1.5 × 10<sup>8</sup> km away, the Moon 3.8 × 10<sup>5</sup> km: divide the fronts, subtract the exponents (the 400 from the first day’s bead model).</td></tr>
+    <tr><td>42–47</td><td><b>Back to the Jupiter question</b> (Graphs.key). The sim projected at 10 pc, 20 pc and 30 pc, the class calling out <i>F</i><sub>ratio</sub>; its 1, 4, 9 squares say why: the same light spreads over a sphere. Twice as far, a quarter as much; so at Jupiter, 1/5<sup>2</sup> = 1/25. Which of the sketched curves is <i>F</i><sub>ratio</sub> against <i>d</i><sub>ratio</sub>?</td></tr>
     <tr><td>47–50</td><td>Exit ticket.</td></tr>
   </table>
 </section>
 
 <section id="explore">
   <h2>Explore</h2>
+  <p><b>Your first images</b> (<a href="../skynet-first-images.html">guide</a>; the steps are in its Part B). Pairs sit together but each measures their own images:</p>
+  <ul>
+    <li>Look first: a sharp Moon edge, Jupiter with stripes? If a Moon is a white blob, try another sample or the Display tool.</li>
+    <li>The image scale from File Info, worked out by hand, for each image separately. Which telescope took it?</li>
+    <li>The Moon cusp to cusp, never across the terminator; Jupiter along its stripes and across them. Three fresh clicks each.</li>
+    <li>Your own table: every column someone would need to redo your arithmetic, with the unit in each heading.</li>
+    <li>The ratio <span class="frac"><span>Moon’s angular width</span><span>Jupiter’s angular width</span></span>, both in the same unit first.</li>
+  </ul>
+  <p><b>Back-up</b>, if the images have not come back for most of the class: the flashlight and sim stations below become the explore, in pairs, and the images move to a later class.</p>
   <p><b>Flashlight station.</b> Hold a phone flashlight 20 cm from the graph paper, square-on, and outline the bright patch. Move to 40 cm and outline again; then 60 cm.</p>
   <ul>
     <li>Count (roughly) the squares inside each outline. Distance doubled: how many times as many squares? Tripled?</li>
@@ -61,6 +72,9 @@
   <h2>Watch for</h2>
   <ul>
     <li><b>“Twice as far, half as bright.”</b> The commonest answer to the opening question. Let the squares settle it, not the instructor.</li>
+    <li><b>Measuring the Moon across the terminator</b> instead of cusp to cusp: it comes out too small. The guide’s figure settles it.</li>
+    <li><b>Mixed units</b> in the Moon-over-Jupiter ratio (arcminutes over arcseconds), or one image scale used for two telescopes. Ask for the unit beside every number.</li>
+    <li>A stitched Moon with a step at a seam: measure along a line that does not cross it, and note it.</li>
     <li>Dividing powers of ten by dividing the exponents (10<sup>8</sup>/10<sup>5</sup> = 10<sup>1.6</sup>?): send pairs back to writing out the zeros once.</li>
     <li>Ratios upside down (<i>d</i><sub>ratio</sub> = 10/20). Write “new over old” at the top of every table.</li>
     <li>Graphs drawn through the origin, or as a straight line between the points. Ask what happens at <i>d</i><sub>ratio</sub> = 0.5 (closer than the start): the curve shoots up, which the line cannot do.</li>
@@ -70,12 +84,13 @@
 
 <section id="exit">
   <h2>Exit ticket</h2>
-  <p>Sketch <i>F</i><sub>ratio</sub> against <i>d</i><sub>ratio</sub> from 0 to 4, marking the points for <i>d</i><sub>ratio</sub> = 1 and 2. Then: Saturn is about 10 times farther from the Sun than we are. What is <i>F</i><sub>ratio</sub> there?</p>
+  <p>From your own images: the Moon’s angular width and Jupiter’s, each with its unit, and how many Jupiters fit across the Moon. Then: Saturn is about 10 times farther from the Sun than we are. What is <i>F</i><sub>ratio</sub> there?</p>
 </section>
 
 <section id="after">
   <h2>After class</h2>
   <ul>
+    <li>Lab page from today’s images, due before Monday’s lab: your table, the ratio, and the guide’s big-and-far chain in sentences.</li>
     <li>Reading for next class: OpenStax §4.5 (phases of the Moon).</li>
     <li>New Moon is Saturday 6 February (it is an annular solar eclipse across southern South America, the South Atlantic and West Africa: nothing to see from here). From Monday evening the crescent Moon is in the west after sunset.</li>
   </ul>

@@ -61,7 +61,7 @@ homework s1-31: Distance cubed: why the Moon’s tide beats the Sun’s (Seth, 3
 homework s1-31: Kepler’s map needs one ruler: radar and the scale of the solar system (Seth, 3 minutes or less)
 homework s1-32: Kepler’s map needs a scale bar: radar and the au (Seth, 3 minutes or less)
 homework s1-32: Halley’s plan: one transit, two observers (Seth, 3 minutes or less)
-homework s1-33: What the transit of Venus taught us, and why it was so hard (Seth, 3 minutes or less)
+homework s1-33: Two places, one moment: from the transits of Venus to your asteroid (Seth, 3 minutes or less)
 homework s1-33: The solar system’s family portrait (Seth, 3 minutes or less)
 homework s1-34: The solar system to scale, and its regularities (Seth, 3 minutes or less)
 homework s1-34: From a spinning cloud to a flat disc (Seth, 3 minutes or less)

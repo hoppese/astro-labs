@@ -25,7 +25,7 @@ CHAPTERS = [
        lede='The tilt of the Earth’s axis, not its distance from the Sun, makes the seasons. The Sun’s path through the year shows the tilt and the Earth’s slightly oval orbit.'),
   dict(id='eclipses', sem='s1', title='Eclipses', days=[9], sims=['eclipses'], os=['4.7'],
        lede='Why we do not get an eclipse every month, and what the Earth’s shadow on the Moon tells us.'),
-  dict(id='precession', sem='s1', title='The wandering pole', days=[10, 40], sims=[], os=['2.2'],
+  dict(id='precession', sem='s1', title='The wandering pole', days=[10], sims=[], os=['2.2'],
        lede='The Earth’s axis slowly sweeps round a circle, so the pole star and the dates of the seasons drift over the centuries.'),
   dict(id='earth-moon', sem='s1', title='Measuring the Earth and the Moon', days=[11, 12, 13], sims=[], os=['2.2', '4.7'],
        lede='With shadows, a calendar and an eclipse, Greek astronomers found the size of the Earth and then of the Moon.'),

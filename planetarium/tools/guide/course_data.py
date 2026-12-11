@@ -46,7 +46,7 @@ SEMESTERS = [
     ('A', 'Lab: How big is the Earth? (Eratosthenes)', ['2.2'], [], ['eratosthenes'], ''),
     ('A', 'Lab: The Earth’s shadow on the Moon: the Moon’s size', ['4.7'], [], ['eclipse-timing'], ''),
     ('L', 'Angles and parallax: the small-angle rule', ['19.2'], ['Parallax'], [], 'The parallax part of Distance.key'),
-    ('A', 'Lab: How far is the Moon? Two observers, Hipparchus’s eclipse, and your own Moon images', ['19.2'], [], ['lunar-parallax', 'eclipse-two-sites', 'skynet-moon-size'], 'Telescope: the first month of the class’s pooled Moon measurements. Its size changes by about a tenth, so its distance does too'),
+    ('A', 'Lab: How far is the Moon? Two observers, Hipparchus’s eclipse, and your own Moon images', ['19.2'], [], ['lunar-parallax', 'eclipse-two-sites', 'skynet-moon-size'], 'Telescope: the first month of the class’s pooled Moon measurements: does the Moon stay the same size, and what would that say about its distance?'),
     ('A', 'Lab: How far and how big is the Sun? (Aristarchus)', ['2.2'], [], ['half-moon', 'sun-moon-size'], ''),
     ('L', 'The year, the tilt and the Earth’s oval orbit', ['4.2', '4.3'], ['Seasons'], [], 'No quiz from Spring 2027: practice questions on the ancient distance ladder open the class'),
     ('A', 'Lab: Seasons and the year: the tilt, the oval orbit, the analemma', ['4.2', '4.3'], [], ['obliquity', 'sun-apsides', 'analemma'], ''),
