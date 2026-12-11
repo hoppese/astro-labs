@@ -38,7 +38,7 @@ SEMESTERS = [
     ('L', 'Races across the sky: the solar and the sidereal day', ['4.3'], ['Races across the sky'], ['sidereal-day'], ''),
     ('L', 'Math tools: powers of ten and ratios, on your first telescope images', ['1.5', 'App. C'], ['ScientificNotation', 'Graphs'], ['skynet-first-images'], 'Telescope: first images are back. Open them in Afterglow and measure how big Jupiter and the Moon look. Use F_ratio, not F_new (Ideas.txt)'),
     ('L', 'Phases of the Moon', ['4.5'], ['MoonPhases'], [], 'Drawing day'),
-    ('A', 'Lab: The Moon’s motion: two months, the lunar day and the Moon’s size', ['4.5'], [], ['months', 'moonrise', 'moon-apsides'], 'Telescope: Moon images keep coming until Feb 24 (used in class 15)'),
+    ('A', 'Lab: The Moon’s motion: two months, the lunar day and the Moon’s size', ['4.5'], [], ['months', 'moonrise', 'moon-apsides'], 'Telescope: your Moon mosaics keep coming every clear night until Feb 24 (used in class 15)'),
     ('L', 'Seasons and the Sun’s path', ['4.2'], ['Seasons'], [], ''),
     ('L', 'Eclipses', ['4.7'], ['Eclipses'], [], 'Lunar Eclipse Activity (heliocentric drawing)'),
     ('L', 'The wandering pole (precession), and a look at your Moon images so far', ['2.2'], ['PrecessionOfEarth'], [], 'No quiz from Spring 2027: the first half of class is practice questions on the sky, the Moon, seasons and eclipses, then your telescope images'),

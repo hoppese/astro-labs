@@ -1,23 +1,23 @@
 <!--
 title: A month of your own Moon images: does the Moon change size?
-lede: For four weeks a robotic telescope photographs the Moon for you on every clear night. Measure the Moon across in each image, put the numbers on a graph of your own design, and see whether the Moon stays the same size in the sky. If it does not, its distance from us does not stay the same either.
+lede: For four weeks a robotic telescope photographs the Moon for you on every clear night, a mosaic of tiles each time. Stitch each night’s tiles into one Moon, measure it across, put the numbers on a graph of your own design, and see whether the Moon stays the same size in the sky. If it does not, its distance does not stay the same either, and the change tells you the shape of its orbit.
 -->
 <section id="goal">
   <h2>What you will find out</h2>
-  <p>Whether the Moon’s <b>angular diameter</b>, how wide it looks in the sky, changes through a month; if it does, by how much; and what that says about the Moon’s <b>distance</b> and the shape of its orbit. Everything comes from your own images, taken between 27 January and 24 February, and measured in class on Friday 26 February.</p>
-  <p>You need: your Moon images in Skynet, Afterglow, graph paper (or a spreadsheet, used only as graph paper), a ruler, and a calculator. The <a href="skynet-first-images.html">first-images lab</a> showed you how to measure an image; this lab does the same thing many times over.</p>
+  <p>Whether the Moon’s <b>angular diameter</b>, how wide it looks in the sky, changes through a month; if it does, by how much; what that says about the Moon’s <b>distance</b>; and, at the end, how far the Earth sits from the middle of the Moon’s oval orbit: its <b>eccentricity</b>. Everything comes from your own images, taken between 27 January and 24 February, and measured in class on Friday 26 February.</p>
+  <p>You need: your Moon mosaics in Skynet, Afterglow, graph paper (or a spreadsheet, used only as graph paper), a ruler, and a calculator. The <a href="skynet-first-images.html">first-images lab</a> showed you how to stitch a mosaic and measure it; this lab does the same thing night after night.</p>
   <p class="sketch-note">The measuring method follows Skynet’s <i>Our Place In Space!</i> curriculum (University of North Carolina at Chapel Hill); see <a href="#credits">where this lab comes from</a>.</p>
 </section>
 
 <section id="request">
   <h2>A month of images: the request</h2>
-  <p>One request does the whole month: the same Moon observation as your first one, repeated once a night, every night the sky allows, until 24 February. You set it up in class on Wednesday 27 January.</p>
-  <div class="warn"><b>Skynet is moving to a new website</b>These steps follow the new Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and its public documentation, as in the first-images lab. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: which site the class uses, the values for the number of visits and the gap, and whether one repeating request or a fresh request each day works better in practice)</span></div>
+  <p>The Moon is too big for one frame, so each night’s picture is a mosaic of tiles, as in the <a href="skynet-first-images.html#mosaic">first-images lab</a>. The Moon is so bright that each tile needs only a very short exposure, so a mosaic every clear night costs little telescope time. One request does the whole month: your first Moon mosaic, repeated once a night until 24 February. You set it up in class on Wednesday 27 January (on your own, or with your partner if the class is working in pairs).</p>
+  <div class="warn"><b>Skynet is moving to a new website</b>These steps follow the new Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and its public documentation, as in the first-images lab. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: which site the class uses, and the value to give for the gap between visits)</span></div>
   <ol class="steps">
-    <li><b>Copy your first Moon request.</b> On your first Moon observation’s page, open the more-actions menu (<b>…</b>) and choose <b>Resubmit as new observation</b>. The editor opens with the same target, filter, exposure, field of view and observing constraints.</li>
-    <li><b>Repeat it.</b> On the <b>Configuration</b> step, set <b>Epochs</b> (visits) to the number given in class, one for each night up to 24 February. Set <b>Cadence</b> to <b>Minimum gap between units</b>, with the cadence level <b>Epoch</b>, and the gap given in class. The gap keeps Skynet from spending two visits on the same night. (Do not choose “once per calendar night”: Skynet’s documentation says its scheduler cannot place that setting yet.)</li>
+    <li><b>Copy your first Moon request.</b> On your first Moon mosaic’s page, open the more-actions menu (<b>…</b>) and choose <b>Resubmit as new observation</b>. The editor opens with the same target, filter, exposure, tiling, tracking and observing constraints (20° and −10°).</li>
+    <li><b>Repeat it.</b> On the <b>Configuration</b> step, set <b>Epochs</b> (visits) to the number of nights from 27 January to 24 February. Set <b>Cadence</b> to <b>Minimum gap between units</b>, with the cadence level <b>Epoch</b>, and the gap given in class: it keeps Skynet from spending two visits on the same night. (Do not choose “once per calendar night”: Skynet’s documentation says its scheduler cannot place that setting yet.)</li>
     <li><b>Set the window.</b> <b>Start after</b> 27 January and <b>Cancel on</b> 25 February (UTC). Give it a name with your initials, then review and submit.</li>
-    <li><b>Watch it.</b> Look at the page every few days. The <b>Visits</b> grid on the Overview fills in one cell per visit, and each new image appears under <b>Results</b>. Keep a log, as before: one line per night, what came back.</li>
+    <li><b>Watch it.</b> Look at the page every few days. The <b>Visits</b> grid on the Overview fills in one cell per visit, and each new set of tiles appears under <b>Results</b>. Keep a log: one line per night, what came back.</li>
   </ol>
   <p>There will be nights with no image: clouds, a busy telescope, and above all <b>the days around new Moon</b> (6 February), when the Moon is too close to the Sun in the sky to photograph at night. That gap is part of the data. Do not fill it in.</p>
 </section>
@@ -39,33 +39,61 @@ lede: For four weeks a robotic telescope photographs the Moon for you on every c
 
 <section id="partial">
   <h2>Measuring a Moon that is not full</h2>
-  <p>On most nights only part of the Moon is lit. The edge between the lit and the dark part, the <b>terminator</b>, is not an edge of the Moon: it is where the Sun is rising or setting on the Moon, and it moves every night. Only the lit, curved outer edge, the <b>limb</b>, is a true edge.</p>
-  <p>The two tips of the lit part, the <b>cusps</b>, are always at opposite ends of a diameter: the boundary between day and night on a ball runs all the way round it, and it meets the ball’s outline at two opposite points. So measure <b>from cusp to cusp</b>, every night, whatever the phase.</p>
+  <p>Does the Moon have to be at least half full to be measured? <b>No.</b> Here is why.</p>
+  <p>The edge between the lit and the dark part, the <b>terminator</b>, is not an edge of the Moon: it is where the Sun is rising or setting on the Moon, and it moves every night. The lit, curved outer edge, the <b>limb</b>, is a true edge. And at every phase, from a thin crescent to full, the bright limb is exactly <b>half of a full circle</b>: the Sun always lights half the ball, and the line between day and night runs all the way round it, crossing the Moon’s outline at two opposite points. Those two points are the tips of the lit part, the <b>cusps</b>. So:</p>
+  <ul>
+    <li>the straight line from cusp to cusp is always a full diameter, and</li>
+    <li>the bright limb always shows you half the Moon’s outline, whatever the phase.</li>
+  </ul>
   <figure>
     <!--FIG:sk_cusps-->
     <figcaption><b>Cusp to cusp.</b> On a crescent and on a gibbous Moon alike, the straight line between the cusps (orange) is a full diameter. A line from the lit limb to the terminator (grey, crossed out) is not: it shrinks as the phase thins, and would make the Moon seem to change size for the wrong reason.</figcaption>
   </figure>
-  <p>Near new Moon the crescent is very thin and its cusps fade out gradually into the dark side, so their tips are hard to place. Judge for yourself which nights are too thin to trust, and say why in your write-up.</p>
+  <h3>A second method: three points on the bright edge</h3>
+  <p>Cusp to cusp has one weakness: near new Moon the crescent thins to nothing at its tips, so the faint ends are hard to place, and they tend to fade out early, which makes the Moon look too small. A second method uses only the bright middle of the limb. Any three points on a circle fix that circle, so three points on the bright edge are enough to find the whole Moon.</p>
+  <figure>
+    <!--FIG:sk_sagitta-->
+    <figcaption><b>Three points fix the circle.</b> Pick two points A and B well apart on the bright edge, and join them with a straight chord <i>c</i>. Halfway along the edge between them is M, a height <i>h</i> out from the middle of the chord. The center O lies straight back from M through the chord’s middle. The triangle from O to the chord’s middle to A has a right angle.</figcaption>
+  </figure>
+  <p>That right triangle has sides <span class="frac"><span><i>c</i></span><span>2</span></span> and <i>R</i> − <i>h</i>, and its long side is the radius <i>R</i>. Pythagoras says:</p>
+  <div class="eq">
+    <div class="row"><span><i>R</i><sup>2</sup></span> = <span class="frac"><span><i>c</i><sup>2</sup></span><span>4</span></span> + <span>(<i>R</i> − <i>h</i>)<sup>2</sup></span> = <span class="frac"><span><i>c</i><sup>2</sup></span><span>4</span></span> + <span><i>R</i><sup>2</sup> − 2<i>Rh</i> + <i>h</i><sup>2</sup></span></div>
+    <div class="row"><span class="so">the <i>R</i><sup>2</sup> cancels, so</span> <span>2<i>Rh</i></span> = <span class="frac"><span><i>c</i><sup>2</sup></span><span>4</span></span> + <span><i>h</i><sup>2</sup></span></div>
+    <div class="row"><span class="so">and the diameter is</span> <span>2<i>R</i></span> = <span class="frac"><span><i>c</i><sup>2</sup></span><span>4<i>h</i></span></span> + <i>h</i></div>
+  </div>
+  <p>Measure <i>c</i> and <i>h</i> in pixels and you have the diameter in pixels, from the bright part of the limb alone. You can also do it with no algebra at all: print the stitched Moon (or trace it on paper from the screen), mark A, M and B, draw the chords A–M and M–B, and draw the line that cuts each chord in half at right angles. The two lines cross at the center.</p>
+  <p><b>Use both methods</b> on every night you can, and compare them. When do they agree? On which nights does one of them come out smaller, and why might that be? Which do you trust for a thin crescent?</p>
+  <p><b>The honest limit.</b> In principle any crescent works. In practice, within a day or two of new Moon the crescent is extremely thin and sits low in a bright twilight sky: the telescope may not be allowed to take it, and if it does, the limb may be too faint and short to measure well. Decide for yourself which nights you trust, and say why in your write-up.</p>
 </section>
 
 <section id="steps">
-  <h2>Step by step: measure every image</h2>
+  <h2>Step by step: measure every night</h2>
   <p class="sketch-note"><span class="sketch">to check</span> Seth to check: as in the first-images lab, these Afterglow steps come from Afterglow Access’s open source code (June 2025), not from trying the live site.</p>
   <ol class="steps">
-    <li><b>Open the month’s images.</b> On your repeating observation’s page, <b>Open in Afterglow…</b> from the more-actions menu (<b>…</b>), with the science frames. Each night’s images appear in Afterglow’s file list.</li>
-    <li><b>Pick one image a night.</b> If a night has several, choose the sharpest one that is not a flat white blob and that has the whole Moon in the frame.</li>
-    <li><b>The date, the time and the image scale.</b> In <b>File Info</b> (<kbd>i</kbd>) write down the date and time (UTC), the <b>Size</b> in pixels and the <b>FOV</b>, and work out that image’s scale in arcseconds per pixel, as in the <a href="skynet-first-images.html#scale">first-images lab</a>. Not every night’s image comes from the same telescope: check the scale every time.</li>
-    <li><b>Measure cusp to cusp.</b> In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), with <b>Centroid clicks</b> off, click on one cusp and then the other; near full Moon, straight across through the middle. Zoom in on each end before you click, and use the brightness graph to check that each end sits right at the edge. Do it three times per image.</li>
-    <li><b>Turn it into an angle,</b> yourself: pixels times the image scale, in arcseconds, then in arcminutes.</li>
-    <li><b>Share the work if you need to.</b> With a partner, split the nights, then each check three of the other’s measurements. If you disagree by more than a few pixels, measure again together.</li>
+    <li><b>Open the month’s tiles.</b> On your repeating observation’s page, <b>Open in Afterglow…</b> from the more-actions menu (<b>…</b>), with the science frames. Each night’s tiles appear in Afterglow’s file list. Work on one night at a time.</li>
+    <li><b>Stitch each night.</b> As in the <a href="skynet-first-images.html#stitch">first-images lab</a>: the <b>Aligner</b> (<kbd>a</kbd>) with <b>Mosaic Mode</b> on, then the <b>Stacker</b> (<kbd>Shift</kbd> + <kbd>S</kbd>). Inspect every seam that crosses the Moon’s edge, and note any step or doubled crater. (If Skynet has already made the mosaic, check its seams the same way.)</li>
+    <li><b>The date, the time and the image scale.</b> In <b>File Info</b> (<kbd>i</kbd>) write down the date and time (UTC), the <b>Size</b> in pixels and the <b>FOV</b>, and work out that night’s scale in arcseconds per pixel from one of its tiles, as in the <a href="skynet-first-images.html#scale">first-images lab</a>. Not every night comes from the same telescope: check the scale every time.</li>
+    <li><b>Cusp to cusp.</b> In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), with <b>Centroid clicks</b> off, on the stitched image, click on one cusp and then the other; near full Moon, straight across through the middle. Zoom in on each end before you click, and use the brightness graph to check that each end sits right at the edge. Do it three times.</li>
+    <li><b>Three points.</b> Still in the Plotter, click on two points A and B well apart on the bright edge: the <b>Length</b> is <i>c</i>, and the table gives the pixel position of each end. Average the two positions to find the chord’s middle, then measure from there straight out to the bright edge: that length is <i>h</i>. Do it with three different pairs of points.</li>
+    <li><b>Turn both into angles,</b> yourself: pixels times the image scale, in arcseconds, then in arcminutes.</li>
   </ol>
-  <p><b>Your table.</b> One row per night. You decide the columns, their names and their units; include everything someone would need to check your arithmetic, and a column for anything odd about that image (thin crescent, hazy, cut off at the edge).</p>
+  <p><b>Your table.</b> One row per night. You decide the columns, their names and their units; include everything someone would need to check your arithmetic, both methods, and a column for anything odd about that night (thin crescent, hazy, a bad seam).</p>
   <table class="rec" style="width:100%" aria-label="A blank table: you choose and name the columns">
     <tr><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th></tr>
     <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
     <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
     <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
   </table>
+</section>
+
+<section id="seams">
+  <h2>How good does the stitching have to be?</h2>
+  <p>A seam that is a few pixels off at the Moon’s edge makes that night’s Moon a few pixels too wide or too narrow. Before you trust your graph, work out:</p>
+  <ul>
+    <li>How many pixels across is the Moon in your mosaics? What fraction of that is a slip of a few pixels?</li>
+    <li>Compare that fraction with the change from night to night that you are looking for. Which is bigger? Could stitching errors alone make a Moon that seems to grow and shrink?</li>
+    <li>How could you tell? (Think about your repeated measurements, your two methods, and whether a slip would follow a pattern through the month.)</li>
+  </ul>
 </section>
 
 <section id="graph">
@@ -79,11 +107,12 @@ lede: For four weeks a robotic telescope photographs the Moon for you on every c
   <p>Plot every point by hand, or in a spreadsheet with no trend line and no fitted curve. Then, by eye, sketch the smoothest curve you believe runs through the points, and say how sure you are of it inside the gap.</p>
   <p>Now read your graph:</p>
   <ol>
-    <li>On about which date did the Moon look largest? Smallest? Is the change bigger than the scatter of your three measurements on one night?</li>
+    <li>On about which date did the Moon look largest? Smallest? Is the change bigger than the scatter of your repeated measurements on one night?</li>
     <li>The ratio first: <span class="frac"><span><i>largest angular size</i></span><span><i>smallest angular size</i></span></span>. Then your numbers. By what fraction (or percent) did the size change?</li>
     <li>With the equation above, turn that into a ratio of distances. On the night the Moon looked smallest, how many times farther away was it than on the night it looked largest?</li>
     <li>Does the size go up and down smoothly, or jump about? Does it look as if it would repeat? About how long would one full cycle take, judging from your graph?</li>
   </ol>
+  <p>At the end of class, everyone’s nights go onto one class graph. How much do different students’ measurements of the same night scatter? Is that scatter smaller than the change through the month?</p>
 </section>
 
 <section id="orbit">
@@ -91,26 +120,45 @@ lede: For four weeks a robotic telescope photographs the Moon for you on every c
   <p>If the Moon’s distance changes smoothly through the month, its path round the Earth cannot be a circle with the Earth at the middle. It is an <b>oval</b>, an ellipse, with the Earth off to one side. Once each orbit the Moon passes its nearest point, <b>perigee</b>, and half an orbit later its farthest, <b>apogee</b>.</p>
   <figure>
     <!--FIG:ap_orbit-->
-    <figcaption><b>The orbit from above</b> the North Pole (NP), the Earth at a focus of the oval. The real orbit is much rounder than this: it is squashed here so the idea shows. Half the long axis is <i>a</i>; <i>e</i>, the eccentricity, says how far the oval is from a circle.</figcaption>
-  </figure>
-  <figure class="ix" data-ix="moon-apsides">
-    <p class="ix-ask"><b>Try it.</b> Drag the Moon round its oval and watch its size in the sky. Make the oval rounder until the change in size is about as big as the one on your graph.</p>
-    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+    <figcaption><b>The orbit from above</b> the North Pole (NP), the Earth at a focus of the oval. The real orbit is much rounder than this: it is squashed here so the idea shows. Half the long axis is <i>a</i>; the Earth sits a distance <i>a</i><i>e</i> from the middle, and <i>e</i>, the eccentricity, says how far the oval is from a circle.</figcaption>
   </figure>
   <ul>
     <li>Mark on your graph where the Moon was near perigee and near apogee.</li>
     <li>Mark the full Moon and the new Moon on your graph too. This month, did the nearest and farthest points fall near particular phases? Is that always so? One month of images cannot tell you: in the planetarium (the <a href="moon-apsides.html">oval-orbit lab</a>’s Events finder lists perigees and apogees), check the next few months, and say what you find.</li>
-    <li>Two sentences for your write-up: how do you know the Moon’s distance changed, and by about how much?</li>
   </ul>
+</section>
+
+<section id="ecc">
+  <h2>The end point: how far off-center is the Earth?</h2>
+  <p>Your two extreme sizes say how squashed the Moon’s orbit is. Follow the chain one link at a time.</p>
+  <ol>
+    <li><b>From sizes to distances.</b> The largest size goes with the nearest distance, the smallest with the farthest, so
+      <div class="eq"><div class="row"><span class="frac"><span><i>farthest distance</i></span><span><i>nearest distance</i></span></span> = <span class="frac"><span><i>largest size</i></span><span><i>smallest size</i></span></span></div></div></li>
+    <li><b>From distances to the oval.</b> In the figure above, the nearest distance is half the long axis less the Earth’s offset, <i>a</i> − <i>a</i><i>e</i> = <i>a</i>(1 − <i>e</i>), and the farthest is half the long axis plus the offset, <i>a</i>(1 + <i>e</i>). Their ratio does not depend on <i>a</i>:
+      <div class="eq"><div class="row"><span class="frac"><span><i>farthest</i></span><span><i>nearest</i></span></span> = <span class="frac"><span><i>a</i>(1 + <i>e</i>)</span><span><i>a</i>(1 − <i>e</i>)</span></span> = <span class="frac"><span>1 + <i>e</i></span><span>1 − <i>e</i></span></span></div></div>
+      A circle has <i>e</i> = 0, and then the ratio is 1: the distance never changes. The more off-center the Earth, the bigger the ratio.</li>
+    <li><b>Solve for <i>e</i>.</b> Call the two sizes <i>big</i> and <i>small</i>. Putting step 1 and step 2 together, <i>big</i> × (1 − <i>e</i>) = <i>small</i> × (1 + <i>e</i>). Gather the <i>e</i>’s on one side:
+      <div class="eq"><div class="row"><span><i>big</i> − <i>small</i></span> = <span><i>e</i> × (<i>big</i> + <i>small</i>)</span></div><div class="row"><span class="so">so</span> <i>e</i> = <span class="frac"><span><i>big</i> − <i>small</i></span><span><i>big</i> + <i>small</i></span></span></div></div>
+      Read it in words: the difference between the two sizes, as a fraction of their sum. Check it with a circle: equal sizes give <i>e</i> = 0.</li>
+    <li><b>Your value.</b> Put in your own largest and smallest sizes. Then say what it means: the Earth sits <i>e</i> × <i>a</i> from the middle of the oval, so what fraction of the way from the middle to the edge of the orbit is that?</li>
+  </ol>
+  <p><b>Think about the gap.</b> Look at your graph around new Moon. Where would the Moon have been smallest, if you had images there? Is the smallest size you measured likely to be the true smallest of the month? If not, which way does that push your ratio and your <i>e</i>: too big, or too small? Say how sure you are of your <i>e</i>, and why.</p>
+  <figure class="ix" data-ix="moon-apsides">
+    <p class="ix-ask"><b>Try it afterwards.</b> Drag the Moon round its oval and watch its size in the sky. Set the oval to the <i>e</i> you found: does the change in size match your graph?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <p>Two sentences for your write-up: how do you know the Moon’s distance changed, and by about how much? And what is your eccentricity, and how much do you trust it?</p>
 </section>
 
 <section id="wrong">
   <h2>What can go wrong</h2>
   <ul>
-    <li><b>Measuring across the terminator.</b> The Moon then seems to shrink toward new Moon and grow toward full: that is the phase, not the distance. Cusp to cusp, always.</li>
+    <li><b>Measuring across the terminator.</b> The Moon then seems to shrink toward new Moon and grow toward full: that is the phase, not the distance. Cusp to cusp, or three points on the bright edge, always.</li>
+    <li><b>Faint cusps.</b> On a thin crescent the tips fade before the true edge, so cusp to cusp comes out short. This is what the three-point method is for.</li>
+    <li><b>A bad seam.</b> A tile put down a little off changes the diameter if the seam crosses the Moon’s edge where you measure. Measure along a line that avoids doubtful seams, and note them in your table.</li>
     <li><b>A different telescope.</b> A night taken on another telescope has another image scale. The same Moon would then have a different width in pixels. Convert every night with its own scale.</li>
     <li><b>Saturation.</b> A bloated, overexposed edge makes the Moon measure too big, and some nights may be worse than others. Note it in your table.</li>
-    <li><b>Low in the sky.</b> Near the horizon the air blurs and slightly squashes the Moon. And from a place on the Earth the Moon high in the sky is a little nearer, by up to one Earth radius, than the Moon on the horizon (the <a href="moon-apsides.html#wrong">oval-orbit lab</a> shows why). Both effects are much smaller than a careful measurement, but not zero.</li>
+    <li><b>Low in the sky.</b> Near the horizon the air blurs and slightly squashes the Moon. And from a place on the Earth the Moon high in the sky is a little nearer, by up to one Earth radius, than the Moon on the horizon (the <a href="moon-apsides.html#wrong">oval-orbit lab</a> shows why). Both effects are smaller than a careful measurement, but not zero.</li>
     <li><b>UTC dates.</b> Image times are in Universal Time. An image taken in the evening in Chile can carry the next day’s date. Plot the date and time the image says.</li>
   </ul>
 </section>
@@ -118,15 +166,15 @@ lede: For four weeks a robotic telescope photographs the Moon for you on every c
 <section id="further">
   <h2>Going further</h2>
   <ul>
-    <li>Your largest and smallest sizes also give the orbit’s eccentricity: the <a href="moon-apsides.html">oval-orbit lab</a> shows how, from the same two angles. Do it in the planetarium too, and compare with your images.</li>
+    <li>The <a href="moon-apsides.html">oval-orbit lab</a> finds the eccentricity in the planetarium, from a perigee and an apogee you can pick exactly. Compare with yours: how much did the gap cost you?</li>
     <li>The <a href="lunar-parallax.html">two-observer lab</a> gives the Moon’s distance in kilometres. Your ratio of distances then gives the actual nearest and farthest distances.</li>
     <li>A “supermoon” is a full Moon near perigee. Was there one during your month? From your graph, how much bigger did it look than an average Moon? Would you notice by eye?</li>
-    <li>Put your graph beside a classmate’s whose images came from a different telescope. Do the two agree?</li>
+    <li>On the class graph, mark which telescope took each night. Does any telescope sit consistently above or below the rest?</li>
   </ul>
 </section>
 
 <section id="credits">
   <h2>Where this lab comes from</h2>
-  <p>The way of working, requesting your own images from Skynet and measuring angular sizes in them with Afterglow, follows <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). Following the Moon through a month is this course’s own lab; the text, figures and questions are written for this course, and OPIS!’s own materials are not reproduced.</p>
+  <p>The way of working, requesting your own images from Skynet and measuring angular sizes in them with Afterglow, follows <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). Making a mosaic of the Moon from overlapping tiles, and stitching it in Afterglow, follows Module 1A of Skynet’s newer <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students build a 5 × 5 mosaic of the Moon; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). Following the Moon through a month to its eccentricity is this course’s own lab; the text, figures and questions are written for this course, and neither curriculum’s materials are reproduced.</p>
   <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>).</p>
 </section>

@@ -136,6 +136,82 @@ def cusps():
     s.append('</svg>')
     return '\n'.join(s)
 
-for name, fn in (('sk_flow', flow), ('sk_pixels', pixels), ('sk_wedge', wedge), ('sk_cusps', cusps)):
+def mosaic():
+    """The Moon is bigger than one frame: a 3 x 3 grid of overlapping tiles covers it (overlaps shaded). Right: the stitched
+    image, with the right-hand middle tile placed a little off (a stitching slip, hugely exaggerated): the limb shows a step."""
+    W, H = 760, 330
+    s = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-labelledby="sk4t sk4d"><title id="sk4t">A mosaic of the Moon</title>'
+         '<desc id="sk4d">Left: the Moon is wider than one camera frame, so nine frames, called tiles, are taken in a three by three grid. '
+         'Neighboring tiles overlap, shaded, so that the same craters appear in both and the tiles can be lined up. Right: the tiles stitched into one image. '
+         'One tile has been put down slightly off, and the Moon’s edge shows a step there: a stitching error, exaggerated.</desc>']
+    R, t, ov = 92, 84, 22                      # Moon radius, tile size, overlap (all made up)
+    step = t - ov
+    for k, cx in enumerate((190, 570)):
+        cy = 150
+        x0, y0 = cx - (3*t - 2*ov)/2, cy - (3*t - 2*ov)/2
+        s.append(f'<rect x="{cx - 170}" y="20" width="340" height="260" rx="10" style="fill:{SKY}"/>')
+        if k == 0:
+            s.append(f'<circle class="moon" cx="{cx}" cy="{cy}" r="{R}"/>')
+            for i in (1, 2):
+                s.append(f'<rect x="{f(x0 + i*step)}" y="{f(y0)}" width="{ov}" height="{f(3*t - 2*ov)}" style="fill:{ORANGE};opacity:.28"/>'
+                         f'<rect x="{f(x0)}" y="{f(y0 + i*step)}" width="{f(3*t - 2*ov)}" height="{ov}" style="fill:{ORANGE};opacity:.28"/>')
+            for i in range(3):
+                for j in range(3):
+                    s.append(f'<rect x="{f(x0 + i*step)}" y="{f(y0 + j*step)}" width="{t}" height="{t}" style="fill:none;stroke:#e9e4d6;stroke-width:1.3"/>')
+            s.append(f'<text class="lbl" x="{cx}" y="{H - 30}" text-anchor="middle">nine tiles, overlapping</text>')
+        else:
+            sx, sy = 9, 0
+            tx, ty = x0 + 2*step + ov/2, y0 + step + ov/2         # the slipped tile's own part (beyond the overlaps)
+            tw, th = t - ov/2, step
+            s.append(f'<clipPath id="sk4c"><rect x="{f(tx)}" y="{f(ty)}" width="{f(tw + 20)}" height="{f(th)}"/></clipPath>')
+            s.append(f'<mask id="sk4m"><rect x="0" y="0" width="{W}" height="{H}" fill="#fff"/><rect x="{f(tx)}" y="{f(ty)}" width="{f(tw + 20)}" height="{f(th)}" fill="#000"/></mask>')
+            s.append(f'<circle class="moon" cx="{cx}" cy="{cy}" r="{R}" mask="url(#sk4m)"/>')
+            s.append(f'<circle class="moon" cx="{cx + sx}" cy="{cy + sy}" r="{R}" clip-path="url(#sk4c)"/>')
+            s.append(f'<rect x="{f(tx)}" y="{f(ty)}" width="{f(tw)}" height="{f(th)}" style="fill:none;stroke:#e9e4d6;stroke-width:1;stroke-dasharray:4 3"/>')
+            s.append(f'<text class="lbl" x="{cx}" y="{H - 30}" text-anchor="middle">stitched, one tile a little off</text>'
+                     f'<text class="lbl sm" x="{cx}" y="{H - 12}" text-anchor="middle">the slip hugely exaggerated</text>')
+    s.append('</svg>')
+    return '\n'.join(s)
+
+def sagitta():
+    """Three points on the bright edge fix the circle. A thin crescent; two points A and B on its bright edge joined by a chord c;
+    the point M on the edge halfway between them, a height h above the chord's middle. The center O, the radius R to A, and the
+    right triangle with sides c/2 and R - h."""
+    W, H = 760, 330
+    R, cx, cy = 140, 300, 165
+    s = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-labelledby="sk5t sk5d"><title id="sk5t">Three points fix the circle</title>'
+         '<desc id="sk5d">A thin crescent Moon. Two points A and B on its bright outer edge are joined by a straight chord of length c. '
+         'Halfway along the edge between them is a third point, M, a height h from the middle of the chord. The Moon’s center O lies on the line through M '
+         'and the middle of the chord. A right triangle joins O, the middle of the chord and A: its sides are half the chord, R minus h, and the radius R.</desc>']
+    # dark disc (dashed outline: the part you cannot see) and the crescent (lit on the right)
+    s.append(f'<rect x="40" y="10" width="520" height="310" rx="10" style="fill:{SKY}"/>')
+    s.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" style="fill:none;stroke:#5b6678;stroke-width:1.2;stroke-dasharray:5 4"/>')
+    ex = R * 0.6
+    s.append(f'<path class="moon" d="M{cx},{cy - R} A{R},{R} 0 0,1 {cx},{cy + R} A{f(ex)},{R} 0 0,0 {cx},{cy - R} Z" style="stroke:none"/>')
+    ang = math.radians(48)
+    A = (cx + R*math.cos(ang), cy - R*math.sin(ang)); B = (cx + R*math.cos(ang), cy + R*math.sin(ang))
+    Mx = cx + R; Cx = A[0]
+    s.append(f'<line x1="{f(A[0])}" y1="{f(A[1])}" x2="{f(B[0])}" y2="{f(B[1])}" style="stroke:{ORANGE};stroke-width:2.4"/>')
+    s.append(f'<line x1="{f(Cx)}" y1="{cy}" x2="{Mx}" y2="{cy}" style="stroke:{ORANGE};stroke-width:2.4"/>')
+    s.append(f'<line x1="{cx}" y1="{cy}" x2="{f(Cx)}" y2="{cy}" style="stroke:#e9e4d6;stroke-width:1.4;stroke-dasharray:5 4"/>')
+    s.append(f'<line x1="{cx}" y1="{cy}" x2="{f(A[0])}" y2="{f(A[1])}" style="stroke:#e9e4d6;stroke-width:1.6"/>')
+    s.append(f'<path d="M{f(Cx - 10)},{cy} v-10 h10" style="fill:none;stroke:#e9e4d6;stroke-width:1"/>')
+    for (x, y), lab, dx, dy in ((A, 'A', 8, -6), (B, 'B', 8, 16), ((Mx, cy), 'M', 10, 5), ((cx, cy), 'O', -16, 5)):
+        s.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="4.5" style="fill:{ORANGE if lab != "O" else "#e9e4d6"}"/>'
+                 f'<text class="lbl" x="{f(x + dx)}" y="{f(y + dy)}" style="fill:#e9e4d6">{lab}</text>')
+    s.append(f'<text class="lbl" x="{f(Cx - 10)}" y="{f(cy + 70)}" text-anchor="end" style="fill:{ORANGE}">c</text>')
+    s.append(f'<text class="lbl" x="{f((Cx + Mx)/2)}" y="{cy - 8}" text-anchor="middle" style="fill:{ORANGE}">h</text>')
+    s.append(f'<text class="lbl" x="{f((cx + A[0])/2 - 12)}" y="{f((cy + A[1])/2 - 4)}" text-anchor="end" style="fill:#e9e4d6">R</text>')
+    s.append(f'<text class="lbl sm" x="{f((cx + Cx)/2)}" y="{cy + 18}" text-anchor="middle" style="fill:#e9e4d6">R − h</text>')
+    # the key, to the right
+    s.append(f'<text class="lbl" x="580" y="60">A, B, M: three points</text><text class="lbl sm" x="580" y="78">on the bright edge</text>'
+             f'<text class="lbl" x="580" y="118" style="fill:{ORANGE}">c: the chord A to B</text>'
+             f'<text class="lbl" x="580" y="148" style="fill:{ORANGE}">h: from the chord’s</text><text class="lbl" x="580" y="166" style="fill:{ORANGE}">middle out to M</text>'
+             f'<text class="lbl" x="580" y="206">O: the center</text><text class="lbl sm" x="580" y="224">R: the radius</text>'
+             f'<text class="lbl sm" x="580" y="262">dashed: the dark part</text><text class="lbl sm" x="580" y="280">you cannot see</text>')
+    s.append('</svg>')
+    return '\n'.join(s)
+
+for name, fn in (('sk_sagitta', sagitta), ('sk_mosaic', mosaic), ('sk_flow', flow), ('sk_pixels', pixels), ('sk_wedge', wedge), ('sk_cusps', cusps)):
     open(os.path.join(HERE, name + '.svg.html'), 'w').write(fn())
 print('skynet figures written')
