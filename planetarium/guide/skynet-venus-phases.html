@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your Venus images: fuller when smaller · Lab guide</title><meta name="description" content="All term, every two weeks, you have asked a robotic telescope for a picture of Venus before dawn. Now put them side by side. Measure how wide Venus looks and how much of it is lit in each one, predict first in the planetarium, and find out what Galileo found in 1610: a Venus that gets fuller as it gets smaller cannot be going round the Earth."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="guide.css?v=815d3d07"></head><body><div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a><a href="book/index.html">Book</a></div></div><div class="wrap"><header class="lab"><div class="eyebrow">Your own telescope images · lab guide</div><h1>Your Venus images: fuller when smaller</h1><p class="who">With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)</p><p class="lede">All term, every two weeks, you have asked a robotic telescope for a picture of Venus before dawn. Now put them side by side. Measure how wide Venus looks and how much of it is lit in each one, predict first in the planetarium, and find out what Galileo found in 1610: a Venus that gets fuller as it gets smaller cannot be going round the Earth.</p></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goal">What you will find out</a></li><li><a href="#request">Your Venus requests</a></li><li><a href="#predict">Predict first, in the planetarium</a></li><li><a href="#idea">The idea: two things change at once</a></li><li><a href="#measure-what">What to measure on a Venus that is not full</a></li><li><a href="#saturation">Too bright to measure: saturation</a></li><li><a href="#steps">Step by step: measure in Afterglow</a></li><li><a href="#graph">Your graph: size against phase</a></li><li><a href="#distance">Is the change in size just the change in distance?</a></li><li><a href="#galileo">Galileo’s argument, with your own images</a></li><li><a href="#crescent">The crescent you could not get</a></li><li><a href="#wrong">What can go wrong</a></li><li><a href="#further">Going further</a></li><li><a href="#credits">Where this lab comes from</a></li></ol></nav><main>
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>How Venus’s <b>size in the sky</b> and its <b>phase</b> (how much of it is lit) changed from late January to late March, measured from your own images; whether the change in size is just the change in its distance; and what the two together say about where Venus is compared with the Sun. That last question settled one of the biggest arguments in the history of astronomy.</p>
+  <p>You need: your Venus images (one about every two weeks since the first day of class), Afterglow, the planetarium, graph paper (or a spreadsheet, used only as graph paper), a ruler and a calculator. The <a href="skynet-first-images.html">first-images lab</a> showed you how to find the image scale and measure across a disc; this lab does it again on a much smaller target.</p>
+  <p class="sketch-note">Based on a lab of Skynet’s <i>Our Place In Space!</i> curriculum (University of North Carolina at Chapel Hill); see <a href="#credits">where this lab comes from</a>.</p>
+</section>
+
+<section id="request">
+  <h2>Your Venus requests</h2>
+  <p>You asked for your first Venus on the first day of class. Since then you have asked again about every two weeks, so by now you should have four or five dates. Venus is in the morning sky all term, low in the east before sunrise, and it stands much higher seen from Chile and Australia than from North America: that is why your requests go only to the southern telescopes.</p>
+  <p>If you are still asking for images, copy your last one: on its page, open the more-actions menu (<b>…</b>) and choose <b>Resubmit as new observation</b>. Check the same things as before:</p>
+  <ul>
+    <li><b>Exposure:</b> <b>Fixed</b>, the very short time given in class, and a few <b>Samples</b>, so you can pick the sharpest. Venus is the brightest thing in the sky after the Sun and the Moon; see <a href="#saturation">too bright to measure</a> below.</li>
+    <li><b>Observing Constraints:</b> <b>Min Elevation</b> 20° and <b>Max Sun Elevation</b> −10°, as for the first image.</li>
+    <li><b>Instrument access:</b> <b>Include only listed</b>, with the telescopes in Chile and Australia.</li>
+    <li><b>Cancel on:</b> about ten days later, so an image that is not taken in time does not land on top of the next one.</li>
+  </ul>
+  <p><span class="sketch">to check</span> <span class="sketch-note">(Seth to check: whether students resubmit every two weeks or make one repeating request at the start, with Epochs and a Minimum gap between units at the Epoch level, as in the Moon project; the shortest exposure the southern cameras allow; and which southern telescopes the class account reaches)</span></p>
+  <p>Keep your log going: the date you asked, the date and telescope of each image that came back, and any that never came.</p>
+</section>
+
+<section id="predict">
+  <h2>Predict first, in the planetarium</h2>
+  <p>Before you open a single image, find out what you <i>should</i> see. Open the planetarium at Cerro Tololo, Chile, before dawn on 27 January, with Venus followed and zoomed far in:</p>
+  <p><a class="go" href="../?t=2027-01-27T09:00:00Z&amp;lat=-30.17&amp;lon=-70.81&amp;place=Cerro%20Tololo%2C%20Chile&amp;target=Venus&amp;track=1&amp;fov=0.05&amp;tz=UTC" target="_blank" rel="noopener">Open the planetarium: Venus from Chile, 27 January ↗</a></p>
+  <ol class="steps">
+    <li><b>For each of your dates</b> (the date and time each image was taken, from its page), set the planetarium’s clock to that moment. Click the date and time at the bottom right to change it; the link sets the clock to UTC, like your images.</li>
+    <li><b>Read Venus’s panel:</b> <b>Illuminated</b> (the lit fraction), <b>Angular diameter</b> and <b>Distance</b> (from the Earth, in AU). Write all three down for every date.</li>
+    <li><b>Predict, in a sentence each,</b> before you measure anything: from your first image to your last, will Venus look bigger or smaller? More lit or less lit? Will the change in size be large enough to see in your images?</li>
+  </ol>
+  <p>The <a href="elongation.html#venus-phases">phases-of-Venus lab</a> in the planetarium follows Venus through a whole half-year, including the months when it was a crescent. If you did it on Monday, compare: which part of that story are your images from?</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: two things change at once</h2>
+  <p>Venus shines by sunlight, so the half of it that faces the Sun is lit and the other half is dark. How much of the lit half <i>we</i> see depends on where Venus is compared with the Sun and the Earth:</p>
+  <ul>
+    <li>beyond the Sun, it turns its lit face toward us: nearly full;</li>
+    <li>off to the side, we see half of each: half lit;</li>
+    <li>between us and the Sun, it turns its dark side toward us: a thin crescent, or nothing.</li>
+  </ul>
+  <p>Its size in the sky depends on only one thing, its distance from us: twice as far, half as wide (the small-angle rule). So the phase tells you something about <i>where</i> Venus is, and the size tells you <i>how far</i>. Put them together and you can test a picture of the solar system.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 400" role="img" aria-labelledby="wvt wvd"><title id="wvt">The phases of Venus: two pictures</title><desc id="wvd">Two panels seen from above. Left: the Sun in the middle and Venus's orbit around it, with the Earth below. Venus is shown at four places: beyond the Sun (nearly full and small), at its greatest elongation (half lit, middle size), closer (a crescent, larger) and almost between us and the Sun (a thin, large crescent). Right: Ptolemy's picture, the Earth in the middle and Venus on a small circle (an epicycle) whose center always stays on the line between the Earth and the Sun.</desc><defs><marker id="wvh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker><marker id="wvo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="aheado"/></marker></defs>
+<text class="lbl" x="190" y="24" text-anchor="middle">The Sun in the middle</text>
+<circle class="orbitc" cx="190" cy="145" r="85"/><circle class="sun" cx="190" cy="145" r="16"/>
+<circle class="earth" cx="190" cy="312" r="9"/><text class="lbl sm" x="206" y="317">Earth</text>
+<line class="sight" x1="190" y1="312" x2="204.8" y2="61.3" style="opacity:.45"/>
+<circle cx="204.8" cy="61.3" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M211.7,62.5 L211.5,63.2 L211.3,63.9 L210.9,64.6 L210.6,65.2 L210.1,65.8 L209.6,66.3 L209.1,66.8 L208.5,67.2 L207.8,67.6 L207.2,67.9 L206.5,68.1 L205.7,68.2 L205.0,68.3 L204.3,68.3 L203.5,68.2 L202.8,68.0 L202.1,67.8 L201.5,67.5 L200.8,67.1 L200.3,66.7 L199.7,66.2 L199.2,65.6 L198.8,65.0 L198.5,64.4 L198.2,63.7 L198.0,63.0 L197.8,62.3 L197.8,61.5 L197.8,60.8 L197.9,60.1 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="216.8" y="53.3">A</text>
+<line class="sight" x1="190" y1="312" x2="269.9" y2="115.9" style="opacity:.45"/>
+<circle cx="269.9" cy="115.9" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M272.3,122.5 L271.6,122.7 L270.8,122.9 L270.1,122.9 L269.4,122.9 L268.7,122.8 L267.9,122.7 L267.3,122.4 L266.6,122.1 L266.0,121.7 L265.4,121.3 L264.8,120.8 L264.4,120.2 L263.9,119.6 L263.6,119.0 L263.3,118.3 L263.1,117.6 L262.9,116.9 L262.9,116.2 L262.9,115.4 L263.0,114.7 L263.1,114.0 L263.4,113.3 L263.7,112.6 L264.1,112.0 L264.5,111.4 L265.0,110.9 L265.6,110.4 L266.2,110.0 L266.8,109.6 L267.5,109.4 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="281.9" y="107.9">B</text>
+<line class="sight" x1="190" y1="312" x2="255.1" y2="199.6" style="opacity:.45"/>
+<circle cx="255.1" cy="199.6" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M250.6,205.0 L250.1,204.5 L249.6,203.9 L249.2,203.3 L248.8,202.7 L248.5,202.0 L248.3,201.3 L248.2,200.6 L248.1,199.9 L248.1,199.1 L248.2,198.4 L248.4,197.7 L248.6,197.0 L248.9,196.4 L249.3,195.7 L249.8,195.1 L250.3,194.6 L250.8,194.1 L251.4,193.7 L252.0,193.3 L252.7,193.1 L253.4,192.8 L254.1,192.7 L254.9,192.6 L255.6,192.7 L256.3,192.7 L257.0,192.9 L257.7,193.1 L258.4,193.5 L259.0,193.8 L259.6,194.3 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="267.1" y="191.6">C</text>
+<line class="sight" x1="190" y1="312" x2="212.0" y2="227.1" style="opacity:.45"/>
+<circle cx="212.0" cy="227.1" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M205.2,228.9 L205.1,228.2 L205.0,227.5 L205.0,226.7 L205.1,226.0 L205.2,225.3 L205.5,224.6 L205.8,223.9 L206.1,223.3 L206.6,222.7 L207.0,222.2 L207.6,221.7 L208.2,221.2 L208.8,220.9 L209.5,220.6 L210.2,220.3 L210.9,220.2 L211.6,220.1 L212.4,220.1 L213.1,220.2 L213.8,220.3 L214.5,220.6 L215.2,220.9 L215.8,221.2 L216.4,221.7 L216.9,222.2 L217.4,222.7 L217.9,223.3 L218.2,223.9 L218.5,224.6 L218.8,225.3 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="224.0" y="219.1">D</text>
+<rect x="20" y="352" width="340" height="40" rx="6" style="fill:#1b2230"/>
+<circle cx="60.0" cy="372.0" r="10.4" style="fill:#3a3a3a;stroke:#9a8f6a;stroke-width:.8"/><path d="M60.0,361.6 A10.4,10.4 0 0,0 60.0,382.4 A10.3,10.4 0 0,0 60.0,361.6 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="82" y="376" style="fill:#c9d3df">A</text>
+<circle cx="145.0" cy="372.0" r="12.3" style="fill:#3a3a3a;stroke:#9a8f6a;stroke-width:.8"/><path d="M145.0,359.7 A12.3,12.3 0 0,0 145.0,384.3 A8.2,12.3 0 0,0 145.0,359.7 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="167" y="376" style="fill:#c9d3df">B</text>
+<circle cx="230.0" cy="372.0" r="17.0" style="fill:#3a3a3a;stroke:#9a8f6a;stroke-width:.8"/><path d="M230.0,355.0 A17.0,17.0 0 0,0 230.0,389.0 A2.9,17.0 0 0,1 230.0,355.0 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="252" y="376" style="fill:#c9d3df">C</text>
+<circle cx="315.0" cy="372.0" r="17.0" style="fill:#3a3a3a;stroke:#9a8f6a;stroke-width:.8"/><path d="M315.0,355.0 A17.0,17.0 0 0,0 315.0,389.0 A14.8,17.0 0 0,1 315.0,355.0 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="337" y="376" style="fill:#c9d3df">D</text>
+<text class="lbl" x="570" y="24" text-anchor="middle">Ptolemy: the Earth in the middle</text>
+<circle class="sun" cx="570" cy="70" r="16"/><text class="lbl sm" x="592" y="75">Sun</text>
+<circle class="earth" cx="570" cy="300" r="9"/><text class="lbl sm" x="586" y="305">Earth</text>
+<line class="guide-l" x1="570" y1="300" x2="570" y2="70"/>
+<circle class="orbitc" cx="570" cy="190" r="48"/><circle cx="570" cy="190" r="2.5" class="dotc2"/>
+<text class="lbl sm" x="626" y="194">Venus’s epicycle,</text><text class="lbl sm" x="626" y="210">its center always on</text><text class="lbl sm" x="626" y="226">the Earth–Sun line</text>
+<circle cx="570.0" cy="142.0" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M563.0,142.0 L563.0,141.3 L563.2,140.5 L563.3,139.8 L563.6,139.2 L563.9,138.5 L564.3,137.9 L564.8,137.3 L565.3,136.8 L565.9,136.3 L566.5,135.9 L567.2,135.6 L567.8,135.3 L568.5,135.2 L569.3,135.0 L570.0,135.0 L570.7,135.0 L571.5,135.2 L572.2,135.3 L572.8,135.6 L573.5,135.9 L574.1,136.3 L574.7,136.8 L575.2,137.3 L575.7,137.9 L576.1,138.5 L576.4,139.2 L576.7,139.8 L576.8,140.5 L577.0,141.3 L577.0,142.0 Z" style="fill:#e8dcb0"/>
+<circle cx="618.0" cy="190.0" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M611.5,192.6 L611.3,191.9 L611.1,191.2 L611.0,190.5 L611.0,189.7 L611.1,189.0 L611.2,188.3 L611.4,187.6 L611.7,186.9 L612.1,186.3 L612.5,185.7 L613.0,185.1 L613.5,184.6 L614.1,184.2 L614.7,183.8 L615.4,183.5 L616.1,183.3 L616.8,183.1 L617.5,183.0 L618.3,183.0 L619.0,183.1 L619.7,183.2 L620.4,183.4 L621.1,183.7 L621.7,184.1 L622.3,184.5 L622.9,185.0 L623.4,185.5 L623.8,186.1 L624.2,186.7 L624.5,187.4 Z" style="fill:#e8dcb0"/>
+<circle cx="522.0" cy="190.0" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M515.5,187.4 L515.8,186.7 L516.2,186.1 L516.6,185.5 L517.1,185.0 L517.7,184.5 L518.3,184.1 L518.9,183.7 L519.6,183.4 L520.3,183.2 L521.0,183.1 L521.7,183.0 L522.5,183.0 L523.2,183.1 L523.9,183.3 L524.6,183.5 L525.3,183.8 L525.9,184.2 L526.5,184.6 L527.0,185.1 L527.5,185.7 L527.9,186.3 L528.3,186.9 L528.6,187.6 L528.8,188.3 L528.9,189.0 L529.0,189.7 L529.0,190.5 L528.9,191.2 L528.7,191.9 L528.5,192.6 Z" style="fill:#e8dcb0"/>
+<circle cx="570.0" cy="238.0" r="7.0" style="fill:#4a4740;stroke:#9a8f6a;stroke-width:1"/><path d="M563.0,238.0 L563.0,237.3 L563.2,236.5 L563.3,235.8 L563.6,235.2 L563.9,234.5 L564.3,233.9 L564.8,233.3 L565.3,232.8 L565.9,232.3 L566.5,231.9 L567.2,231.6 L567.8,231.3 L568.5,231.2 L569.3,231.0 L570.0,231.0 L570.7,231.0 L571.5,231.2 L572.2,231.3 L572.8,231.6 L573.5,231.9 L574.1,232.3 L574.7,232.8 L575.2,233.3 L575.7,233.9 L576.1,234.5 L576.4,235.2 L576.7,235.8 L576.8,236.5 L577.0,237.3 L577.0,238.0 Z" style="fill:#e8dcb0"/>
+<text class="lbl sm" x="570" y="336" text-anchor="middle">What phases could Venus show</text>
+<text class="lbl sm" x="570" y="352" text-anchor="middle">from the Earth in this picture?</text>
+<text class="lbl sm" x="20" y="342">As seen from the Earth (the nearer, the bigger):</text>
+<text class="lbl sm" x="750" y="398" text-anchor="end">from above · not to scale</text>
+</svg>
+    <figcaption><b>Two pictures of Venus’s motion.</b> Left: Venus goes round the Sun, and its look from the Earth at four places (lit side toward the Sun). Right: Ptolemy’s picture, in which Venus rides on a small circle whose center always stays on the line from the Earth to the Sun. Work out for yourself what phases Venus could show from the Earth in that picture. Not to scale.</figcaption>
+  </figure>
+</section>
+
+<section id="measure-what">
+  <h2>What to measure on a Venus that is not full</h2>
+  <p>Two widths, on every image:</p>
+  <ul>
+    <li><b>The full width</b>, from one cusp (tip of the lit part) straight across to the other. As with the Moon in the <a href="skynet-first-images.html#partial">first-images lab</a>, the line between the cusps is always a full diameter of the disc, whatever the phase. This is Venus’s size in the sky.</li>
+    <li><b>The lit width</b>, at right angles to the first line, through its middle: from the bright outer edge to the terminator (the line between day and night on Venus).</li>
+  </ul>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 350" role="img" aria-labelledby="sk6t sk6d"><title id="sk6t">Measuring Venus: its width and its lit width</title><desc id="sk6d">Two pictures of the same gibbous Venus. Left, well exposed: an orange line joins the two cusps, the tips of the lit part; it is the full width of the disc. A blue line at right angles to it, through the middle, runs from the lit edge to the terminator: that is the lit width. Right, overexposed: the disc is a white blob with a glow round it, wider than the real edge, and the terminator is smeared, so neither width can be measured well.</desc><defs><filter id="sk6b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter><filter id="sk6c" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+<rect x="20" y="16" width="320" height="250" rx="10" style="fill:#0d1424"/>
+<text class="lbl" x="180" y="298" text-anchor="middle">well exposed</text><text class="lbl sm" x="180" y="318" text-anchor="middle">measure both widths</text>
+<rect x="420" y="16" width="320" height="250" rx="10" style="fill:#0d1424"/>
+<text class="lbl" x="580" y="298" text-anchor="middle">overexposed (saturated)</text><text class="lbl sm" x="580" y="318" text-anchor="middle">a bloated edge, a smeared terminator</text>
+<g transform="translate(180,141) rotate(-20)"><path class="moon" d="M0.0,-92.0 A92,92 0 0,1 0.0,92.0 A40.5,92 0 0,1 0.0,-92.0 Z" style="stroke:none"/>
+<circle cx="0" cy="0" r="92" style="fill:none;stroke:#5b6678;stroke-width:1;stroke-dasharray:4 4"/>
+<line x1="0" y1="-92" x2="0" y2="92" style="stroke:#d2691e;stroke-width:3"/><circle cx="0" cy="-92" r="4.5" style="fill:#d2691e"/><circle cx="0" cy="92" r="4.5" style="fill:#d2691e"/>
+<line x1="-40.5" y1="0" x2="92" y2="0" style="stroke:#7fb3e6;stroke-width:3"/><path d="M-40.5,-7 v14 M92,-7 v14" style="stroke:#7fb3e6;stroke-width:2"/>
+</g>
+<text class="lbl" x="300" y="44" text-anchor="middle" style="fill:#d2691e">full width</text><text class="lbl sm" x="300" y="62" text-anchor="middle" style="fill:#e9e4d6">cusp to cusp</text><text class="lbl" x="68" y="226" style="fill:#7fb3e6">lit width</text><text class="lbl sm" x="68" y="244" style="fill:#e9e4d6">at right angles</text>
+<g transform="translate(580,141) rotate(-20)"><g filter="url(#sk6b)"><path transform="translate(-10,0) scale(1.14)" style="fill:#fff" d="M0.0,-92.0 A92,92 0 0,1 0.0,92.0 A40.5,92 0 0,1 0.0,-92.0 Z" /></g><g filter="url(#sk6c)"><path style="fill:#fbfaf5" d="M0.0,-92.0 A92,92 0 0,1 0.0,92.0 A40.5,92 0 0,1 0.0,-92.0 Z" /></g></g>
+<circle cx="580" cy="141" r="92" style="fill:none;stroke:#5b6678;stroke-width:1;stroke-dasharray:4 4"/>
+<text class="lbl sm" x="750" y="344" text-anchor="end">dashed: the true edge of the disc · the phase is made up</text>
+</svg>
+    <figcaption><b>Two widths.</b> Left: the full width, cusp to cusp (orange), and the lit width at right angles through the middle (blue). The dark side of Venus does not show at all against the sky; the dashed circle is where its edge would be. Right: the same Venus overexposed. The edge spreads out and the terminator smears, so both widths come out wrong.</figcaption>
+  </figure>
+  <p>The fraction of the disc that is lit is the lit width as a fraction of the full width:</p>
+  <div class="eq"><div class="row"><i>lit fraction</i> = <span class="frac"><span><i>lit width</i></span><span><i>full width</i></span></span></div></div>
+  <p>Check it with two easy cases. A full Venus: the lit width is the whole width, so the fraction is 1. A half-lit Venus: the terminator is a straight line through the middle, so the lit width is half the full width. In between, the terminator is half of an oval, and the rule still holds. (It is the same fraction of the disc’s <i>area</i> that is lit, which is what the planetarium’s <b>Illuminated</b> means; you can take that on trust, or ask in class why.)</p>
+</section>
+
+<section id="saturation">
+  <h2>Too bright to measure: saturation</h2>
+  <p>Venus is so bright that even a very short exposure can overfill the pixels. A saturated Venus is a flat white blob: its edge bloats outward, because the faint glow round it is brighter than a pixel can record, and the terminator smears, because the dimmer strip near the terminator, where the Sun is low on Venus, becomes as white as the rest. Both widths are then wrong, and not by the same amount.</p>
+  <ul>
+    <li><b>How to tell.</b> With the Plotter’s brightness graph (step 4 below), look across Venus. An image you can trust rises to a rounded top. A saturated one rises to a flat top: many pixels in a row at exactly the same, highest value.</li>
+    <li><b>What to do.</b> Use your shortest exposure, or the sample with no flat top. If every sample is saturated, measure the full width anyway, say so in your table, and think about which way the error goes.</li>
+  </ul>
+  <p>Venus is also small: in your images it may be only a dozen to a few dozen pixels across, and the air blurs every image by an arcsecond or more. A pixel or two at each edge is a real fraction of your answer, so measure each image several times.</p>
+</section>
+
+<section id="steps">
+  <h2>Step by step: measure in Afterglow</h2>
+  <p class="sketch-note"><span class="sketch">to check</span> Seth to check: as in the first-images lab, these Afterglow steps come from Afterglow Access’s open source code (June 2025), not from trying the live site. Venus is a tiny, very bright target: try one image before class to see whether the Plotter’s brightness graph shows the terminator well enough for the lit width.</p>
+  <ol class="steps">
+    <li><b>Open all your Venus images.</b> On each observation’s page, <b>Open in Afterglow…</b> from the more-actions menu (<b>…</b>), with the science frames, into one session. <kbd>Shift</kbd> + <kbd>→</kbd> and <kbd>Shift</kbd> + <kbd>←</kbd> step from one image to the next.</li>
+    <li><b>Pick the best sample of each date.</b> Zoom in (<kbd>=</kbd>) a long way. Venus should show a clear phase, not a round blob. Use the <b>Display</b> tool (<kbd>d</kbd>) so that the bright part is not shown as solid white. Keep the sharpest, unsaturated sample of each date.</li>
+    <li><b>The date, the time and the image scale.</b> In <b>File Info</b> (<kbd>i</kbd>) write down the date and time (UTC), the telescope, and the <b>Size</b> and <b>FOV</b>. Work out the image scale in arcseconds per pixel, as in the <a href="skynet-first-images.html#scale">first-images lab</a>. Your images came from different telescopes: work it out for every image.</li>
+    <li><b>The full width.</b> Open the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), switch <b>Centroid clicks</b> off, and click on one cusp, then the other. Use the brightness graph to check that each end of the line sits right at the edge, where the brightness has fallen to about half way between the sky and Venus. Read the <b>Length</b> in pixels. Three times, from fresh clicks.</li>
+    <li><b>The lit width.</b> Now click from the middle of the bright outer edge straight across, at right angles to your cusp line, to the terminator. The brightness graph shows the bright edge on one side and a slower fall at the terminator on the other: put that end where the brightness is about half way down. Three times.</li>
+    <li><b>Turn pixels into arcseconds</b> yourself, with each image’s own scale. If the Plotter also shows arcseconds, use it only afterwards, as a check.</li>
+    <li><b>Sketch each Venus</b> as you see it, lit side and all, with the date. Your sketches go on your page.</li>
+  </ol>
+  <p><b>Your table.</b> One row per image. You choose the columns and their names, with the unit in each heading: everything someone would need to check your arithmetic, from the clicks to the lit fraction, and a column for the planetarium’s values for the same date and time, and one for notes (saturated? blurred? which telescope?).</p>
+  <table class="rec" style="width:100%" aria-label="A blank table: you choose and name the columns">
+    <tr><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  </table>
+</section>
+
+<section id="graph">
+  <h2>Your graph: size against phase</h2>
+  <p>Draw one graph with your measured size on one axis and your measured lit fraction on the other. You decide which goes across and which goes up, what to call each axis, its unit, and where each axis starts. Label each point with its date. Then, in another colour, add the planetarium’s values for the same dates.</p>
+  <ul>
+    <li>Did your images agree with your prediction? Where they disagree with the planetarium, is it by more than the spread of your three measurements of the same image?</li>
+    <li>Read the graph in words: as the lit fraction went up, what happened to the size?</li>
+    <li>Was Venus ever less than half lit in your images? Ever more than half?</li>
+  </ul>
+</section>
+
+<section id="distance">
+  <h2>Is the change in size just the change in distance?</h2>
+  <p>The small-angle rule says Venus’s angular size θ is its true width <i>D</i> over its distance <i>d</i>. Venus does not change its true width, so for two dates:</p>
+  <div class="eq">
+    <div class="row">θ = <span class="frac"><span><i>D</i></span><span><i>d</i></span></span></div>
+    <div class="row"><span class="so">so</span><span class="frac"><span>θ<sub>first</sub></span><span>θ<sub>last</sub></span></span> = <span class="frac"><span><i>d</i><sub>last</sub></span><span><i>d</i><sub>first</sub></span></span></div>
+  </div>
+  <p>The ratio of two sizes is the ratio of the two distances, the other way up. The true width cancels, and so does the unit: arcseconds are fine for a ratio, and so are AU.</p>
+  <ol>
+    <li><b>The ratio first.</b> Work out <span class="frac"><span>θ<sub>first</sub></span><span>θ<sub>last</sub></span></span> from your measured sizes, and <span class="frac"><span><i>d</i><sub>last</sub></span><span><i>d</i><sub>first</sub></span></span> from the planetarium’s distances for the same two moments. How close are they? Is the difference bigger than the spread in your measurements?</li>
+    <li><b>Every date.</b> If θ = <span class="frac"><span><i>D</i></span><span><i>d</i></span></span>, then θ × <i>d</i> = <i>D</i>, the same for every image. Add a column to your table: your size (in arcseconds) times the distance (in AU). Does it stay the same, within your measuring spread? Plot it against the date, with an axis that starts at zero and then with one that does not: which shows better whether it changes?</li>
+    <li><b>The true width.</b> Your column is in “arcsecond AU”, which is not yet kilometres. What would you still need to know to turn it into Venus’s true width in kilometres? (In April the class finds that missing piece.)</li>
+  </ol>
+</section>
+
+<section id="galileo">
+  <h2>Galileo’s argument, with your own images</h2>
+  <p>In 1610 Galileo saw through his telescope what you have just measured, and it was a test that the two big pictures of the solar system could not both pass. Answer these one at a time, each in a sentence.</p>
+  <ol>
+    <li>When Venus looked <b>smaller</b> in your images, was it nearer or farther? When it was <b>fuller</b>, which side of Venus was turned toward us, the side facing the Sun or the side facing away?</li>
+    <li>So, when Venus was small and full, where must it have been: between us and the Sun, off to the side, or beyond the Sun? Sketch the Sun, the Earth and Venus from above for your first and your last image.</li>
+    <li>In Ptolemy’s picture (the figure above, right), Venus always stays on our side of the Sun. In that picture, could we ever see <b>more than half</b> of Venus lit? Explain with a sketch.</li>
+    <li>Look at your lit fractions again. Which picture do your images allow? Which do they rule out?</li>
+  </ol>
+  <p>Notice what does the work. The phase alone, or the size alone, would not settle it: “fuller when smaller”, both together, is what the Earth-centred picture cannot produce.</p>
+</section>
+
+<section id="crescent">
+  <h2>The crescent you could not get</h2>
+  <p>This spring Venus is moving away from us, round toward the far side of the Sun, so your images catch it only from about half lit to more lit. The other half of the story, the large thin crescent when Venus is close, happened before the term started. To see it you need older images.</p>
+  <ul>
+    <li><b>Archive images.</b> Images of Venus as a crescent, from Skynet’s telescopes in an earlier season, are given in class. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: the source: Skynet’s archive of earlier observations, or Venus images requested by the instructor in November and December 2026, when Venus was a morning crescent)</span></li>
+    <li><b>Measure them</b> the same way, and add them to your graph in a different symbol. Do they continue the pattern of your own points? Does θ × <i>d</i> come out the same for them too (read <i>d</i> in the planetarium for their dates)?</li>
+    <li><b>The class’s own collection.</b> Every year’s class adds its Venus images to a shared collection. Venus comes back to the same phase in the same part of the sky once every synodic period (the <a href="synodic.html">synodic-period lab</a>), so over a few years the collection will hold every phase, from thin crescent to nearly full, all from students’ own requests.</li>
+  </ul>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Saturation.</b> A bloated edge and a smeared terminator: the size comes out too big and the lit fraction too, by different amounts. Use the sample whose brightness graph has a rounded top.</li>
+    <li><b>Too few pixels.</b> Venus may be only a few dozen pixels across, and the air blurs its edge. Measure three times and use the spread to judge how far apart two dates must be before you believe a change.</li>
+    <li><b>Different telescopes, different scales.</b> The same Venus is a different number of pixels on each camera. Convert each image with its own scale before comparing.</li>
+    <li><b>The lit width along the wrong line.</b> It must run at right angles to the cusp line, through the middle. A slanting line gives too much or too little.</li>
+    <li><b>Low in the sky.</b> Venus is low before dawn, so its light passes through a lot of air: more blurring, and the air spreads its light slightly into a short rainbow, blue at one end and red at the other. A filter helps; so does the highest of your samples.</li>
+    <li><b>UTC dates.</b> Read the planetarium’s values for the exact date and time on each image, in UTC.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>Your lit fractions tell you the angle at Venus between the Sun and the Earth. With the <a href="elongation.html">greatest-elongation</a> triangle, can you place Venus on a map of its orbit for each of your dates?</li>
+    <li>Mars and Jupiter never show us a crescent. From the figure above, why not? What is the least-lit an outer planet can ever look?</li>
+    <li>In April the class measures the astronomical unit in kilometres from an asteroid. Use it to turn your θ × <i>d</i> into Venus’s true width, and compare with the Earth’s.</li>
+  </ul>
+</section>
+
+<section id="credits">
+  <h2>Where this lab comes from</h2>
+  <p>The way of working, requesting your own images from Skynet’s telescopes and measuring them in Afterglow, follows <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). Telling the Earth-centred and Sun-centred pictures apart with Venus’s phase and angular size, measured in the students’ own images, is part of OPIS!’s Lab 3. This version, with a term of the students’ own requests, a prediction in the planetarium and the test of size against distance, is written for this course; the text, figures and questions are this course’s own, and OPIS!’s materials are not reproduced. Galileo announced the phases of Venus in 1610.</p>
+  <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>).</p>
+</section>
+</main></div></body></html>

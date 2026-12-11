@@ -25,7 +25,10 @@ LABS = [dict(id=m[0], group=m[1], title=m[2].replace('\\’', '’'), who=m[3]) 
 # Telescope labs: guides for work on the students' own Skynet images. They are not planetarium labs (no lab card, no
 # "Open this lab in the planetarium"), so they are listed here rather than in js/labs/presets.js.
 TELESCOPE = [dict(id='skynet-first-images', title='Your first telescope images: how big do Jupiter and the Moon look?'),
-             dict(id='skynet-moon-size', title='The class’s Moon images: does the Moon change size?')]
+             dict(id='skynet-moon-size', title='The class’s Moon images: does the Moon change size?'),
+             dict(id='skynet-venus-phases', title='Your Venus images: fuller when smaller'),
+             dict(id='skynet-jupiter-moons', title='Weighing Jupiter with your own images of its moons'),
+             dict(id='skynet-asteroid-parallax', title='The astronomical unit in kilometres, from an asteroid seen from two continents')]
 GROUPS.append('Your own telescope images')
 LABS += [dict(t, group='Your own telescope images', who='With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)', scope=True) for t in TELESCOPE]
 BY = {l['id']: l for l in LABS}
