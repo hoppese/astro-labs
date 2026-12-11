@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A month of your own Moon images: does the Moon change size? · Lab guide</title><meta name="description" content="For four weeks a robotic telescope photographs the Moon for you on every clear night. Measure the Moon across in each image, put the numbers on a graph of your own design, and see whether the Moon stays the same size in the sky. If it does not, its distance from us does not stay the same either."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="guide.css?v=815d3d07"></head><body><div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a><a href="book/index.html">Book</a></div></div><div class="wrap"><header class="lab"><div class="eyebrow">Your own telescope images · lab guide</div><h1>A month of your own Moon images: does the Moon change size?</h1><p class="who">With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)</p><p class="lede">For four weeks a robotic telescope photographs the Moon for you on every clear night. Measure the Moon across in each image, put the numbers on a graph of your own design, and see whether the Moon stays the same size in the sky. If it does not, its distance from us does not stay the same either.</p></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goal">What you will find out</a></li><li><a href="#request">A month of images: the request</a></li><li><a href="#idea">The idea: nearer looks bigger</a></li><li><a href="#partial">Measuring a Moon that is not full</a></li><li><a href="#steps">Step by step: measure every image</a></li><li><a href="#graph">Your graph</a></li><li><a href="#orbit">What it says about the Moon’s orbit</a></li><li><a href="#wrong">What can go wrong</a></li><li><a href="#further">Going further</a></li><li><a href="#credits">Where this lab comes from</a></li></ol></nav><main>
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>Whether the Moon’s <b>angular diameter</b>, how wide it looks in the sky, changes through a month; if it does, by how much; and what that says about the Moon’s <b>distance</b> and the shape of its orbit. Everything comes from your own images, taken between 27 January and 24 February, and measured in class on Friday 26 February.</p>
+  <p>You need: your Moon images in Skynet, Afterglow, graph paper (or a spreadsheet, used only as graph paper), a ruler, and a calculator. The <a href="skynet-first-images.html">first-images lab</a> showed you how to measure an image; this lab does the same thing many times over.</p>
+  <p class="sketch-note">The measuring method follows Skynet’s <i>Our Place In Space!</i> curriculum (University of North Carolina at Chapel Hill); see <a href="#credits">where this lab comes from</a>.</p>
+</section>
+
+<section id="request">
+  <h2>A month of images: the request</h2>
+  <p>One request does the whole month: the same Moon observation as your first one, repeated once a night, every night the sky allows, until 24 February. You set it up in class on Wednesday 27 January.</p>
+  <div class="warn"><b>Skynet is moving to a new website</b>These steps follow the new Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and its public documentation, as in the first-images lab. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: which site the class uses, the values for the number of visits and the gap, and whether one repeating request or a fresh request each day works better in practice)</span></div>
+  <ol class="steps">
+    <li><b>Copy your first Moon request.</b> On your first Moon observation’s page, open the more-actions menu (<b>…</b>) and choose <b>Resubmit as new observation</b>. The editor opens with the same target, filter, exposure, field of view and observing constraints.</li>
+    <li><b>Repeat it.</b> On the <b>Configuration</b> step, set <b>Epochs</b> (visits) to the number given in class, one for each night up to 24 February. Set <b>Cadence</b> to <b>Minimum gap between units</b>, with the cadence level <b>Epoch</b>, and the gap given in class. The gap keeps Skynet from spending two visits on the same night. (Do not choose “once per calendar night”: Skynet’s documentation says its scheduler cannot place that setting yet.)</li>
+    <li><b>Set the window.</b> <b>Start after</b> 27 January and <b>Cancel on</b> 25 February (UTC). Give it a name with your initials, then review and submit.</li>
+    <li><b>Watch it.</b> Look at the page every few days. The <b>Visits</b> grid on the Overview fills in one cell per visit, and each new image appears under <b>Results</b>. Keep a log, as before: one line per night, what came back.</li>
+  </ol>
+  <p>There will be nights with no image: clouds, a busy telescope, and above all <b>the days around new Moon</b> (6 February), when the Moon is too close to the Sun in the sky to photograph at night. That gap is part of the data. Do not fill it in.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: nearer looks bigger</h2>
+  <p>The Moon does not grow or shrink. But the angle it covers from your eye depends on how far away it is: the nearer it is, the wider the wedge.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 260" role="img" aria-labelledby="ap2t ap2d"><title id="ap2t">Nearer looks bigger</title><desc id="ap2d">Two thin wedges from an eye to the same Moon, once near and once far. The nearer Moon covers the wider angle. On the right, the two Moons as they look in the sky: one a little bigger than the other.</desc>
+<path class="wedge" d="M40,70 L330,40 L330,100 Z"/>
+<line class="sight" x1="40" y1="70" x2="330" y2="40"/><line class="sight" x1="40" y1="70" x2="330" y2="100"/>
+<circle class="moon" cx="330" cy="70" r="30"/><circle cx="40" cy="70" r="4" class="dotc2"/>
+<text class="lbl" x="370" y="75" style="fill:#d2691e">at perigee</text>
+<path d="M99.7,63.8 A60,60 0 0,1 99.7,76.2" style="fill:none;stroke:#d2691e;stroke-width:1.6"/>
+<path class="wedge" d="M40,190 L470,160 L470,220 Z"/>
+<line class="sight" x1="40" y1="190" x2="470" y2="160"/><line class="sight" x1="40" y1="190" x2="470" y2="220"/>
+<circle class="moon" cx="470" cy="190" r="30"/><circle cx="40" cy="190" r="4" class="dotc2"/>
+<text class="lbl" x="510" y="195" style="fill:var(--f-ink)">at apogee</text>
+<path d="M99.9,185.8 A60,60 0 0,1 99.9,194.2" style="fill:none;stroke:var(--f-ink);stroke-width:1.6"/>
+<text class="lbl sm" x="40" y="230">you</text>
+<rect x="608" y="30" width="124" height="190" rx="8" style="fill:#0d1424"/>
+<text class="lbl sm" x="670" y="22" text-anchor="middle">in the sky</text>
+<circle class="moon" cx="670" cy="85" r="36"/><circle class="moon" cx="670" cy="170" r="31"/>
+<text class="lbl sm" x="670" y="246" text-anchor="middle">difference exaggerated</text>
+</svg>
+    <figcaption><b>The same Moon, near and far.</b> From your eye, the nearer Moon fills a wider wedge (orange) than the farther one (black). On the right, how the two look in the sky, with the difference exaggerated.</figcaption>
+  </figure>
+  <p>For a small angle, measured in radians, the angle is the Moon’s true diameter <i>D</i> divided by its distance <i>d</i> (the small-angle rule from Wednesday’s class):</p>
+  <div class="eq">
+    <div class="row">θ = <span class="frac"><span><i>D</i></span><span><i>d</i></span></span></div>
+    <div class="row"><span class="so">so, for two nights:</span><span class="frac"><span>θ<sub>1</sub></span><span>θ<sub>2</sub></span></span> = <span class="frac"><span><i>d</i><sub>2</sub></span><span><i>d</i><sub>1</sub></span></span></div>
+  </div>
+  <p>The Moon’s true diameter <i>D</i> is the same on both nights, so the ratio of two sizes is the ratio of the two distances, the other way up. The true size cancels, and so does the unit: arcminutes work as well as radians for a ratio. You do not need to know either distance to find how many times farther the Moon is on one night than on another.</p>
+</section>
+
+<section id="partial">
+  <h2>Measuring a Moon that is not full</h2>
+  <p>On most nights only part of the Moon is lit. The edge between the lit and the dark part, the <b>terminator</b>, is not an edge of the Moon: it is where the Sun is rising or setting on the Moon, and it moves every night. Only the lit, curved outer edge, the <b>limb</b>, is a true edge.</p>
+  <p>The two tips of the lit part, the <b>cusps</b>, are always at opposite ends of a diameter: the boundary between day and night on a ball runs all the way round it, and it meets the ball’s outline at two opposite points. So measure <b>from cusp to cusp</b>, every night, whatever the phase.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 330" role="img" aria-labelledby="sk3t sk3d"><title id="sk3t">Where to measure a Moon that is not full</title><desc id="sk3d">Two Moons that are partly lit: a crescent and a gibbous Moon, both tilted. On each, an orange line joins the two cusps, the tips of the lit part: that line is a full diameter of the Moon. A grey dashed line crossed out runs from the lit edge to the terminator, the line between day and night on the Moon: that line is shorter than the Moon and changes with the phase.</desc>
+<rect x="20" y="20" width="280" height="260" rx="10" style="fill:#0d1424"/>
+<g transform="translate(160,150) rotate(-28)"><circle cx="0.0" cy="0.0" r="95" style="fill:#2c333d;stroke:var(--f-moon-line);stroke-width:.8"/><path class="moon" d="M0.0,-95.0 A95,95 0 0,1 0.0,95.0 A38.0,95 0 0,0 0.0,-95.0 Z" style="stroke:none"/>
+<line x1="0" y1="-95" x2="0" y2="95" style="stroke:#d2691e;stroke-width:3"/><circle cx="0" cy="-95" r="5" style="fill:#d2691e"/><circle cx="0" cy="95" r="5" style="fill:#d2691e"/>
+<line x1="95" y1="0" x2="38.0" y2="0" style="stroke:#4a5566;stroke-width:2.4;stroke-dasharray:6 4"/>
+<path d="M57.5,-9 l18,18 M75.5,-9 l-18,18" style="stroke:#e05a4a;stroke-width:3"/>
+</g>
+<text class="lbl" x="160" y="302" text-anchor="middle">a crescent</text>
+<rect x="460" y="20" width="280" height="260" rx="10" style="fill:#0d1424"/>
+<g transform="translate(600,150) rotate(22)"><circle cx="0.0" cy="0.0" r="95" style="fill:#2c333d;stroke:var(--f-moon-line);stroke-width:.8"/><path class="moon" d="M0.0,-95.0 A95,95 0 0,1 0.0,95.0 A47.5,95 0 0,1 0.0,-95.0 Z" style="stroke:none"/>
+<line x1="0" y1="-95" x2="0" y2="95" style="stroke:#d2691e;stroke-width:3"/><circle cx="0" cy="-95" r="5" style="fill:#d2691e"/><circle cx="0" cy="95" r="5" style="fill:#d2691e"/>
+<line x1="95" y1="0" x2="-47.5" y2="0" style="stroke:#4a5566;stroke-width:2.4;stroke-dasharray:6 4"/>
+<path d="M14.8,-9 l18,18 M32.8,-9 l-18,18" style="stroke:#e05a4a;stroke-width:3"/>
+</g>
+<text class="lbl" x="600" y="302" text-anchor="middle">a gibbous Moon</text>
+<text class="lbl" x="380" y="70" text-anchor="middle" style="fill:#d2691e">measure this:</text><text class="lbl" x="380" y="90" text-anchor="middle" style="fill:#d2691e">cusp to cusp</text><text class="lbl sm" x="380" y="190" text-anchor="middle">not this: the lit edge</text><text class="lbl sm" x="380" y="207" text-anchor="middle">to the terminator</text>
+<text class="lbl sm" x="750" y="326" text-anchor="end">orange dots: the cusps, the tips of the lit part · grey dashed: the wrong line</text>
+</svg>
+    <figcaption><b>Cusp to cusp.</b> On a crescent and on a gibbous Moon alike, the straight line between the cusps (orange) is a full diameter. A line from the lit limb to the terminator (grey, crossed out) is not: it shrinks as the phase thins, and would make the Moon seem to change size for the wrong reason.</figcaption>
+  </figure>
+  <p>Near new Moon the crescent is very thin and its cusps fade out gradually into the dark side, so their tips are hard to place. Judge for yourself which nights are too thin to trust, and say why in your write-up.</p>
+</section>
+
+<section id="steps">
+  <h2>Step by step: measure every image</h2>
+  <p class="sketch-note"><span class="sketch">to check</span> Seth to check: as in the first-images lab, these Afterglow steps come from Afterglow Access’s open source code (June 2025), not from trying the live site.</p>
+  <ol class="steps">
+    <li><b>Open the month’s images.</b> On your repeating observation’s page, <b>Open in Afterglow…</b> from the more-actions menu (<b>…</b>), with the science frames. Each night’s images appear in Afterglow’s file list.</li>
+    <li><b>Pick one image a night.</b> If a night has several, choose the sharpest one that is not a flat white blob and that has the whole Moon in the frame.</li>
+    <li><b>The date, the time and the image scale.</b> In <b>File Info</b> (<kbd>i</kbd>) write down the date and time (UTC), the <b>Size</b> in pixels and the <b>FOV</b>, and work out that image’s scale in arcseconds per pixel, as in the <a href="skynet-first-images.html#scale">first-images lab</a>. Not every night’s image comes from the same telescope: check the scale every time.</li>
+    <li><b>Measure cusp to cusp.</b> In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), with <b>Centroid clicks</b> off, click on one cusp and then the other; near full Moon, straight across through the middle. Zoom in on each end before you click, and use the brightness graph to check that each end sits right at the edge. Do it three times per image.</li>
+    <li><b>Turn it into an angle,</b> yourself: pixels times the image scale, in arcseconds, then in arcminutes.</li>
+    <li><b>Share the work if you need to.</b> With a partner, split the nights, then each check three of the other’s measurements. If you disagree by more than a few pixels, measure again together.</li>
+  </ol>
+  <p><b>Your table.</b> One row per night. You decide the columns, their names and their units; include everything someone would need to check your arithmetic, and a column for anything odd about that image (thin crescent, hazy, cut off at the edge).</p>
+  <table class="rec" style="width:100%" aria-label="A blank table: you choose and name the columns">
+    <tr><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  </table>
+</section>
+
+<section id="graph">
+  <h2>Your graph</h2>
+  <p>Draw a graph that shows how the Moon’s size in the sky changed over the month. It is your graph, so you decide:</p>
+  <ul>
+    <li>which quantity goes across and which goes up, and what to call each axis, with its unit;</li>
+    <li>where each axis starts and ends. An axis that starts at zero squashes a small change flat; one that starts just below your smallest value shows it clearly. Which suits this question, and why? Say which you chose.</li>
+    <li>how to show the nights with no image. Leave the gap empty: do not draw a line across it.</li>
+  </ul>
+  <p>Plot every point by hand, or in a spreadsheet with no trend line and no fitted curve. Then, by eye, sketch the smoothest curve you believe runs through the points, and say how sure you are of it inside the gap.</p>
+  <p>Now read your graph:</p>
+  <ol>
+    <li>On about which date did the Moon look largest? Smallest? Is the change bigger than the scatter of your three measurements on one night?</li>
+    <li>The ratio first: <span class="frac"><span><i>largest angular size</i></span><span><i>smallest angular size</i></span></span>. Then your numbers. By what fraction (or percent) did the size change?</li>
+    <li>With the equation above, turn that into a ratio of distances. On the night the Moon looked smallest, how many times farther away was it than on the night it looked largest?</li>
+    <li>Does the size go up and down smoothly, or jump about? Does it look as if it would repeat? About how long would one full cycle take, judging from your graph?</li>
+  </ol>
+</section>
+
+<section id="orbit">
+  <h2>What it says about the Moon’s orbit</h2>
+  <p>If the Moon’s distance changes smoothly through the month, its path round the Earth cannot be a circle with the Earth at the middle. It is an <b>oval</b>, an ellipse, with the Earth off to one side. Once each orbit the Moon passes its nearest point, <b>perigee</b>, and half an orbit later its farthest, <b>apogee</b>.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 760 520" role="img" aria-labelledby="ap1t ap1d"><title id="ap1t">The Moon’s oval orbit</title><desc id="ap1d">Seen from above the North Pole: the Moon’s orbit is an oval with the Earth not at its middle but at a focus, off to one side. The nearest point is perigee, the farthest apogee. The perigee distance is a times one minus e, the apogee distance a times one plus e. The oval is drawn far more squashed than it really is.</desc>
+<ellipse class="orbitc" cx="380" cy="250" rx="250" ry="200.0"/>
+<circle cx="380" cy="250" r="2.5" class="dotc2"/><text class="lbl sm" x="380" y="240" text-anchor="middle">middle of the oval</text>
+<circle class="earth" cx="230.0" cy="250.0" r="18"/><text x="230.0" y="254.0" text-anchor="middle" style="font: 600 10.5px var(--sans); fill:#fff">NP</text>
+<text class="lbl" x="230.0" y="222" text-anchor="middle">Earth</text>
+<circle class="moon" cx="130.0" cy="250.0" r="11"/>
+<text class="lbl" x="112.0" y="248.0" text-anchor="end">perigee</text><text class="lbl sm" x="112.0" y="265.0" text-anchor="end">nearest</text>
+<circle class="moon" cx="630.0" cy="250.0" r="11"/>
+<text class="lbl" x="648.0" y="248.0" text-anchor="start">apogee</text><text class="lbl sm" x="648.0" y="265.0" text-anchor="start">farthest</text>
+<path d="M130.0,476.0 H230.0 M130.0,470.0 v12 M230.0,470.0 v12" style="fill:none;stroke:#d2691e;stroke-width:1.6"/>
+<text class="lbl" x="180.0" y="468.0" text-anchor="middle" style="fill:#d2691e"><tspan font-style="italic">a</tspan>(1 − <tspan font-style="italic">e</tspan>)</text>
+<path d="M230.0,476.0 H630.0 M230.0,470.0 v12 M630.0,470.0 v12" style="fill:none;stroke:var(--f-ink);stroke-width:1.6"/>
+<text class="lbl" x="430.0" y="468.0" text-anchor="middle" style="fill:var(--f-ink)"><tspan font-style="italic">a</tspan>(1 + <tspan font-style="italic">e</tspan>)</text>
+<line class="guide-l" x1="130.0" y1="250" x2="130.0" y2="476.0"/>
+<line class="guide-l" x1="230.0" y1="250" x2="230.0" y2="476.0"/>
+<line class="guide-l" x1="630.0" y1="250" x2="630.0" y2="476.0"/>
+<path class="dim" d="M380.0,36.0 H630.0 M380.0,30.0 v12 M630.0,30.0 v12"/><text class="lbl" x="505.0" y="28.0" text-anchor="middle"><tspan font-style="italic">a</tspan>: half the long axis</text>
+<line class="guide-l" x1="380" y1="36.0" x2="380" y2="250"/><line class="guide-l" x1="630.0" y1="36.0" x2="630.0" y2="250"/>
+<text class="lbl sm" x="750" y="514" text-anchor="end">looking down on the North Pole (NP) · the oval hugely exaggerated · not to scale</text>
+</svg>
+    <figcaption><b>The orbit from above</b> the North Pole (NP), the Earth at a focus of the oval. The real orbit is much rounder than this: it is squashed here so the idea shows. Half the long axis is <i>a</i>; <i>e</i>, the eccentricity, says how far the oval is from a circle.</figcaption>
+  </figure>
+  <figure class="ix" data-ix="moon-apsides">
+    <p class="ix-ask"><b>Try it.</b> Drag the Moon round its oval and watch its size in the sky. Make the oval rounder until the change in size is about as big as the one on your graph.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+  </figure>
+  <ul>
+    <li>Mark on your graph where the Moon was near perigee and near apogee.</li>
+    <li>Mark the full Moon and the new Moon on your graph too. This month, did the nearest and farthest points fall near particular phases? Is that always so? One month of images cannot tell you: in the planetarium (the <a href="moon-apsides.html">oval-orbit lab</a>’s Events finder lists perigees and apogees), check the next few months, and say what you find.</li>
+    <li>Two sentences for your write-up: how do you know the Moon’s distance changed, and by about how much?</li>
+  </ul>
+</section>
+
+<section id="wrong">
+  <h2>What can go wrong</h2>
+  <ul>
+    <li><b>Measuring across the terminator.</b> The Moon then seems to shrink toward new Moon and grow toward full: that is the phase, not the distance. Cusp to cusp, always.</li>
+    <li><b>A different telescope.</b> A night taken on another telescope has another image scale. The same Moon would then have a different width in pixels. Convert every night with its own scale.</li>
+    <li><b>Saturation.</b> A bloated, overexposed edge makes the Moon measure too big, and some nights may be worse than others. Note it in your table.</li>
+    <li><b>Low in the sky.</b> Near the horizon the air blurs and slightly squashes the Moon. And from a place on the Earth the Moon high in the sky is a little nearer, by up to one Earth radius, than the Moon on the horizon (the <a href="moon-apsides.html#wrong">oval-orbit lab</a> shows why). Both effects are much smaller than a careful measurement, but not zero.</li>
+    <li><b>UTC dates.</b> Image times are in Universal Time. An image taken in the evening in Chile can carry the next day’s date. Plot the date and time the image says.</li>
+  </ul>
+</section>
+
+<section id="further">
+  <h2>Going further</h2>
+  <ul>
+    <li>Your largest and smallest sizes also give the orbit’s eccentricity: the <a href="moon-apsides.html">oval-orbit lab</a> shows how, from the same two angles. Do it in the planetarium too, and compare with your images.</li>
+    <li>The <a href="lunar-parallax.html">two-observer lab</a> gives the Moon’s distance in kilometres. Your ratio of distances then gives the actual nearest and farthest distances.</li>
+    <li>A “supermoon” is a full Moon near perigee. Was there one during your month? From your graph, how much bigger did it look than an average Moon? Would you notice by eye?</li>
+    <li>Put your graph beside a classmate’s whose images came from a different telescope. Do the two agree?</li>
+  </ul>
+</section>
+
+<section id="credits">
+  <h2>Where this lab comes from</h2>
+  <p>The way of working, requesting your own images from Skynet and measuring angular sizes in them with Afterglow, follows <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). Following the Moon through a month is this course’s own lab; the text, figures and questions are written for this course, and OPIS!’s own materials are not reproduced.</p>
+  <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>).</p>
+</section>
+</main></div><script type="module" src="guide.js?v=5ee8a672"></script></body></html>

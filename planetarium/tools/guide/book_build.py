@@ -65,7 +65,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links):
                     f'<p class="sketch-note">Its question: {esc(c["lede"])} Until it is written, use the classes, labs, sims and reading below.</p></section>')
 
         # the chapter in the course
-        labs = [l for r in rows for l in r['labs'] if not l.startswith('new:')]
+        labs = [l for r in rows for l in r['labs'] if not l.startswith('new:') and not by_lab.get(l, {}).get('scope')]
         parts = ['<section id="course"><h2>This chapter in the course</h2>']
         parts.append('<h3>Classes</h3><ul class="bk-days">' + ''.join(
             f'<li><a href="../course/{c["sem"]}-{r["i"]:02d}.html">{r["d"].strftime("%a %b")} {r["d"].day}: {esc(r["title"])}</a></li>' for r in rows) + '</ul>')

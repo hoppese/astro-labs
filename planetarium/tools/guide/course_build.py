@@ -26,6 +26,7 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
     def lab_link(lid):
         if lid.startswith('new:'): return f'<span class="tbd">{esc(lid[4:].replace("-", " "))} lab (to be built)</span>'
         t = esc(by_lab[lid]['title']) if lid in by_lab else esc(lid)
+        if by_lab.get(lid, {}).get('scope'): return f'<a href="../{lid}.html">{t}</a> · telescope lab guide'      # a Skynet lab: a guide, no planetarium lab
         g = f' · <a href="../{lid}.html">guide</a>' if lid in ready or lid in aliases else ''
         return f'<a href="../../?lab={lid}" target="_blank" rel="noopener">{t}</a>{g}'
 
@@ -104,11 +105,11 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
     o += '</div>'
     o += ('<section id="how"><h2>How a week runs</h2><ul>'
           '<li><b>Three 50-minute classes</b> (Monday, Wednesday, Friday), each opening with a <b>kickoff</b>: a short collaborative Moodle quiz on the reading or the last class.</li>'
-          '<li><b>Activities are planetarium labs</b>, done in class: each has a lab guide with background, diagrams and the steps in detail.</li>'
-          '<li><b>Homework after every class</b>: a Moodle quiz (two tries per question) due at the start of the next class. Part of it looks back at the class just finished, part gets you ready for the next one. Each has a page here with the reading, a video and a sim to try.</li>'
-          '<li><b>Quizzes</b> take 20 to 30 minutes at the start of a class; a midterm, and a final in exam week. In semester 2, a group project on an underrepresented astronomer or culture.</li>'
-          '</ul><p class="sketch-note">Weights and counts follow the Fall 2025 syllabus for now (10 of 11 HWs, 30 of 33 kickoffs, activities, 3 quizzes, midterm, final, project); '
-          'with a planetarium lab most weeks there are more activities than the 6 of Fall 2025, so their weighting needs a decision.</p></section>')
+          '<li><b>Labs are done in class</b>, with your own telescope images (requested about a week ahead through Skynet) or in the planetarium: each has a lab guide with background, diagrams and the steps in detail.</li>'
+          '<li><b>Homework after every class</b>: part of it looks back at the class just finished, part gets you ready for the next one. Each has a page here with the reading, a video and a sim to try.</li>'
+          '<li><b>Two tests only</b>: a midterm, and a final in exam week. No quizzes from Spring 2027. A group <b>observing project</b> ends the semester: your own images of one kind of object, a measurement, some history, and a presentation.</li>'
+          '</ul><p class="sketch-note">Draft points for Spring 2027, out of 1,000 (to be confirmed in the syllabus): 8 lab pages at 40, 40 homework pages at 5, 40 kickoffs at 2, the observing project 150, the midterm 100, the final 150. '
+          'The second semester still shows its three quizzes; it will follow the same pattern.</p></section>')
     o += '</main></div></body></html>\n'
     open(os.path.join(out, 'index.html'), 'w', encoding='utf8').write(o)
     return sum(len(s['rows']) for s in SEMESTERS), written

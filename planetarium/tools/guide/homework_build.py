@@ -43,6 +43,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
     def lab_li(lid):
         if lid.startswith('new:'): return ''
         t = esc(by_lab[lid]['title']) if lid in by_lab else esc(lid)
+        if by_lab.get(lid, {}).get('scope'): return f'<li><a href="../{lid}.html">{t}</a> (telescope lab guide)</li>'
         g = f' · <a href="../{lid}.html">guide</a>' if lid in ready or lid in aliases else ''
         return f'<li><a href="../../?lab={lid}" target="_blank" rel="noopener">{t}</a>{g}</li>'
 
