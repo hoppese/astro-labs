@@ -50,7 +50,7 @@ SEMESTERS = [
     ('A', 'Lab: How far and how big is the Sun? (Aristarchus)', ['2.2'], [], ['half-moon', 'sun-moon-size'], ''),
     ('L', 'The year, the tilt and the Earth’s oval orbit', ['4.2', '4.3'], ['Seasons'], [], 'No quiz from Spring 2027: practice questions on the ancient distance ladder open the class'),
     ('A', 'Lab: Seasons and the year: the tilt, the oval orbit, the analemma', ['4.2', '4.3'], [], ['obliquity', 'sun-apsides', 'analemma'], ''),
-    ('L', 'The wanderers: planets in the sky, Ptolemy and Copernicus', ['2.3', '2.4'], ['Planets'], [], 'Retrograde motion. Telescope: request Jupiter twice a night for 14 nights (used in class 30)'),
+    ('L', 'The wanderers: planets in the sky, Ptolemy and Copernicus', ['2.3', '2.4'], ['Planets'], [], 'Retrograde motion. Telescope: request Jupiter once a night for 14 nights (used in class 30)'),
     ('A', 'Lab: How the planets move: the zodiac, synodic periods, retrograde loops', ['2.3'], [], ['zodiac', 'synodic', 'retrograde'], ''),
     ('L', 'Inner and outer planets, the phases of Venus, Galileo', ['2.4', '3.1'], ['Planets'], [], ''),
     ('A', 'Lab: The phases of Venus in your own images, and the orbits of Venus and Mercury', ['3.1'], [], ['elongation', 'venus-phases', 'skynet-venus-phases'], 'Telescope: two months of your Venus images. Predict in the planetarium first, then measure'),
