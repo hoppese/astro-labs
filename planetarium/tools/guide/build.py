@@ -62,6 +62,7 @@ FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
 import hashlib
 CSSV = hashlib.md5(open(os.path.join(OUT, 'guide.css'), 'rb').read()).hexdigest()[:8]     # a version on the stylesheet's URL, so an edit is never hidden by a cache
 JSV = hashlib.md5(open(os.path.join(OUT, 'guide.js'), 'rb').read()).hexdigest()[:8]
+BV = hashlib.md5(open(os.path.join(OUT, 'bodies.js'), 'rb').read()).hexdigest()[:8]     # the figure kit guide.js imports (guide/bodies.js)
 def head(title, desc):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}"></head><body>')
@@ -151,7 +152,9 @@ def page(lab_id):
             f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>') +
             f'<p class="lede">{meta.get("lede", "")}</p></header>')
     out += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
-    js = f'<script type="module" src="guide.js?v={JSV}"></script>' if 'class="ix"' in body else ''      # interactive figures (guide/guide.js)
+    # interactive figures (guide/guide.js); the import map gives the figure kit it imports a version too, so an edit is never hidden by a cache
+    js = (f'<script type="importmap">{{"imports": {{"./bodies.js": "./bodies.js?v={BV}"}}}}</script>'
+          f'<script type="module" src="guide.js?v={JSV}"></script>') if 'class="ix"' in body else ''
     out += '<main>' + body + '</main></div>' + js + '</body></html>\n'
     open(os.path.join(OUT, lab_id + '.html'), 'w', encoding='utf8').write(out)
 

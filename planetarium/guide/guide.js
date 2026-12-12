@@ -13,6 +13,7 @@ const f = (x, n = 1) => Number(x).toFixed(n);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 const W = {};
+import { kit } from './bodies.js';     // the figure kit: Earth, Moon, Sun, planets, rays, labels (tools/guide/FIGURES.md)
 
 // ---------------------------------------------------------------- the frame
 function mount(fig) {
@@ -295,6 +296,8 @@ W['parallax'] = {
 };
 
 // ================================================================ eratosthenes
+// Drawn with the figure kit (bodies.js). The Earth is drawn as a cut, with no map on purpose: the angle is exaggerated, and a
+// map would put the real Alexandria at the real angle (the lab's answer).
 W['eratosthenes'] = {
   title: 'Parallel sunlight on a round Earth', w: 640, h: 360,
   state: { R: 130, th: 18 },
@@ -303,21 +306,25 @@ W['eratosthenes'] = {
   drag(h, p, s) { const [cx, cy] = this.C; s.th = clamp(Math.atan2(-(p.y - cy), p.x - cx) * R2D, 2, 60); },
   key(h, d, s) { s.th = clamp(s.th + d * 0.5, 2, 60); },
   render(s) {
+    const k = s.$k || (s.$k = kit()); k.reset();
     const [cx, cy] = this.C, R = s.R, a = s.th * D2R, P = (r, ang) => [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
     let o = '';
-    for (let i = 0; i < 9; i++) { const y = 30 + i * 38, dy = y - cy; o += line(630, y, Math.abs(dy) < R ? cx + Math.sqrt(R * R - dy * dy) : 0, y, 'ix-sunray'); }
-    o += circ(cx, cy, R, 'earth') + line(cx, cy, ...P(R, 0), 'ix-radius') + line(cx, cy, ...P(R, a), 'ix-radius');
+    for (let i = 0; i < 9; i++) {           // sunlight from the right, parallel
+      const y = 30 + i * 38, dy = y - cy;
+      o += k.ray(630, y, Math.abs(dy) < R ? cx + Math.sqrt(R * R - dy * dy) : 10, y, 'light', { head: 'none' }) + k.head(596, y, Math.PI, 'light');
+    }
+    o += k.earth(cx, cy, R, { cut: true });
+    o += k.ray(cx, cy, ...P(R, 0), 'oncut') + k.ray(cx, cy, ...P(R, a), 'oncut');
     const S = P(R, 0), A = P(R, a), st = 26;
     o += line(...S, ...P(R + st, 0), 'ix-stick') + line(...A, ...P(R + st, a), 'ix-stick');
-    o += line(...P(R + st, a), ...P(R + st + 60, a), 'ix-vert');                       // the vertical at Alexandria, extended
+    o += k.ray(...P(R + st, a), ...P(R + st + 60, a), 'guide');                       // the vertical at Alexandria, extended
     const top = P(R + st, a);
-    o += line(top[0], top[1], top[0] + 70, top[1], 'ix-sunray ix-strong');            // a ray through the stick's top
-    o += `<path class="extra" d="M${f(cx + 34)},${f(cy)} A34,34 0 0,0 ${f(cx + 34 * Math.cos(a))},${f(cy - 34 * Math.sin(a))}"/>` + text(cx + 40, cy - 6, 'θ', 'lbl');
-    const tA = (a > 0) ? `M${f(top[0] + 30)},${f(top[1])} A30,30 0 0,0 ${f(top[0] + 30 * Math.cos(a))},${f(top[1] - 30 * Math.sin(a))}` : '';
-    o += `<path class="extra" d="${tA}"/>` + text(top[0] + 34, top[1] - 10, 'θ', 'lbl');
-    o += handle('alex', 'Alexandria: arrow keys move it along the Earth', circ(...A, 6, 'dotc2') + circ(...A, 18, 'ix-grab'));
-    o += text(S[0] + 6, S[1] + 18, 'Syene') + text(A[0] - 10, A[1] - 10, 'Alexandria', 'lbl sm', 'end');
-    o += text(630, 352, 'cut through the Earth · sunlight from the right · not to scale', 'lbl sm', 'end');
+    o += k.ray(top[0] + 70, top[1], top[0], top[1], 'light', { width: 2.2 });       // the ray through the stick's top
+    o += k.arc(cx, cy, 34, 0, s.th, { kind: 'key' }) + k.label(cx + 40, cy - 6, 'θ', { color: 'dark', halo: '#efe3cc' });
+    o += k.arc(top[0], top[1], 30, 0, s.th, { kind: 'key' }) + k.label(top[0] + 34, top[1] - 10, 'θ');
+    o += handle('alex', 'Alexandria: arrow keys move it along the Earth', k.marker(...A, 5.5) + circ(...A, 18, 'ix-grab'));
+    o += k.label(S[0] + 6, S[1] + 18, 'Syene', { size: 'sm' }) + k.label(A[0] - 10, A[1] - 10, 'Alexandria', { size: 'sm', anchor: 'end', color: 'dark', halo: '#efe3cc' });
+    o += k.note(640, 362, 'cut through the Earth · sunlight from the right · not to scale');
     return o;
   },
   readout(s) {
@@ -330,6 +337,7 @@ W['eratosthenes'] = {
 
 // ===================================================================== months
 // Model numbers, NOT the real months: the Moon goes round in 20 model days and the Earth's motion is exaggerated.
+// Drawn with the figure kit (bodies.js): the Earth seen from above the North Pole, the Moon lit from the Sun's side.
 W['months'] = {
   title: 'Star to star, and full Moon to full Moon', w: 760, h: 380,
   state: { t: 0 },
@@ -337,18 +345,22 @@ W['months'] = {
   play: { key: 't', rate: 3, max: 30 },
   PM: 20, EW: 3,      // the Moon: 360° in 20 model days; the Earth: 3° a model day round the Sun
   render(s) {
+    const k = s.$k || (s.$k = kit()); k.reset();
     const S = [110, 350], RE = 270, psi = s.t * this.EW * D2R, E = [S[0] + RE * Math.cos(psi), S[1] - RE * Math.sin(psi)];
     const lam = s.t * 360 / this.PM * D2R, rm = 58, M = [E[0] + rm * Math.cos(lam), E[1] - rm * Math.sin(lam)];
-    let o = `<path class="orbitc" d="M${S[0] + RE},${S[1]} A${RE},${RE} 0 0,0 ${f(S[0] + RE * Math.cos(1.7))},${f(S[1] - RE * Math.sin(1.7))}"/>`;
-    o += circ(...S, 26, 'sun') + text(S[0] + 34, S[1] + 4, 'Sun', 'lbl sm');
-    o += circ(...E, rm, 'orbitc') + circ(...E, 16, 'earth') + text(E[0], E[1] + 4, 'NP', 'lbl sm', 'middle', 'style="fill:#fff"');
-    o += line(E[0] + 18, E[1], 750, E[1], 'ix-star-line') + text(748, E[1] - 6, 'to a far-off star', 'lbl sm', 'end');
+    let o = k.path(`M${S[0] + RE},${S[1]} A${RE},${RE} 0 0,0 ${f(S[0] + RE * Math.cos(1.7))},${f(S[1] - RE * Math.sin(1.7))}`, 'orbit');
+    o += k.sun(...S, 26) + k.label(S[0] + 42, S[1] + 5, 'Sun', { size: 'sm' });
     const away = Math.atan2(-(E[1] - S[1]), E[0] - S[0]);
-    o += line(...E, E[0] + 90 * Math.cos(away), E[1] - 90 * Math.sin(away), 'ix-sunray');
+    o += `<rect class="ix-skybox" x="618" y="40" width="128" height="100" rx="8"/>`;
+    o += k.orbit(...E, rm);
+    o += k.ray(E[0] + 20, E[1], 750, E[1], 'sight') + k.label(748, E[1] < 165 ? E[1] + 17 : E[1] - 7, 'to a far-off star', { size: 'sm', anchor: 'end' });   // below the line when the sky box is in the way
+    o += k.ray(E[0] + 19 * Math.cos(away), E[1] - 19 * Math.sin(away), E[0] + 90 * Math.cos(away), E[1] - 90 * Math.sin(away), 'light', { head: 'none' });
+    o += k.earth(...E, 16, { lat: 90, lon: 0, sun: away * R2D + 180 }) + k.label(E[0], E[1] + 3.5, 'NP', { size: 10, anchor: 'middle', color: 'white', halo: 'dark', weight: 700 });
     const kk = (1 + Math.cos(lam - away)) / 2;
-    o += phase(...M, 11, 0.5, Math.atan2(-(S[1] - M[1]), S[0] - M[0]));
-    o += `<rect class="ix-skybox" x="618" y="40" width="128" height="100" rx="8"/>` + phase(682, 82, 26, kk, (((lam - away) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) < Math.PI ? Math.PI : 0) + text(682, 130, 'the Moon from Earth', 'lbl sm ix-onsky', 'middle');
-    o += text(12, 22, 'looking down on the North Pole (NP) · model numbers, the Earth’s motion exaggerated', 'lbl sm');
+    o += k.moon(...M, 11, { top: true, sun: Math.atan2(-(S[1] - M[1]), S[0] - M[0]) * R2D });
+    o += k.moon(682, 82, 26, { sun: (((lam - away) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) < Math.PI ? 180 : 0, lit: kk }) +
+      k.label(682, 131, 'the Moon from Earth', { size: 'sm', anchor: 'middle', color: 'onsky', halo: false });
+    o += k.label(12, 22, 'looking down on the North Pole (NP) · model numbers, the Earth’s motion exaggerated', { size: 'sm' });
     return o;
   },
   readout(s) {
