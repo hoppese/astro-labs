@@ -1,19 +1,22 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your first telescope images: how big do Jupiter and the Moon look? · Lab guide</title><meta name="description" content="On the first day of class you ask a robotic telescope for three pictures: the Moon, Jupiter and Venus. About a week later the images are back. Count pixels across Jupiter and across the Moon, turn the pixels into angles, and find out how many times wider one looks than the other."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="guide.css?v=ad5dbd22"></head><body><div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a><a href="book/index.html">Book</a></div></div><div class="wrap"><header class="lab"><div class="eyebrow">Your own telescope images · lab guide</div><h1>Your first telescope images: how big do Jupiter and the Moon look?</h1><p class="who">With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)</p><p class="lede">On the first day of class you ask a robotic telescope for three pictures: the Moon, Jupiter and Venus. About a week later the images are back. Count pixels across Jupiter and across the Moon, turn the pixels into angles, and find out how many times wider one looks than the other.</p></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goal">What you will find out</a></li><li><a href="#robotic">Part A. A telescope you never touch</a></li><li><a href="#exposure">What an exposure time is</a></li><li><a href="#filter">What a filter is</a></li><li><a href="#mosaic">The Moon is too big for one picture: a mosaic</a></li><li><a href="#request">Part A, step by step: ask for the images</a></li><li><a href="#watch">Watching your request</a></li><li><a href="#scale">Part B. Pixels and the image scale</a></li><li><a href="#partial">Measuring a Moon that is not full</a></li><li><a href="#stitch">Part B: putting the Moon back together</a></li><li><a href="#measure">Part B, step by step: measure in Afterglow</a></li><li><a href="#ratio">How many Jupiters across the Moon?</a></li><li><a href="#bigfar">Big and far, or small and near</a></li><li><a href="#wrong">What can go wrong</a></li><li><a href="#further">Going further</a></li><li><a href="#credits">Where this lab comes from</a></li></ol></nav><main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your first telescope images: how big do Jupiter and the Moon look? · Lab guide</title><meta name="description" content="On the first day of class you ask a robotic telescope for three pictures: the Moon, Jupiter and Venus. About a week later the images are back. Count pixels across Jupiter and across the Moon, turn the pixels into angles, and find out how many times wider one looks than the other."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"><link rel="stylesheet" href="guide.css?v=64cf0f63"></head><body><div class="band"><div class="in"><a href="../">Planetarium</a><span class="crumb">›</span><a href="index.html">Lab guides</a><span class="sp"></span><a href="course/index.html">Course schedule</a><a href="book/index.html">Book</a></div></div><div class="wrap has-dig"><header class="lab"><div class="eyebrow">Your own telescope images · lab guide</div><h1>Your first telescope images: how big do Jupiter and the Moon look?</h1><p class="who">With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)</p><p class="lede">On the first day of class you ask a robotic telescope for three pictures: the Moon, Jupiter and Venus. About a week later the images are back. Count pixels across Jupiter and across the Moon, turn the pixels into angles, and find out how many times wider one looks than the other.</p></header><nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#goal">What you will find out</a></li><li><a href="#robotic">Part A. A telescope you never touch</a></li><li><a href="#exposure">Exposure time and filter</a></li><li><a href="#mosaic">The Moon is too big for one picture: a mosaic</a></li><li><a href="#request">Part A, step by step: ask for the images</a></li><li><a href="#watch">Watching your request</a></li><li><a href="#scale">Part B. Pixels and the image scale</a></li><li><a href="#partial">Measuring a Moon that is not full</a></li><li><a href="#stitch">Part B: putting the Moon back together</a></li><li><a href="#measure">Part B, step by step: measure in Afterglow</a></li><li><a href="#ratio">How many Jupiters across the Moon?</a></li><li><a href="#bigfar">Big and far, or small and near</a></li><li><a href="#handin">What to hand in</a></li></ol></nav><main>
 <section id="goal">
   <h2>What you will find out</h2>
-  <p>How big <b>Jupiter</b> and <b>the Moon</b> look in the sky, as angles, measured from your own images; and <b>how many times wider</b> the Moon looks than Jupiter. Then a first look at a question the whole course keeps coming back to: how can something enormous look tiny?</p>
-  <p>The lab has two parts, a week apart:</p>
+  <p>How big <b>Jupiter</b> and <b>the Moon</b> look in the sky, as angles, measured from your own images, and <b>how many times wider</b> the Moon looks. Then a first look at a question the whole course comes back to: how can something enormous look tiny?</p>
   <ul>
     <li><b>Part A</b> (first class, Mon 25 Jan, about 15 minutes): ask for the images, and learn to watch the request.</li>
     <li><b>Part B</b> (Wed 3 Feb): open the images in Afterglow, stitch the Moon’s tiles into one picture, and measure.</li>
   </ul>
-  <p>You need: your Skynet account (set up in the first class), a laptop, a notebook, and a calculator.</p>
-  <p class="sketch-note">Based on the first labs of Skynet’s <i>Our Place In Space!</i> curriculum (University of North Carolina at Chapel Hill); see <a href="#credits">where this lab comes from</a>.</p>
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Where this lab comes from: Skynet’s OPIS! curriculum</span></summary><div class="dig-body">
+    <p>This lab follows the ideas and methods of the first labs of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill: students request their own images from Skynet’s telescopes and measure them in Afterglow. See D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021).</p>
+    <p>Making a mosaic of the Moon from overlapping tiles, and stitching it in Afterglow, follows Module 1A of Skynet’s newer <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students build a 5 × 5 mosaic of the Moon; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024).</p>
+    <p>The text, figures and questions here are written for this course; neither curriculum’s materials are reproduced.</p>
+    <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The true widths of the Moon and Jupiter are NASA’s.</p>
+  </div></details><p>You need your Skynet account (set up in the first class), a laptop, a notebook and a calculator.</p></div>
 </section>
 
 <section id="robotic">
   <h2>Part A. A telescope you never touch</h2>
-  <p>Skynet is a network of telescopes around the world, in Chile, Australia, North America and elsewhere, run by computers. Nobody stands at the eyepiece. You describe what you want: <i>which object</i>, <i>through which filter</i>, <i>for how long</i>. Skynet’s scheduler finds a telescope that can do it, waits for that telescope’s sky to be dark and clear with your object high enough, takes the picture, and puts it on your observation page.</p>
+  <p>Skynet is a worldwide network of telescopes run by computers. You say <i>which object</i>, <i>through which filter</i> and <i>for how long</i>; Skynet takes the picture when a telescope’s sky is dark and clear.</p>
   <figure>
     <svg class="fig" viewBox="0 0 760 150" role="img" aria-labelledby="sk0t sk0d"><title id="sk0t">From a request to an image</title><desc id="sk0d">Five steps in a row: you describe what you want; Skynet picks a telescope that can do it; on a clear night the camera takes the image; the image arrives on your observation page; you open it in Afterglow and measure it. The first and last steps are yours; the middle ones take days.</desc>
 <rect x="10" y="34" width="128" height="66" rx="9" style="fill:color-mix(in srgb, #d2691e 14%, transparent);stroke:#d2691e;stroke-width:1.4"/>
@@ -32,31 +35,27 @@
 <text class="lbl" x="706.0" y="62" text-anchor="middle">Afterglow</text><text class="lbl sm" x="706.0" y="83" text-anchor="middle">you measure</text>
 <path class="dim" d="M168,118 H612 M168,112 v12 M612,112 v12"/><text class="lbl sm" x="390.0" y="138" text-anchor="middle">days, not minutes: weather, the Moon, other observers</text>
 </svg>
-    <figcaption><b>From a request to an image.</b> You do the first and the last step. The steps in between are Skynet’s, and they take days: clouds, a bright Moon and other people’s requests all get in the way. That is why you ask today for images you will use next week.</figcaption>
+    <figcaption><b>From a request to an image.</b> The steps between yours take days, so you ask today for images you use next week.</figcaption>
   </figure>
-  <p>You will ask for three objects. <b>The Moon</b> is the nearest thing in the sky. <b>Jupiter</b> is the biggest planet. <b>Venus</b> you will ask for again every two weeks all term: in March, your own Venus images are the data for a lab about its phases. All three are in the sky before dawn this week, so the telescope can take them in the same night.</p>
+  <p>You ask for <b>the Moon</b>, <b>Jupiter</b> and <b>Venus</b>, all in the sky before dawn this week. You will ask for Venus again every two weeks all term, for the Venus lab in March.</p>
 </section>
 
 <section id="exposure">
-  <h2>What an exposure time is</h2>
-  <p>A telescope camera works like a phone camera on a very steady tripod. Its sensor is a grid of millions of tiny light buckets, the <b>pixels</b>. While the shutter is open, each pixel collects the light that falls on it. The <b>exposure time</b> is how long the shutter stays open.</p>
-  <ul>
-    <li><b>Too long</b>, and a bright object overfills its pixels: they all read “as full as possible”, and the object becomes a flat white blob with a bloated, fuzzy edge. This is called <b>saturation</b>. A saturated edge is useless for measuring.</li>
-    <li><b>Too short</b>, and a faint object hardly shows above the grainy background.</li>
-  </ul>
-  <p>The Moon is so bright that it needs a tiny fraction of a second. Jupiter is fainter but still bright; its four big moons, beside it, are much fainter. So each object gets its own exposure time. In class you will be given the times to use <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: exposure times for the Moon, Jupiter and Venus on the class’s telescopes, from a test request in January; the shortest exposure a Skynet camera can take may be longer than the Moon needs, in which case a dimming filter matters even more)</span>. Write them down: you will see later whether they were right.</p>
-</section>
-
-<section id="filter">
-  <h2>What a filter is</h2>
-  <p>Most telescope cameras record only how much light lands on each pixel, not its color: every image is black and white. A <b>filter</b> is a piece of colored glass in front of the camera that lets through only one band of colors, such as red, green or blue. Taking the same object through three filters and combining them is how color pictures are made (you will do that later in the term).</p>
-  <p>For measuring sizes the color does not matter, so one filter is enough. A filter also lets less light through, which helps with the very bright Moon. Use the filter you are given in class <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: which filter name to give for each object; filter names differ between telescopes, and Skynet 2 also offers filter groups that accept any one of several filters)</span>.</p>
+  <h2>Exposure time and filter</h2>
+  <p>The <b>exposure time</b> is how long the camera’s pixels collect light. Too long, and a bright object becomes a flat white blob with a bloated edge, useless for measuring: <b>saturation</b>. Too short, and a faint object hardly shows. Use the times given in class, and write them down: you will see later whether they were right.</p>
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Pixels, filters and color pictures</span></summary><div class="dig-body">
+    <p>The sensor is a grid of tiny light buckets, the pixels. The camera records only black and white; for measuring sizes, any one filter will do. Taking the same object through red, green and blue filters and combining the three is how color pictures are made. You will do that later in the term.</p>
+  </div></details><p>A <b>filter</b>, colored glass in front of the camera, lets through one band of colors and dims the bright Moon. Use the one given in class.</p></div>
 </section>
 
 <section id="mosaic">
   <h2>The Moon is too big for one picture: a mosaic</h2>
-  <p>The Moon is wider than the patch of sky that one of Skynet’s cameras sees in a single frame. So the telescope takes it in pieces: a grid of overlapping pictures, called <b>tiles</b>, each covering part of the Moon. Put the tiles back together and you have one picture of the whole Moon, a <b>mosaic</b>. Large maps of the sky, and many pictures of the Moon in books, are made the same way.</p>
-  <figure>
+  <p>The Moon is wider than one camera frame, so the telescope takes it as a grid of overlapping <b>tiles</b>. Put back together, they make a <b>mosaic</b>.</p>
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Why overlap, and why follow the Moon?</span></summary><div class="dig-body">
+    <p>A telescope never points exactly where it is told. Without overlap there would be thin gaps between tiles, and nothing shared to line them up by. The price is more tiles. The real number of tiles depends on the telescope.</p>
+    <p>The Moon also moves against the stars, by about its own width every hour. So Skynet has to follow the Moon from tile to tile, not the stars, or later tiles would miss their part.</p>
+    <p>The Moon is so bright that each exposure is very short, so a whole mosaic costs little telescope time. Large maps of the sky are made the same way.</p>
+  </div></details><figure>
     <svg class="fig" viewBox="0 0 760 330" role="img" aria-labelledby="sk4t sk4d"><title id="sk4t">A mosaic of the Moon</title><desc id="sk4d">Left: the Moon is wider than one camera frame, so nine frames, called tiles, are taken in a three by three grid. Neighboring tiles overlap, shaded, so that the same craters appear in both and the tiles can be lined up. Right: the tiles stitched into one image. One tile has been put down slightly off, and the Moon’s edge shows a step there: a stitching error, exaggerated.</desc>
 <rect x="20" y="20" width="340" height="260" rx="10" style="fill:#0d1424"/>
 <circle class="moon" cx="190" cy="150" r="92"/>
@@ -80,58 +79,58 @@
 <rect x="601.0" y="119.0" width="73.0" height="62.0" style="fill:none;stroke:#e9e4d6;stroke-width:1;stroke-dasharray:4 3"/>
 <text class="lbl" x="570" y="300" text-anchor="middle">stitched, one tile a little off</text><text class="lbl sm" x="570" y="318" text-anchor="middle">the slip hugely exaggerated</text>
 </svg>
-    <figcaption><b>Tiles and overlaps.</b> Left: the tiles overlap (shaded), so that the same craters appear in two neighboring tiles. Those shared features are how the tiles are lined up again. Right: if one tile is put down slightly off, the Moon’s edge has a small step at the seam. The real number of tiles depends on the telescope.</figcaption>
-  </figure>
-  <p>Why overlap? A telescope never points exactly where it is told; without overlap there would be thin gaps between tiles, and nothing shared between neighbors to line them up by. The price is more tiles, and so more telescope time.</p>
-  <p>The Moon also moves against the stars, by about its own width every hour. Skynet therefore has to follow the Moon from tile to tile, not the stars, or the later tiles would miss the parts they were meant to cover.</p>
-  <p>A mosaic means many exposures, but the Moon is so bright that each one is very short, so a whole mosaic costs little telescope time. Tonight’s Moon mosaic is also the first night of the class’s two-month Moon project (the <a href="skynet-moon-size.html">Moon-size lab</a>): the class works in groups, each group asks for the Moon on its own dates, and one of each group asks for tonight’s. Each of you asks for your own Jupiter and Venus.</p>
+    <figcaption><b>Tiles and overlaps.</b> Left: the same craters appear in neighboring tiles (shaded), and are used to line them up. Right: a tile put down slightly off leaves a step in the Moon’s edge.</figcaption>
+  </figure></div>
+  <p>Tonight’s Moon is the first night of the two-month <a href="skynet-moon-size.html">Moon-size lab</a>: one member of each group asks for it. Each of you asks for your own Jupiter and Venus.</p>
 </section>
 
 <section id="request">
   <h2>Part A, step by step: ask for the images</h2>
-  <div class="warn"><b>Skynet is moving to a new website</b>These steps follow the new Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and its public documentation. If the class is still on the older site (skynet.unc.edu), the steps there are different: see the note after the steps. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: which site the class uses in January 2027, and delete the other set of steps)</span></div>
-  <ol class="steps">
-    <li><b>Sign in and start an observation.</b> Sign in at skynetgo.org and go to <b>Observe</b>. In the <b>Observing as</b> menu, choose the class (not yourself), then press <b>Create a new observation</b>. The editor has five steps, shown along the top; <b>Next</b> and <b>Previous</b> move between them. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: whether students observe “as” the Earlham class organization or as themselves with a class subaccount; this decides which account they see in step 2)</span></li>
-    <li><b>Observing accounts (editor step 1).</b> Tick the class’s account. It pays for the telescope time. If it is the only one, it is already ticked.</li>
-    <li><b>Target (editor step 2).</b> Start with the Moon. Type <kbd>Moon</kbd> in the search box and pick the Moon from the list (it is listed with the Sun and the planets).</li>
-    <li><b>Data requests (editor step 3).</b> Press <b>Add request</b> and choose <b>Optical imaging</b>. On the request’s row:
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Why change the Observing Constraints?</span></summary><div class="dig-body">
+    <p>Skynet starts every request with limits made for faint stars: the object at least 30° up, and the Sun at least 18° below the horizon (full darkness). The Moon and Venus are bright enough not to need that.</p>
+  </div></details><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">On the older site (skynet.unc.edu)</span></summary><div class="dig-body">
+    <p>If the class is still on the older site, the steps are different. The request starts from <b>My Observatory</b>, then <b>Optical Observing</b>, then adding a new observation; there you pick the telescope or telescope group yourself.</p>
+  </div></details><ol class="steps">
+    <li><b>Start an observation.</b> At <a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>, go to <b>Observe</b>. In <b>Observing as</b>, choose the class (not yourself), then <b>Create a new observation</b>. <b>Next</b> moves through the editor’s five steps.</li>
+    <li><b>Observing accounts (step 1).</b> Tick the class’s account.</li>
+    <li><b>Target (step 2).</b> Type <kbd>Moon</kbd> and pick it from the list.</li>
+    <li><b>Data requests (step 3).</b> <b>Add request</b>, then <b>Optical imaging</b>. On its row:
       <ul>
-        <li><b>Filters:</b> the filter you were given.</li>
-        <li><b>Exposure:</b> switch it to <b>Fixed</b> and type the exposure time in seconds. (The other choice, a “target SNR”, makes Skynet guess the exposure from a brightness it assumes for a faint star: wrong for the Moon.)</li>
-        <li><b>Samples:</b> the number you were given. For Jupiter and Venus, a few, so you can pick the sharpest; for the Moon, one sample is already a whole set of tiles.</li>
-        <li><b>Kind:</b> leave it on <b>Images</b>. (Skynet cannot tile a <i>Series</i>.)</li>
+        <li><b>Filters:</b> the one you were given.</li>
+        <li><b>Exposure:</b> switch to <b>Fixed</b> and type the time in seconds. (Not “target SNR”: it guesses for a faint star.)</li>
+        <li><b>Samples:</b> as given (a few for Jupiter and Venus; one for the Moon).</li>
+        <li><b>Kind:</b> leave on <b>Images</b>. (Skynet cannot tile a <i>Series</i>.)</li>
       </ul>
-      Now press <b>Configure</b> (in the box below the requests). Three settings matter for the Moon:
+      Then press <b>Configure</b>, below the requests. For the Moon:
       <ul>
-        <li><b>Imaging Constraints, Field of View.</b> Set <b>Min FOV</b>, X and Y, in arcminutes, to the size of the patch of sky you need covered: the whole Moon with some sky to spare all round. If that is bigger than the camera’s frame, Skynet splits it into tiles. Then set <b>Max Tiles</b> (the most tiles it may use) and <b>Tile Overlap</b> (the overlap between neighbors, as a fraction of a tile: 0.2 means a fifth). Use the values given in class.</li>
-        <li><b>Imaging Constraints, Pointing &amp; Tracking.</b> Set <b>Tracking Mode</b> to <b>Target</b>, so the telescope follows the Moon itself rather than the stars.</li>
-        <li><b>Observing Constraints.</b> Skynet starts every request with limits made for faint stars: the object at least 30° above the horizon, and the Sun at least 18° below it (full darkness). The Moon and Venus are bright enough not to need that. Set <b>Min Elevation</b> to 20° and <b>Max Sun Elevation</b> to −10°.</li>
+        <li><b>Imaging Constraints, Field of View.</b> <b>Min FOV</b> (X and Y, arcminutes), <b>Max Tiles</b> and <b>Tile Overlap</b> (a fraction of a tile): the values given in class. A Min FOV bigger than one frame makes Skynet take tiles.</li>
+        <li><b>Imaging Constraints, Pointing &amp; Tracking.</b> <b>Tracking Mode</b>: <b>Target</b>, to follow the Moon.</li>
+        <li><b>Observing Constraints.</b> <b>Min Elevation</b> 20° and <b>Max Sun Elevation</b> −10°.</li>
       </ul>
-      The instrument bar under the step counts the telescopes that can still do the request. If it drops to zero, ask before you submit. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: the Min FOV, Max Tiles and Tile Overlap values for the class’s telescopes; and whether Target tracking moves the tiles along with the Moon, which the documentation suggests but does not say)</span></li>
-    <li><b>Configuration (editor step 4).</b> Give the observation a name with your initials, such as <i>Moon SH</i>. Leave <b>Epochs</b> at 1 (one visit). Set <b>Cancel on</b> to Tuesday 2 February, so an image that has not been taken by then does not arrive too late to use.</li>
-    <li><b>Review (editor step 5).</b> The checklist must be all green; then press <b>Submit</b>. You land on your observation’s own page.</li>
-    <li><b>Jupiter and Venus.</b> Start a new observation the same way, or copy one with <b>Resubmit as new observation</b> from the more-actions menu (<b>…</b>) of an observation’s page. Jupiter fits in one frame: no Min FOV, Max Tiles 1, and the starting Observing Constraints are fine for it.</li>
-    <li><b>Venus only from the south.</b> Before dawn this term Venus stands much higher in the sky seen from Chile and Australia than from North America. Give Venus the same Observing Constraints as the Moon (20° and −10°), and in <b>Configuration</b>, under <b>Instruments</b>, set <b>Instrument access</b> to <b>Include only listed</b> and pick the telescopes in Chile and Australia. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: which southern telescopes the class account can reach)</span></li>
-  </ol>
-  <p><b>On the older site (skynet.unc.edu).</b> The request starts from <b>My Observatory</b>, then <b>Optical Observing</b>, then adding a new observation; there you pick the telescope or telescope group yourself. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: the older site’s steps; only the menu names above were found in a public source, Skynet’s Afterglow user manual on openwa.pressbooks.pub, which could not be opened to confirm them)</span></p>
+      If the instrument bar (telescopes that can still do it) drops to zero, ask before you submit.</li>
+    <li><b>Configuration (step 4).</b> Name it with your initials (<i>Moon SH</i>). <b>Epochs</b> 1. <b>Cancel on</b> Tuesday 2 February.</li>
+    <li><b>Review (step 5).</b> When the checklist is all green, <b>Submit</b>.</li>
+    <li><b>Jupiter.</b> A new observation, or copy one with <b>Resubmit as new observation</b> from the <b>…</b> menu. No Min FOV, Max Tiles 1, starting Observing Constraints.</li>
+    <li><b>Venus, from the south only.</b> It stands much higher there. The Moon’s Observing Constraints (20° and −10°). In <b>Configuration</b>, <b>Instrument access</b>: <b>Include only listed</b>, with the telescopes in Chile and Australia.</li>
+  </ol></div>
 </section>
 
 <section id="watch">
   <h2>Watching your request</h2>
-  <p>Your observation’s page shows where it stands. Look at it once a day; it takes a minute.</p>
-  <ul>
-    <li><b>The header</b> shows the status: <i>active</i> while Skynet is still working on it, <i>completed</i> when it is done, <i>canceled</i> if it ran out of time.</li>
-    <li><b>Overview</b> says in one sentence where things stand, and under <b>Up next</b> which telescope is lined up and roughly when.</li>
-    <li><b>Results</b> lists one entry per image, each with its own status: <i>scheduled</i>, <i>capturing</i>, <i>processing</i>, then <i>ready</i>. A ready entry opens to show the image.</li>
-    <li>A red or amber <b>banner</b> at the top means it cannot run: no telescope can do it, or the account has used up its time. Tell your instructor straight away.</li>
-    <li>The <b>bell</b> in the header turns on notifications, so you hear when images arrive.</li>
-  </ul>
-  <p>Keep a short log in your notebook: when you asked, what the page said each time you looked, and when each image arrived, from which telescope. Next week, compare logs with your neighbors: why did some images come back sooner than others?</p>
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">The rest of the observation page</span></summary><div class="dig-body">
+    <ul>
+      <li><b>The header</b> shows the status: <i>active</i>, <i>completed</i>, or <i>canceled</i> if it ran out of time.</li>
+      <li><b>Overview</b> says where things stand; <b>Up next</b> names the telescope lined up, and roughly when.</li>
+      <li>A ready entry under Results opens to show the image.</li>
+      <li>The <b>bell</b> turns on notifications for when images arrive.</li>
+    </ul>
+  </div></details><p>Look at your observation’s page once a day. Under <b>Results</b>, each image goes <i>scheduled</i>, <i>capturing</i>, <i>processing</i>, then <i>ready</i>. A red or amber <b>banner</b> means it cannot run: tell your instructor straight away.</p></div>
+  <p>Keep a log: when you asked, what the page said each time, and when each image arrived, from which telescope. Next week, compare logs: why did some come back sooner?</p>
 </section>
 
 <section id="scale">
   <h2>Part B. Pixels and the image scale</h2>
-  <p>A telescope image is a grid of pixels, and each pixel sees a tiny patch of sky. The angle one pixel covers is the <b>image scale</b>, measured in <b>arcseconds per pixel</b>. So when an object is some number of pixels across, the angle it covers in the sky is:</p>
+  <p>The angle one pixel covers is the <b>image scale</b>:</p>
   <div class="eq"><div class="row"><i>angle in arcseconds</i> = <i>pixels across</i> × <i>image scale</i></div><div class="row"><span class="eqnote">where the image scale is in</span> <span class="frac"><span>arcseconds</span><span>pixel</span></span></div></div>
   <figure>
     <svg class="fig" viewBox="0 0 760 352" role="img" aria-labelledby="sk1t sk1d"><title id="sk1t">Pixels and the image scale</title><desc id="sk1d">Two square patches of sky with the same planet in the middle. On the left the camera’s pixels are big, so the planet is only a few pixels across. On the right the pixels are smaller, so the same planet is more pixels across. The planet covers the same angle in the sky in both; only the image scale, the angle each pixel covers, is different.</desc>
@@ -265,20 +264,21 @@
 <text class="lbl sm" x="550.0" y="312" text-anchor="middle">the planet: about 10 pixels across</text>
 <text class="lbl sm" x="750" y="348" text-anchor="end">made-up pixel counts · the dashed circle is the planet’s true edge</text>
 </svg>
-    <figcaption><b>The same planet on two cameras.</b> The planet covers the same angle in both, but camera B’s pixels each cover a smaller patch of sky, so the planet spans more of them. Pixels alone cannot be compared between two telescopes: first turn each into an angle with its own image scale.</figcaption>
+    <figcaption><b>The same planet on two cameras.</b> Camera B’s pixels are smaller on the sky, so the planet spans more of them.</figcaption>
   </figure>
-  <p>The image scale is not printed on the picture; you work it out. Afterglow tells you how many pixels wide the image is and how wide a patch of sky it shows (its <b>field of view</b>, FOV). Dividing one by the other gives the angle per pixel:</p>
+  <p>Work it out from the image’s width in pixels and its <b>field of view</b> (FOV), the width of sky it shows:</p>
   <div class="eq"><div class="row"><i>image scale</i> = <span class="frac"><span><i>width of the field of view, in arcseconds</i></span><span><i>width of the image, in pixels</i></span></span></div></div>
-  <p>Angles in astronomy are often too small for degrees. Each degree is split into 60 <b>arcminutes</b> (′), and each arcminute into 60 <b>arcseconds</b> (″):</p>
+  <p>A degree is 60 <b>arcminutes</b> (′), and an arcminute is 60 <b>arcseconds</b> (″):</p>
   <div class="eq"><div class="row">1° = 60′ &nbsp;&nbsp;&nbsp; 1′ = 60″ &nbsp;&nbsp;&nbsp; so 1° = 60 × 60″ = 3,600″</div></div>
-  <p>Your Moon and your Jupiter may well have come from different telescopes. Work out the image scale for <b>each image separately</b>. For the Moon, take it from one of the tiles: the stitched image should keep the tiles’ pixels, so check that a crater measures the same number of pixels in a tile and in the mosaic.</p>
+  <p>Work out the scale for <b>each image separately</b>: telescopes differ. For the Moon, take it from one tile, and check that a crater is the same number of pixels in the tile and in the mosaic.</p>
 </section>
 
 <section id="partial">
   <h2>Measuring a Moon that is not full</h2>
-  <p>This week’s Moon is not full: part of it is in shadow. The line between the lit part and the dark part, the <b>terminator</b>, is not an edge of the Moon. It is just where sunrise or sunset is happening on the Moon, and it moves as the phase changes. The lit, curved outer edge, the <b>limb</b>, is a true edge.</p>
-  <p>The two tips of the lit part are called the <b>cusps</b>. They sit at opposite ends of the Moon, so the straight line from one cusp to the other is a full diameter, whatever the phase.</p>
-  <figure>
+  <p>Never measure to the <b>terminator</b>, the line between light and dark: it moves as the phase changes. The two tips of the lit part, the <b>cusps</b>, sit at opposite ends of the Moon. So <b>cusp to cusp</b> is a full diameter, whatever the phase.</p>
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Why the terminator is not an edge</span></summary><div class="dig-body">
+    <p>The terminator is just where sunrise or sunset is happening on the Moon. The lit, curved outer edge, the <b>limb</b>, is a true edge. The Sun lights half the ball, and the line between day and night crosses the Moon’s outline at two opposite points: the cusps.</p>
+  </div></details><figure>
     <svg class="fig" viewBox="0 0 760 330" role="img" aria-labelledby="sk3t sk3d"><title id="sk3t">Where to measure a Moon that is not full</title><desc id="sk3d">Two Moons that are partly lit: a crescent and a gibbous Moon, both tilted. On each, an orange line joins the two cusps, the tips of the lit part: that line is a full diameter of the Moon. A grey dashed line crossed out runs from the lit edge to the terminator, the line between day and night on the Moon: that line is shorter than the Moon and changes with the phase.</desc>
 <rect x="20" y="20" width="280" height="260" rx="10" style="fill:#0d1424"/>
 <g transform="translate(160,150) rotate(-28)"><circle cx="0.0" cy="0.0" r="95" style="fill:#2c333d;stroke:var(--f-moon-line);stroke-width:.8"/><path class="moon" d="M0.0,-95.0 A95,95 0 0,1 0.0,95.0 A38.0,95 0 0,0 0.0,-95.0 Z" style="stroke:none"/>
@@ -297,37 +297,35 @@
 <text class="lbl" x="380" y="70" text-anchor="middle" style="fill:#d2691e">measure this:</text><text class="lbl" x="380" y="90" text-anchor="middle" style="fill:#d2691e">cusp to cusp</text><text class="lbl sm" x="380" y="190" text-anchor="middle">not this: the lit edge</text><text class="lbl sm" x="380" y="207" text-anchor="middle">to the terminator</text>
 <text class="lbl sm" x="750" y="326" text-anchor="end">orange dots: the cusps, the tips of the lit part · grey dashed: the wrong line</text>
 </svg>
-    <figcaption><b>Cusp to cusp.</b> On any partly lit Moon, measure from one cusp straight to the other (orange). A line from the lit limb to the terminator (grey, crossed out) is shorter than the Moon, and gets shorter as the phase thins.</figcaption>
-  </figure>
+    <figcaption><b>Cusp to cusp</b> (orange) is a diameter at any phase. Limb to terminator (grey) is shorter, and shrinks as the phase thins.</figcaption>
+  </figure></div>
 </section>
 
 <section id="stitch">
   <h2>Part B: putting the Moon back together</h2>
-  <p>Your Moon comes back as a set of tiles. Before you can measure it across, the tiles have to be stitched into one image. The idea is always the same: find the same crater in two neighboring tiles, and slide one tile until the two copies sit on top of each other.</p>
-  <p class="sketch-note"><span class="sketch">to check</span> Seth to check: Skynet’s documentation says its pipeline makes “the stack or mosaic” for a multi-frame request, so the Moon’s Results entry may already be stitched; the Afterglow steps below come from Afterglow Access’s open source code (June 2025), whose Aligner has a Mosaic Mode and whose Stacker then combines the aligned tiles. Neither has been tried on a Moon mosaic.</p>
+  <p>Stitch the tiles into one image: the same crater in two neighboring tiles is slid on top of itself.</p>
   <ol class="steps">
-    <li><b>Open all the tiles.</b> Choose <b>Open in Afterglow…</b> from the observation’s more-actions menu (<b>…</b>), with the science frames.</li>
-    <li><b>Line them up.</b> Open the <b>Aligner</b> (<kbd>a</kbd>). Select all the tiles, switch on <b>Mosaic Mode</b>, and choose the <b>Mode</b> given in class (<b>Features</b> matches craters and other surface detail; <b>WCS</b> uses each tile’s sky coordinates, if the tiles have them). Press <b>Submit</b>.</li>
-    <li><b>Combine them.</b> Open the <b>Stacker</b> (<kbd>Shift</kbd> + <kbd>S</kbd>), select the aligned tiles, and stack them into one image.</li>
-    <li><b>Inspect the seams.</b> Zoom in along every seam. A crater that appears twice, or a step in the Moon’s edge, means a tile is off. Note where.</li>
+    <li><b>Open all the tiles.</b> <b>Open in Afterglow…</b> from the observation’s more-actions menu (<b>…</b>), with the science frames.</li>
+    <li><b>Line them up.</b> In the <b>Aligner</b> (<kbd>a</kbd>), select all the tiles, switch on <b>Mosaic Mode</b>, choose the <b>Mode</b> given in class, and <b>Submit</b>.</li>
+    <li><b>Combine them.</b> In the <b>Stacker</b> (<kbd>Shift</kbd> + <kbd>S</kbd>), stack the aligned tiles into one image.</li>
+    <li><b>Inspect the seams.</b> A crater seen twice, or a step in the Moon’s edge, means a tile is off. Note where.</li>
   </ol>
-  <p>Before you measure, think about the seams. If a tile were off by a few pixels, how big would that be compared with the whole Moon, in pixels? As a fraction? Would it matter for what you want to find today? Write your answer down: in February you will use mosaics like this to look for a much smaller change.</p>
+  <p><b>Think about the seams.</b> A tile off by a few pixels: what fraction of the Moon is that? Would it matter today? Write it down: in February you look for a much smaller change.</p>
 </section>
 
 <section id="measure">
   <h2>Part B, step by step: measure in Afterglow</h2>
-  <p class="sketch-note"><span class="sketch">to check</span> Seth to check: the Afterglow steps below come from Skynet’s documentation (for opening images) and from Afterglow Access’s open source code of June 2025 (for the tool names, the File Info rows and the Plotter); they have not been tried in the live Afterglow.</p>
   <ol class="steps">
-    <li><b>Open your images.</b> On your observation’s page, open the more-actions menu (<b>…</b>) and choose <b>Open in Afterglow…</b>. Keep the science frames (the default), then pick a session in Afterglow. Your images appear in the file list on the left; click one to show it. Do the Moon first.</li>
-    <li><b>Look first.</b> Zoom with <kbd>=</kbd> and <kbd>-</kbd>, and <kbd>z</kbd> to fit the image to the window. If the Moon is a white blob with no detail, or Jupiter has no stripes, the <b>Display</b> tool (<kbd>d</kbd>) changes how bright and dark are shown; adjust it until the edge looks sharp. If an image is blurred, cut off at the frame’s edge, or still a flat white blob, try another of your images.</li>
-    <li><b>The image scale.</b> Open <b>File Info</b> (<kbd>i</kbd>). Write down the <b>Size</b> (pixels across and down) and the <b>FOV</b> (the field of view, in arcminutes or degrees), and the date and time (UTC). Work out the image scale with the equation above, converting the field of view to arcseconds first. If there is no FOV row, turn on <b>Show Raw Header Data</b> and look for <b>SECPIX</b>, which is the image scale itself in arcseconds per pixel. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: that Skynet’s images carry SECPIX; Afterglow shows the FOV row only when they do)</span></li>
-    <li><b>Measure across, in pixels.</b> Open the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>). Switch <b>Centroid clicks</b> off (it would pull your clicks to the middle of a bright blob instead of its edge). Click once on one edge, then a second time on the opposite edge, straight through the middle. For the Moon, use your stitched image and go cusp to cusp. Read the <b>Length</b> in pixels.</li>
-    <li><b>Check the ends.</b> The graph above the table shows how bright the image is along your line. It is flat and dark in the sky, then jumps up at the object. If an end of your line sits out in the dark sky or well inside the bright part, click again. Zoom in a long way on each edge before you click.</li>
-    <li><b>Repeat.</b> Measure each object three times, from fresh clicks. For Jupiter, measure along its stripes (across its equator) and also at right angles to them, and keep those two apart: is Jupiter round?</li>
-    <li><b>Turn pixels into an angle,</b> yourself, with your image scale: arcseconds first, then arcminutes and degrees. If the Plotter also shows the length in arcseconds, use it only afterwards, as a check on your own arithmetic.</li>
-    <li><b>Venus, if it is back.</b> Sketch its shape as you see it, and measure it the same way. Keep it: you will need it in March.</li>
+    <li><b>Open your images.</b> <b>…</b>, then <b>Open in Afterglow…</b>, with the science frames. Click an image in the file list. Moon first.</li>
+    <li><b>Look first.</b> Zoom with <kbd>=</kbd> and <kbd>-</kbd>. If the edge is not sharp, adjust the <b>Display</b> tool (<kbd>d</kbd>). Blurred, cut off, or a flat white blob? Try another image.</li>
+    <li><b>The image scale.</b> In <b>File Info</b> (<kbd>i</kbd>), write down the <b>Size</b>, the <b>FOV</b>, and the date and time (UTC). Work out the scale. No FOV row? <b>Show Raw Header Data</b>, and <b>SECPIX</b> is the scale itself.</li>
+    <li><b>Measure across, in pixels.</b> In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), switch <b>Centroid clicks</b> off. Zoom in, click one edge, then the opposite edge, through the middle (the Moon: stitched, cusp to cusp). Read the <b>Length</b>.</li>
+    <li><b>Check the ends.</b> The brightness graph along your line is flat in the sky and jumps up at the object. An end out in the sky or well inside the bright part? Click again.</li>
+    <li><b>Repeat.</b> Three times each, from fresh clicks. Measure Jupiter along its stripes and at right angles, kept apart: is Jupiter round?</li>
+    <li><b>Turn pixels into an angle.</b> Yourself: arcseconds, then arcminutes and degrees. The Plotter’s arcseconds, if shown, are only a check.</li>
+    <li><b>Venus, if it is back.</b> Sketch it and measure it the same way. Keep it for March.</li>
   </ol>
-  <p><b>Make your own table.</b> Everything you need to get from a click to an angle goes in it: one row per measurement, and the columns are yours to choose and name, with the unit in each heading. Someone reading only your table should be able to redo your arithmetic.</p>
+  <p><b>Make your own table.</b> One row per measurement. You choose and name the columns, with the unit in each heading. Someone reading only your table should be able to redo your arithmetic.</p>
   <table class="rec" style="width:100%" aria-label="A blank table: you choose and name the columns">
     <tr><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th><th>&nbsp;</th></tr>
     <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
@@ -338,18 +336,18 @@
 
 <section id="ratio">
   <h2>How many Jupiters across the Moon?</h2>
-  <p>Now compare the two. The question is a ratio: how many times wider does the Moon look than Jupiter?</p>
+  <p>How many times wider does the Moon look than Jupiter?</p>
   <div class="eq"><div class="row"><span class="frac"><span><i>Moon’s angular width</i></span><span><i>Jupiter’s angular width</i></span></span></div></div>
   <ul>
-    <li>Before you divide: what would you get if you divided the two <b>pixel</b> counts instead? When would that be right, and when wrong?</li>
-    <li>Both widths must be in the same unit before you divide. Which unit is easiest? Does the answer depend on the unit you pick?</li>
+    <li>Before you divide: what if you divided the two <b>pixel</b> counts instead? When would that be right, and when wrong?</li>
+    <li>Both widths must be in the same unit. Which is easiest? Does the answer depend on the unit?</li>
     <li>Picture it: how many Jupiters, side by side, would stretch across the Moon?</li>
   </ul>
 </section>
 
 <section id="bigfar">
   <h2>Big and far, or small and near</h2>
-  <p>Your images show how big things <i>look</i>. That is not the same as how big they <i>are</i>. Hold your thumb out at arm’s length: it can cover the Moon, yet your thumb is not bigger than the Moon.</p>
+  <p>How big things <i>look</i> is not how big they <i>are</i>.</p>
   <figure>
     <svg class="fig" viewBox="0 0 760 300" role="img" aria-labelledby="sk2t sk2d"><title id="sk2t">Big and far, or small and near</title><desc id="sk2d">From your eye, a thin wedge opens out. A small ball close to you just fills it; a ball three times as wide, three times as far away, also just fills it. Both look exactly the same size. The angle alone cannot tell you which is which.</desc>
 <path class="wedge" d="M40,118 L730,20.8 L730,215.2 Z"/>
@@ -362,49 +360,63 @@
 <path d="M109.3,108.2 A70,70 0 0,1 109.3,127.8" style="fill:none;stroke:#d2691e;stroke-width:1.8"/><text class="lbl" x="44" y="78" style="fill:#d2691e">the same angle</text>
 <text class="lbl sm" x="750" y="296" text-anchor="end">the angle hugely exaggerated · not to scale</text>
 </svg>
-    <figcaption><b>The same angle, two answers.</b> A ball three times as wide and three times as far away fills exactly the same wedge as the small, near one. From the angle alone you cannot tell them apart.</figcaption>
+    <figcaption><b>The same angle, two answers.</b> A ball three times as wide and three times as far fills the same wedge as the small, near one.</figcaption>
   </figure>
-  <p>Here are the true widths, measured by spacecraft:</p>
+  <p>The true widths, measured by spacecraft:</p>
   <table class="rec" aria-label="The true widths of the Moon and Jupiter">
     <tr><th>Object</th><th>True width (km)</th></tr>
     <tr><td>The Moon</td><td>3,474</td></tr>
     <tr><td>Jupiter, across its equator</td><td>142,984</td></tr>
   </table>
-  <p>Think it through in ratios, one step at a time, and write each step in a sentence:</p>
+  <p>Think it through in ratios, and write each step in a sentence:</p>
   <ol>
-    <li>How many times wider than the Moon <i>is</i> Jupiter? Write the ratio first, then the numbers.</li>
-    <li>If Jupiter were exactly as far away as the Moon, how many times wider than the Moon would it <i>look</i>?</li>
+    <li>How many times wider than the Moon <i>is</i> Jupiter? The ratio first, then the numbers.</li>
+    <li>If Jupiter were as far away as the Moon, how many times wider would it <i>look</i>?</li>
     <li>From the figure: an object moved twice as far away looks how wide, compared with before? Three times as far?</li>
-    <li>Jupiter in fact looks narrower than the Moon, by your ratio from the section above. So how many times farther away than the Moon must Jupiter be? Explain how you got it from your two ratios.</li>
+    <li>Jupiter in fact looks narrower than the Moon, by your ratio above. So how many times farther away must it be? Explain how you got it from your two ratios.</li>
   </ol>
-  <p>You have just used the idea behind one of the main tools of the course: for a small angle, the angle an object covers goes as its true width over its distance. In a few weeks it becomes an equation, the <b>small-angle rule</b>, and it measures the distance to the Moon.</p>
+  <p>This is the idea behind the <b>small-angle rule</b>, which in a few weeks measures the distance to the Moon.</p>
 </section>
 
-<section id="wrong">
-  <h2>What can go wrong</h2>
-  <ul>
-    <li><b>Saturation.</b> A saturated Moon or Jupiter has a bloated edge and measures too big. Use your shortest exposure, or the image where the surface still shows detail.</li>
-    <li><b>Blurring by the air.</b> The air smears every image by about an arcsecond or more. Across the Moon that hardly matters; Jupiter is small in your image, so a pixel or two at each edge is a real fraction of your answer. Measure several times.</li>
-    <li><b>The wrong line on the Moon.</b> Across the terminator instead of cusp to cusp. See the figure above.</li>
-    <li><b>Mixed units.</b> Arcminutes and arcseconds differ by 60. Write the unit beside every number.</li>
-    <li><b>The wrong image scale.</b> Each telescope has its own. If your Moon came from one telescope and Jupiter from another, use each one’s own scale.</li>
-    <li><b>A bad seam.</b> A stitching slip at the Moon’s edge adds to or takes away from your diameter. Measure across seams you trust, or in more than one direction.</li>
-    <li><b>No image came back.</b> Clouds happen. Use a classmate’s image (write down whose), and keep your own request running for next time.</li>
-  </ul>
-</section>
-
-<section id="further">
-  <h2>Going further</h2>
-  <ul>
-    <li>Jupiter’s four big moons are probably in your Jupiter image. How far from Jupiter is each, in Jupiter widths? In April you will follow them for two weeks and weigh Jupiter with them.</li>
-    <li>Compare your Moon with your classmates’. Were all the Moons the same size in the sky, on different nights? The <a href="skynet-moon-size.html">month of Moon images</a> lab takes this up.</li>
-    <li>In the <a href="moonrise.html">moonrise</a> lab you measure the Moon’s angular size with nothing but a clock. Does it agree with your image?</li>
-  </ul>
-</section>
-
-<section id="credits">
-  <h2>Where this lab comes from</h2>
-  <p>This lab follows the ideas and methods of the first labs of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill: students request their own images from Skynet’s telescopes and measure them in Afterglow. See D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). The text, figures and questions here are written for this course; OPIS!’s own materials are not reproduced. Making a mosaic of the Moon from overlapping tiles, and stitching it in Afterglow, follows Module 1A of Skynet’s newer <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students build a 5 × 5 mosaic of the Moon; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024); none of its materials are reproduced either.</p>
-  <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The true widths of the Moon and Jupiter are NASA’s.</p>
+<section id="handin">
+  <h2>What to hand in</h2>
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">What can go wrong</span></summary><div class="dig-body">
+    <ul>
+      <li><b>Saturation.</b> A saturated Moon or Jupiter measures too big. Use your shortest exposure, or the image where the surface still shows detail.</li>
+      <li><b>Blurring by the air.</b> The air smears every image by an arcsecond or more. Jupiter is small in your image, so a pixel or two at each edge is a real fraction of your answer. Measure several times.</li>
+      <li><b>The wrong line on the Moon.</b> Across the terminator instead of cusp to cusp.</li>
+      <li><b>Mixed units.</b> Arcminutes and arcseconds differ by 60. Write the unit beside every number.</li>
+      <li><b>The wrong image scale.</b> Each telescope has its own.</li>
+      <li><b>A bad seam.</b> A slip at the Moon’s edge changes your diameter. Measure across seams you trust, or in more than one direction.</li>
+      <li><b>No image came back.</b> Clouds happen. Use a classmate’s image (write down whose), and keep your own request running.</li>
+    </ul>
+  </div></details><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Going further</span></summary><div class="dig-body">
+    <ul>
+      <li>Jupiter’s four big moons are probably in your image. How far from Jupiter is each, in Jupiter widths? In April you follow them for two weeks and weigh Jupiter with them.</li>
+      <li>Were all your classmates’ Moons the same size in the sky, on different nights? The <a href="skynet-moon-size.html">month of Moon images</a> lab takes this up.</li>
+      <li>In the <a href="moonrise.html">moonrise</a> lab you measure the Moon’s angular size with nothing but a clock. Does it agree with your image?</li>
+    </ul>
+  </div></details><ul>
+    <li>Your log of the request, and the exposure times you used.</li>
+    <li>Your table, with each image’s scale.</li>
+    <li>Your answer about the seams.</li>
+    <li>How many Jupiters fit across the Moon, with the answers to its questions.</li>
+    <li>The big-and-far chain, in sentences; your Venus sketch, if it came back.</li>
+  </ul></div>
+  <details class="instr">
+    <summary>Instructor: to check <span class="sketch">to check</span></summary>
+    <ul>
+      <li>Which site the class uses in January 2027, the new Skynet (skynetgo.org) or the older skynet.unc.edu; then delete the other set of steps (the older site’s are in a fold after Part A’s steps).</li>
+      <li>The older site’s steps: only the menu names in that fold were found in a public source, Skynet’s Afterglow user manual on openwa.pressbooks.pub, which could not be opened to confirm them.</li>
+      <li>Whether students observe “as” the Earlham class organization or as themselves with a class subaccount; this decides which account they see in the Observing accounts step.</li>
+      <li>Exposure times for the Moon, Jupiter and Venus on the class’s telescopes, from a test request in January. The shortest exposure a Skynet camera can take may be longer than the Moon needs, in which case a dimming filter matters even more.</li>
+      <li>Which filter name to give for each object: filter names differ between telescopes, and Skynet 2 also offers filter groups that accept any one of several filters.</li>
+      <li>The Min FOV, Max Tiles and Tile Overlap values for the class’s telescopes; and whether Target tracking moves the tiles along with the Moon, which the documentation suggests but does not say.</li>
+      <li>Which southern telescopes the class account can reach (for Venus).</li>
+      <li>Stitching: Skynet’s documentation says its pipeline makes “the stack or mosaic” for a multi-frame request, so the Moon’s Results entry may already be stitched. The Afterglow stitching steps come from Afterglow Access’s open source code (June 2025), whose Aligner has a Mosaic Mode and whose Stacker then combines the aligned tiles. Neither has been tried on a Moon mosaic.</li>
+      <li>The measuring steps come from Skynet’s documentation (for opening images) and from Afterglow Access’s open source code of June 2025 (for the tool names, the File Info rows and the Plotter); they have not been tried in the live Afterglow.</li>
+      <li>That Skynet’s images carry SECPIX; Afterglow shows the FOV row only when they do.</li>
+    </ul>
+  </details>
 </section>
 </main></div></body></html>

@@ -1,151 +1,170 @@
 <!--
 title: The Moon and Jupiter in color, from your own black-and-white images
-lede: A telescope camera records only how bright each pixel is. Ask for the Moon or Jupiter three times, through a red, a green and a blue filter, line the three pictures up, and combine them into one color picture yourself. Then decide what “true color” could mean, stretch the Moon’s faint tints until its dark plains show they are not all the same rock, and see how Jupiter’s stripes change from one filter to the next.
+lede: A telescope camera records only brightness. Photograph the Moon or Jupiter through a red, a green and a blue filter, line the three pictures up, and combine them into one color picture yourself. Are the Moon’s dark plains all the same rock? How do Jupiter’s stripes change from filter to filter?
 -->
 <section id="goal">
   <h2>What you will find out</h2>
-  <p>How a color picture is made from three black-and-white ones; why the three must be lined up first; why “true color” is partly a choice; whether the Moon’s dark plains are all the same rock; and what Jupiter’s stripes and spots look like through each filter on its own. Everything comes from your group’s own images.</p>
-  <p>The lab has three short parts, each fitted into a class day:</p>
+  <p>How a color picture is made from three gray ones, and what the colors of the Moon and Jupiter can tell you. Three short parts:</p>
   <ul>
-    <li><b>Part A</b> (Mon 12 April, about 7 minutes): your group asks for the Moon or Jupiter through three filters. Some groups take the Moon, some Jupiter, as given in class.</li>
+    <li><b>Part A</b> (Mon 12 April, about 7 minutes): your group asks for the Moon or Jupiter through three filters, as given in class.</li>
     <li><b>Part B</b> (Mon 26 April, about 12 minutes): the Moon in color.</li>
     <li><b>Part C</b> (Wed 28 April, about 10 minutes): Jupiter in color.</li>
   </ul>
-  <p>Groups that asked for the Moon lend their pictures to the Jupiter groups on Monday, and the other way round on Wednesday, so everyone does both. The <a href="#further">going further</a> list at the end is for after class.</p>
-  <p>You need: your group’s images, Afterglow, a notebook and a calculator. The <a href="skynet-first-images.html">first-images lab</a> showed you how to open images, stitch a Moon mosaic and read <b>File Info</b>; this lab builds on it.</p>
-  <p class="sketch-note">Based on Modules 1A and 1D of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> curriculum (University of North Carolina at Chapel Hill); see <a href="#credits">where this lab comes from</a>.</p>
+  <p>Groups swap pictures, so everyone does both the Moon and Jupiter. You need your group’s images, Afterglow, a notebook and a calculator. This lab builds on the <a href="skynet-first-images.html">first-images lab</a>.</p>
+  <aside class="dig" data-title="Where this lab comes from: Skynet’s MWU! curriculum, Modules 1A and 1D">
+    <p>Making color pictures of the Moon and the planets from red, green and blue images, and comparing a quick percentile color balance with other ways of balancing, follows Modules 1A (the Moon, as a mosaic, with its colors saturated to show different lunar minerals) and 1D (the planets, percentile against photometric color balance) of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). The way of working, requesting your own images and measuring them in Afterglow, follows <b><i>Our Place In Space!</i></b>, the earlier curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). The text, figures and questions here are written for this course, including the ratio picture, the spin estimate and the two balances; neither curriculum’s materials are reproduced.</p>
+    <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). Jupiter’s rotation period is a standard value.</p>
+  </aside>
 </section>
 
 <section id="filters">
   <h2>A camera that sees only brightness</h2>
-  <p>Each pixel of a telescope camera counts the light that lands on it. It does not know the light’s color: red light and blue light of the same strength give the same count. So every picture is black and white, shades of gray from dark to bright.</p>
-  <p>A <b>filter</b> is a piece of colored glass in front of the camera. A red filter lets through only red light, so a picture through it shows how bright each part of the object is <i>in red light</i>. Take the same object three times, through a red, a green and a blue filter, and you have three gray pictures. A part of the object that is reddish is bright in the red picture and dark in the blue one; a bluish part, the other way round; a white part is equally bright in all three.</p>
+  <p>Each pixel counts light, whatever its color: every picture is gray. A <b>filter</b> lets through only one color. Through red, green and blue filters you get three gray pictures. A reddish part is bright in the red one and dark in the blue; a white part is equally bright in all three.</p>
   <figure>
     <!--FIG:sk_filters-->
-    <figcaption><b>Three filters, three gray pictures.</b> A made-up striped planet. Each filter’s picture is only shades of gray, but the band and the spot are not equally bright in all three. Put back together, with the red-filter picture shown in red, the green in green and the blue in blue, the colors come back. Your phone camera does the same thing, with a tiny red, green or blue filter over every pixel.</figcaption>
+    <figcaption><b>Three filters, three gray pictures</b> of a made-up planet. Shown in red, green and blue and put together, the colors come back.</figcaption>
   </figure>
-  <p>Before you go on, look at the figure and say in words: which part of the planet is brightest through the red filter? Through the blue? What would a part that is gray in all three pictures, and equally bright in each, look like in the combined picture?</p>
+  <aside class="dig" data-title="Your phone does this too">
+    <p>A phone camera has a tiny red, green or blue filter over every pixel, and combines them for you.</p>
+  </aside>
+  <p>From the figure: which part is brightest through the red filter? Through the blue?</p>
 </section>
 
 <section id="request">
   <h2>Part A, step by step: three filters</h2>
-  <p>You copy one of your earlier requests and turn it into three: the same object, three filters. Moon groups copy a Moon mosaic from the <a href="skynet-moon-size.html">Moon project</a>; Jupiter groups copy their Jupiter from the <a href="skynet-first-images.html">first images</a>.</p>
-  <div class="warn"><b>To check before 12 April</b>These steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>), as in the earlier labs, and have not been tried. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: the names of the red, green and blue filters on the class’s telescopes (often called R, V and B); an exposure time for each filter on the Moon and on Jupiter, from a test request; and whether the three filters of one observation are taken one after the other, on the same telescope, on the same night: the documentation says requests keep the order they were added, but not that they are scheduled together)</span></div>
+  <p>Copy an earlier request: a Moon mosaic from the <a href="skynet-moon-size.html">Moon project</a>, or your Jupiter from the <a href="skynet-first-images.html">first images</a>.</p>
   <ol class="steps">
-    <li><b>Copy the request.</b> On the page of your group’s Moon mosaic, or your Jupiter, open the more-actions menu (<b>…</b>) and choose <b>Resubmit as new observation</b>.</li>
-    <li><b>The first filter.</b> On the <b>Data requests</b> step, set the request’s <b>Filters</b> to the red filter given in class, and its <b>Exposure</b> to <b>Fixed</b> with the red exposure time. Keep <b>Samples</b> as given in class.</li>
-    <li><b>Two more filters.</b> Press <b>Duplicate</b> on that row twice. Change the copies to the green and the blue filter, each with its own exposure time. (The documentation’s own advice for several filters is one request per filter, made with <b>Duplicate</b>.) The filters let through different amounts of light, and the camera is more sensitive to some colors than others, so the three times need not be the same. Write all three down: you will need them.</li>
-    <li><b>The Moon: leave Configure alone.</b> The mosaic settings (<b>Min FOV</b>, <b>Max Tiles</b>, <b>Tile Overlap</b>, <b>Tracking Mode</b> Target, 20° and −10°) apply to all three requests at once. So the Moon comes back as three mosaics, one per filter: three times as many tiles as before.</li>
-    <li><b>Configuration.</b> Name it with your group, the object and “RGB”. <b>Epochs</b> 1. <b>Cancel on</b>: Sunday 25 April for the Moon, Monday 26 April for Jupiter, so the images arrive in time.</li>
-    <li><b>Review and submit.</b> The checklist must be all green. Then watch the page as in the earlier labs; under <b>Results</b> the images of each filter appear on their own.</li>
+    <li><b>Copy the request.</b> On the page of your group’s Moon mosaic, or your Jupiter, open the <b>…</b> menu and choose <b>Resubmit as new observation</b>.</li>
+    <li><b>The first filter.</b> On <b>Data requests</b>, set <b>Filters</b> to the red filter given in class, <b>Exposure</b> to <b>Fixed</b> with the red time, and <b>Samples</b> as given.</li>
+    <li><b>Two more filters.</b> <b>Duplicate</b> that row twice. Change the copies to green and blue, each with its own exposure time. Write all three times down.</li>
+    <li><b>The Moon: leave Configure alone.</b> The Moon comes back as three mosaics, one per filter.</li>
+    <li><b>Configuration.</b> Name it with your group, the object and “RGB”. <b>Epochs</b> 1. <b>Cancel on</b>: Sunday 25 April for the Moon, Monday 26 April for Jupiter.</li>
+    <li><b>Review and submit.</b> The checklist must be all green.</li>
   </ol>
-  <p>Look at the page a few days later. Did all three filters come back? On the same night? From the same telescope? Write it down: you will need it in Part B or C.</p>
+  <aside class="dig" data-title="Why three exposure times?">
+    <p>The filters let through different amounts of light, and the camera is more sensitive to some colors than others. So the three times need not be the same. (Skynet’s documentation also advises one request per filter, made with <b>Duplicate</b>.)</p>
+  </aside>
+  <p>A few days later: did all three filters come back, on the same night, from the same telescope? Write it down.</p>
 </section>
 
 <section id="lineup">
   <h2>Why the three must be lined up</h2>
-  <p>The three filters are taken one after the other, not at the same moment. In between, the filter wheel turns, the camera reads out, and the telescope may nudge its pointing. So the object almost never sits on exactly the same pixels in all three pictures. Put them together as they are, and every edge grows a colored rim that has nothing to do with the object.</p>
+  <p>The three filters are taken one after the other, and the object moves a few pixels in between. Unaligned, every edge grows a colored rim.</p>
   <figure>
     <!--FIG:sk_fringe-->
-    <figcaption><b>Lined up, and not lined up.</b> Left: the red, green and blue pictures lie exactly on top of each other. Right: shifted a little against each other, the planet gets a red rim on one side and a blue one on the other. Before you trust any color, look at the edges: a color that runs along every edge on one side is the camera’s, not the object’s.</figcaption>
+    <figcaption><b>Lined up, and not lined up.</b> Shifted pictures give a red rim on one side and a blue one on the other. That color is the camera’s, not the object’s.</figcaption>
   </figure>
-  <p>The Moon also moves against the stars between filters, and the telescope has to follow it (the earlier Moon labs set <b>Tracking Mode</b> to Target for this). Jupiter does something else as well: it <b>spins</b>. A feature near the middle of its disc is carried sideways while the filters change. Is that enough to matter? Work it out before you look:</p>
+  <aside class="dig" data-title="Why the object shifts between filters">
+    <p>In between, the filter wheel turns and the camera reads out. The Moon also moves against the stars, and the telescope has to follow it (the Moon labs set <b>Tracking Mode</b> to Target for this). Before you trust any color, look at the edges: a color that runs along every edge on one side is the camera’s, not the object’s.</p>
+  </aside>
+  <p>Jupiter also <b>spins</b> while the filters change. Is that enough to matter? Work it out before you look:</p>
   <ol>
-    <li>Jupiter turns once in about 9 hours 56 minutes. In <b>File Info</b> (<kbd>i</kbd>), read the time of your red and your blue picture. How many minutes apart are they?</li>
-    <li>What fraction of a turn is that? Write the ratio first:
+    <li>Jupiter turns once in about 9 hours 56 minutes. In <b>File Info</b> (<kbd>i</kbd>), read the times of your red and blue pictures. How many minutes apart are they?</li>
+    <li>What fraction of a turn is that? Ratio first, both times in the same unit:
       <div class="eq"><div class="row"><i>fraction of a turn</i> = <span class="frac"><span><i>time between the two pictures</i></span><span><i>time for one turn</i></span></span></div></div>
-      Both times in the same unit. How many degrees is that fraction of 360°?</li>
-    <li>A feature in the middle of the disc moves sideways by about Jupiter’s radius times that angle in radians (the small-angle rule again). Take Jupiter’s radius in arcseconds from your own first images, or measure it now. How many arcseconds does the feature move? With your image scale, how many pixels?</li>
-    <li>Now say, in one sentence: does Jupiter’s spin matter for your color picture, or not? Why? Keep the sentence: in Part C you will see whether you were right.</li>
+      How many degrees is that?</li>
+    <li>A feature in the middle of the disc moves sideways by about Jupiter’s radius (in arcseconds, from your first images or measured now) times that angle in radians. How many arcseconds? How many pixels?</li>
+    <li>In one sentence: does Jupiter’s spin matter for your color picture? Why? Keep the sentence for Part C.</li>
   </ol>
 </section>
 
 <section id="combine">
   <h2>Combining the three in Afterglow</h2>
-  <p class="sketch-note"><span class="sketch">to check</span> Seth to check: the Afterglow steps here and in Parts B and C come from Afterglow Access’s open source code (June 2025), not from trying the live site: <b>Group selected files</b> in the file list’s menu, <b>Color Map</b> and <b>Blend Mode</b> in a layer’s right-click menu, the eye button that hides a layer, <b>Color Composite Tools</b> and the level settings in the Display tool, and <b>Pixel Operations</b>. Which Aligner mode lines up three planet frames is not known; MWU! Module 1D aligns planets on a single source.</p>
   <ol class="steps">
-    <li><b>Open the three filters.</b> Open them in one Afterglow session, from the observation’s more-actions menu (<b>…</b>), <b>Open in Afterglow…</b>, with the science frames. For the Moon: each filter’s tiles must first be stitched into one Moon, as in the <a href="skynet-first-images.html#stitch">first-images lab</a>. Do that before class, or use Skynet’s own mosaic if it made one.</li>
-    <li><b>Line them up.</b> Open the <b>Aligner</b> (<kbd>a</kbd>), select the three pictures, and choose a <b>Mode</b>: <b>Features</b> matches surface detail such as craters and Jupiter’s stripes. Leave <b>Mosaic Mode</b> off this time. Press <b>Submit</b>.</li>
-    <li><b>Group them into one file.</b> In the file list on the left, tick the three aligned pictures, open the menu (<b>⋮</b>) above the list and choose <b>Group selected files</b>. They become one file with three <b>layers</b>.</li>
-    <li><b>Give each layer its color.</b> Right-click each layer in the file list: <b>Color Map</b>, then <b>Red</b> for the red-filter picture, <b>Green</b> for the green, <b>Blue</b> for the blue. Then, for each layer, <b>Blend Mode</b>, <b>Screen</b>, so the three add up instead of covering each other.</li>
+    <li><b>Open the three filters.</b> Open them in one Afterglow session (<b>Open in Afterglow…</b> from the <b>…</b> menu). For the Moon, before class, stitch each filter’s tiles into one Moon (<a href="skynet-first-images.html#stitch">first-images lab</a>), or use Skynet’s mosaic if it made one.</li>
+    <li><b>Line them up.</b> In the <b>Aligner</b> (<kbd>a</kbd>), select the three pictures. As <b>Mode</b>, choose <b>Features</b>: it matches craters and stripes. Leave <b>Mosaic Mode</b> off. <b>Submit</b>.</li>
+    <li><b>Group them.</b> In the file list, tick the three aligned pictures; in the menu (<b>⋮</b>) above it choose <b>Group selected files</b>. You get one file with three <b>layers</b>.</li>
+    <li><b>Give each layer its color.</b> Right-click each layer: <b>Color Map</b>, then <b>Red</b>, <b>Green</b> or <b>Blue</b> to match its filter. Then <b>Blend Mode</b>, <b>Screen</b>, so the three add up.</li>
     <li><b>A first balance.</b> Click the file itself (not a layer) and open the <b>Display</b> tool (<kbd>d</kbd>). Under <b>Color Composite Tools</b>, choose <b>Link All Layers (Percentile)</b>. You now have a color picture.</li>
-    <li><b>Check the edges.</b> Zoom in on the limb of the Moon, or the edge of Jupiter. A red rim on one side and a blue one on the other means the layers are not lined up: align again, or try another mode.</li>
+    <li><b>Check the edges.</b> A red rim on one side and blue on the other: align again, or try another mode.</li>
   </ol>
 </section>
 
 <section id="truecolor">
   <h2>What “true color” can and cannot mean</h2>
-  <p>Your picture has three dials, one per layer: how strongly each color is shown. Turn up the red and everything goes warmer; turn up the blue and it goes cooler. Nothing in the three gray pictures says where the dials <i>should</i> be. The filters let through different amounts of light, the camera is not equally sensitive to every color, and your three exposure times may differ. Any balance is a choice. The honest thing is to choose on purpose and to say what you chose.</p>
+  <p>How strongly each layer’s color is shown is up to you: nothing in the gray pictures says. Any balance is a choice. Choose on purpose, and say what you chose.</p>
+  <aside class="dig" data-title="Why no balance is simply right">
+    <p>The filters let through different amounts of light, the camera is not equally sensitive to every color, and your three exposure times may differ. Turn up the red and everything goes warmer; turn up the blue and it goes cooler. Percentile balance stretches each layer by its own spread of pixel values.</p>
+  </aside>
   <p>Make <b>two different honest balances</b> of the same picture, and save a screenshot of each:</p>
   <ol>
-    <li><b>Balance 1: let the numbers decide.</b> Use <b>Link All Layers (Percentile)</b>, as above. Each layer is stretched by its own spread of pixel values, so each color comes out about as strong as the others overall.</li>
-    <li><b>Balance 2: you decide what is gray.</b> Choose <b>Reset Scales/Offsets</b>. Then pick one region that you have a reason to call colorless (for example, the darkest sky, or one part of the object; say which and why) and change each layer’s <b>Layer Scale</b> in the Display tool, one layer at a time, until that region comes out gray. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: that Layer Scale is shown per layer in the Display tool for a grouped file; the Composite Tools also offer Neutralize Background, which makes the sky gray for you)</span></li>
+    <li><b>Balance 1: let the numbers decide.</b> <b>Link All Layers (Percentile)</b>, as above.</li>
+    <li><b>Balance 2: you decide what is gray.</b> Choose <b>Reset Scales/Offsets</b>. Pick one region you have a reason to call colorless (the darkest sky, or one part of the object; say which and why). Change each layer’s <b>Layer Scale</b> in the Display tool until that region comes out gray.</li>
   </ol>
-  <p>Put the two screenshots side by side, and answer:</p>
+  <p>Side by side:</p>
   <ul>
-    <li>What changed between the two? The overall tint? The difference between one region and another?</li>
-    <li>What stayed the same in both?</li>
+    <li>What changed between the two? What stayed the same?</li>
     <li>Which is closer to what your eye would see through a telescope? How could you tell?</li>
-    <li>Write a one-line caption for each picture that says honestly how its colors were set.</li>
+    <li>Write a one-line caption for each that says honestly how its colors were set.</li>
   </ul>
 </section>
 
 <section id="moon">
   <h2>Part B. The Moon: are the dark plains all the same rock?</h2>
-  <div class="warn"><b>In class, about 12 minutes</b>Combine the three stitched Moons (above, with Balance 1), then make the ratio picture below and answer the three questions. The second balance and the rest are for after class.</div>
-  <p>In a normally balanced picture the Moon looks gray: its colors are very faint. Faint differences can still be real. To see them, make them bigger: compare the red picture with the blue one, pixel by pixel.</p>
+  <div class="warn"><b>In class, about 12 minutes</b>Combine the three Moons (Balance 1), make the ratio picture, answer the three questions. Balance 2 can wait.</div>
+  <p>The Moon’s colors are very faint. To see them, divide the red picture by the blue one.</p>
   <ol class="steps">
-    <li><b>A ratio picture.</b> Open <b>Pixel Operations</b> (<kbd>*</kbd>). On the <b>Simple</b> tab, choose the mode <b>Image</b>. Under <b>Selected Image(s)</b> pick your red layer; as the operator choose <b>Divide</b>; as the image, your blue layer. Leave <b>Overwrite Files</b> off and submit. <span class="sketch">to check</span> <span class="sketch-note">(Seth to check: that Pixel Operations accepts the layers of a grouped file; if not, divide the two aligned single-filter files before grouping)</span></li>
-    <li><b>Look at it.</b> The new picture is gray again, but now a pixel is bright where the Moon is redder than average and dark where it is bluer. Craters and shadows mostly vanish, because they are dark in both filters. Use the <b>Display</b> tool to stretch it until the differences show: move <b>Background Level</b> and <b>Saturation Level</b> closer together.</li>
-    <li><b>Check it is the Moon’s, not the camera’s.</b> If a pattern runs along the edge of the Moon, or along every crater rim on the same side, it is a misalignment. If the whole picture is brighter on one side, think about the light (the Sun’s angle, haze, the Moon low in the sky).</li>
+    <li><b>A ratio picture.</b> Open <b>Pixel Operations</b> (<kbd>*</kbd>). On the <b>Simple</b> tab, mode <b>Image</b>. Under <b>Selected Image(s)</b> pick your red layer; operator <b>Divide</b>; image, your blue layer. Leave <b>Overwrite Files</b> off and submit.</li>
+    <li><b>Look at it.</b> Bright means redder than average, dark means bluer. Craters and shadows mostly vanish. In the <b>Display</b> tool, move <b>Background Level</b> and <b>Saturation Level</b> closer together until the differences show.</li>
+    <li><b>Check it is the Moon’s.</b> A pattern along the Moon’s edge, or along every crater rim on the same side, is a misalignment.</li>
   </ol>
-  <p>Now look at the dark, smooth plains, the <b>maria</b> (“seas”), and the bright, rough highlands, with a labelled map of the Moon’s near side beside you.</p>
+  <p>With a labelled map of the Moon’s near side, look at the dark, smooth plains, the <b>maria</b> (“seas”), and the bright highlands:</p>
   <ol>
-    <li>Do all the maria come out the same shade in your ratio picture? Which differ from which? Name them, or mark them on a sketch.</li>
+    <li>Do all the maria come out the same shade? Which differ from which? Name them, or mark them on a sketch.</li>
     <li>Does a single mare have patches of more than one shade? Where are the boundaries?</li>
     <li>How do the highlands compare with the maria?</li>
   </ol>
-  <p>Different shades in the ratio picture mean the surface reflects red and blue light in different proportions there: different rock, made of different minerals. Which minerals, and what that says about how each mare formed, is for your reading (OpenStax <i>Astronomy 2e</i>, chapter 9) and for going further. In your own words: from your picture alone, how many different kinds of mare could you claim, and how sure are you?</p>
+  <p>A different shade means different rock. From your picture alone, how many kinds of mare could you claim, and how sure are you?</p>
+  <aside class="dig" data-title="What the shades mean">
+    <p>Different shades in the ratio picture mean the surface reflects red and blue light in different proportions there: different rock, made of different minerals. Which minerals, and what that says about how each mare formed, is in your reading (OpenStax <i>Astronomy 2e</i>, chapter 9). If the whole picture is brighter on one side, think about the light: the Sun’s angle, haze, the Moon low in the sky.</p>
+  </aside>
 </section>
 
 <section id="jupiter">
   <h2>Part C. Jupiter: one filter at a time</h2>
-  <div class="warn"><b>In class, about 10 minutes</b>Combine the three Jupiter pictures (Balance 1), then compare the single filters with the color picture below. The spin question goes in your write-up.</div>
-  <p>Jupiter’s face is striped: dark <b>belts</b> and bright <b>zones</b> run parallel to its equator, and there may be spots, including the Great Red Spot if it was on the side facing us. In the file list, the eye button beside each layer hides or shows it. Show one layer at a time.</p>
+  <div class="warn"><b>In class, about 10 minutes</b>Combine the three Jupiter pictures (Balance 1) and compare the single filters. The spin question goes in your write-up.</div>
+  <p>Jupiter has dark <b>belts</b>, bright <b>zones</b>, and maybe spots such as the Great Red Spot. The eye button beside each layer hides or shows it: show one at a time.</p>
   <ul>
-    <li>Through which filter do the belts stand out most against the zones? Least? Describe the difference between the three in a sentence.</li>
-    <li>Is there a spot? Through which filter is it darkest? Is it easier to find in one filter than in the color picture?</li>
-    <li>Now all three together. Which features have a color, and which come out gray? Does that fit what you saw filter by filter?</li>
-    <li>Back to your <a href="#lineup">spin estimate</a>: at the edges of the disc and of the belts, do you see colored rims? Do they run the same way as Jupiter’s spin would carry the features (along the stripes), or every which way? Was your sentence right?</li>
-    <li>Which dots near Jupiter are its moons? Do they have the same color as each other? As Jupiter?</li>
+    <li>Through which filter do the belts stand out most? Least?</li>
+    <li>Is there a spot? Through which filter is it darkest? Easier to find in one filter than in color?</li>
+    <li>All three together: which features have a color, and which come out gray? Does that fit what you saw filter by filter?</li>
+    <li>Your <a href="#lineup">spin estimate</a>: do colored rims run along the stripes, as the spin would carry them, or every which way? Was your sentence right?</li>
+    <li>Which dots near Jupiter are its moons? Are they the same color as each other? As Jupiter?</li>
   </ul>
 </section>
 
-<section id="wrong">
-  <h2>What can go wrong</h2>
+<section id="handin">
+  <h2>What to hand in</h2>
   <ul>
-    <li><b>Layers not lined up.</b> Colored rims on opposite sides of every edge. Align again before you believe any color.</li>
-    <li><b>One filter saturated.</b> If a bright part is a flat white blob in one filter, its color is wrong there: that layer cannot get brighter, so the others win. Use a shorter exposure next time, or leave that region out.</li>
-    <li><b>Filters on different nights.</b> The Moon’s phase and lighting change from night to night, and Jupiter shows a different face. Combine only filters taken close together, and say when each was taken.</li>
-    <li><b>Low in the sky.</b> The air bends blue light a little more than red, so near the horizon the blue picture sits slightly higher than the red one: a red rim at the bottom of the object, a blue rim at the top. Lining the layers up fixes most of it.</li>
-    <li><b>Haze or thin cloud in one filter.</b> One layer comes out fainter or blurrier than the others, and the balance tilts. Compare the three layers’ sharpness before you balance.</li>
-    <li><b>“The real color.”</b> There is no setting that is simply right. Say how you balanced.</li>
+    <li>Your two balances, with captions and answers.</li>
+    <li>Your ratio picture and your answers on the maria.</li>
+    <li>Your Jupiter answers, with your spin estimate.</li>
   </ul>
-</section>
-
-<section id="further">
-  <h2>Going further</h2>
-  <ul>
-    <li><b>The second balance</b> and its questions, if you did not finish them in class.</li>
-    <li><b>The minerals.</b> From your reading and one other source (say which), what makes some maria redder or bluer than others? Does it fit the pattern in your ratio picture? Spacecraft have made enhanced-color pictures of the whole Moon in the same spirit: find one, cite it, and compare it with yours.</li>
-    <li><b>Old and young plains.</b> If two maria are different rock, did they come from the same lava at the same time? Which would you guess is younger, and what else (craters?) could test the guess?</li>
-    <li><b>Photometric balance.</b> Afterglow’s <b>Photometric Calibration…</b> balances the colors using stars of known color in the picture. Why can you not use it on your Moon? Could you on Jupiter, if your frames show faint stars?</li>
-    <li><b>Jupiter turning.</b> If your group has several sets of filters taken over an hour or more, step through them (<kbd>Shift</kbd> + <kbd>→</kbd>). Can you see a spot move? From how far it moved and how long it took, estimate Jupiter’s rotation period, and compare it with the period used above.</li>
-  </ul>
-</section>
-
-<section id="credits">
-  <h2>Where this lab comes from</h2>
-  <p>Making color pictures of the Moon and the planets from red, green and blue images, and comparing a quick percentile color balance with other ways of balancing, follows Modules 1A (the Moon, as a mosaic, with its colors saturated to show different lunar minerals) and 1D (the planets, percentile against photometric color balance) of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). The way of working, requesting your own images and measuring them in Afterglow, follows <b><i>Our Place In Space!</i></b>, the earlier curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). The text, figures and questions here are written for this course, including the ratio picture, the spin estimate and the two balances; neither curriculum’s materials are reproduced.</p>
-  <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). Jupiter’s rotation period is a standard value.</p>
+  <aside class="dig" data-title="What can go wrong">
+    <ul>
+      <li><b>Layers not lined up.</b> Colored rims on opposite sides of every edge. Align again before you believe any color.</li>
+      <li><b>One filter saturated.</b> If a bright part is a flat white blob in one filter, its color is wrong there: that layer cannot get brighter, so the others win. Use a shorter exposure next time, or leave that region out.</li>
+      <li><b>Filters on different nights.</b> The Moon’s phase and lighting change from night to night, and Jupiter shows a different face. Combine only filters taken close together, and say when each was taken.</li>
+      <li><b>Low in the sky.</b> The air bends blue light a little more than red, so near the horizon the blue picture sits slightly higher than the red one: a red rim at the bottom of the object, a blue rim at the top. Lining the layers up fixes most of it.</li>
+      <li><b>Haze or thin cloud in one filter.</b> One layer comes out fainter or blurrier than the others, and the balance tilts. Compare the three layers’ sharpness before you balance.</li>
+      <li><b>“The real color.”</b> There is no setting that is simply right. Say how you balanced.</li>
+    </ul>
+  </aside>
+  <aside class="dig" data-title="Going further">
+    <ul>
+      <li><b>The minerals.</b> From your reading and one other source (say which), what makes some maria redder or bluer than others? Does it fit the pattern in your ratio picture? Spacecraft have made enhanced-color pictures of the whole Moon in the same spirit: find one, cite it, and compare it with yours.</li>
+      <li><b>Old and young plains.</b> If two maria are different rock, did they come from the same lava at the same time? Which would you guess is younger, and what else (craters?) could test the guess?</li>
+      <li><b>Photometric balance.</b> Afterglow’s <b>Photometric Calibration…</b> balances the colors using stars of known color in the picture. Why can you not use it on your Moon? Could you on Jupiter, if your frames show faint stars?</li>
+      <li><b>Jupiter turning.</b> If your group has several sets of filters taken over an hour or more, step through them (<kbd>Shift</kbd> + <kbd>→</kbd>). Can you see a spot move? From how far it moved and how long it took, estimate Jupiter’s rotation period, and compare it with the period used above.</li>
+    </ul>
+  </aside>
+  <details class="instr">
+    <summary>Instructor: to check <span class="sketch">to check</span></summary>
+    <ul>
+      <li>Before 12 April: the Part A steps follow Skynet’s public documentation and have not been tried. Check the names of the red, green and blue filters on the class’s telescopes (often called R, V and B); an exposure time for each filter on the Moon and on Jupiter, from a test request; and whether the three filters of one observation are taken one after the other, on the same telescope, on the same night (the documentation says requests keep the order they were added, but not that they are scheduled together).</li>
+      <li>The Afterglow steps here and in Parts B and C come from Afterglow Access’s open source code (June 2025), not from trying the live site: <b>Group selected files</b> in the file list’s menu, <b>Color Map</b> and <b>Blend Mode</b> in a layer’s right-click menu, the eye button that hides a layer, <b>Color Composite Tools</b> and the level settings in the Display tool, and <b>Pixel Operations</b>. Which Aligner mode lines up three planet frames is not known; MWU! Module 1D aligns planets on a single source.</li>
+      <li>That <b>Layer Scale</b> is shown per layer in the Display tool for a grouped file. The Composite Tools also offer <b>Neutralize Background</b>, which makes the sky gray for you.</li>
+      <li>That Pixel Operations accepts the layers of a grouped file; if not, students divide the two aligned single-filter files before grouping.</li>
+    </ul>
+  </details>
 </section>

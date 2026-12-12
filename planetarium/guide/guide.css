@@ -359,3 +359,8 @@ details.instr ul { padding-left: 20px; margin: 8px 0 4px; }
   details.instr { display: none; }
   .has-dig .eq, .has-dig .dig-pair > figure { break-inside: avoid; }
 }
+
+/* Fill-in tables are often wider than a phone: let the table scroll sideways inside itself, never the whole page. */
+@media (max-width: 760px) {
+  table.rec { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
