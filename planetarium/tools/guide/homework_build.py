@@ -6,6 +6,17 @@
                                    this public page says which questions go with which part but never shows them.
   Source: tools/guide/homework/<sem>-<nn>.html (sections back, ahead, and optional extras; the content tags of tags.py).
   Without a source, the page is an outline built from the schedule: the next class's reading, labs and sims.
+
+DIG DEEPER (Seth, 2026-12-12: student pages concise). The always-visible text holds only what a student needs to do this
+homework and get ready for the next class. Background, the "why", history and extras go in a block placed right after the
+paragraph, list, figure or steps they belong to, exactly as in the lab guides (build.py docstring, "DIG DEEPER"):
+      <aside class="dig" data-title="Why astronomers switch units"> ...any HTML, figures, content tags too... </aside>
+  It becomes a closed "Dig deeper · title" block: in the right-hand column on a wide screen, an ordinary fold on a phone, its
+  title only when printed. The layout is build.py's own dig_layout (not a copy) and the "dig deeper" rules of guide.css; a
+  page with a block gets <div class="wrap has-dig">, a page without one is unchanged. A block holding a sim, a drill or an
+  interactive figure (anything with a button) is a "dig-wide" block: it opens across the text column.
+  Lint: the main text keeps the 2-sentence rule. Text inside a Dig deeper block is optional reading, so a paragraph there may
+  run to 4 sentences before it must break for a list, an equation or a figure; past that the build warns.
 """
 import hashlib, html, os, re
 import tags
@@ -14,19 +25,32 @@ from book_data import CHAPTERS
 esc = html.escape
 WD = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 BOOK = {(c['sem'], d): c for c in CHAPTERS for d in c['days']}
-ABOUT = ('<p class="hw-how">Homework is a Moodle quiz with two tries per question, due at the start of the next class. '
-         'Everything you need for it is on this page: what to learn, watch and try, and which questions go with which part.</p>')
+ABOUT = ('<p class="hw-how">Homework is a Moodle quiz, two tries per question, due at the start of the next class. '
+         'This page has everything you need for it.</p>')
+
+DIG = re.compile(r'<aside class="dig"[^>]*>(.*?)</aside>', re.S)
 
 def lint(k, body):
-    """Seth's rules (2026-11-30): never more than 2 sentences in a row before a list, a figure or a sim; and every
-    written page ends with a 'Memorize me' section."""
+    """Seth's rules (2026-11-30): never more than 2 sentences in a row before a list, a figure or a sim (4 inside a Dig
+    deeper block, see the docstring); and every written page ends with a 'Memorize me' section."""
     out = []
-    for m in re.finditer(r'<p(?: class="[^"]*")?>(.*?)</p>', body, re.S):
-        if 'bk-credit' in m.group(0): continue
-        n = len(re.findall(r'[.?!](?:\s|$)', re.sub(r'<[^>]+>', '', m.group(1))))
-        if n > 2: out.append(f'  homework {k}: {n} sentences in a row: "{re.sub("<[^>]+>", "", m.group(1)).strip()[:70]}…"')
+    def check(text, most, where):
+        for m in re.finditer(r'<p(?: class="[^"]*")?>(.*?)</p>', text, re.S):
+            if 'bk-credit' in m.group(0): continue
+            n = len(re.findall(r'[.?!](?:\s|$)', re.sub(r'<[^>]+>', '', m.group(1))))
+            if n > most: out.append(f'  homework {k}: {n} sentences in a row{where}: "{re.sub("<[^>]+>", "", m.group(1)).strip()[:70]}…"')
+    check(DIG.sub('', body), 2, '')
+    for d in DIG.finditer(body): check(d.group(1), 4, ' (in a Dig deeper block)')
     if 'id="memorize"' not in body: out.append(f'  homework {k}: no Memorize me section')
     return out
+
+def dig_layout():
+    """build.py's dig_layout (the lab guides' Dig deeper layout), reused rather than copied: this module is run from build.py."""
+    import sys
+    for name in ('__main__', 'build'):
+        f = getattr(sys.modules.get(name), 'dig_layout', None)
+        if f: return f
+    raise SystemExit('homework_build: Dig deeper blocks need build.py\'s dig_layout; run python3 tools/guide/build.py')
 
 def day(d): return f'{WD[d.weekday()]}, {d.strftime("%B")} {d.day}'
 
@@ -66,6 +90,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
                 written += 1
                 warns.extend(lint(k, body))
                 body = tags.expand(here, body, f'homework {k}', wanted, os_after='Optional: this page already has what you need.', os_lead='Dig deeper in the textbook (optional)')
+                if 'class="dig"' in body: body = dig_layout()(body, f'homework {k}')
             else:
                 question = ''
                 ch = BOOK.get((s['id'], nxt['i']))
@@ -86,7 +111,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
                    f'<a href="../course/{s["id"]}.html">{esc(s["term"])} schedule</a>' +
                    (f'<a href="{s["id"]}-{nxt["i"]:02d}.html">Homework {n + 1} ›</a>' if nxt['i'] < len(rows) else '<span></span>'))
             o = page_head(f'Homework {n} · PHYS 115', f'After {r["title"]}, before {nxt["title"]}.') + band(f'<span class="crumb">›</span><a href="../course/{s["id"]}.html">{esc(s["term"])}</a>')
-            o += '<div class="wrap">'
+            o += '<div class="wrap has-dig">' if 'class="dig-pair"' in body else '<div class="wrap">'
             o += (f'<header class="lab"><div class="eyebrow">{esc(s["term"])} · between class {r["i"]} and class {nxt["i"]}</div><h1>Homework {n}</h1>'
                   f'<dl class="facts"><dt>After</dt><dd><a href="../course/{k}.html">{esc(r["title"])}</a> ({day(r["d"])})</dd>'
                   f'<dt>Before</dt><dd><a href="../course/{s["id"]}-{nxt["i"]:02d}.html">{esc(nxt["title"])}</a></dd>'
