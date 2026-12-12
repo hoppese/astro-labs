@@ -116,15 +116,22 @@ def dig_layout(body, lab_id):
             else: walk(kids[i]); i += 1
     walk(tree.root)
     for prev, digs in sorted(groups, key=lambda g: -g[1][0]['start']):
-        out = ''
+        out = wide = ''
         for d in digs:
             t = d['attrs'].get('data-title')
             if not t: print(f'warning: {lab_id}: an <aside class="dig"> with no data-title')
-            out += (f'<details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">{t or "More"}</span></summary>'
-                    f'<div class="dig-body">{body[d["open_end"]:d["close_start"]]}</div></details>')
+            inner = body[d["open_end"]:d["close_start"]]
+            # A block that holds something to operate (an interactive figure, sliders) is too cramped in the side column:
+            # it is written AFTER the element, so that when opened it spreads across the text column and moves the text
+            # below it down (guide.css, "dig-wide"). Closed, it is a title in the side column like the others.
+            big = bool(re.search(r'data-ix=|class="ix\b|<canvas|<input|<select|<button', inner))
+            one = (f'<details class="dig{" dig-wide" if big else ""}"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">{t or "More"}</span></summary>'
+                   f'<div class="dig-body">{inner}</div></details>')
+            if big: wide += one
+            else: out += one
         a = prev['start'] if prev else digs[0]['start']
         keep = body[prev['start']:prev['end']] if prev else ''
-        body = body[:a] + '<div class="dig-pair">' + out + keep + '</div>' + body[digs[-1]['end']:]
+        body = body[:a] + '<div class="dig-pair">' + out + keep + wide + '</div>' + body[digs[-1]['end']:]
     return body
 
 def page(lab_id):
