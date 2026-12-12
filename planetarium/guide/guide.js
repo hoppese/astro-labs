@@ -26,8 +26,13 @@ function mount(fig) {
   svg.setAttribute('class', 'fig ix-svg'); svg.setAttribute('viewBox', `0 0 ${spec.w} ${spec.h}`);
   svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', spec.title);
   const ctrls = document.createElement('div'); ctrls.className = 'ix-ctrls';
+  // the readout sits in a holder: the holder keeps the tallest height so far (the text below does not jump), the box hugs its text
   const out = document.createElement('div'); out.className = 'ix-out'; out.setAttribute('aria-live', 'polite');
-  body.append(svg, ctrls, out);
+  const outw = document.createElement('div'); outw.className = 'ix-outw'; outw.append(out);
+  // the drawing: one SVG; a widget with spec.panes (its parts, [x, y, w, h] in drawing units) shows each part as its own SVG,
+  // one above the other, when the figure is too narrow to show them side by side at a readable size (see layout() below)
+  const panes = document.createElement('div'); panes.className = 'ix-panes'; panes.append(svg);
+  body.append(panes, ctrls, outw);
   if (fb) fb.replaceWith(body); else fig.insertBefore(body, fig.querySelector('figcaption'));
   const inputs = {};
   // sliders: the label (with its units) and the value on one line, the track below (guide.css .ix-slider)
@@ -79,30 +84,66 @@ function mount(fig) {
   }
   if (btns.childNodes.length) ctrls.append(btns);
   let active = null;
-  const toSvg = (e) => { const m = svg.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
-  svg.addEventListener('pointerdown', (e) => {
-    const h = e.target.closest('[data-h]'); if (!h) return;
-    active = h.dataset.h; svg.setPointerCapture(e.pointerId); e.preventDefault();
-    h.focus({ preventScroll: true });
-    const p = toSvg(e); if (p) { spec.drag(active, p, s); update(); }
-  });
-  svg.addEventListener('pointermove', (e) => { if (!active) return; const p = toSvg(e); if (p) { spec.drag(active, p, s); update(); } });
-  const up = () => { active = null; };
-  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  svg.addEventListener('keydown', (e) => {
-    const h = e.target.closest('[data-h]'); if (!h || !spec.key) return;
-    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-    if (!d) return;
-    e.preventDefault(); spec.key(h.dataset.h, d * (e.shiftKey ? 10 : 1), s); update();
-  });
-  function update() {
-    const focused = document.activeElement && svg.contains(document.activeElement) ? document.activeElement.dataset.h : null;
-    svg.innerHTML = spec.render(s);
-    for (const h of svg.querySelectorAll('[data-h]')) {
-      h.setAttribute('tabindex', '0'); h.setAttribute('class', (h.getAttribute('class') || '') + ' ix-h');
-      h.setAttribute('aria-label', h.dataset.label || 'drag me; arrow keys move it');
-      if (h.dataset.h === focused) h.focus({ preventScroll: true });
+  const toSvg = (e, sv) => { const m = sv.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
+  const wire = (sv) => {
+    sv.addEventListener('pointerdown', (e) => {
+      const h = e.target.closest('[data-h]'); if (!h) return;
+      active = h.dataset.h; sv.setPointerCapture(e.pointerId); e.preventDefault();
+      h.focus({ preventScroll: true });
+      const p = toSvg(e, sv); if (p) { spec.drag(active, p, s); update(); }
+    });
+    sv.addEventListener('pointermove', (e) => { if (!active) return; const p = toSvg(e, sv); if (p) { spec.drag(active, p, s); update(); } });
+    const up = () => { active = null; };
+    sv.addEventListener('pointerup', up); sv.addEventListener('pointercancel', up);
+    sv.addEventListener('keydown', (e) => {
+      const h = e.target.closest('[data-h]'); if (!h || !spec.key) return;
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault(); spec.key(h.dataset.h, d * (e.shiftKey ? 10 : 1), s); update();
+    });
+  };
+  wire(svg);
+  // side by side or stacked. Stacked, every part is the same drawing in its own SVG, cropped by its viewBox to that part (so a
+  // widget's render() is unchanged; it may read s.$stack to move a corner note into the part it belongs to). The copies get
+  // their own ids; a handle is focusable only in the part where it shows. The state lives in s, so nothing is lost on a switch.
+  const svgs = [svg];
+  let stacked = false;
+  function layout(w) {
+    if (!spec.panes || !w) return;
+    const want = w < (spec.stackBelow || 0.76 * spec.w);
+    if (want === stacked) return;
+    stacked = want; s.$stack = want;
+    while (svgs.length > 1) svgs.pop().remove();
+    if (want) for (let i = 1; i < spec.panes.length; i++) {
+      const sv = document.createElementNS(NS, 'svg');
+      sv.setAttribute('class', 'fig ix-svg'); sv.setAttribute('role', 'group'); sv.setAttribute('aria-label', `${spec.title} (part ${i + 1})`);
+      wire(sv); panes.append(sv); svgs.push(sv);
     }
+    svgs.forEach((sv, i) => {
+      const p = want ? spec.panes[i] : [0, 0, spec.w, spec.h];
+      sv.setAttribute('viewBox', p.join(' '));
+      sv.style.maxWidth = want ? `${Math.round(p[2] * 1.1)}px` : '';     // a small part is not blown up past its labels' normal size
+    });
+    panes.classList.toggle('ix-stacked', want);
+    update();
+  }
+  function update() {
+    const focused = document.activeElement && panes.contains(document.activeElement) ? document.activeElement.dataset.h : null;
+    const html = spec.render(s);
+    let refocus = !!focused;
+    svgs.forEach((sv, i) => {
+      sv.innerHTML = i ? html.replace(/(\sid="|url\(#|href="#)([^")]+)/g, `$1$2-p${i}`) : html;
+      const p = stacked && spec.panes[i];
+      for (const h of sv.querySelectorAll('[data-h]')) {
+        h.setAttribute('class', (h.getAttribute('class') || '') + ' ix-h');
+        h.setAttribute('aria-label', h.dataset.label || 'drag me; arrow keys move it');
+        let shows = true;
+        if (p) { const b = h.getBBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; shows = x >= p[0] && x <= p[0] + p[2] && y >= p[1] && y <= p[1] + p[3]; }
+        h.setAttribute('tabindex', shows ? '0' : '-1');
+        if (!shows) h.setAttribute('aria-hidden', 'true');
+        if (shows && refocus && h.dataset.h === focused) { h.focus({ preventScroll: true }); refocus = false; }
+      }
+    });
     for (const k in inputs) {
       const [inp, o, sl] = inputs[k];
       if (+inp.value !== s[k]) inp.value = s[k];
@@ -113,12 +154,14 @@ function mount(fig) {
     for (const k in checks) checks[k].checked = !!s[k];
     for (const [b, k] of pressed) b.setAttribute('aria-pressed', s[k] ? 'true' : 'false');
     out.innerHTML = spec.readout ? spec.readout(s) : '';
-    // the readout keeps the tallest height it has had at this width, so the text below it does not jump up and down
+    // the holder keeps the tallest height the readout has had at this width, so the text below it does not jump up and down;
+    // the box itself hugs its text, so a short message leaves plain page below it, not an empty box
     const h = out.offsetHeight;
-    if (h > outH) { outH = h; out.style.minHeight = `${h}px`; }
+    if (h > outH) { outH = h; outw.style.minHeight = `${h}px`; }
   }
   let outH = 0, outW = 0;
-  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (body.clientWidth !== outW) { outW = body.clientWidth; outH = 0; out.style.minHeight = ''; } }).observe(body);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { const w = body.clientWidth; if (w !== outW) { outW = w; outH = 0; outw.style.minHeight = ''; layout(w); } }).observe(body);
+  layout(body.clientWidth);
   update();
 }
 
@@ -544,6 +587,7 @@ W['sun-moon-size'] = {
 // =============================================================== moon-apsides
 W['moon-apsides'] = {
   title: 'The Moon round an oval orbit', w: 760, h: 300,
+  panes: [[44, 0, 532, 326], [584, 10, 168, 178]],     // the orbit; its size in the sky (stacked on a narrow screen)
   state: { nu: 30, e: 0.4 },
   sliders: [{ key: 'e', label: 'How oval: eccentricity (the real orbit is much rounder)', min: 0, max: 0.6, step: 0.01, fmt: (v) => f(v, 2) }],
   g(s) { const a = 150, F = [260, 150], r = a * (1 - s.e * s.e) / (1 + s.e * Math.cos(s.nu * D2R)); return { a, F, r, M: [F[0] - r * Math.cos(s.nu * D2R), F[1] - r * Math.sin(s.nu * D2R)] }; },
@@ -559,7 +603,7 @@ W['moon-apsides'] = {
     o += k.earth(...g.F, 14, { lat: 90, lon: 0 }) + npTag(k, ...g.F) + k.label(g.F[0], g.F[1] + 32, 'Earth', { size: 'sm', anchor: 'middle' });
     o += handle('moon', 'the Moon: arrow keys move it round its orbit', k.moon(...g.M, 9, { top: true }) + grab(...g.M, 22));
     o += skybox(k, 590, 16, 156, 166, 'its size in the sky') + k.moon(668, 92, Math.min(70, 26 * (g.a / g.r)));
-    o += k.note(760, 300, 'from above · the oval exaggerated · not to scale');
+    o += s.$stack ? k.label(570, 318, 'from above · the oval exaggerated · not to scale', { size: 'sm', anchor: 'end' }) : k.note(760, 300, 'from above · the oval exaggerated · not to scale');
     return o;
   },
   readout(s) {
@@ -610,6 +654,7 @@ W['polaris-latitude'] = {
 const gaDoyLabel = (d) => { const t = new Date(Date.UTC(2026, 0, 1) + Math.round(d) * 864e5); return t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
 W['obliquity-noon'] = {
   title: 'The noon Sun through the year: tilt and latitude', w: 760, h: 345,
+  panes: [[0, 8, 350, 337], [376, 6, 382, 339]],     // the cut through the Earth; your sky (stacked on a narrow screen)
   state: { day: 172, tilt: 30, lat: 50 },
   sliders: [
     { key: 'day', label: 'Date', min: 0, max: 364, step: 1, fmt: (v) => gaDoyLabel(v) },
@@ -819,6 +864,7 @@ W['canopus-star'] = {
 // =================================================================== synodic
 W['synodic'] = {
   title: 'The Earth and a model planet going round the Sun', w: 760, h: 360,
+  panes: [[20, 20, 392, 340], [410, 28, 345, 262]],     // the orbits; the lap counters (stacked on a narrow screen)
   state: { t: 0, pi: 6 },
   P: [0.4, 0.55, 0.75, 1.5, 2, 2.5, 3, 4, 6],
   sliders: [
@@ -855,7 +901,7 @@ W['synodic'] = {
     for (const x of [0, 2, 4, 6, 8]) o += k.ray(ch.X(x), 234, ch.X(x), 239, 'line', { head: 'none' }) + k.label(ch.X(x), 253, String(x), { size: 'sm', anchor: 'middle', halo: false });
     o += k.label(bx + bw, 272, 'years', { size: 'sm', anchor: 'end' });
     o += k.label(bx, 212, g.inner ? 'ticks: inferior conjunctions (Sun, planet, Earth in a line)' : 'ticks: oppositions (Sun, Earth, planet in a line)', { size: 'sm' });
-    o += k.note(760, 360, 'from above · model planets · not to scale');
+    o += s.$stack ? k.note(415, 360, 'from above · model planets · not to scale') : k.note(760, 360, 'from above · model planets · not to scale');
     return o;
   },
   readout(s) {
@@ -873,6 +919,7 @@ W['synodic'] = {
 // ================================================================ retrograde
 W['retrograde'] = {
   title: 'The Earth overtakes a model outer planet', w: 760, h: 360,
+  panes: [[20, 15, 400, 372], [440, 15, 315, 320]],     // the orbits; the planet against the stars
   state: { t: -0.5, ri: 1 },
   R: [1.3, 1.8, 2.5, 3.5, 5],
   sliders: [
@@ -906,8 +953,13 @@ W['retrograde'] = {
     if (tr.length > 1) o += `<path d="${poly(tr)}" fill="none" stroke="#f0a27a" stroke-width="2" stroke-linejoin="round"/>`;
     o += k.mars(X(this.lam(r, s.t)), Y0 + (s.t + 0.5) * 200, 5);
     o += k.label(466, 282, '← east', { size: 'sm', color: 'onsky', halo: false }) + k.label(734, 282, 'west →', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
-    o += k.label(750, 310, 'track drawn sloping down with time so the turn-backs show', { size: 'sm', anchor: 'end' });
-    o += k.note(760, 360, 'from above, the Earth and the planet going counterclockwise · model planet · not to scale');
+    if (s.$stack) {     // narrow screen: the parts stack, so the notes wrap to the width of their part
+      o += k.label(745, 310, 'track drawn sloping down with time', { size: 'sm', anchor: 'end' }) + k.label(745, 328, 'so the turn-backs show', { size: 'sm', anchor: 'end' });
+      o += k.label(410, 364, 'from above, the Earth and the planet going', { size: 'sm', anchor: 'end' }) + k.label(410, 382, 'counterclockwise · model planet · not to scale', { size: 'sm', anchor: 'end' });
+    } else {
+      o += k.label(750, 310, 'track drawn sloping down with time so the turn-backs show', { size: 'sm', anchor: 'end' });
+      o += k.note(760, 360, 'from above, the Earth and the planet going counterclockwise · model planet · not to scale');
+    }
     return o;
   },
   readout(s) {
@@ -926,6 +978,7 @@ W['retrograde'] = {
 // ================================================================ elongation
 W['elongation'] = {
   title: 'An inner planet seen from the Earth', w: 760, h: 400,
+  panes: [[60, 0, 425, 400], [512, 22, 242, 186]],     // the orbits; through a telescope (stacked on a narrow screen)
   state: { th: 120, ri: 2 },
   R: [0.25, 0.35, 0.5, 0.6, 0.8, 0.9],
   sliders: [{ key: 'ri', label: 'Radius of the planet’s orbit', min: 0, max: 5, step: 1, fmt: (v) => `${W.elongation.R[v]} au` }],
@@ -952,7 +1005,7 @@ W['elongation'] = {
     const rad = Math.min(46, 10 / g.dist);
     o += skybox(k, 520, 30, 226, 172, 'through a telescope') + k.venus(633, 108, rad, { sun: g.east ? 0 : 180, lit: g.k });
     o += k.label(530, 50, 'east', { size: 'sm', color: 'onsky', halo: false }) + k.label(736, 50, 'west', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
-    o += k.note(760, 400, 'from above · model orbits · not to scale');
+    o += k.note(s.$stack ? 485 : 760, 400, 'from above · model orbits · not to scale');
     return o;
   },
   readout(s) {
@@ -1054,6 +1107,7 @@ W['kepler-areas'] = {
 // A made-up moon: greatest elongation 400″ from a planet 4 au away, period 6 days.
 W['jupiter-moons'] = {
   title: 'A moon going round Jupiter, seen from the Earth', w: 760, h: 350,
+  panes: [[0, 0, 284, 350], [274, 0, 481, 330]],     // from above; from the Earth and the graph (stacked on a narrow screen)
   state: { t: 0.6 },
   sliders: [{ key: 't', label: 'Time (days)', min: 0, max: 15, step: 0.05, fmt: (v) => f(v, 2) }],
   play: { key: 't', rate: 1.5, max: 15 },
@@ -1094,6 +1148,7 @@ W['jupiter-moons'] = {
 // hugely exaggerated fraction of the Sun's radius, inversely proportional to the model "size of the solar system".
 W['transit-chords'] = {
   title: 'Two observers, two chords across the Sun', w: 760, h: 320,
+  panes: [[106, 0, 380, 308], [484, 24, 271, 198]],     // the Sun; the key and notes (stacked on a narrow screen)
   state: { x: 140, b: 0.4, au: 1 },
   sliders: [
     { key: 'b', label: 'Venus’s path: how far north of the Sun’s centre (Sun radii)', min: -0.8, max: 0.8, step: 0.02, fmt: (v) => v ? `${v > 0 ? '+' : '−'}${f(Math.abs(v), 2)}` : '0 (through the centre)' },
@@ -1195,6 +1250,7 @@ W['square-on'] = {
 // Circular orbits, the Earth at 1 au and Jupiter at 5.2 au (drawn much closer); the time starts at a conjunction.
 W['romer-delay'] = {
   title: 'How far the light from Io has to come, through a year', w: 760, h: 330,
+  panes: [[0, 35, 318, 295], [312, 22, 443, 290]],     // the orbits; the graph (stacked on a narrow screen)
   state: { t: 0 },
   sliders: [{ key: 't', label: 'Time since Jupiter was behind the Sun (months)', min: 0, max: 13, step: 0.05, fmt: (v) => f(v, 1) }],
   play: { key: 't', rate: 1.2, max: 13 },
@@ -1212,7 +1268,8 @@ W['romer-delay'] = {
     let o = k.orbit(...S, rE) + k.orbit(...S, rJ);
     o += k.ray(...J, ...E, 'light', { head: 'mid' });                                 // the light from Io, on its way to the Earth
     o += k.sun(...S, 13);
-    o += k.jupiter(...J, 9, { sun: dirTo(J, S) }) + k.label(J[0] + 13, J[1] - 10, 'Jupiter', { size: 'sm', color: 'ink' });
+    const jl = s.$stack && J[0] > 250;     // stacked, the orbits' part ends at x = 318: the name goes to the left of Jupiter there
+    o += k.jupiter(...J, 9, { sun: dirTo(J, S) }) + k.label(J[0] + (jl ? -13 : 13), J[1] - 10, 'Jupiter', { size: 'sm', color: 'ink', anchor: jl ? 'end' : 'start' });
     o += k.earth(...E, 7, { lat: 90, lon: 0, sun: dirTo(E, S) }) + k.label(E[0] - 11, E[1] + 20, 'Earth', { size: 'sm', anchor: 'end', color: 'ink' });
     o += k.label(12, 322, 'from above · orbits not to scale', { size: 'sm' });
     // the graph: distance against time, with the months near conjunction (grey) and near opposition (orange) shaded
@@ -1246,6 +1303,7 @@ W['romer-delay'] = {
 // star far above the orbit seems to be, pushed by aberration (the way the Earth moves) and by parallax (away from where the Earth is).
 W['aberration'] = {
   title: 'A moving telescope must lean into the light', w: 760, h: 340,
+  panes: [[15, 8, 300, 330], [372, 30, 385, 310]],     // the telescope; the orbit and the star's place (stacked on a narrow screen)
   state: { v: 0.35, t: 30 },
   sliders: [{ key: 'v', label: 'Telescope’s speed compared with the light’s (exaggerated)', min: 0, max: 0.8, step: 0.01, fmt: (v) => f(v, 2) }],
   O: [490, 165], RO: 80,
@@ -1277,7 +1335,7 @@ W['aberration'] = {
     o += `<circle cx="${f(c[0] + kr * V[0])}" cy="${f(c[1] + kr * V[1])}" r="4.5" fill="#ec8a45"/><circle cx="${f(c[0] - kr * 0.55 * Math.cos(t))}" cy="${f(c[1] + kr * 0.55 * Math.sin(t))}" r="3.6" fill="#dfe6f0"/>`;
     o += k.label(c[0], bys + w + 18, 'the star’s place', { size: 'sm', anchor: 'middle', color: 'ink' });
     o += legend(k, bxs - 6, bys + w + 38, [['dot:#d2691e', 'aberration'], ['dot:#8a96a6', 'parallax']], { col: true });
-    o += k.note(760, 340, 'sizes hugely exaggerated · the cross is the star’s true place');
+    o += k.note(760, 340, 'sizes hugely exaggerated · the cross is the star’s true place');     // in the second part when stacked: it is about both
     return o;
   },
   readout(s) {
@@ -1323,6 +1381,7 @@ W['aberration'] = {
   // ======================================================= parallax.html#proper-motion
   W['d-proper-motion'] = {
     title: 'A star’s motion through space, and its drift on the sky', w: 760, h: 300,
+    panes: [[0, 4, 522, 294], [524, 6, 231, 284]],     // seen from above; on the sky (stacked on a narrow screen)
     state: { d: 5, vx: 60, vy: 80 },
     sliders: [{ key: 'd', label: 'Distance of the (made-up) star', min: 1, max: 20, step: 0.5, fmt: (v) => `${f(v, 1)} pc` }],
     g(s) { const sy = 160, xs = 120 + (s.d - 1) / 19 * 260; return { sy, xs }; },
@@ -1361,6 +1420,7 @@ W['aberration'] = {
   // ======================================================= star-colors.html: the filters
   W['d-filters'] = {
     title: 'A glowing body seen through the blue, green and red filters', w: 760, h: 330,
+    panes: [[8, 18, 534, 302], [560, 8, 195, 282]],     // the spectrum; the counts (stacked on a narrow screen)
     state: { lt: LOG(6000) },
     sliders: [tempSlider('Temperature of the glowing body')],
     render(s) {
@@ -1428,6 +1488,7 @@ W['aberration'] = {
   // ======================================================= hr-diagram.html: sizes from L and T
   W['d-hr-size'] = {
     title: 'A star on the H–R diagram, and its size', w: 760, h: 350,
+    panes: [[6, 0, 456, 350], [462, 0, 296, 330]],     // the diagram; the star's size (stacked on a narrow screen)
     state: { lt: LOG(4500), ll: 2 },
     sliders: [tempSlider('Temperature (across)'), { key: 'll', label: 'Luminosity (up)', min: -4, max: 6, step: 0.02, fmt: (v) => `${sig(10 ** v, 2)} L☉` }],
     g() { return { x0: 76, x1: 450, y0: 290, y1: 30 }; },
@@ -1510,6 +1571,7 @@ W['aberration'] = {
   // ======================================================= binaries.html: a double-lined pair
   W['d-sb2'] = {
     title: 'A made-up double-lined pair: two stars, two velocity curves, two lines', w: 760, h: 380,
+    panes: [[0, 0, 300, 330], [314, 0, 441, 384]],     // the orbit; the curves and the line (stacked on a narrow screen)
     state: { ph: 0.1, q: 1.6, inc: 60 },
     sliders: [{ key: 'q', label: 'Star 1 is this many times heavier than star 2', min: 1, max: 3, step: 0.05, fmt: (v) => `× ${f(v, 2)}` },
       { key: 'inc', label: 'Tilt of the orbit (90° = edge-on)', min: 10, max: 90, step: 1, fmt: (v) => `${v}°` }],

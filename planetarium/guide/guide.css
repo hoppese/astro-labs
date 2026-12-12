@@ -72,6 +72,8 @@ p .frac, figcaption .frac, li .frac { font-size: .92em; }
 
 /* figures */
 figure { margin: 22px 0 26px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 14px 10px; }
+/* on a phone a figure takes a little of the page margin, so its drawing (and its labels) are as large as they can be */
+@media (max-width: 480px) { figure { padding: 10px 7px 8px; margin-left: -8px; margin-right: -8px; } }
 figcaption { font-size: 15px; color: var(--muted); margin-top: 8px; max-width: 72ch; }
 figcaption b { color: var(--ink); }
 svg.fig { width: 100%; height: auto; display: block; overflow: visible; }
@@ -202,6 +204,9 @@ figure.ix .ix-ask { margin: 0 0 10px; font-size: 15.5px; }
 figure.ix .ix-fallback { color: var(--muted); font-style: italic; padding: 8px 0; }
 .ix-body { display: flex; flex-direction: column; gap: 10px; }
 svg.ix-svg { width: 100%; height: auto; display: block; touch-action: pan-y; overflow: hidden; }
+/* the drawing: one SVG, or (a widget with parts, on a narrow screen) its parts one above the other, each its own SVG (guide.js layout()) */
+.ix-panes { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.ix-panes > svg.ix-svg { margin: 0 auto; }
 svg.ix-svg .ix-h { cursor: grab; touch-action: none; outline: none; }
 svg.ix-svg .ix-h:active { cursor: grabbing; }
 svg.ix-svg .ix-h:focus-visible .ix-grab { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 4 3; }
@@ -339,6 +344,7 @@ details.dig .dig-body > :last-child { margin-bottom: 4px; }
 details.dig .dig-body p, details.dig .dig-body li { max-width: none; }
 details.dig .dig-body ul, details.dig .dig-body ol { padding-left: 20px; }
 details.dig .dig-body figure { margin: 10px 0; padding: 8px 8px 6px; }
+@media (max-width: 480px) { details.dig .dig-body figure { margin-left: -8px; margin-right: -8px; padding: 8px 6px 6px; } }     /* as for figure above */
 details.dig .dig-body figcaption { font-size: 14px; }
 details.dig .dig-body .eq { font-size: 15px; padding: 8px 4px; margin: 10px 0; }
 details.dig .dig-body .eq .row { gap: 0 .2em; }
@@ -388,3 +394,8 @@ details.instr ul { padding-left: 20px; margin: 8px 0 4px; }
   :root:not([data-theme="light"]) figure.ix, :root[data-theme="dark"] figure.ix { --ix-a: #2f6db5; --ix-b: #d2691e; }
   html, body { background: #fff; color: #000; }
 }
+
+/* A formula wider than the screen scrolls inside its own box; the page never scrolls sideways. */
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+ul.knowlist > li { min-width: 0; }
+main li { min-width: 0; }
