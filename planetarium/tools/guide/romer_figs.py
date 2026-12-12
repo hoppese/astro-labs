@@ -3,127 +3,131 @@ ro_orbits: the Earth near Jupiter and far from it: the light from Io's eclipse h
 ro_shadow: Io going into Jupiter's shadow, and why the planet hides it near opposition.
 ro_rain: rain falling on a moving telescope (the idea of aberration): the tube must tilt.
 ro_compare: parallax and aberration shift a star in directions a quarter of a year apart.
+Drawn with the figure kit (bodies.py, FIGURES.md) and chartkit.py.
 None is to scale and none shows a measured time, angle or speed: the diagrams must not hand over an answer."""
 import math, os
-from transit_figs import f, svg, NORTH, SOUTH, SKY
+import bodies as B
+import chartkit as C
+f = B.f
 HERE = os.path.dirname(os.path.abspath(__file__))
-JUP = '#d9a86c'
+RAIN = '#3f7fcf'
+
 
 def orbits():
     W, H = 760, 330
+    k = B.Kit('ro1')
     cx, cy, rE = 200, 175, 80
     J = (650, 175)
     A = (cx + rE, cy)
-    tb = math.radians(115); B = (cx + rE * math.cos(tb), cy - rE * math.sin(tb))
-    s = svg(W, H, 'ro1', 'Near Jupiter and farther from it',
-            'Seen from above the North Pole. The Sun, the Earth’s orbit, and Jupiter far to the right with its moon Io. '
-            'The Earth is drawn at two places: on the side of its orbit nearest Jupiter, and months later, a quarter of the way round and more. The light from Io’s eclipse reaches the near Earth first; '
-            'to reach the later Earth it must come farther, so that Earth sees the eclipse later. The extra way is marked in orange.')
-    s.append(f'<circle class="orbitc" cx="{cx}" cy="{cy}" r="{rE}"/><circle class="sun" cx="{cx}" cy="{cy}" r="16"/><text class="lbl sm" x="{cx}" y="{cy + 34}" text-anchor="middle">Sun</text>')
-    s.append(f'<path class="orbitc" d="M{J[0] + 40},{J[1] - 160} Q{J[0] - 20},{J[1]} {J[0] + 40},{J[1] + 150}"/>')
-    s.append(f'<text class="lbl sm" x="{J[0] + 46}" y="{J[1] - 140}">Jupiter’s orbit</text>')
-    s.append(f'<circle cx="{J[0]}" cy="{J[1]}" r="16" style="fill:{JUP}"/><circle cx="{J[0] + 34}" cy="{J[1]}" r="4" style="fill:var(--f-ink)"/>')
-    s.append(f'<text class="lbl sm" x="{J[0]}" y="{J[1] + 34}" text-anchor="middle">Jupiter</text><text class="lbl sm" x="{J[0] + 40}" y="{J[1] - 8}">Io</text>')
-    dA = J[0] - A[0]; L = math.hypot(J[0] - B[0], J[1] - B[1]); ux, uy = (B[0] - J[0]) / L, (B[1] - J[1]) / L
+    tb = math.radians(115); Bq = (cx + rE * math.cos(tb), cy - rE * math.sin(tb))
+    s = [k.orbit(cx, cy, rE), k.path(f'M{J[0] + 40},{J[1] - 160} Q{J[0] - 20},{J[1]} {J[0] + 40},{J[1] + 150}', 'orbit')]
+    s.append(k.label(J[0] + 46, J[1] - 140, 'Jupiter’s orbit', size='sm'))
+    dA = J[0] - A[0]; L = math.hypot(J[0] - Bq[0], J[1] - Bq[1]); ux, uy = (Bq[0] - J[0]) / L, (Bq[1] - J[1]) / L
     K = (J[0] + ux * dA, J[1] + uy * dA)
-    s.append(f'<line class="sight" x1="{J[0] - 18}" y1="{J[1]}" x2="{A[0] + 10}" y2="{A[1]}" style="stroke-dasharray:6 4"/>')
-    s.append(f'<line class="sight" x1="{f(J[0] + ux * 18)}" y1="{f(J[1] + uy * 18)}" x2="{f(K[0])}" y2="{f(K[1])}" style="stroke-dasharray:6 4"/>')
-    s.append(f'<line class="extra" x1="{f(K[0])}" y1="{f(K[1])}" x2="{f(B[0])}" y2="{f(B[1])}"/>')
-    s.append(f'<text class="lbl sm" x="{f((K[0] + B[0]) / 2 + 6)}" y="{f((K[1] + B[1]) / 2 - 12)}" text-anchor="middle">the extra way</text>')
-    s.append(f'<circle class="earth" cx="{f(A[0])}" cy="{A[1]}" r="9"/><text class="lbl sm" x="{A[0] + 14}" y="{A[1] + 22}">Earth nearest Jupiter</text>')
-    s.append(f'<circle class="earth" cx="{f(B[0])}" cy="{f(B[1])}" r="9"/><text class="lbl sm" x="{f(B[0] - 14)}" y="{f(B[1] - 10)}" text-anchor="end">Earth months later</text>')
-    s.append(f'<text class="lbl sm" x="8" y="{H - 8}">seen from above · not to scale: Jupiter is really five times as far from the Sun as the Earth</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+    s.append(k.ray(J[0] - 18, J[1], A[0] + 10, A[1], 'light', width=1.3))
+    s.append(k.ray(J[0] + ux * 18, J[1] + uy * 18, K[0], K[1], 'light', head='none', width=1.3))
+    s.append(k.ray(K[0], K[1], Bq[0] - ux * 10, Bq[1] - uy * 10, 'key'))
+    s.append(k.label((K[0] + Bq[0]) / 2 + 6, (K[1] + Bq[1]) / 2 - 14, 'the extra way', size='sm', anchor='middle', color='key'))
+    s.append(k.label(470, 166, 'light from Io’s eclipse', size='sm', anchor='middle'))
+    s.append(k.sun(cx, cy, 16) + k.label(cx, cy + 34, 'Sun', size='sm', anchor='middle', color='ink'))
+    s.append(k.jupiter(*J, 16, sun=180) + k.galilean('io', J[0] + 34, J[1], 4))
+    s.append(k.label(J[0], J[1] + 34, 'Jupiter', size='sm', anchor='middle', color='ink') + k.label(J[0] + 40, J[1] - 9, 'Io', size='sm', color='ink'))
+    s.append(k.earth(*A, 9, lat=90, sun=180) + k.label(A[0] + 14, A[1] + 24, 'Earth nearest Jupiter', size='sm', color='ink'))
+    s.append(k.earth(*Bq, 9, lat=90, sun=C.deg(Bq, (cx, cy))) + k.label(Bq[0] - 14, Bq[1] - 12, 'Earth months later', size='sm', anchor='end', color='ink'))
+    s.append(k.label(10, H - 9, 'seen from above · not to scale: Jupiter is really five times as far from the Sun as the Earth', size='sm'))
+    return k.svg(W, H, 'Near Jupiter and farther from it',
+                 'Seen from above the North Pole. The Sun, the Earth’s orbit, and Jupiter far to the right with its moon Io. '
+                 'The Earth is drawn at two places: on the side of its orbit nearest Jupiter, and months later, a quarter of the way round and more. The light from Io’s eclipse reaches the near Earth first; '
+                 'to reach the later Earth it must come farther, so that Earth sees the eclipse later. The extra way is marked in orange.', '\n'.join(s))
+
 
 def shadow():
     W, H = 760, 300
+    k = B.Kit('ro2')
     jx, jy, jr = 330, 150, 46
-    s = svg(W, H, 'ro2', 'Io and Jupiter’s shadow',
-            'Seen from above. Sunlight comes from the left, and Jupiter casts a long shadow to the right. Io goes round Jupiter (counterclockwise, as seen from the north) and passes through the shadow; '
-            'where it enters, it fades and disappears. Two lines of sight from the Earth: one from well off to the side, which sees the shadow beside the planet, and one from almost straight behind the Sun, at opposition, which sees the shadow hidden behind Jupiter itself.')
+    # The sunlight rays sit in a group with the class 'ix-sunray' (styling only applies to interactive figures): build.py's
+    # dig_layout looks for 'class="ix' and opens this Dig-deeper figure across the text column instead of in the narrow
+    # side column, where it was too small to read. Keep the class until the build has a rule for wide static figures.
+    rays = ''
     for i in range(5):
         y = 60 + i * 45
-        s.append(f'<line class="ix-sunray" x1="20" y1="{y}" x2="{jx - 60}" y2="{y}" style="stroke:var(--f-sun-line);stroke-width:1;opacity:.7"/>')
-    s.append(f'<text class="lbl sm" x="20" y="40">sunlight</text>')
-    s.append(f'<rect x="{jx}" y="{jy - jr}" width="{W - jx - 20}" height="{2 * jr}" class="umb"/>')
-    s.append(f'<text class="lbl sm" x="{W - 30}" y="{jy + 4}" text-anchor="end" style="fill:var(--f-umb-text)">Jupiter’s shadow</text>')
-    s.append(f'<circle class="orbitc" cx="{jx}" cy="{jy}" r="96"/>')
-    s.append(f'<circle cx="{jx}" cy="{jy}" r="{jr}" style="fill:{JUP}"/><text class="lbl sm" x="{jx}" y="{jy + 4}" text-anchor="middle" style="fill:#3a2a12">Jupiter</text>')
+        if abs(y - (jy - 20)) < 30: continue
+        rays += k.ray(20, y, jx - 60, y, 'light', head='none')
+    s = [f'<g class="ix-sunray">{rays}</g>']
+    s.append(k.head(jx - 60, 60, 0, 'light') + k.head(jx - 60, 240, 0, 'light'))
+    s.append(k.label(20, 40, 'sunlight', size='sm'))
+    s.append(f'<rect x="{jx}" y="{jy - jr}" width="{W - jx - 20}" height="{2 * jr}" {B.paint("fill", "umb")}/>')
+    s.append(k.label(W - 30, jy + 5, 'Jupiter’s shadow', size='sm', anchor='end', color='#f0d79c', halo=False))
+    s.append(k.orbit(jx, jy, 96))
+    s.append(k.jupiter(jx, jy, jr, sun=180, lit=0.5))
+    s.append(k.label(jx - jr * 0.5, jy + 5, 'Jupiter', size='sm', anchor='middle', color='dark', halo=False))
     a = math.asin(jr / 96)
     ix, iy = jx + 96 * math.cos(a), jy + 96 * math.sin(a)
-    s.append(f'<circle cx="{f(ix)}" cy="{f(iy)}" r="6" style="fill:#d9d4c8;stroke:#8e8778"/><text class="lbl sm" x="{f(ix + 10)}" y="{f(iy + 22)}">Io goes in: it fades and is gone</text>')
-    s.append(f'<path class="arrow" marker-end="url(#tvh)" d="M{f(jx + 96 * math.cos(1.25))},{f(jy + 96 * math.sin(1.25))} A96,96 0 0,0 {f(jx + 96 * math.cos(0.75))},{f(jy + 96 * math.sin(0.75))}"/>')
-    # lines of sight from the Earth (drawn coming from the left)
-    s.append(f'<line class="sight" x1="40" y1="{H - 30}" x2="{f(ix - 4)}" y2="{f(iy + 1)}" style="stroke-dasharray:6 4"/>')
-    s.append(f'<text class="lbl sm" x="40" y="{H - 38}">from the Earth, well before opposition: the shadow is seen beside Jupiter</text>')
-    s.append(f'<line class="dim" x1="20" y1="{jy - 20}" x2="{jx - jr - 4}" y2="{jy - 20}" style="stroke-dasharray:2 4"/>')
-    s.append(f'<text class="lbl sm" x="20" y="{jy - 28}">at opposition: looking along the shadow, behind the planet</text>')
-    s.append(f'<text class="lbl sm" x="{W - 8}" y="{H - 8}" text-anchor="end">from above · angles hugely exaggerated</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+    s.append(k.galilean('io', ix, iy, 6, sun=180) + k.label(ix + 10, iy + 24, 'Io goes in: it fades and is gone', size='sm', color='ink'))
+    s.append(k.arc(jx, jy, 96, -math.degrees(1.25), -math.degrees(0.8), kind='ink', head=True))
+    s.append(k.ray(40, H - 30, ix - 6, iy + 1, 'sight'))
+    s.append(k.label(40, H - 38, 'from the Earth, well before opposition: the shadow is seen beside Jupiter', size='sm'))
+    s.append(k.ray(20, jy - 20, jx - jr - 4, jy - 20, 'sight'))
+    s.append(k.label(20, jy - 44, 'from the Earth at opposition: looking', size='sm') + k.label(20, jy - 28, 'along the shadow, behind the planet', size='sm'))
+    s.append(k.note(W, H, 'from above · angles hugely exaggerated · not to scale'))
+    return k.svg(W, H, 'Io and Jupiter’s shadow',
+                 'Seen from above. Sunlight comes from the left, and Jupiter casts a long shadow to the right. Io goes round Jupiter (counterclockwise, as seen from the north) and passes through the shadow; '
+                 'where it enters, it fades and disappears. Two lines of sight from the Earth: one from well off to the side, which sees the shadow beside the planet, and one from almost straight behind the Sun, at opposition, which sees the shadow hidden behind Jupiter itself.', '\n'.join(s))
+
 
 def rain():
     W, H = 760, 300
-    s = svg(W, H, 'ro3', 'Rain on a moving telescope',
-            'Left: a telescope standing still in vertical rain; a drop that enters the top falls straight down the middle of the tube. '
-            'Right: the telescope moving to the right. A drop that enters the top falls straight down, but meanwhile the tube moves on, so to catch the drop at the bottom the tube must lean forward by an angle alpha. '
-            'The drop falls the tube’s height at the speed of the rain while the tube moves sideways at its own speed, so tan alpha is the tube’s speed over the rain’s speed.')
+    k = B.Kit('ro3')
     def drops(x0, x1):
-        o = ''
-        for i in range(14):
-            x = x0 + (i * 37) % (x1 - x0); y = 20 + (i * 53) % 200
-            o += f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y + 12}" style="stroke:{SOUTH};stroke-width:1.5"/>'
-        return o
-    s.append(drops(30, 250))
-    s.append(f'<rect x="125" y="80" width="30" height="150" rx="3" style="fill:none;stroke:var(--f-ink);stroke-width:2"/>')
-    s.append(f'<line x1="140" y1="70" x2="140" y2="232" style="stroke:{NORTH};stroke-width:2;stroke-dasharray:5 4"/>')
-    s.append(f'<text class="lbl sm" x="140" y="262" text-anchor="middle">standing still: upright</text>')
+        return ''.join(f'<line x1="{x0 + (i * 37) % (x1 - x0)}" y1="{20 + (i * 53) % 200}" x2="{x0 + (i * 37) % (x1 - x0)}" y2="{32 + (i * 53) % 200}" stroke="{RAIN}" stroke-width="1.6" stroke-linecap="round"/>' for i in range(14))
+    tube = C.stroke('ink', 2)
+    s = [drops(30, 250)]
+    s.append(f'<rect x="125" y="80" width="30" height="150" rx="3" {tube}/>')
+    s.append(f'<line x1="140" y1="70" x2="140" y2="232" {C.stroke(RAIN, 2, "5 4")}/>')
+    s.append(k.label(140, 262, 'standing still: upright', size='sm', anchor='middle'))
     s.append(drops(330, 740))
-    # the moving tube: top at (x0, 80), bottom at (x0 + L sin a, 230)
     a = math.radians(24); L = 150 / math.cos(a)
     bx, by = 560, 230
     tx, ty = bx + 150 * math.tan(a), 80
-    s.append(f'<g transform="rotate({f(math.degrees(a))} {bx} {by})"><rect x="{bx - 15}" y="{f(by - L)}" width="30" height="{f(L)}" rx="3" style="fill:none;stroke:var(--f-ink);stroke-width:2"/></g>')
-    s.append(f'<line x1="{bx}" y1="{ty - 10}" x2="{bx}" y2="{by}" style="stroke:{NORTH};stroke-width:2;stroke-dasharray:5 4"/>')
-    s.append(f'<line class="dim" x1="{bx}" y1="{ty}" x2="{f(tx)}" y2="{ty}" style="stroke-dasharray:2 3"/>')
-    s.append(f'<text class="lbl sm" x="{f(tx + 6)}" y="{ty - 18}" text-anchor="middle">how far the tube moves</text><text class="lbl sm" x="{f(tx + 6)}" y="{ty - 4}" text-anchor="middle">while the drop falls</text>')
-    s.append(f'<g transform="translate({f(-150 * math.tan(a))},0) rotate({f(math.degrees(a))} {bx} {by})" style="opacity:.45"><rect x="{bx - 15}" y="{f(by - L)}" width="30" height="{f(L)}" rx="3" style="fill:none;stroke:var(--f-ink);stroke-width:1.5;stroke-dasharray:4 3"/></g>')
-    s.append(f'<text class="lbl sm" x="{f(bx - 150 * math.tan(a) - 24)}" y="{by - 40}" text-anchor="end">where the tube was</text><text class="lbl sm" x="{f(bx - 150 * math.tan(a) - 24)}" y="{by - 24}" text-anchor="end">when the drop went in</text>')
-    s.append(f'<path class="arrow" marker-end="url(#tvh)" d="M{bx + 70},{by - 20} h70"/><text class="lbl sm" x="{bx + 70}" y="{by}">the telescope’s motion</text>')
-    r = 60
-    s.append(f'<path class="dim strong" d="M{bx},{by - r} A{r},{r} 0 0,1 {f(bx + r * math.sin(a))},{f(by - r * math.cos(a))}"/>')
-    s.append(f'<text class="lbl" x="{f(bx + 16)}" y="{by - r - 8}" text-anchor="middle">α</text>')
-    s.append(f'<text class="lbl sm" x="{bx - 40}" y="262" text-anchor="middle">moving: it must lean forward</text>')
-    s.append(f'<text class="lbl sm" x="{W - 8}" y="{H - 8}" text-anchor="end">the tilt hugely exaggerated</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+    s.append(f'<g transform="rotate({f(math.degrees(a))} {bx} {by})"><rect x="{bx - 15}" y="{f(by - L)}" width="30" height="{f(L)}" rx="3" {tube}/></g>')
+    s.append(f'<line x1="{bx}" y1="{ty - 10}" x2="{bx}" y2="{by}" {C.stroke(RAIN, 2, "5 4")}/>')
+    s.append(k.ray(bx, ty, tx, ty, 'guide'))
+    s.append(k.label(tx + 6, ty - 20, 'how far the tube moves', size='sm', anchor='middle') + k.label(tx + 6, ty - 5, 'while the drop falls', size='sm', anchor='middle'))
+    s.append(f'<g transform="translate({f(-150 * math.tan(a))},0) rotate({f(math.degrees(a))} {bx} {by})" opacity="0.5"><rect x="{bx - 15}" y="{f(by - L)}" width="30" height="{f(L)}" rx="3" {C.stroke("muted", 1.5, "4 3")}/></g>')
+    s.append(k.label(bx - 150 * math.tan(a) - 24, by - 40, 'where the tube was', size='sm', anchor='end') + k.label(bx - 150 * math.tan(a) - 24, by - 24, 'when the drop went in', size='sm', anchor='end'))
+    s.append(k.arrow(bx + 70, by - 20, bx + 140, by - 20, 'ink') + k.label(bx + 70, by, 'the telescope’s motion', size='sm'))
+    s.append(k.arc(bx, by, 60, 90 - math.degrees(a), 90, kind='key') + k.label(bx - 6, by - 66, 'α', color='key', anchor='end'))
+    s.append(k.label(bx - 40, 262, 'moving: it must lean forward', size='sm', anchor='middle'))
+    s.append(k.note(W, H, 'the tilt hugely exaggerated'))
+    return k.svg(W, H, 'Rain on a moving telescope',
+                 'Left: a telescope standing still in vertical rain; a drop that enters the top falls straight down the middle of the tube. '
+                 'Right: the telescope moving to the right. A drop that enters the top falls straight down, but meanwhile the tube moves on, so to catch the drop at the bottom the tube must lean forward by an angle alpha. '
+                 'The drop falls the tube’s height at the speed of the rain while the tube moves sideways at its own speed, so tan alpha is the tube’s speed over the rain’s speed.', '\n'.join(s))
+
 
 def compare():
     W, H = 760, 330
+    k = B.Kit('ro4')
     cx, cy, R = 250, 165, 110
-    s = svg(W, H, 'ro4', 'Parallax and aberration push a star different ways',
-            'Seen from above, looking down on a star far above the plane of the Earth’s orbit. The Earth is drawn at four places round the Sun. '
-            'At each, a grey arrow shows the parallax shift, which points straight away from the Earth’s side of the Sun (opposite to the Earth’s position), and an orange arrow shows the aberration shift, which points the way the Earth is moving. '
-            'The two arrows are always at right angles: aberration reaches its greatest shift in each direction a quarter of a year before or after parallax does.')
-    s.append('<defs><marker id="ro4o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="aheado"/></marker>'
-             '<marker id="ro4g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--f-muted)"/></marker></defs>')
-    s.append(f'<circle class="orbitc" cx="{cx}" cy="{cy}" r="{R}"/><circle class="sun" cx="{cx}" cy="{cy}" r="16"/><text class="lbl sm" x="{cx}" y="{cy + 34}" text-anchor="middle">Sun</text>')
-    for k in range(4):
-        t = math.radians(90 * k + 20)
+    s = [k.orbit(cx, cy, R, arrow=55), k.sun(cx, cy, 16), k.label(cx, cy + 34, 'Sun', size='sm', anchor='middle', color='ink')]
+    for i in range(4):
+        t = math.radians(90 * i + 20)
         ex, ey = cx + R * math.cos(t), cy - R * math.sin(t)
-        vx, vy = -math.sin(t), -math.cos(t)          # counterclockwise motion, screen coordinates
-        px, py = -math.cos(t), math.sin(t)           # parallax: the opposite way to the Earth's position
-        s.append(f'<line x1="{f(ex + 10 * vx)}" y1="{f(ey + 10 * vy)}" x2="{f(ex + 52 * vx)}" y2="{f(ey + 52 * vy)}" marker-end="url(#ro4o)" class="arrow" style="stroke:#d2691e;stroke-width:2.4"/>')
-        s.append(f'<line x1="{f(ex + 10 * px)}" y1="{f(ey + 10 * py)}" x2="{f(ex + 42 * px)}" y2="{f(ey + 42 * py)}" marker-end="url(#ro4g)" class="arrow" style="stroke:var(--f-muted);stroke-width:2"/>')
-        s.append(f'<circle class="earth" cx="{f(ex)}" cy="{f(ey)}" r="8"/>')
+        vx, vy = -math.sin(t), -math.cos(t)
+        px, py = -math.cos(t), math.sin(t)
+        s.append(k.ray(ex + 12 * vx, ey + 12 * vy, ex + 54 * vx, ey + 54 * vy, 'key'))
+        s.append(k.ray(ex + 12 * px, ey + 12 * py, ex + 44 * px, ey + 44 * py, 'faint', head='end', width=2))
+        s.append(k.earth(ex, ey, 9, lat=90, sun=C.deg((ex, ey), (cx, cy))))
     lx = 470
-    s.append(f'<line x1="{lx}" y1="120" x2="{lx + 40}" y2="120" class="arrow" style="stroke:#d2691e;stroke-width:2.4" marker-end="url(#ro4o)"/><text class="lbl sm" x="{lx + 50}" y="124">aberration: the way the Earth moves</text>')
-    s.append(f'<line x1="{lx}" y1="160" x2="{lx + 30}" y2="160" class="arrow" style="stroke:var(--f-muted);stroke-width:2" marker-end="url(#ro4g)"/><text class="lbl sm" x="{lx + 50}" y="164">parallax: away from where the Earth is</text>')
-    s.append(f'<text class="lbl sm" x="{lx}" y="210">Each traces a yearly ellipse, but they are</text><text class="lbl sm" x="{lx}" y="230">a quarter of a year out of step.</text>')
-    s.append(f'<text class="lbl sm" x="{W - 8}" y="{H - 8}" text-anchor="end">from above · arrows show directions only, not sizes</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+    s.append(k.ray(lx, 120, lx + 40, 120, 'key') + k.label(lx + 50, 125, 'aberration: the way the Earth moves', size='sm', color='ink'))
+    s.append(k.ray(lx, 160, lx + 40, 160, 'faint', head='end', width=2) + k.label(lx + 50, 165, 'parallax: away from where the Earth is', size='sm', color='ink'))
+    s.append(k.label(lx, 210, 'Each traces a yearly ellipse, but they are', size='sm') + k.label(lx, 228, 'a quarter of a year out of step.', size='sm'))
+    s.append(k.note(W, H, 'from above · arrows show directions only, not sizes · not to scale'))
+    return k.svg(W, H, 'Parallax and aberration push a star different ways',
+                 'Seen from above, looking down on a star far above the plane of the Earth’s orbit. The Earth is drawn at four places round the Sun. '
+                 'At each, a grey arrow shows the parallax shift, which points straight away from the Earth’s side of the Sun (opposite to the Earth’s position), and an orange arrow shows the aberration shift, which points the way the Earth is moving. '
+                 'The two arrows are always at right angles: aberration reaches its greatest shift in each direction a quarter of a year before or after parallax does.', '\n'.join(s))
+
 
 if __name__ == '__main__':
     for name, fn in (('ro_orbits', orbits), ('ro_shadow', shadow), ('ro_rain', rain), ('ro_compare', compare)):

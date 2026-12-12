@@ -1,16 +1,19 @@
 """Figures for guide/eclipse-two-sites.html: the Moon's shadow on the Earth (Richmond in the umbra, Atlanta in the penumbra);
 the sky from the two towns (the Moon shifted against the Sun); the thin triangle from the baseline to the Moon. Nothing is to
-scale: the Sun is far too close, the Moon far too big, and the shift is not drawn at its real size."""
+scale: the Sun is far too close, the Moon far too big, and the shift is not drawn at its real size.
+Drawn with the figure kit (bodies.py; the rules are in FIGURES.md). The Earth has no map (map=False): the towns sit at exaggerated
+places on it. Built here in the kit's style because the kit has none yet: the night-sky box and the shaded wedge."""
 import math, os
-def f(x): return f"{x:.1f}"
+import bodies as B
 HERE = os.path.dirname(os.path.abspath(__file__))
-MARK = ('<defs><marker id="esh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-        '<path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>')
+f = B.f
+
 
 def cone():
     """Side view: Sun, Moon, and a piece of the Earth's surface. The umbra cone (from the outer tangents) just reaches the
     surface at Richmond; Atlanta, a little farther along the surface, is inside the penumbra only."""
     W, H = 760, 320
+    k = B.Kit('es1')
     cy = 150
     xs, R = 80, 42           # the Sun
     xm, r = 360, 16          # the Moon
@@ -20,88 +23,84 @@ def cone():
     def surf(y):                                  # x of the Earth's surface at height y
         return ec - math.sqrt(ER * ER - (y - cy) ** 2)
     pw = lambda x: r + (R + r) * (x - xm) / D     # half-width of the penumbra at x
-    s = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-labelledby="es1t es1d"><title id="es1t">The Moon’s shadow on the Earth</title>'
-         '<desc id="es1d">Side view, not to scale. Lines touching the edges of the Sun and of the Moon outline the Moon’s shadow. The dark umbra narrows to a point that just reaches the Earth’s surface at Richmond, where the eclipse is total. Around it the pale penumbra spreads out; Atlanta, a few hundred kilometres away, is inside the penumbra, where only part of the Sun is covered.</desc>', MARK]
-    # the penumbra (inner tangents) and the umbra (outer tangents)
-    xe = surf(cy) + 70                            # run the penumbra into the Earth; the Earth is drawn over it
-    yb = pw(xe)
-    s.append(f'<path class="pen" d="M{xm},{cy - r} L{f(xe)},{f(cy - yb)} L{f(xe)},{f(cy + yb)} L{xm},{cy + r} Z"/>')
-    s.append(f'<path class="umb" d="M{xm},{cy - r} L{f(xa)},{cy} L{xm},{cy + r} Z"/>')
-    for (y1, y2) in ((cy - R, cy - r), (cy + R, cy + r)):                      # outer tangents: Sun edge to Moon edge, same side
-        x_end = xa; y_end = cy
-        s.append(f'<line class="ray u" x1="{xs}" y1="{y1}" x2="{f(x_end)}" y2="{y_end}"/>')
-    for (y1, y2, sg) in ((cy - R, cy + r, 1), (cy + R, cy - r, -1)):            # inner tangents cross between Sun and Moon
-        s.append(f'<line class="ray p" x1="{xs}" y1="{y1}" x2="{f(xe)}" y2="{f(cy + sg * yb)}"/>')
-    # the Earth's surface
-    s.append(f'<clipPath id="esclip"><rect x="0" y="0" width="{W - 6}" height="{H}"/></clipPath>')
-    s.append(f'<circle class="earth" cx="{f(ec)}" cy="{cy}" r="{ER}" clip-path="url(#esclip)"/>')
-    s.append(f'<text class="lbl" x="{W - 20}" y="{cy + 80}" text-anchor="end" style="fill:#fff">Earth</text>')
-    s.append(f'<circle class="sun" cx="{xs}" cy="{cy}" r="{R}"/><text class="lbl" x="{xs}" y="{cy + R + 22}" text-anchor="middle">Sun</text>')
-    s.append(f'<circle class="moon dim" cx="{xm}" cy="{cy}" r="{r}"/><text class="lbl" x="{xm}" y="{cy - r - 12}" text-anchor="middle">Moon</text>')
+    L = surf(cy) + 70 - xm                        # run the penumbra into the Earth; the Earth is drawn over it
+    s = [k.shadow(xs, cy, R, xm, cy, r, L, rays=True)]
+    # the Earth's surface (no map: the towns are at exaggerated places), clipped at the figure's edge
+    cid = k.id('edge')
+    s.append(f'<defs><clipPath id="{cid}"><rect x="0" y="0" width="{W - 4}" height="{H}"/></clipPath></defs>')
+    s.append(f'<g clip-path="url(#{cid})">{k.earth(ec, cy, ER, map=False)}</g>')
+    s.append(k.label(W - 20, cy + 96, 'Earth', anchor='end', color='white', halo='dark'))
+    s.append(k.sun(xs, cy, R) + k.label(xs, cy + R + 24, 'Sun', anchor='middle'))
+    s.append(k.moon(xm, cy, r, top=True, sun=180) + k.label(xm, cy - r - 12, 'Moon', anchor='middle'))
     # the two towns
     ya = cy + 0.6 * pw(surf(cy))
-    for (x, y, name, dy) in ((surf(cy), cy, 'Richmond: total', -12), (surf(ya), ya, 'Atlanta: partial', 22)):
-        s.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="4.5" class="dotc2"/>')
-        s.append(f'<text class="lbl sm" x="{f(x + 12)}" y="{f(y + 5)}" style="fill:#fff">{name}</text>')
-    s.append(f'<text class="lbl sm u" x="{f((xm + xa) / 2 + 6)}" y="{cy - 22}" text-anchor="middle">umbra</text>')
-    s.append(f'<text class="lbl sm p" x="{f(xa - 20)}" y="{f(cy - pw(xa - 20) - 8)}" text-anchor="middle">penumbra</text>')
-    s.append(f'<text class="lbl sm" x="10" y="{H - 8}">side view · the Sun far too close, the Moon far too big · not to scale</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+    for (x, y, name) in ((surf(cy), cy, 'Richmond: total'), (surf(ya), ya, 'Atlanta: partial')):
+        s.append(k.marker(x, y) + k.label(x + 12, y + 5, name, size='sm', color='white', halo='dark'))
+    s.append(k.label((xm + xa) / 2 + 6, cy - 22, 'umbra', size='sm', anchor='middle', color='ink'))
+    s.append(k.label(xa - 20, cy - pw(xa - 20) - 8, 'penumbra', size='sm', anchor='middle'))
+    s.append(k.label(10, H - 10, 'side view · the Sun far too close, the Moon far too big · not to scale', size='sm'))
+    return k.svg(W, H, 'The Moon’s shadow on the Earth',
+                 'Side view, not to scale. Lines touching the edges of the Sun and of the Moon outline the Moon’s shadow. The dark umbra narrows to a point that just reaches the Earth’s surface at Richmond, where the eclipse is total. Around it the pale penumbra spreads out; Atlanta, a few hundred kilometres away, is inside the penumbra, where only part of the Sun is covered.',
+                 '\n'.join(s))
+
 
 def sky():
     """What the lab shows: the Sun and Moon as Richmond sees them (the Moon right over the Sun), and dashed, the Sun (yellow) and
     the Moon (blue) as Atlanta sees them at the same instant. The Sun hardly moves; the Moon is shifted. The shift is drawn far
     larger than it is."""
     W, H = 760, 320
+    k = B.Kit('es2')
     cx, cy, R = 300, 170, 80
     shift = 0.55 * 2 * R                         # deliberately not the real fraction
     a = math.radians(-28)                        # direction of the shift on the picture
     mx2, my2 = cx + shift * math.cos(a), cy - shift * math.sin(a)
-    s = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-labelledby="es2t es2d"><title id="es2t">The Moon shifted against the Sun</title>'
-         '<desc id="es2d">A dark sky. From Richmond the Moon, a dark disc, covers the Sun exactly. The dashed yellow circle is the Sun as seen from Atlanta at the same instant, in practically the same place. The dashed blue circle is the Moon as seen from Atlanta, shifted, so that part of the Sun shows. The shift between the two Moons is marked, and the Sun’s width across the dashed yellow circle.</desc>', MARK]
-    s.append(f'<rect x="0" y="0" width="{W}" height="{H}" rx="10" style="fill:#0d1422"/>')
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="{R + 6}" style="fill:none;stroke:#f5e6b8;stroke-opacity:.35;stroke-width:8"/>')
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" style="fill:#1b1f27;stroke:#55606f;stroke-width:1.2"/>')
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" style="fill:none;stroke:#f2c94c;stroke-width:1.8;stroke-dasharray:6 4"/>')
-    s.append(f'<circle cx="{f(mx2)}" cy="{f(my2)}" r="{R}" style="fill:none;stroke:#7fb2ff;stroke-width:1.8;stroke-dasharray:6 4"/>')
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" style="fill:#e9e4d6"/><circle cx="{f(mx2)}" cy="{f(my2)}" r="3" style="fill:#7fb2ff"/>')
-    s.append(f'<path class="arrow" marker-end="url(#esh)" style="stroke:#f0a35e;stroke-width:2" d="M{cx},{cy} L{f(mx2 - 6*math.cos(a))},{f(my2 + 6*math.sin(a))}"/>')
-    s.append(f'<text class="lbl" x="{f((cx + mx2) / 2 + 12)}" y="{f((cy + my2) / 2 - 14)}" style="fill:#f0a35e">the shift</text>')
+    SUN, MOON = '#f2c94c', '#7fb2ff'
+    s = [f'<rect x="0" y="0" width="{W}" height="{H}" rx="10" fill="#0b1422"/>']
+    # from Richmond: the Moon covers the Sun exactly; only the Sun's glow shows round it
+    s.append(k.sun(cx, cy, R) + k.moon(cx, cy, R, sun=0, lit=0))
+    s.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{SUN}" stroke-width="1.8" stroke-dasharray="6 4"/>')
+    s.append(f'<circle cx="{f(mx2)}" cy="{f(my2)}" r="{R}" fill="none" stroke="{MOON}" stroke-width="1.8" stroke-dasharray="6 4"/>')
+    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#e9e4d6"/><circle cx="{f(mx2)}" cy="{f(my2)}" r="3" fill="{MOON}"/>')
+    s.append(k.arrow(cx, cy, mx2, my2, 'key'))
+    s.append(k.label((cx + mx2) / 2 + 14, (cy + my2) / 2 - 14, 'the shift', color='key', halo='dark'))
     # the Sun's width across the dashed yellow circle
     yb = cy - R - 24
-    s.append(f'<path class="dim" style="stroke:#f2c94c" d="M{cx - R},{yb} H{cx + R} M{cx - R},{yb - 6} v12 M{cx + R},{yb - 6} v12"/>')
-    s.append(f'<text class="lbl sm" x="{cx}" y="{yb + 20}" text-anchor="middle" style="fill:#f2c94c">the Sun’s width (dashed yellow)</text>'.replace(f'y="{yb + 20}"', f'y="{yb - 10}"'))
+    s.append(f'<path d="M{cx - R},{yb} H{cx + R} M{cx - R},{yb - 6} v12 M{cx + R},{yb - 6} v12" fill="none" stroke="{SUN}" stroke-width="1.3"/>')
+    s.append(k.label(cx, yb - 10, 'the Sun’s width (dashed yellow)', size='sm', anchor='middle', color=SUN, halo=False))
     kx = 560
-    for i, (col, dash, txt) in enumerate((('#55606f', '', 'the Moon from Richmond'), ('#f2c94c', '6 4', 'the Sun from Atlanta'), ('#7fb2ff', '6 4', 'the Moon from Atlanta'))):
+    for i, (c, dash, txt) in enumerate((('#55606f', '', 'the Moon from Richmond'), (SUN, '6 4', 'the Sun from Atlanta'), (MOON, '6 4', 'the Moon from Atlanta'))):
         y = 60 + i * 28
-        s.append(f'<circle cx="{kx}" cy="{y}" r="9" style="fill:{"#1b1f27" if not dash else "none"};stroke:{col};stroke-width:1.8;stroke-dasharray:{dash or "none"}"/>')
-        s.append(f'<text class="lbl sm" x="{kx + 18}" y="{y + 5}" style="fill:#d8dde6">{txt}</text>')
-    s.append(f'<text class="lbl sm" x="{W - 12}" y="{H - 10}" text-anchor="end" style="fill:#aab4c4">the shift drawn far bigger than it is</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+        s.append(f'<circle cx="{kx}" cy="{y}" r="9" fill="{"#1b1f27" if not dash else "none"}" stroke="{c}" stroke-width="1.8"' + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
+        s.append(k.label(kx + 18, y + 5, txt, size='sm', color='onsky', halo=False))
+    s.append(k.label(W - 12, H - 12, 'the shift drawn far bigger than it is · not to scale', size='sm', anchor='end', color='onsky', halo=False))
+    return k.svg(W, H, 'The Moon shifted against the Sun',
+                 'A dark sky. From Richmond the Moon, a dark disc, covers the Sun exactly; only the Sun’s glow shows round it. The dashed yellow circle is the Sun as seen from Atlanta at the same instant, in practically the same place. The dashed blue circle is the Moon as seen from Atlanta, shifted, so that part of the Sun shows. The shift between the two Moons is marked with an orange arrow, and the Sun’s width across the dashed yellow circle.',
+                 '\n'.join(s))
+
 
 def triangle():
     """The thin triangle: the square-on baseline b between Richmond and Atlanta, the Moon at distance d, the angle p."""
     W, H = 760, 210
-    bx, cy, hb = 90, 100, 44
+    k = B.Kit('es3')
+    bx, cy, hb = 110, 100, 44
     mx = 650
-    s = [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-labelledby="es3t es3d"><title id="es3t">A long thin triangle</title>'
-         '<desc id="es3d">The square-on baseline b between Richmond and Atlanta on the left, and the Moon at distance d on the right. Lines from the two towns meet at the Moon at the small angle p, the shift. In radians, p is very nearly b divided by d.</desc>']
-    s.append(f'<path class="wedge" d="M{bx},{cy - hb} L{mx},{cy} L{bx},{cy + hb} Z"/>')
-    s.append(f'<line class="sight" x1="{bx}" y1="{cy - hb}" x2="{mx}" y2="{cy}"/><line class="sight" x1="{bx}" y1="{cy + hb}" x2="{mx}" y2="{cy}"/>')
-    s.append(f'<line class="lead" x1="{bx}" y1="{cy - hb}" x2="{bx}" y2="{cy + hb}"/>')
-    s.append(f'<circle cx="{bx}" cy="{cy - hb}" r="4.5" class="dotc2"/><circle cx="{bx}" cy="{cy + hb}" r="4.5" class="dotc2"/>')
-    s.append(f'<text class="lbl sm" x="{bx - 10}" y="{cy - hb + 5}" text-anchor="end">Richmond</text><text class="lbl sm" x="{bx - 10}" y="{cy + hb + 5}" text-anchor="end">Atlanta</text>')
-    s.append(f'<text class="lbl" x="{bx + 10}" y="{cy + 5}" style="fill:#d2691e">b</text>')
-    s.append(f'<circle class="moon" cx="{mx}" cy="{cy}" r="15"/><text class="lbl sm" x="{mx + 22}" y="{cy + 5}">Moon</text>')
-    ra = 170; a = math.atan2(hb, mx - bx)
-    s.append(f'<path class="dim" d="M{f(mx - ra*math.cos(a))},{f(cy - ra*math.sin(a))} A{ra},{ra} 0 0,0 {f(mx - ra*math.cos(a))},{f(cy + ra*math.sin(a))}"/>')
-    s.append(f'<text class="lbl" x="{mx - ra - 16}" y="{cy + 5}">p</text>')
-    s.append(f'<path class="dim" d="M{bx},{cy + hb + 32} H{mx}"/><path class="dim" d="M{bx},{cy + hb + 26} v12 M{mx},{cy + hb + 26} v12"/><text class="lbl" x="{(bx + mx) / 2}" y="{cy + hb + 24}" text-anchor="middle">d</text>')
-    s.append(f'<text class="lbl sm" x="{W - 10}" y="{H - 8}" text-anchor="end">the angle hugely exaggerated</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+    s = [f'<path class="wedge" d="M{bx},{cy - hb} L{mx},{cy} L{bx},{cy + hb} Z"/>']
+    s.append(k.ray(bx, cy - hb, mx, cy, 'sight') + k.ray(bx, cy + hb, mx, cy, 'sight'))
+    s.append(k.ray(bx, cy - hb, bx, cy + hb, 'line'))
+    s.append(k.marker(bx, cy - hb) + k.marker(bx, cy + hb))
+    s.append(k.label(bx - 12, cy - hb + 5, 'Richmond', size='sm', anchor='end') + k.label(bx - 12, cy + hb + 5, 'Atlanta', size='sm', anchor='end'))
+    s.append(k.label(bx + 10, cy + 5, 'b', italic=True))
+    s.append(k.moon(mx, cy, 15, top=True) + k.label(mx + 24, cy + 5, 'Moon', size='sm'))
+    ra = 170; a = math.degrees(math.atan2(hb, mx - bx))
+    s.append(k.arc(mx, cy, ra, 180 - a, 180 + a, kind='key'))
+    s.append(k.label(mx - ra - 16, cy + 6, 'p', color='key', italic=True, anchor='middle'))
+    s.append(k.bracket(mx, cy + hb + 30, bx, cy + hb + 30, off=0))
+    s.append(k.label((bx + mx) / 2, cy + hb + 24, 'd', anchor='middle', italic=True))
+    s.append(k.note(W, H, 'the angle hugely exaggerated · not to scale'))
+    return k.svg(W, H, 'A long thin triangle',
+                 'The square-on baseline b between Richmond and Atlanta on the left, and the Moon at distance d on the right. Lines from the two towns meet at the Moon at the small angle p, the shift, marked in orange. In radians, p is very nearly b divided by d.',
+                 '\n'.join(s))
+
 
 for name, fn in (('es_cone', cone), ('es_sky', sky), ('es_triangle', triangle)):
     open(os.path.join(HERE, name + '.svg.html'), 'w').write(fn())

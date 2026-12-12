@@ -126,6 +126,8 @@ def dig_layout(body, lab_id):
             # it is written AFTER the element, so that when opened it spreads across the text column and moves the text
             # below it down (guide.css, "dig-wide"). Closed, it is a title in the side column like the others.
             big = bool(re.search(r'data-ix=|class="ix\b|<canvas|<input|<select|<button', inner))
+            # ... and so is a block holding a drawing made for the full text width (an SVG 500 or more units wide)
+            big = big or any(float(w) >= 500 for w in re.findall(r'<svg[^>]*viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ', inner))
             one = (f'<details class="dig{" dig-wide" if big else ""}"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">{t or "More"}</span></summary>'
                    f'<div class="dig-body">{inner}</div></details>')
             if big: wide += one

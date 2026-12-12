@@ -13,342 +13,306 @@ dstar_algol    an eclipsing pair and its light curve (made-up shape): first drop
 dstar_com      two stars round their centre of mass, and their two velocity curves
 dstar_msfit    two clusters' main sequences, one shifted down by the extra distance
 dstar_cmd      a young and an old cluster's colour-magnitude diagrams (made-up): the turnoff
+Drawn with the figure kit (bodies.py, FIGURES.md) and chartkit.py (axes, ticks, data series, labels the same in every chart).
+dstar_inverse and dstar_rect sit in the narrow Dig-deeper column, so they are drawn narrow (320 and 360 wide), to be read at that size.
 No figure shows a lab's star or a value the labs measure: the shapes and numbers are made up, and say so."""
 import math, os
+import bodies as B
+import chartkit as C
 HERE = os.path.dirname(os.path.abspath(__file__))
-def f(x): return f"{x:.1f}"
+f = B.f
+BLUE, KEY = C.BLUE, '#d2691e'
 
-def head(id_, title, desc, W, H, marker=False):
-    m = ('<defs><marker id="dsh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-         '<path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>') if marker else ''
-    return [f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-labelledby="{id_}t {id_}d"><title id="{id_}t">{title}</title><desc id="{id_}d">{desc}</desc>' + m]
 
-def T(x, y, t, cls='lbl sm', anchor='start', style=''):
-    st = f' style="{style}"' if style else ''
-    return f'<text class="{cls}" x="{f(x)}" y="{f(y)}" text-anchor="{anchor}"{st}>{t}</text>'
+def lab(k, x, y, t, **o): return k.label(x, y, t, **{'size': 'sm', **o})
 
-def L(x1, y1, x2, y2, style='stroke:var(--f-ink);stroke-width:1.2', extra=''):
-    return f'<line x1="{f(x1)}" y1="{f(y1)}" x2="{f(x2)}" y2="{f(y2)}" style="{style}" {extra}/>'
-
-def path(pts, style):
-    return '<path d="M' + ' L'.join(f'{f(x)},{f(y)}' for x, y in pts) + f'" style="{style}"/>'
-
-def wl_rgb(l):
-    """Dan Bruton's wavelength (nm) to colour, as the Spectrograph card uses."""
-    if l < 380 or l > 750: return '#3a3440'
-    if l < 440: r, g, b = -(l - 440) / 60, 0, 1
-    elif l < 490: r, g, b = 0, (l - 440) / 50, 1
-    elif l < 510: r, g, b = 0, 1, -(l - 510) / 20
-    elif l < 580: r, g, b = (l - 510) / 70, 1, 0
-    elif l < 645: r, g, b = 1, -(l - 645) / 65, 0
-    else: r, g, b = 1, 0, 0
-    k = 0.3 + 0.7 * (l - 380) / 40 if l < 420 else (0.3 + 0.7 * (750 - l) / 105 if l > 645 else 1)
-    return '#%02x%02x%02x' % tuple(int(255 * (c * k) ** 0.8) for c in (r, g, b))
-
-def strip(x0, x1, y, h, lo, hi, step=1):
-    """A rainbow strip from lo to hi nm between x0 and x1."""
-    out, n = [], int((hi - lo) / step)
-    for i in range(n):
-        l = lo + i * step
-        xa = x0 + (x1 - x0) * (l - lo) / (hi - lo)
-        out.append(f'<rect x="{f(xa)}" y="{f(y)}" width="{f((x1 - x0) * step / (hi - lo) + 0.6)}" height="{h}" style="fill:{wl_rgb(l + step / 2)}"/>')
-    return ''.join(out)
 
 # --------------------------------------------------------------------------- proper motion
 def pm():
     W, H = 760, 250
-    s = head('dspm', 'A star’s motion, split in two',
-             'Seen from above. The Sun on the left, a star on the right, the line of sight between them. The star’s velocity through space is an arrow, split into a part along the line of sight (which the Doppler shift measures) and a part across it (which makes the star drift on the sky). The part across, over one year, spans a small angle mu at the Sun: the proper motion.', W, H, True)
+    k = B.Kit('dspm')
     sx, sy, xs, ys = 70, 160, 470, 160
-    s.append(f'<circle class="sun" cx="{sx}" cy="{sy}" r="16"/>' + T(sx, sy + 34, 'the Sun (and us)', anchor='middle'))
-    s.append(L(sx, sy, xs, ys, 'stroke:var(--f-muted);stroke-width:1.2;stroke-dasharray:5 4'))
-    s.append(T((sx + xs) / 2, sy + 20, 'distance <tspan font-style="italic">d</tspan>', 'lbl', 'middle'))
-    vx, vy = 140, -120          # the velocity (screen)
-    s.append(L(xs, ys, xs + vx, ys, 'stroke:#4f8fd6;stroke-width:2.2', 'marker-end="url(#dsh)"'))
-    s.append(L(xs, ys, xs, ys + vy, 'stroke:#d2691e;stroke-width:2.2', 'marker-end="url(#dsh)"'))
-    s.append(L(xs + vx, ys, xs + vx, ys + vy, 'stroke:var(--f-muted);stroke-width:1;stroke-dasharray:3 3'))
-    s.append(L(xs, ys + vy, xs + vx, ys + vy, 'stroke:var(--f-muted);stroke-width:1;stroke-dasharray:3 3'))
-    s.append(L(xs, ys, xs + vx, ys + vy, 'stroke:var(--f-ink);stroke-width:2.6', 'marker-end="url(#dsh)"'))
-    s.append(f'<circle cx="{xs}" cy="{ys}" r="7" style="fill:#ffb36b;stroke:#9a5a10"/>' + T(xs - 12, ys + 22, 'star', anchor='end'))
-    s.append(T(xs + vx + 8, ys + vy - 6, 'its velocity through space', 'lbl sm'))
-    s.append(T(xs + vx / 2, ys + 22, 'along the line of sight', 'lbl sm', 'middle', 'fill:#4f8fd6'))
-    s.append(T(xs + vx / 2, ys + 38, '(Doppler shift: radial velocity)', 'lbl sm', 'middle', 'fill:#4f8fd6'))
-    s.append(T(xs - 10, ys + vy / 2 - 6, 'across the line of sight', 'lbl sm', 'end', 'fill:#d2691e'))
-    s.append(T(xs - 10, ys + vy / 2 + 10, '(drift on the sky: proper motion)', 'lbl sm', 'end', 'fill:#d2691e'))
-    # the angle mu at the Sun, to the tip of the across arrow
-    a1 = math.atan2(vy, xs - sx); r = 150
-    s.append(L(sx, sy, xs, ys + vy, 'stroke:#d2691e;stroke-width:1;stroke-dasharray:2 3'))
-    s.append(f'<path class="dim strong" d="M{sx + r},{sy} A{r},{r} 0 0,0 {f(sx + r * math.cos(a1))},{f(sy + r * math.sin(a1))}"/>')
-    s.append(T(sx + r + 8, sy - 14, 'μ', 'lbl'))
-    s.append(T(W - 8, H - 8, 'seen from above · not to scale: the angle drawn far wider than it really is', 'lbl sm', 'end'))
-    s.append('</svg>')
-    return '\n'.join(s)
+    vx, vy = 140, -120
+    s = [k.ray(sx, sy, xs, ys, 'sight'), k.label((sx + xs) / 2, sy + 20, 'distance <tspan font-style="italic">d</tspan>', anchor='middle')]
+    s.append(f'<line x1="{sx + 16}" y1="{sy}" x2="{xs}" y2="{ys + vy}" {C.stroke("key", 1.1, "2 3")}/>')
+    a1 = C.deg((sx, sy), (xs, ys + vy))
+    s.append(k.arc(sx, sy, 150, a1, 0, kind='key') + k.label(sx + 160, sy - 10, 'μ', color='key'))
+    s.append(k.ray(xs + vx, ys, xs + vx, ys + vy, 'guide') + k.ray(xs, ys + vy, xs + vx, ys + vy, 'guide'))
+    s.append(f'<line x1="{xs}" y1="{ys}" x2="{xs + vx - 8}" y2="{ys}" {C.stroke(BLUE, 2.4)}/>' + f'<path d="M{xs + vx},{ys}l-10,-4.5v9z" {C.fill(BLUE)}/>')
+    s.append(k.ray(xs, ys, xs, ys + vy, 'key'))
+    s.append(k.arrow(xs, ys, xs + vx, ys + vy, 'ink', width=2.6))
+    s.append(k.sun(sx, sy, 16) + lab(k, sx, sy + 34, 'the Sun (and us)', anchor='middle', color='ink'))
+    s.append(k.star(xs, ys, 6, temp=4200) + lab(k, xs - 12, ys + 22, 'star', anchor='end', color='ink'))
+    s.append(lab(k, xs + vx + 8, ys + vy - 6, 'its velocity through space', color='ink'))
+    s.append(lab(k, xs + vx / 2, ys + 22, 'along the line of sight', anchor='middle', color=BLUE) + lab(k, xs + vx / 2, ys + 38, '(Doppler shift: radial velocity)', anchor='middle', color=BLUE))
+    s.append(lab(k, xs - 10, ys + vy / 2 - 6, 'across the line of sight', anchor='end', color='key') + lab(k, xs - 10, ys + vy / 2 + 10, '(drift on the sky: proper motion)', anchor='end', color='key'))
+    s.append(k.note(W, H, 'seen from above · not to scale: the angle drawn far wider than it really is'))
+    return k.svg(W, H, 'A star’s motion, split in two',
+                 'Seen from above. The Sun on the left, a star on the right, the line of sight between them. The star’s velocity through space is an arrow, split into a part along the line of sight (which the Doppler shift measures) and a part across it (which makes the star drift on the sky). The part across, over one year, spans a small angle mu at the Sun: the proper motion.', '\n'.join(s))
+
 
 # --------------------------------------------------------------------------- colours
-BANDS = {'B': (440, 40, '#3d7be0'), 'G': (550, 36, '#3fa34d'), 'R': (640, 64, '#d9483b')}
+BANDS = {'B': (440, 40, '#3d7be0'), 'G': (550, 36, '#3c9a5f'), 'R': (640, 64, '#d9483b')}
+
+
 def photons(l, Tk):
     x = l * 1e-9; e = 0.0143877735 / (x * Tk)
     return 0 if e > 700 else 1 / (x ** 4 * math.expm1(e))
 
+
 def bb():
-    W, H = 760, 330
-    s = head('dsbb', 'Three glowing bodies through three filters',
-             'Brightness, counted in photons, against wavelength from 300 to 1000 nanometres, for three blackbodies at 3,500, 6,000 and 15,000 kelvin, each scaled to the same height at 550 nanometres. Under them, the three filter bands of the photometer: B centred at 440, G at 550 and R at 640 nanometres. The hottest curve is highest in the B band and lowest in R; the coolest is the other way round.', W, H)
-    x0, x1, y0, y1 = 70, 730, 270, 30
+    W, H = 760, 340
+    k = B.Kit('dsbb')
     lo, hi = 300, 1000
-    X = lambda l: x0 + (x1 - x0) * (l - lo) / (hi - lo)
-    curves = [(3500, '#e2582b', '3,500 K'), (6000, '#c9a227', '6,000 K'), (15000, '#4f8fd6', '15,000 K')]
+    curves = [(3500, '#d4502a', '3,500 K'), (6000, '#b8901a', '6,000 K'), (15000, BLUE, '15,000 K')]
     data = []
-    for Tk, col, lab in curves:
+    for Tk, c, nm in curves:
         n = photons(550, Tk); data.append([(l, photons(l, Tk) / n) for l in range(lo, hi + 1, 5)])
     top = 1.08 * max(v for d in data for _, v in d)
-    Y = lambda v: y0 - (y0 - y1) * min(v, top) / top
-    for name, (c, w, col) in BANDS.items():      # the filter bands, as tinted bells
-        pts = [(X(l), y0 - 70 * math.exp(-0.5 * ((l - c) / w) ** 2)) for l in range(lo, hi + 1, 4)]
-        s.append('<path d="M' + ' L'.join(f'{f(a)},{f(b)}' for a, b in pts) + f' Z" style="fill:{col};opacity:.16;stroke:{col};stroke-width:1"/>')
-        s.append(T(X(c), y0 - 74, name, 'lbl', 'middle', f'fill:{col}'))
-    for (Tk, col, lab), d in zip(curves, data):
-        s.append(path([(X(l), Y(v)) for l, v in d if v <= top], f'fill:none;stroke:{col};stroke-width:2.4'))
-    v = lambda k, l: data[k][(l - lo) // 5][1]
-    s.append(T(X(310), Y(v(2, 310)) - 10, '15,000 K', 'lbl', 'start', 'fill:#4f8fd6'))
-    s.append(T(X(900), Y(v(1, 900)) - 10, '6,000 K', 'lbl', 'middle', 'fill:#c9a227'))
-    s.append(T(X(990), Y(v(0, 990)) + 22, '3,500 K', 'lbl', 'end', 'fill:#e2582b'))
-    s.append(strip(X(380), X(750), y0 + 2, 10, 380, 750))
-    s.append(L(x0, y0, x1, y0) + L(x0, y0, x0, y1 - 6))
-    for l in range(300, 1001, 100):
-        s.append(L(X(l), y0, X(l), y0 + 16, 'stroke:var(--f-ink);stroke-width:1') + T(X(l), y0 + 30, str(l), 'lbl sm', 'middle'))
-    s.append(T((x0 + x1) / 2, y0 + 50, 'wavelength (nm)', 'lbl sm', 'middle'))
-    s.append(T(x0 - 8, y1 + 4, 'photons', 'lbl sm', 'end') + T(x0 - 8, y1 + 20, 'per nm', 'lbl sm', 'end'))
-    s.append(T(X(560), y1 - 12, 'each curve scaled to the same height at 550 nm', 'lbl sm', 'middle'))
-    s.append('</svg>')
-    return '\n'.join(s)
+    ch = C.Chart(k, 80, 34, 730, 266, (lo, hi), (0, top))
+    s = []
+    for name, (c, w, col) in BANDS.items():
+        pts = [(ch.X(l), ch.y1 - 70 * math.exp(-0.5 * ((l - c) / w) ** 2)) for l in range(lo, hi + 1, 4)]
+        s.append(f'<path d="{C.pp(pts)} Z" fill="{col}" fill-opacity="0.14" stroke="{col}" stroke-width="1"/>')
+        s.append(k.label(ch.X(c), ch.y1 - 76, name, anchor='middle', color=col))
+    for (Tk, c, nm), d in zip(curves, data):
+        s.append(ch.line([(l, v) for l, v in d if v <= top], c, 2.4))
+    v = lambda i, l: data[i][(l - lo) // 5][1]
+    s.append(k.label(ch.X(318), ch.Y(v(2, 318)) - 8, '15,000 K', color=BLUE))
+    s.append(k.label(ch.X(900), ch.Y(v(1, 900)) - 10, '6,000 K', anchor='middle', color='#b8901a'))
+    s.append(k.label(ch.X(990), ch.Y(v(0, 990)) + 22, '3,500 K', anchor='end', color='#d4502a'))
+    s.append(C.spectrum_strip(k, ch.X(380), ch.X(750), ch.y1 + 1, 7, 380, 750))
+    s.append(ch.axes(arrows=False))
+    s.append(ch.xticks(list(range(300, 1001, 100))))
+    s.append(ch.xtitle('wavelength (nm)', dy=44))
+    s.append(lab(k, ch.x0 - 10, ch.y0 + 4, 'photons', anchor='end') + lab(k, ch.x0 - 10, ch.y0 + 20, 'per nm', anchor='end'))
+    s.append(lab(k, ch.X(560), ch.y0 - 14, 'each curve scaled to the same height at 550 nm', anchor='middle'))
+    return k.svg(W, H, 'Three glowing bodies through three filters',
+                 'Brightness, counted in photons, against wavelength from 300 to 1000 nanometres, for three blackbodies at 3,500, 6,000 and 15,000 kelvin, each scaled to the same height at 550 nanometres. Under them, the three filter bands of the photometer: B centred at 440, G at 550 and R at 640 nanometres. The hottest curve is highest in the B band and lowest in R; the coolest is the other way round.', '\n'.join(s))
+
 
 # --------------------------------------------------------------------------- spectra
-# (nm of each line it points to, label, label x, label y): above the strip (y < 80) or below it
 LINES = [((393.4, 396.8), 'Ca II 393, 397', 62, 60), ((410.2,), 'H 410', 122, 40), ((434.0,), 'H 434', 172, 60), ((486.1,), 'H 486', 265, 60),
          ((587.6,), 'He I 588', 468, 60), ((656.3,), 'H 656', 627, 60),
-         ((422.7,), 'Ca I 422.7', 100, 146), ((430.5,), 'G band 430', 156, 166), ((447.1,), 'He I 447', 204, 146), ((468.6,), 'He II 468.6', 252, 166),
-         ((517.3,), 'Mg 517', 322, 146), ((527.0,), 'Fe 527', 366, 166), ((589.3,), 'Na 589', 500, 146)]
+         ((422.7,), 'Ca I 422.7', 100, 148), ((430.5,), 'G band 430', 156, 168), ((447.1,), 'He I 447', 204, 148), ((468.6,), 'He II 468.6', 252, 168),
+         ((517.3,), 'Mg 517', 322, 148), ((527.0,), 'Fe 527', 366, 168), ((589.3,), 'Na 589', 500, 148)]
+
+
 def lines():
-    W, H = 760, 240
-    s = head('dsln', 'Where the lines are',
-             'A strip of the visible spectrum from 380 to 700 nanometres with a dark line at each wavelength the Spectra lab asks about: hydrogen at 410, 434, 486 and 656; ionized calcium at 393 and 397; neutral calcium at 422.7; the G band near 430; neutral helium at 447 and 588; ionized helium at 468.6; magnesium near 517; iron at 527; sodium at 589. Titanium oxide bands begin at 476. No real star shows all of these at once.', W, H)
+    W, H = 760, 248
+    k = B.Kit('dsln')
     x0, x1, lo, hi, y, h = 40, 720, 380, 700, 80, 44
     X = lambda l: x0 + (x1 - x0) * (l - lo) / (hi - lo)
-    s.append(strip(x0, x1, y, h, lo, hi))
-    for ls, lab, tx, ty in LINES:
+    s = [C.spectrum_strip(k, x0, x1, y, h, lo, hi)]
+    labs = []
+    for ls, nm, tx, ty in LINES:
         for l in ls:
             x = X(l)
-            s.append(f'<rect x="{f(x - 1.3)}" y="{y}" width="2.6" height="{h}" style="fill:#0b0b10"/>')
-            if ty < y: s.append(L(x, y, tx, ty + 4, 'stroke:var(--f-muted);stroke-width:.8'))
-            else: s.append(L(x, y + h, tx, ty - 12, 'stroke:var(--f-muted);stroke-width:.8'))
-        s.append(T(tx, ty, lab, 'lbl sm', 'middle', 'font-size:12px'))
-    s.append(f'<path class="dim" d="M{f(X(476))},{y + h + 56} v6 H{f(X(700))} v-6"/>')
-    s.append(T(X(476) + 4, y + h + 78, 'titanium oxide bands (saw-teeth) from 476 nm on, in the coolest stars', 'lbl sm', 'start', 'font-size:12px'))
+            s.append(f'<rect x="{f(x - 1.3)}" y="{y}" width="2.6" height="{h}" fill="#0b0b10"/>')
+            s.append(k.leader(x, y, tx, ty + 4, dot=False) if ty < y else k.leader(x, y + h, tx, ty - 12, dot=False))
+        labs.append(k.label(tx, ty, nm, size='xs', anchor='middle', color='ink'))
+    s += labs
+    s.append(f'<path d="M{f(X(476))},{y + h + 58}v6H{f(X(700))}v-6" {C.stroke("ink", 1.2)}/>')
+    s.append(k.label(X(476) + 4, y + h + 82, 'titanium oxide bands (saw-teeth) from 476 nm on, in the coolest stars', size='xs'))
     for l in range(400, 701, 50):
-        s.append(T(X(l), 16, f'{l} nm', 'lbl sm', 'middle', 'font-size:12px'))
-    s.append(T(W - 8, H - 4, 'every line in one strip: no real star shows them all · H = hydrogen (the Balmer lines)', 'lbl sm', 'end', 'font-size:12px'))
-    s.append('</svg>')
-    return '\n'.join(s)
+        s.append(k.label(X(l), 16, f'{l} nm', size='xs', anchor='middle'))
+    s.append(k.note(W, H, 'every line in one strip: no real star shows them all · H = hydrogen (the Balmer lines)'))
+    return k.svg(W, H, 'Where the lines are',
+                 'A strip of the visible spectrum from 380 to 700 nanometres with a dark line at each wavelength the Spectra lab asks about: hydrogen at 410, 434, 486 and 656; ionized calcium at 393 and 397; neutral calcium at 422.7; the G band near 430; neutral helium at 447 and 588; ionized helium at 468.6; magnesium near 517; iron at 527; sodium at 589. Titanium oxide bands begin at 476. No real star shows all of these at once.', '\n'.join(s))
+
 
 def rect():
-    W, H = 760, 280
-    s = head('dsrc', 'Dividing by the continuum',
-             'Left: a piece of a made-up spectrum as it comes, a sloping smooth curve (the continuum, dashed) with three dips cut into it. Right: the same spectrum divided by the continuum: a flat line at 1 with the same three dips. The depth of a dip is 1 minus the reading at its bottom.', W, H)
+    """Narrow (it sits in the Dig-deeper column): the two panels side by side, small."""
+    W, H = 360, 250
+    k = B.Kit('dsrc')
     dips = [(0.22, 0.010, 0.35), (0.50, 0.018, 0.55), (0.78, 0.012, 0.25)]
     def cont(u): return 0.95 - 0.45 * u
     def spec(u): return cont(u) * (1 - sum(d * math.exp(-0.5 * ((u - c) / w) ** 2) for c, w, d in dips))
-    for k, (x0, title) in enumerate(((40, 'as it comes'), (410, 'divided by the continuum'))):
-        x1, y0, y1 = x0 + 310, 220, 40
-        X = lambda u: x0 + (x1 - x0) * u
-        Y = lambda v: y0 - (y0 - y1) * v
-        s.append(L(x0, y0, x1, y0) + L(x0, y0, x0, y1 - 6) + T((x0 + x1) / 2, y0 + 22, 'wavelength', 'lbl sm', 'middle') + T(x0 + 6, y1 - 12, title, 'lbl'))
-        us = [i / 300 for i in range(301)]
-        if k == 0:
-            s.append(path([(X(u), Y(cont(u))) for u in us], 'fill:none;stroke:var(--f-muted);stroke-width:1.2;stroke-dasharray:5 4'))
-            s.append(path([(X(u), Y(spec(u))) for u in us], 'fill:none;stroke:var(--f-ink);stroke-width:2'))
-            s.append(T(X(0.98), Y(cont(0.98)) - 28, 'continuum', 'lbl sm', 'end'))
+    s = []
+    us = [i / 200 for i in range(201)]
+    for i, (x0, t1, t2) in enumerate(((20, 'as it comes', ''), (200, 'divided by', 'the continuum'))):
+        ch = C.Chart(k, x0, 50, x0 + 145, 190, (0, 1), (0, 1))
+        s.append(ch.axes() + k.label(x0 + 2, 20, t1) + (k.label(x0 + 2, 38, t2) if t2 else ''))
+        s.append(lab(k, ch.x1, ch.y1 + 18, 'wavelength →', anchor='end'))
+        if i == 0:
+            s.append(ch.line([(u, cont(u)) for u in us], 'muted', 1.3, '4 3'))
+            s.append(ch.line([(u, spec(u)) for u in us], 'ink', 2))
+            s.append(lab(k, ch.x1, ch.Y(cont(1)) + 30, 'dashed:', anchor='end') + lab(k, ch.x1, ch.Y(cont(1)) + 46, 'continuum', anchor='end'))
         else:
-            s.append(L(X(0), Y(0.9), X(1), Y(0.9), 'stroke:var(--f-muted);stroke-width:1.2;stroke-dasharray:5 4') + T(x0 - 6, Y(0.9) + 4, '1', 'lbl sm', 'end'))
-            s.append(L(x0 - 4, y0, x0, y0) + T(x0 - 6, y0 + 4, '0', 'lbl sm', 'end'))
-            s.append(path([(X(u), Y(0.9 * spec(u) / cont(u))) for u in us], 'fill:none;stroke:var(--f-ink);stroke-width:2'))
-            c, w, d = dips[1]; xb, yb = X(c), Y(0.9 * (1 - d))
-            s.append(f'<path class="dim strong" d="M{f(xb + 26)},{f(Y(0.9))} h8 V{f(yb)} h-8" style="stroke:#d2691e"/>')
-            s.append(T(xb + 40, (Y(0.9) + yb) / 2 + 4, 'depth', 'lbl', 'start', 'fill:#d2691e'))
-            s.append(T(xb + 40, (Y(0.9) + yb) / 2 + 22, '= 1 − reading', 'lbl sm', 'start', 'fill:#d2691e'))
-    s.append(T(W - 8, H - 6, 'a made-up spectrum', 'lbl sm', 'end'))
-    s.append('</svg>')
-    return '\n'.join(s)
+            s.append(ch.line([(0, 0.9), (1, 0.9)], 'muted', 1.3, '4 3'))
+            s.append(ch.yticks([0, 0.9], ['0', '1']))
+            s.append(ch.line([(u, 0.9 * spec(u) / cont(u)) for u in us], 'ink', 2))
+            c, w, d = dips[1]; xb, yb = ch.X(c), ch.Y(0.9 * (1 - d))
+            s.append(f'<path d="M{f(xb + 12)},{f(ch.Y(0.9))}h6V{f(yb)}h-6" {C.stroke("key", 1.8)}/>')
+            s.append(lab(k, xb + 22, ch.Y(0.35), 'depth =', color='key') + lab(k, xb + 22, ch.Y(0.35) + 16, '1 − reading', color='key'))
+    s.append(k.note(W, H, 'a made-up spectrum'))
+    return k.svg(W, H, 'Dividing by the continuum',
+                 'Left: a piece of a made-up spectrum as it comes, a sloping smooth curve (the continuum, dashed) with three dips cut into it. Right: the same spectrum divided by the continuum: a flat line at 1 with the same three dips. The depth of a dip is 1 minus the reading at its bottom.', '\n'.join(s))
+
 
 # --------------------------------------------------------------------------- the H-R diagram
 def hraxes():
     W, H = 760, 380
-    s = head('dshr', 'The frame of an H–R diagram',
-             'Luminosity compared with the Sun’s, up, on a log scale from 1 ten-thousandth to a million. Temperature across, on a log scale, running backwards: 40,000 kelvin at the left, 2,500 at the right. One made-up star, X, is read off: dashed lines down to its temperature and across to its luminosity. Each corner is named: hot and luminous, cool and luminous, hot and faint, cool and faint.', W, H, True)
-    x0, x1, y0, y1 = 110, 700, 320, 30
-    tlo, thi = math.log10(2500), math.log10(40000)
-    X = lambda Tk: x0 + (x1 - x0) * (thi - math.log10(Tk)) / (thi - tlo)
-    Y = lambda Lv: y0 - (y0 - y1) * (math.log10(Lv) + 4) / 10
-    s.append(f'<rect x="{x0}" y="{y1}" width="{x1 - x0}" height="{y0 - y1}" style="fill:none;stroke:var(--f-ink);stroke-width:1.2"/>')
-    for Tk in (30000, 20000, 10000, 5000, 3000):
-        s.append(L(X(Tk), y0, X(Tk), y0 + 6) + T(X(Tk), y0 + 22, f'{Tk:,}', 'lbl sm', 'middle'))
-    for e in range(-4, 7, 2):
-        lab = '1' if e == 0 else f'10<tspan dy="-6" font-size="10">{e}</tspan>'
-        s.append(L(x0 - 6, Y(10 ** e), x0, Y(10 ** e)) + T(x0 - 10, Y(10 ** e) + 5, lab, 'lbl sm', 'end'))
-    s.append(T((x0 + x1) / 2, y0 + 44, 'temperature (K), log scale, hot on the left', 'lbl sm', 'middle'))
-    s.append(f'<text class="lbl sm" transform="translate(40,{(y0 + y1) / 2}) rotate(-90)" text-anchor="middle">luminosity in Suns, log scale</text>')
-    for (x, y, a, t) in ((x0 + 10, y1 + 20, 'start', 'hot and luminous'), (x1 - 10, y1 + 20, 'end', 'cool and luminous'),
-                         (x0 + 10, y0 - 12, 'start', 'hot and faint'), (x1 - 10, y0 - 12, 'end', 'cool and faint')):
-        s.append(T(x, y, t, 'lbl sm', a))
-    tx, lx = 7000, 300                  # the made-up star X
-    s.append(L(X(tx), Y(lx), X(tx), y0, 'stroke:#d2691e;stroke-width:1.2;stroke-dasharray:4 3'))
-    s.append(L(X(tx), Y(lx), x0, Y(lx), 'stroke:#d2691e;stroke-width:1.2;stroke-dasharray:4 3'))
-    s.append(f'<circle cx="{f(X(tx))}" cy="{f(Y(lx))}" r="6" style="fill:#d2691e"/>' + T(X(tx) + 10, Y(lx) - 8, 'X (made up): 7,000 K, 300 L☉', 'lbl', 'start', 'fill:#d2691e'))
-    s.append('</svg>')
-    return '\n'.join(s)
+    k = B.Kit('dshr')
+    ch = C.Chart(k, 110, 30, 700, 320, (40000, 2500), (1e-4, 1e6), xlog=True, ylog=True)
+    s = [ch.grid(xs=(30000, 20000, 10000, 5000, 3000), ys=[10 ** e for e in range(-2, 6, 2)]), ch.axes(box=True)]
+    s.append(ch.xticks((30000, 20000, 10000, 5000, 3000)))
+    s.append(ch.yticks([10 ** e for e in range(-4, 7, 2)], ['1' if e == 0 else f'10<tspan dy="-6" font-size="9">{e if e > 0 else "−" + str(-e)}</tspan>' for e in range(-4, 7, 2)]))
+    s.append(ch.xtitle('temperature (K), log scale, hot on the left', dy=44))
+    s.append(ch.ytitle('luminosity in Suns, log scale', dx=62))
+    for (x, y, a, t) in ((ch.x0 + 10, ch.y0 + 20, 'start', 'hot and luminous'), (ch.x1 - 10, ch.y0 + 20, 'end', 'cool and luminous'),
+                         (ch.x0 + 10, ch.y1 - 12, 'start', 'hot and faint'), (ch.x1 - 10, ch.y1 - 12, 'end', 'cool and faint')):
+        s.append(lab(k, x, y, t, anchor=a))
+    tx, lx = 7000, 300
+    X, Y = ch.P(tx, lx)
+    s.append(f'<line x1="{f(X)}" y1="{f(Y)}" x2="{f(X)}" y2="{ch.y1}" {C.stroke("key", 1.3, "4 3")}/><line x1="{f(X)}" y1="{f(Y)}" x2="{ch.x0}" y2="{f(Y)}" {C.stroke("key", 1.3, "4 3")}/>')
+    s.append(ch.mark(tx, lx, r=6) + k.label(X + 12, Y - 9, 'X (made up): 7,000 K, 300 L☉', color='key'))
+    return k.svg(W, H, 'The frame of an H–R diagram',
+                 'Luminosity compared with the Sun’s, up, on a log scale from 1 ten-thousandth to a million. Temperature across, on a log scale, running backwards: 40,000 kelvin at the left, 2,500 at the right. One made-up star, X, is read off: dashed lines down to its temperature and across to its luminosity. Each corner is named: hot and luminous, cool and luminous, hot and faint, cool and faint.', '\n'.join(s))
+
 
 def inverse():
-    W, H = 760, 260
-    s = head('dsinv', 'The same light, spread wider',
-             'A star at the left sends its light out in all directions. A cone of light that covers one square at some distance covers four squares, two by two, at twice the distance, so each square gets a quarter as much: brightness falls as one over the distance squared.', W, H)
-    sx, sy = 70, 130
-    s.append(f'<circle cx="{sx}" cy="{sy}" r="12" style="fill:#ffd27a;stroke:#9a6a10"/>' + T(sx, sy + 32, 'star', 'lbl sm', 'middle'))
-    for d, n in ((300, 1), (600, 2)):
-        x = sx + d * 1.0 if d == 300 else 650
-        half = 40 * (x - sx) / 300
-        s.append(L(sx, sy, x, sy - half, 'stroke:var(--f-ray-u);stroke-width:1.2') + L(sx, sy, x, sy + half, 'stroke:var(--f-ray-u);stroke-width:1.2'))
+    """Narrow (it sits in the Dig-deeper column)."""
+    W, H = 320, 230
+    k = B.Kit('dsinv')
+    sx, sy = 26, 96
+    s = []
+    for x, n in ((150, 1), (290, 2)):
+        half = 30 * (x - sx) / (150 - sx)
+        s.append(k.ray(sx, sy, x, sy - half, 'light', head='none', width=1.2) + k.ray(sx, sy, x, sy + half, 'light', head='none', width=1.2))
         step = 2 * half / n
         for i in range(n):
             for j in range(n):
-                s.append(f'<rect x="{f(x - 10 + j * 6)}" y="{f(sy - half + i * step)}" width="14" height="{f(step)}" style="fill:color-mix(in srgb, var(--f-sun) {60 if n == 1 else 30}%, transparent);stroke:var(--f-ink);stroke-width:1"/>')
-    s.append(T(sx + 300, sy + 70, 'distance d: 1 square', 'lbl sm', 'middle') + T(650, sy + 112, 'distance 2d: 4 squares, each ¼ as bright', 'lbl sm', 'middle'))
-    s.append('</svg>')
-    return '\n'.join(s)
+                s.append(f'<rect x="{f(x - 9 + j * 6)}" y="{f(sy - half + i * step)}" width="12" height="{f(step)}" fill="#f4c64e" fill-opacity="{0.75 if n == 1 else 0.38}" {B.paint("stroke", "ink")} stroke-width="1"/>')
+    s.append(k.sun(sx, sy, 9) + lab(k, sx, sy + 26, 'star', anchor='middle', color='ink'))
+    s.append(lab(k, 150, sy + 52, 'distance d:', anchor='middle', color='ink') + lab(k, 150, sy + 68, '1 square', anchor='middle', color='ink'))
+    s.append(lab(k, 290, sy + 96, 'distance 2d: 4 squares,', anchor='end', color='ink') + lab(k, 290, sy + 112, 'each ¼ as bright', anchor='end', color='ink'))
+    return k.svg(W, H, 'The same light, spread wider',
+                 'A star at the left sends its light out in all directions. A cone of light that covers one square at some distance covers four squares, two by two, at twice the distance, so each square gets a quarter as much: brightness falls as one over the distance squared.', '\n'.join(s))
+
 
 # --------------------------------------------------------------------------- binaries
 def algol():
-    W, H = 760, 360
-    s = head('dsal', 'An eclipse and its light curve',
-             'Top: an eclipsing pair seen at three moments, a big dim star passing in front of a small bright one: as the eclipse starts, at the middle, and as it ends. Bottom: the light received against time, flat at full light, dipping to a minimum and coming back. The share of the light lost is 1 minus the bottom over full light. Two times on either side of the dip with the same light are joined by a level line; the minimum is halfway between them.', W, H, True)
-    x0, x1, yf, yb = 60, 720, 200, 320
+    W, H = 760, 370
+    k = B.Kit('dsal')
     tc, half = 390, 180
-    def light(x):
-        u = (x - tc) / half
+    def light(t):
+        u = (t - tc) / half
         return 1.0 if abs(u) >= 1 else 1 - 0.78 * (1 - u * u) ** 1.6
-    Y = lambda v: yb - (yb - yf) * (v - 0.2) / 0.8
-    xs = [x0 + i * (x1 - x0) / 330 for i in range(331)]
-    s.append(path([(x, Y(light(x))) for x in xs], 'fill:none;stroke:var(--f-ink);stroke-width:2.2'))
-    s.append(L(x0, yb + 20, x1, yb + 20, 'stroke:var(--f-ink);stroke-width:1', 'marker-end="url(#dsh)"') + T(x1, yb + 36, 'time', 'lbl sm', 'end'))
-    s.append(T(x0 - 6, Y(1) + 4, 'full light', 'lbl sm', 'end'))
-    # depth
-    s.append(f'<path class="dim strong" d="M{tc + 16},{f(Y(1))} h8 V{f(Y(light(tc)))} h-8" style="stroke:#d2691e"/>')
-    s.append(T(tc + 30, (Y(1) + Y(light(tc))) / 2 + 2, 'light lost', 'lbl sm', 'start', 'fill:#d2691e'))
-    # the halfway rule
+    ch = C.Chart(k, 60, 200, 720, 320, (60, 720), (0.2, 1.0))
+    s = []
     lv = 0.55; u = math.sqrt(1 - ((1 - lv) / 0.78) ** (1 / 1.6)); xa, xb = tc - u * half, tc + u * half
-    s.append(L(xa, Y(lv), xb, Y(lv), 'stroke:#4f8fd6;stroke-width:1.4;stroke-dasharray:4 3'))
-    for x, t in ((xa, 't₁'), (xb, 't₂')):
-        s.append(f'<circle cx="{f(x)}" cy="{f(Y(lv))}" r="4" style="fill:#4f8fd6"/>' + L(x, Y(lv), x, yb + 20, 'stroke:#4f8fd6;stroke-width:1;stroke-dasharray:2 3') + T(x, yb + 36, t, 'lbl', 'middle', 'fill:#4f8fd6'))
-    s.append(L(tc, Y(light(tc)) + 4, tc, yb + 20, 'stroke:#4f8fd6;stroke-width:1.4') + T(tc, yb + 36, 'minimum: halfway', 'lbl sm', 'middle', 'fill:#4f8fd6'))
-    # the four pictures, above the curve
-    a, rb, rs = 1, 30, 16
-    for x, lab in ((tc - half, 'first drop'), (tc, 'middle'), (tc + half, 'full light again')):
+    rb, rs = 30, 16
+    for x, nm in ((tc - half, 'first drop'), (tc, 'middle'), (tc + half, 'full light again')):
         cy = 70
-        off = 0 if x == tc else (-(rb + rs) if x == tc - half else ((rb + rs) if x == tc + half else -(rb + rs + 22)))
-        s.append(f'<circle cx="{x}" cy="{cy}" r="{rs}" style="fill:#dfe9ff;stroke:#7b93c4"/>')
-        s.append(f'<circle cx="{x + off}" cy="{cy + 6}" r="{rb}" style="fill:#e0904a;stroke:#9a5a10;opacity:.95"/>')
-        s.append(L(x, cy + rb + 14, x, Y(light(x)) - 8, 'stroke:var(--f-muted);stroke-width:.8;stroke-dasharray:2 3'))
-        s.append(T(x, cy + rb + 30 if x != tc else cy + rb + 30, lab, 'lbl sm', 'middle'))
-    s.append(T(W - 8, 18, 'a made-up eclipse · the dim big star passes in front of the bright small one', 'lbl sm', 'end'))
-    s.append('</svg>')
-    return '\n'.join(s)
+        off = 0 if x == tc else (-(rb + rs) if x == tc - half else (rb + rs))
+        s.append(C.star_disc(k, x, cy, rs, 11000))
+        s.append(C.star_disc(k, x + off, cy + 6, rb, 4200, dim=0.85))
+        s.append(k.ray(x, cy + rb + 34, x, ch.Y(light(x)) - 8, 'guide'))
+        s.append(lab(k, x, cy + rb + 26, nm, anchor='middle', color='ink'))
+    s.append(ch.fn(light, 60, 720, 330, 'ink', 2.2))
+    s.append(k.ray(60, ch.y1 + 20, 724, ch.y1 + 20, 'line', head='end') + lab(k, 720, ch.y1 + 38, 'time', anchor='end'))
+    s.append(lab(k, 54, ch.Y(1) + 4, 'full light', anchor='end', color='ink'))
+    s.append(f'<path d="M{tc + 16},{f(ch.Y(1))}h8V{f(ch.Y(light(tc)))}h-8" {C.stroke("key", 1.8)}/>')
+    s.append(lab(k, tc + 30, (ch.Y(1) + ch.Y(light(tc))) / 2 + 2, 'light lost', color='key'))
+    s.append(f'<line x1="{f(xa)}" y1="{f(ch.Y(lv))}" x2="{f(xb)}" y2="{f(ch.Y(lv))}" {C.stroke(BLUE, 1.4, "4 3")}/>')
+    for x, t in ((xa, 't₁'), (xb, 't₂')):
+        s.append(f'<line x1="{f(x)}" y1="{f(ch.Y(lv))}" x2="{f(x)}" y2="{ch.y1 + 20}" {C.stroke(BLUE, 1, "2 3")}/>' + ch.dots([(x, lv)], BLUE, 4, edge=False)
+                 + k.label(x, ch.y1 + 40, t, anchor='middle', color=BLUE))
+    s.append(f'<line x1="{tc}" y1="{f(ch.Y(light(tc)) + 4)}" x2="{tc}" y2="{ch.y1 + 20}" {C.stroke(BLUE, 1.4)}/>' + lab(k, tc, ch.y1 + 38, 'minimum: halfway', anchor='middle', color=BLUE))
+    s.append(lab(k, W - 10, 18, 'a made-up eclipse · the dim big star passes in front of the bright small one', anchor='end'))
+    return k.svg(W, H, 'An eclipse and its light curve',
+                 'Top: an eclipsing pair seen at three moments, a big dim star passing in front of a small bright one: as the eclipse starts, at the middle, and as it ends. Bottom: the light received against time, flat at full light, dipping to a minimum and coming back. The share of the light lost is 1 minus the bottom over full light. Two times on either side of the dip with the same light are joined by a level line; the minimum is halfway between them.', '\n'.join(s))
+
 
 def com():
-    W, H = 760, 300
-    s = head('dscm', 'Two stars round their centre of mass',
-             'Left, seen from above: a heavy star on a small circle and a light star on a big circle, both round the centre of mass, always on opposite sides of it. The heavy star moves slower. Right: their velocities along our line of sight against time: two waves in opposite step, the light star’s taller. Their heights are K1 and K2.', W, H, True)
+    W, H = 760, 305
+    k = B.Kit('dscm')
     cx, cy, a1, a2 = 170, 150, 40, 100
-    s.append(f'<circle class="orbitc" cx="{cx}" cy="{cy}" r="{a1}"/><circle class="orbitc" cx="{cx}" cy="{cy}" r="{a2}"/>')
-    s.append(L(cx - 5, cy, cx + 5, cy) + L(cx, cy - 5, cx, cy + 5) + T(cx + 8, cy + 18, 'centre of mass', 'lbl sm'))
-    s.append(f'<circle cx="{cx - a1}" cy="{cy}" r="16" style="fill:#dfe9ff;stroke:#7b93c4"/>' + T(cx - a1, cy + 5, '1', 'lbl', 'middle', 'fill:#1d232b'))
-    s.append(f'<circle cx="{cx + a2}" cy="{cy}" r="10" style="fill:#ffd9a8;stroke:#9a6a10"/>' + T(cx + a2, cy + 4, '2', 'lbl sm', 'middle', 'fill:#1d232b'))
-    s.append(L(cx - a1, cy - 18, cx - a1, cy - 46, 'stroke:#4f8fd6;stroke-width:2.2', 'marker-end="url(#dsh)"'))
-    s.append(L(cx + a2, cy + 12, cx + a2, cy + 82, 'stroke:#d2691e;stroke-width:2.2', 'marker-end="url(#dsh)"'))
-    s.append(T(cx - a1 - 8, cy - 40, 'slow', 'lbl sm', 'end', 'fill:#4f8fd6') + T(cx + a2 + 10, cy + 70, 'fast', 'lbl sm', 'start', 'fill:#d2691e'))
-    s.append(L(cx, cy - a2 - 26, cx, cy - a2 - 6, 'stroke:var(--f-muted)') + T(cx, cy - a2 - 30, 'seen from above the orbit', 'lbl sm', 'middle'))
-    s.append(f'<path class="arrow" d="M{cx},{cy + a2 + 10} V{cy + a2 + 34}" marker-end="url(#dsh)"/>' + T(cx + 8, cy + a2 + 32, 'to the Earth', 'lbl sm'))
-    # velocity curves
-    x0, x1, ym = 400, 730, 150
-    s.append(L(x0, ym, x1, ym, 'stroke:var(--f-muted);stroke-width:1;stroke-dasharray:3 3') + T(x1, ym - 6, 'speed of the pair as a whole', 'lbl sm', 'end'))
-    s.append(L(x0, 40, x0, 262) + T(x0 - 6, 50, 'away', 'lbl sm', 'end') + T(x0 - 6, 256, 'toward', 'lbl sm', 'end'))
-    xs = [x0 + i * (x1 - x0) / 200 for i in range(201)]
-    for k, col in ((-40, '#4f8fd6'), (100, '#d2691e')):
-        s.append(path([(x, ym - k * math.sin(2 * math.pi * (x - x0) / 220)) for x in xs], f'fill:none;stroke:{col};stroke-width:2.2'))
-    xq = x0 + 55 + 110
-    s.append(f'<path class="dim" d="M{xq + 14},{ym} h6 V{ym - 40} h-6" style="stroke:#4f8fd6"/>' + T(xq + 24, ym - 16, 'K₁', 'lbl', 'start', 'fill:#4f8fd6'))
-    xq2 = x0 + 55
-    s.append(f'<path class="dim" d="M{xq2 - 14},{ym} h-6 V{ym - 100} h6" style="stroke:#d2691e"/>' + T(xq2 - 24, ym - 50, 'K₂', 'lbl', 'end', 'fill:#d2691e'))
-    s.append(T(x1, 288, 'velocity along the line of sight, against time · made up', 'lbl sm', 'end'))
-    s.append('</svg>')
-    return '\n'.join(s)
+    s = [k.orbit(cx, cy, a1), k.orbit(cx, cy, a2)]
+    s.append(f'<path d="M{cx - 5},{cy}h10M{cx},{cy - 5}v10" {C.stroke("ink", 1.4)}/>' + lab(k, cx + 8, cy + 18, 'centre of mass', color='ink'))
+    s.append(C.star_disc(k, cx - a1, cy, 16, 9000) + k.label(cx - a1, cy + 5, '1', anchor='middle', color='dark', halo=False))
+    s.append(C.star_disc(k, cx + a2, cy, 10, 5200) + k.label(cx + a2, cy + 4, '2', size='sm', anchor='middle', color='dark', halo=False))
+    s.append(f'<line x1="{cx - a1}" y1="{cy - 18}" x2="{cx - a1}" y2="{cy - 40}" {C.stroke(BLUE, 2.4)}/><path d="M{cx - a1},{cy - 48}l-4.5,10h9z" {C.fill(BLUE)}/>')
+    s.append(k.ray(cx + a2, cy + 12, cx + a2, cy + 82, 'key'))
+    s.append(lab(k, cx - a1 - 8, cy - 40, 'slow', anchor='end', color=BLUE) + lab(k, cx + a2 + 10, cy + 70, 'fast', color='key'))
+    s.append(lab(k, cx, cy - a2 - 14, 'seen from above the orbit', anchor='middle'))
+    s.append(k.arrow(cx, cy + a2 + 10, cx, cy + a2 + 34, 'ink') + lab(k, cx + 8, cy + a2 + 32, 'to the Earth'))
+    ch = C.Chart(k, 400, 40, 730, 262, (0, 330), (-115, 115))
+    s.append(ch.line([(0, 0), (330, 0)], 'muted', 1, '3 3'))
+    s.append(ch.axes(bottom=False) + lab(k, ch.x0 - 8, 50, 'away', anchor='end') + lab(k, ch.x0 - 8, 256, 'toward', anchor='end'))
+    for K_, c in ((-40, BLUE), (100, KEY)):
+        s.append(ch.fn(lambda t, K_=K_: K_ * math.sin(2 * math.pi * t / 220), 0, 330, 200, c, 2.2))
+    xq = 55 + 110
+    s.append(f'<path d="M{f(ch.X(xq) + 14)},{f(ch.Y(0))}h6V{f(ch.Y(40))}h-6" {C.stroke(BLUE, 1.4)}/>' + k.label(ch.X(xq) + 26, ch.Y(20) + 5, 'K₁', color=BLUE))
+    s.append(f'<path d="M{f(ch.X(55) - 14)},{f(ch.Y(0))}h-6V{f(ch.Y(100))}h6" {C.stroke("key", 1.4)}/>' + k.label(ch.X(55) - 26, ch.Y(50) + 5, 'K₂', anchor='end', color='key'))
+    s.append(lab(k, ch.x1, 276, 'dotted: the speed of the pair as a whole', anchor='end'))
+    s.append(lab(k, ch.x1, 293, 'velocity along the line of sight, against time · made up', anchor='end'))
+    return k.svg(W, H, 'Two stars round their centre of mass',
+                 'Left, seen from above: a heavy star on a small circle and a light star on a big circle, both round the centre of mass, always on opposite sides of it. The heavy star moves slower. Right: their velocities along our line of sight against time: two waves in opposite step, the light star’s taller. Their heights are K1 and K2.', '\n'.join(s))
+
 
 # --------------------------------------------------------------------------- clusters
 def ms(c):
     """A made-up main sequence: magnitude (bigger = fainter) against a made-up colour 0..1 (bigger = redder)."""
     return 1.0 + 7.5 * c + 2.0 * c * c
 
+
+def mscol(c):
+    """A star's colour for a made-up colour index 0 (blue) .. 1 (red)."""
+    return B.star_colour(30000 * (1 - c) ** 2.2 + 3200)
+
+
 def msfit():
     W, H = 760, 340
-    s = head('dsmf', 'Sliding one main sequence onto another',
-             'A colour–magnitude diagram: colour across (redder to the right), magnitude up (brighter up). Two clusters’ main sequences have the same shape, but the farther cluster’s lies lower, fainter by the same amount at every colour. That vertical gap, delta m, is the extra distance in magnitudes.', W, H, True)
-    x0, x1, y0, y1 = 90, 700, 300, 30
-    X = lambda c: x0 + (x1 - x0) * c
-    Y = lambda m: y1 + (y0 - y1) * (m - 0) / 14
-    s.append(L(x0, y0, x1, y0) + L(x0, y0, x0, y1))
-    s.append(T((x0 + x1) / 2, y0 + 24, 'colour: bluer ←   → redder', 'lbl sm', 'middle'))
-    s.append(f'<text class="lbl sm" transform="translate(50,{(y0 + y1) / 2}) rotate(-90)" text-anchor="middle">magnitude: brighter up</text>')
+    k = B.Kit('dsmf')
+    ch = C.Chart(k, 90, 30, 700, 300, (0, 1), (14, 0))
     cs = [0.1 + i * 0.8 / 60 for i in range(61)]
-    s.append(path([(X(c), Y(ms(c))) for c in cs], 'fill:none;stroke:#4f8fd6;stroke-width:9;opacity:.35;stroke-linecap:round'))
-    s.append(path([(X(c), Y(ms(c) + 3)) for c in cs], 'fill:none;stroke:#d2691e;stroke-width:9;opacity:.35;stroke-linecap:round'))
+    s = [ch.axes(arrows=True)]
+    s.append(ch.xtitle('colour: bluer ←   → redder', dy=24))
+    s.append(ch.ytitle('magnitude: brighter up', dx=26))
+    s.append(ch.line([(c, ms(c)) for c in cs], BLUE, 10, op=0.25) + ch.line([(c, ms(c) + 3) for c in cs], KEY, 10, op=0.25))
     for i in range(9):
         c = 0.15 + i * 0.09
-        s.append(f'<circle cx="{f(X(c))}" cy="{f(Y(ms(c)))}" r="4" style="fill:#4f8fd6"/><circle cx="{f(X(c + 0.03))}" cy="{f(Y(ms(c + 0.03) + 3))}" r="4" style="fill:#d2691e"/>')
-    s.append(T(X(0.12), Y(ms(0.12)) - 14, 'the near cluster', 'lbl', 'start', 'fill:#4f8fd6'))
-    s.append(T(X(0.12), Y(ms(0.12) + 3) + 30, 'the far cluster: the same band, fainter', 'lbl', 'start', 'fill:#d2691e'))
+        s.append(ch.dots([(c, ms(c))], BLUE) + ch.dots([(c + 0.03, ms(c + 0.03) + 3)], KEY))
+    s.append(k.label(ch.X(0.12), ch.Y(ms(0.12)) - 14, 'the near cluster', color=BLUE))
+    s.append(k.label(ch.X(0.02), 262, 'the far cluster: the same band, fainter', color='key')
+             + k.leader(ch.X(0.2), 248, ch.X(0.27), ch.Y(ms(0.27) + 3) + 7))
     c = 0.62
-    s.append(L(X(c), Y(ms(c)) + 6, X(c), Y(ms(c) + 3) - 6, 'stroke:var(--f-ink);stroke-width:1.6', 'marker-start="url(#dsh)" marker-end="url(#dsh)"'))
-    s.append(T(X(c) + 10, (Y(ms(c)) + Y(ms(c) + 3)) / 2 + 5, 'Δm', 'lbl'))
-    s.append(T(W - 8, H - 4, 'made-up clusters · no real colours or magnitudes', 'lbl sm', 'end'))
-    s.append('</svg>')
-    return '\n'.join(s)
+    s.append(k.ray(ch.X(c), ch.Y(ms(c)) + 6, ch.X(c), ch.Y(ms(c) + 3) - 6, 'ink', head='both', width=1.6))
+    s.append(k.label(ch.X(c) + 10, (ch.Y(ms(c)) + ch.Y(ms(c) + 3)) / 2 + 5, 'Δm'))
+    s.append(k.note(W, H, 'made-up clusters · no real colours or magnitudes'))
+    return k.svg(W, H, 'Sliding one main sequence onto another',
+                 'A colour–magnitude diagram: colour across (redder to the right), magnitude up (brighter up). Two clusters’ main sequences have the same shape, but the farther cluster’s lies lower, fainter by the same amount at every colour. That vertical gap, delta m, is the extra distance in magnitudes.', '\n'.join(s))
+
 
 def cmd():
     W, H = 760, 320
-    s = head('dscmd', 'A young and an old cluster',
-             'Two made-up colour–magnitude diagrams side by side, colour across and magnitude up. In the young cluster the main sequence runs all the way up to bright blue stars. In the old cluster the top of the main sequence is gone: the band stops at a redder, fainter point, the turnoff, and a few bright red giants sit above and to the right of it.', W, H)
-    for k, (x0, title, cut) in enumerate(((60, 'a younger cluster', 0.12), (420, 'an older cluster', 0.45))):
-        x1, y0, y1 = x0 + 290, 270, 40
-        X = lambda c: x0 + (x1 - x0) * c
-        Y = lambda m: y1 + (y0 - y1) * m / 14
-        s.append(L(x0, y0, x1, y0) + L(x0, y0, x0, y1) + T(x0 + 6, y1 - 14, title, 'lbl'))
-        s.append(T((x0 + x1) / 2, y0 + 22, 'bluer ←  colour  → redder', 'lbl sm', 'middle'))
-        for i in range(16):
-            c = 0.06 + i * 0.056
+    k = B.Kit('dscmd')
+    s = []
+    for i, (x0, title, cut) in enumerate(((60, 'a younger cluster', 0.12), (420, 'an older cluster', 0.45))):
+        ch = C.Chart(k, x0, 40, x0 + 290, 270, (0, 1), (14, 0))
+        s.append(ch.axes(arrows=True) + k.label(x0 + 6, 26, title))
+        s.append(ch.xtitle('bluer ←  colour  → redder', dy=24))
+        cols = [0.06 + j * 0.056 for j in range(16)]
+        for c in cols:
             if c < cut: continue
-            s.append(f'<circle cx="{f(X(c))}" cy="{f(Y(ms(c) - 0.6))}" r="4" style="fill:{"#7aa7ff" if c < 0.35 else ("#f1d38a" if c < 0.65 else "#f08a4b")}"/>')
-        if k == 1:
-            cT = min(c for c in [0.06 + i * 0.056 for i in range(16)] if c >= cut)
-            s.append(f'<circle cx="{f(X(cT))}" cy="{f(Y(ms(cT) - 0.6))}" r="9" style="fill:none;stroke:var(--f-ink);stroke-width:1.4"/>')
-            s.append(T(X(cT) - 14, Y(ms(cT) - 0.6) + 4, 'turnoff', 'lbl sm', 'end'))
+            s.append(f'<circle cx="{f(ch.X(c))}" cy="{f(ch.Y(ms(c) - 0.6))}" r="4.5" fill="{mscol(c)}" stroke="#1d232b" stroke-opacity="0.45" stroke-width="0.8"/>')
+        if i == 1:
+            cT = min(c for c in cols if c >= cut)
+            X, Y = ch.P(cT, ms(cT) - 0.6)
+            s.append(f'<circle cx="{f(X)}" cy="{f(Y)}" r="10" {C.stroke("ink", 1.4)}/>' + lab(k, X - 15, Y + 4, 'turnoff', anchor='end', color='ink'))
             for (c, m) in ((0.78, 2.2), (0.84, 1.8), (0.8, 2.6)):
-                s.append(f'<circle cx="{f(X(c))}" cy="{f(Y(m))}" r="5" style="fill:#e0603a"/>')
-            s.append(T(X(0.8), Y(1.6) - 10, 'giants', 'lbl sm', 'middle'))
+                s.append(f'<circle cx="{f(ch.X(c))}" cy="{f(ch.Y(m))}" r="5.5" fill="{mscol(0.95)}" stroke="#1d232b" stroke-opacity="0.45" stroke-width="0.8"/>')
+            s.append(lab(k, ch.X(0.8), ch.Y(1.6) - 10, 'giants', anchor='middle', color='ink'))
         else:
-            s.append(T(X(0.18), Y(ms(0.18) - 0.6) - 12, 'bright blue stars still there', 'lbl sm'))
-    s.append(f'<text class="lbl sm" x="{W - 8}" y="{H - 4}" text-anchor="end">made-up clusters · magnitude: brighter up</text>')
-    s.append('</svg>')
-    return '\n'.join(s)
+            s.append(lab(k, ch.X(0.18), ch.Y(ms(0.18) - 0.6) - 12, 'bright blue stars still there', color='ink'))
+    s.append(k.note(W, H, 'made-up clusters · magnitude: brighter up'))
+    return k.svg(W, H, 'A young and an old cluster',
+                 'Two made-up colour–magnitude diagrams side by side, colour across and magnitude up. In the young cluster the main sequence runs all the way up to bright blue stars. In the old cluster the top of the main sequence is gone: the band stops at a redder, fainter point, the turnoff, and a few bright red giants sit above and to the right of it.', '\n'.join(s))
+
 
 for name, fn in (('dstar_pm', pm), ('dstar_bb', bb), ('dstar_lines', lines), ('dstar_rect', rect), ('dstar_hraxes', hraxes),
                  ('dstar_inverse', inverse), ('dstar_algol', algol), ('dstar_com', com), ('dstar_msfit', msfit), ('dstar_cmd', cmd)):
-    open(os.path.join(HERE, name + '.svg.html'), 'w', encoding='utf8').write(fn().replace('id="dsh"', f'id="{name}_h"').replace('#dsh)', f'#{name}_h)'))
+    open(os.path.join(HERE, name + '.svg.html'), 'w', encoding='utf8').write(fn())
 print('group D star figures written')
