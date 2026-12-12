@@ -38,6 +38,10 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
     band = lambda extra='': ('<div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../course/index.html">PHYS 115</a>'
                              f'{extra}<span class="sp"></span><a href="../book/index.html">Book</a></div></div>')
     JSV = hashlib.md5(open(os.path.join(out_root, 'book', 'book.js'), 'rb').read() + open(os.path.join(out_root, 'guide.js'), 'rb').read()).hexdigest()[:8]
+    # book.js imports ../guide.js, which imports ./bodies.js (the figure kit): the import map gives both a version (as build.py
+    # does for the guides), so a cached copy never hides an edit. Homework pages sit one folder down, as the book's do.
+    v = lambda n: hashlib.md5(open(os.path.join(out_root, n), 'rb').read()).hexdigest()[:8]
+    IMAP = f'<script type="importmap">{{"imports": {{"../guide.js": "../guide.js?v={v("guide.js")}", "../bodies.js": "../bodies.js?v={v("bodies.js")}"}}}}</script>'
     written, wanted, warns = 0, [], []
 
     def lab_li(lid):
@@ -88,7 +92,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
                   f'<dt>Before</dt><dd><a href="../course/{s["id"]}-{nxt["i"]:02d}.html">{esc(nxt["title"])}</a></dd>'
                   f'<dt>Due</dt><dd><b>{day(nxt["d"])}, at the start of class</b></dd></dl>' + (f'<p class="hw-q"><b>The question</b> {question}</p>' if question else '') + f'{mbtn}{ABOUT}</header>')
             o += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
-            o += f'<main>{body}<p class="daynav">{nav}</p></main></div><script type="module" src="../book/book.js?v={JSV}"></script></body></html>\n'
+            o += f'<main>{body}<p class="daynav">{nav}</p></main></div>{IMAP}<script type="module" src="../book/book.js?v={JSV}"></script></body></html>\n'
             open(os.path.join(out, k + '.html'), 'w', encoding='utf8').write(o)
     if wanted: print(f'  videos wanted: {len(wanted)} (list: tools/guide/videos-wanted.txt)'); open(os.path.join(here, 'videos-wanted.txt'), 'w', encoding='utf8').write('\n'.join(wanted) + '\n')
     if warns: print('  STYLE:\n' + '\n'.join(warns))

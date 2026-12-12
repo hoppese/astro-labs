@@ -1,10 +1,10 @@
 // guide/guide.js: the interactive figures of the lab guides. A guide page marks one with
 //   <figure class="ix" data-ix="NAME" [data-…]> <p class="ix-ask">prompt</p> <div class="ix-fallback">text</div> <figcaption>…</figcaption> </figure>
-// and this script replaces the fallback with an SVG (drawn with the same classes as the static figures, so it follows the
-// light and dark themes), its sliders and a live readout. Points marked data-h in a widget's drawing can be dragged
-// (mouse, touch) or, once focused with Tab, moved with the arrow keys (Shift: bigger steps). With JavaScript off the
-// fallback text stays, and the page's static figures still tell the story. No library.
-// The figures are deliberately not to scale where scale would hand over a lab's measured answer.
+// and this script replaces the fallback with an SVG drawn with the figure kit (bodies.js: the Earth, the Moon, the Sun, planets,
+// rays and labels, as in the static figures; tools/guide/FIGURES.md), its controls (sliders, buttons, all one style in guide.css)
+// and a live readout. Points marked data-h in a widget's drawing can be dragged (mouse, touch) or, once focused with Tab, moved
+// with the arrow keys (Shift: bigger steps). With JavaScript off the fallback text stays, and the page's static figures still
+// tell the story. No library. The figures are deliberately not to scale where scale would hand over a lab's measured answer.
 
 const NS = 'http://www.w3.org/2000/svg';
 const REDUCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +13,7 @@ const f = (x, n = 1) => Number(x).toFixed(n);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 const W = {};
-import { kit } from './bodies.js';     // the figure kit: Earth, Moon, Sun, planets, rays, labels (tools/guide/FIGURES.md)
+import { kit, num, starColour } from './bodies.js';     // the figure kit: Earth, Moon, Sun, planets, rays, labels (tools/guide/FIGURES.md)
 
 // ---------------------------------------------------------------- the frame
 function mount(fig) {
@@ -30,37 +30,54 @@ function mount(fig) {
   body.append(svg, ctrls, out);
   if (fb) fb.replaceWith(body); else fig.insertBefore(body, fig.querySelector('figcaption'));
   const inputs = {};
+  // sliders: the label (with its units) and the value on one line, the track below (guide.css .ix-slider)
   for (const sl of spec.sliders || []) {
     const lab = document.createElement('label'); lab.className = 'ix-slider';
     const id = `ix-${fig.dataset.ix}-${sl.key}-${Math.random().toString(36).slice(2, 7)}`;
-    lab.innerHTML = `<span class="ix-lab">${sl.label}</span><input type="range" id="${id}" min="${sl.min}" max="${sl.max}" step="${sl.step}"><output for="${id}"></output>`;
+    lab.innerHTML = `<span class="ix-lab">${sl.label}</span><output for="${id}"></output><input type="range" id="${id}" min="${sl.min}" max="${sl.max}" step="${sl.step}">`;
     const inp = lab.querySelector('input');
     inp.value = s[sl.key];
     inp.addEventListener('input', () => { s[sl.key] = +inp.value; if (spec.onSlide) spec.onSlide(sl.key, s); update(); });
     inputs[sl.key] = [inp, lab.querySelector('output'), sl];
     ctrls.append(lab);
   }
+  const btns = document.createElement('div'); btns.className = 'ix-btns';
   let timer = null;
   if (spec.play && !REDUCE) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'ix-btn'; b.textContent = '▶ Run';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ix-btn'; b.setAttribute('aria-pressed', 'false');
+    const show = (on) => { b.textContent = on ? '❚❚ Pause' : '▶ Run'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+    show(false);
     b.addEventListener('click', () => {
-      if (timer) { cancelAnimationFrame(timer); timer = null; b.textContent = '▶ Run'; return; }
+      if (timer) { cancelAnimationFrame(timer); timer = null; show(false); return; }
       const { key, rate, max } = spec.play; let last = performance.now();
-      if (s[key] >= max) s[key] = inputs[key][2].min;
-      b.textContent = '❚❚ Pause';
+      if (s[key] >= max) s[key] = inputs[key] ? inputs[key][2].min : 0;
+      show(true);
       const tick = (now) => {
-        s[key] = Math.min(max, s[key] + rate * (now - last) / 1000); last = now; update();
-        if (s[key] >= max) { timer = null; b.textContent = '▶ Run'; return; }
+        s[key] = Math.min(max, s[key] + rate * Math.min(0.1, (now - last) / 1000)); last = now; update();
+        if (s[key] >= max) { timer = null; show(false); return; }
         timer = requestAnimationFrame(tick);
       };
       timer = requestAnimationFrame(tick);
     });
-    ctrls.append(b);
+    btns.append(b);
   }
-  if (spec.buttons) for (const [label, fn] of spec.buttons) {
+  // buttons: [label, action] or [label, action, key]: with a key the button is a toggle, shown pressed while s[key] is true
+  const pressed = [];
+  if (spec.buttons) for (const [label, fn, key] of spec.buttons) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ix-btn'; b.textContent = label;
-    b.addEventListener('click', () => { fn(s); update(); }); ctrls.append(b);
+    if (key) pressed.push([b, key]);
+    b.addEventListener('click', () => { fn(s); update(); }); btns.append(b);
   }
+  // tick boxes: { key, label } for a true/false part of the state
+  const checks = {};
+  for (const t of spec.toggles || []) {
+    const lab = document.createElement('label'); lab.className = 'ix-check';
+    lab.innerHTML = `<input type="checkbox"><span>${t.label}</span>`;
+    const inp = lab.querySelector('input'); inp.checked = !!s[t.key];
+    inp.addEventListener('change', () => { s[t.key] = inp.checked; update(); });
+    checks[t.key] = inp; btns.append(lab);
+  }
+  if (btns.childNodes.length) ctrls.append(btns);
   let active = null;
   const toSvg = (e) => { const m = svg.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
   svg.addEventListener('pointerdown', (e) => {
@@ -86,36 +103,137 @@ function mount(fig) {
       h.setAttribute('aria-label', h.dataset.label || 'drag me; arrow keys move it');
       if (h.dataset.h === focused) h.focus({ preventScroll: true });
     }
-    for (const k in inputs) { const [inp, o, sl] = inputs[k]; if (+inp.value !== s[k]) inp.value = s[k]; o.textContent = sl.fmt ? sl.fmt(s[k]) : s[k]; }
+    for (const k in inputs) {
+      const [inp, o, sl] = inputs[k];
+      if (+inp.value !== s[k]) inp.value = s[k];
+      o.textContent = sl.fmt ? sl.fmt(s[k]) : s[k];
+      inp.style.setProperty('--p', `${f(100 * (s[k] - sl.min) / (sl.max - sl.min), 2)}%`);
+      inp.setAttribute('aria-valuetext', o.textContent);
+    }
+    for (const k in checks) checks[k].checked = !!s[k];
+    for (const [b, k] of pressed) b.setAttribute('aria-pressed', s[k] ? 'true' : 'false');
     out.innerHTML = spec.readout ? spec.readout(s) : '';
+    // the readout keeps the tallest height it has had at this width, so the text below it does not jump up and down
+    const h = out.offsetHeight;
+    if (h > outH) { outH = h; out.style.minHeight = `${h}px`; }
   }
+  let outH = 0, outW = 0;
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (body.clientWidth !== outW) { outW = body.clientWidth; outH = 0; out.style.minHeight = ''; } }).observe(body);
   update();
 }
 
 // ------------------------------------------------------------- drawing helpers
-const circ = (x, y, r, cls, extra = '') => `<circle class="${cls}" cx="${f(x)}" cy="${f(y)}" r="${f(r)}" ${extra}/>`;
-const line = (x1, y1, x2, y2, cls, extra = '') => `<line class="${cls}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" ${extra}/>`;
-const text = (x, y, t, cls = 'lbl sm', anchor = 'start', extra = '') => `<text class="${cls}" x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" ${extra}>${t}</text>`;
 const handle = (name, label, inner) => `<g data-h="${name}" data-label="${label}">${inner}</g>`;
-/** A disc lit on one side: k = lit fraction 0..1, the lit limb toward angle `dir` (radians, screen: 0 = right, + = up). */
-function phase(cx, cy, r, k, dir, idp) {
-  const ex = r * Math.abs(2 * k - 1), lit = k >= 0.5;
-  const rot = -dir * R2D;
-  // in the rotated frame the lit limb is the right half (x > 0); the terminator is an ellipse of half-width ex
-  const half = `M0,${-r} A${r},${r} 0 0,1 0,${r}`;
-  const term = `A${f(ex)},${r} 0 0,${lit ? 1 : 0} 0,${-r}`;
-  return `<g transform="translate(${f(cx)},${f(cy)}) rotate(${f(rot)})"><circle class="ix-dark" r="${r}"/><path class="ix-lit" d="${half} ${term} Z"/></g>`;
+// ---- the figure kit in the widgets. Every widget draws its bodies, rays and labels with the kit (bodies.js). The pieces below
+// are what the kit does not have yet (dark sky panels, star fields, charts and legends, sticks, coloured arrows, big star
+// discs, lines across a cut Earth, a planet on the Sun):
+// drawn here in the kit's style, to move into the kit later.
+/** The widget's kit, reset for a new render (one kit per widget instance, so ids stay unique on the page). */
+const kk = (s) => (s.$k || (s.$k = kit())).reset();
+/** A point at distance r from (cx, cy) along screen angle a (degrees, 0 = right, 90 = up). */
+const at = (cx, cy, r, a) => [cx + r * Math.cos(a * D2R), cy - r * Math.sin(a * D2R)];
+/** Screen angle (degrees) from p to q. */
+const dirTo = (p, q) => Math.atan2(-(q[1] - p[1]), q[0] - p[0]) * R2D;
+/** Colours for data in the charts, readable in both themes (guide.css sets --ix-a and --ix-b on figure.ix). */
+const SER = { a: ['--ix-a', '#2f6db5'], b: ['--ix-b', '#d2691e'], key: ['--f-key', '#d2691e'], ink: ['--f-ink', '#2a323d'], muted: ['--f-muted', '#66717d'], accent: ['--accent', '#9a6b1c'], light: ['--f-ray-u', '#c98a12'] };
+const cv = (c) => SER[c] ? `var(${SER[c][0]},${SER[c][1]})` : c;
+/** A stroke or fill in a series colour: attribute plus style, like the kit's paint(). */
+const sp = (prop, c) => SER[c] ? `${prop}="${SER[c][1]}" style="${prop}:${cv(c)}"` : `${prop}="${c}"`;
+/** A dark sky panel (the kit's sky colour), with an optional caption along its bottom edge in the on-sky grey. */
+function skybox(k, x, y, w, h, cap) {
+  return `<rect class="ix-skybox" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="8" fill="#0b1422"/>` +
+    (cap ? k.label(x + w / 2, y + h - 10, cap, { size: 'sm', anchor: 'middle', color: 'onsky', halo: false }) : '');
 }
+/** Faint background stars in a box, the same every time (seed). */
+function starfield(x, y, w, h, n, seed = 1) {
+  let o = '', r = (seed * 9301 + 49297) % 233280;
+  const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < n; i++) { const b = rnd(); o += `<circle cx="${f(x + 4 + rnd() * (w - 8))}" cy="${f(y + 4 + rnd() * (h - 8))}" r="${f(0.6 + 1.1 * b * b)}" fill="#dfe6f0" fill-opacity="${f(0.35 + 0.5 * b, 2)}"/>`; }
+  return o;
+}
+/** A vertical stick (a gnomon, a pole) from p to q: dark, round-ended. */
+const stick = (p, q) => `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="#2a323d" style="stroke:var(--f-ink,#2a323d)" stroke-width="3" stroke-linecap="round"/>`;
+/** A planet seen against the Sun: a black disc with a thin edge (Venus or Mercury in transit). */
+const transitDisc = (x, y, r, ring = '#000') => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#0d1118" stroke="${ring}" stroke-width="1.6"/>`;
+/** A grab area (invisible; shows on hover and focus) for a draggable handle. */
+const grab = (x, y, r) => `<circle class="ix-grab" cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>`;
+/** The NP tag on an Earth seen from above the North Pole. */
+const npTag = (k, x, y) => k.label(x, y + 3.5, 'NP', { size: 10, anchor: 'middle', color: 'white', halo: 'dark', weight: 700 });
+/** An arrow in a series colour (the kit's arrows come in fixed kinds): a line and a filled head like the kit's. */
+function arrowC(x1, y1, x2, y2, c, w = 2.2) {
+  const a = Math.atan2(y2 - y1, x2 - x1), L = Math.max(8, w * 4.2), h = L * 0.42, ux = Math.cos(a), uy = Math.sin(a);
+  if (Math.hypot(x2 - x1, y2 - y1) < L * 0.8) return '';
+  return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2 - ux * L * 0.7)}" y2="${f(y2 - uy * L * 0.7)}" ${sp('stroke', c)} stroke-width="${w}" stroke-linecap="round"/>` +
+    `<path d="M${f(x2)},${f(y2)}L${f(x2 - L * ux + h * uy)},${f(y2 - L * uy - h * ux)}L${f(x2 - L * 0.72 * ux)},${f(y2 - L * 0.72 * uy)}L${f(x2 - L * ux - h * uy)},${f(y2 - L * uy + h * ux)}Z" ${sp('fill', c)}/>`;
+}
+/** A star's disc drawn big (the H–R sizes, a binary pair): its colour, a soft darker limb, a thin rim. */
+function starDisc(k, x, y, r, col) {
+  const gid = k.id('sd');
+  return `<defs><radialGradient id="${gid}"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.32"/></radialGradient></defs>` +
+    `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${col}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#${gid})" stroke="#000" stroke-opacity="0.3" stroke-width="${f(Math.min(1.2, Math.max(0.5, r * 0.03)))}"/>`;
+}
+/** A line that crosses a cut through the Earth (centre C, radius R): dark ('oncut') where it lies on the cut face, the given
+ *  kind outside it, so it reads on the pale cut and on the page in both themes. */
+function cutRay(k, p, q, C, R, kind = 'line', o = {}) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], fx = p[0] - C[0], fy = p[1] - C[1], a = dx * dx + dy * dy, b = 2 * (fx * dx + fy * dy), c = fx * fx + fy * fy - R * R;
+  const disc = b * b - 4 * a * c, pt = (t) => [p[0] + dx * t, p[1] + dy * t], seg = (t0, t1, kd) => t1 - t0 > 1e-6 ? k.ray(...pt(t0), ...pt(t1), kd, Object.assign({ head: 'none' }, o)) : '';
+  if (disc <= 0) return seg(0, 1, kind);
+  const t1 = clamp((-b - Math.sqrt(disc)) / (2 * a), 0, 1), t2 = clamp((-b + Math.sqrt(disc)) / (2 * a), 0, 1);
+  const inside = kind === 'guide' || kind === 'sight'       // a dotted or dashed line stays dotted or dashed on the cut, in the cut's dark ink
+    ? (t2 - t1 > 1e-6 ? `<line x1="${f(pt(t1)[0])}" y1="${f(pt(t1)[1])}" x2="${f(pt(t2)[0])}" y2="${f(pt(t2)[1])}" stroke="#2a323d" stroke-opacity="0.7" stroke-width="1.1" stroke-dasharray="${kind === 'guide' ? '2 4' : '6 4'}" stroke-linecap="round"/>` : '')
+    : seg(t1, t2, 'oncut');
+  return seg(0, t1, kind) + inside + seg(t2, 1, kind);
+}
+/** A smooth path through points [[x, y], ...]. */
+const poly = (pts) => 'M' + pts.map(([x, y]) => `${f(x)},${f(y)}`).join('L');
+
+/** A chart frame in the kit's style. o: { x0, x1 (left, right), y0, y1 (bottom, top) in figure units; x: [lo, hi], y: [lo, hi]
+ *  (hi < lo flips an axis); xlog, ylog; xt, yt: ticks, numbers or [value, label]; xtitle, ytitle; grid: faint grid lines at the
+ *  ticks; box: a full frame instead of two axes; xtt: x of the x title (right-aligned there); ytx, yty: move the y title }. Returns { X, Y, s: the SVG of the frame }. Tick labels
+ *  are the kit's 'sm' labels; the y title sits above the axis, horizontal, so it reads at phone width. */
+function chart(k, o) {
+  const map = (lo, hi, a, b, lg) => (v) => { const t = lg ? (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) : (v - lo) / (hi - lo); return a + (b - a) * t; };
+  const X = map(o.x[0], o.x[1], o.x0, o.x1, o.xlog), Y = map(o.y[0], o.y[1], o.y0, o.y1, o.ylog);
+  const T = (t) => Array.isArray(t) ? t : [t, num(t, Number.isInteger(t) ? 0 : String(t).split('.')[1].length)];
+  let s = '';
+  if (o.grid) {
+    for (const t of o.xt || []) { const x = X(T(t)[0]); s += `<line x1="${f(x)}" y1="${f(o.y0)}" x2="${f(x)}" y2="${f(o.y1)}" stroke="#66717d" style="stroke:var(--f-muted,#66717d)" stroke-opacity="0.18" stroke-width="1"/>`; }
+    for (const t of o.yt || []) { const y = Y(T(t)[0]); s += `<line x1="${f(o.x0)}" y1="${f(y)}" x2="${f(o.x1)}" y2="${f(y)}" stroke="#66717d" style="stroke:var(--f-muted,#66717d)" stroke-opacity="0.18" stroke-width="1"/>`; }
+  }
+  s += o.box ? `<rect x="${f(o.x0)}" y="${f(o.y1)}" width="${f(o.x1 - o.x0)}" height="${f(o.y0 - o.y1)}" fill="none" stroke="#2a323d" style="stroke:var(--f-ink,#2a323d)" stroke-width="1.2"/>`
+    : k.ray(o.x0, o.y0, o.x1, o.y0, 'line', { head: 'none' }) + k.ray(o.x0, o.y0, o.x0, o.y1, 'line', { head: 'none' });
+  for (const t of o.xt || []) { const [v, lab] = T(t), x = X(v); s += k.ray(x, o.y0, x, o.y0 + 5, 'line', { head: 'none' }) + (lab === '' ? '' : k.label(x, o.y0 + 19, lab, { size: 'sm', anchor: 'middle', halo: false })); }
+  for (const t of o.yt || []) { const [v, lab] = T(t), y = Y(v); s += k.ray(o.x0 - 5, y, o.x0, y, 'line', { head: 'none' }) + (lab === '' ? '' : k.label(o.x0 - 8, y + 4.5, lab, { size: 'sm', anchor: 'end', halo: false })); }
+  if (o.xtitle) s += k.label(o.xtt == null ? (o.x0 + o.x1) / 2 : o.xtt, o.y0 + 38, o.xtitle, { size: 'sm', anchor: o.xtt == null ? 'middle' : 'end', color: 'ink' });
+  if (o.ytitle) s += k.label(o.x0 - (o.ytx == null ? 0 : o.ytx), o.yty == null ? o.y1 - 10 : o.yty, o.ytitle, { size: 'sm', color: 'ink' });
+  return { X, Y, s };
+}
+/** A legend: items [[sample, text], ...] in a row (or a column with o.col), sample = 'line:<colour>', 'dash:<colour>', 'dot:<colour>',
+ *  'ring:<colour>' or 'box:<colour>'. */
+function legend(k, x, y, items, o = {}) {
+  let s = '', cx = x, cy = y;
+  for (const [smp, t] of items) {
+    const [kind, c] = smp.split(':');
+    if (kind === 'line' || kind === 'dash') s += `<line x1="${f(cx)}" y1="${f(cy - 4.5)}" x2="${f(cx + 22)}" y2="${f(cy - 4.5)}" ${sp('stroke', c)} stroke-width="2.4"${kind === 'dash' ? ' stroke-dasharray="6 4"' : ''} stroke-linecap="round"/>`;
+    else if (kind === 'dot') s += `<circle cx="${f(cx + 11)}" cy="${f(cy - 4.5)}" r="4.5" ${sp('fill', c)}/>`;
+    else if (kind === 'ring') s += `<circle cx="${f(cx + 11)}" cy="${f(cy - 4.5)}" r="4.2" fill="none" ${sp('stroke', c)} stroke-width="2"/>`;
+    else if (kind === 'box') s += `<rect x="${f(cx + 3)}" y="${f(cy - 11)}" width="16" height="13" rx="2" ${sp('fill', c)} fill-opacity="0.35"/>`;
+    s += k.label(cx + 28, cy, t, { size: 'sm', color: o.color || 'ink', halo: o.halo });
+    if (o.col) cy += o.dy || 19; else cx += 28 + t.replace(/<[^>]+>/g, '').length * 6.6 + 22;
+  }
+  return s;
+}
+
 
 // ============================================================== eclipse-timing
 // The face-on shadow (not to scale: the same umbra and penumbra sizes as the guide's figures, 2.2 and 3.9 Moon diameters).
 W['eclipse-contacts'] = {
-  title: 'The Moon crossing the Earth’s shadow', w: 760, h: 270,
+  title: 'The Moon crossing the Earth’s shadow', w: 760, h: 280,
   state: { x: 730, b: 0 },
-  sliders: [{ key: 'b', label: 'Path off the centre', min: 0, max: 1.6, step: 0.05, fmt: (v) => v ? `${f(v, 2)} Moon diameters` : 'through the centre' }],
+  sliders: [{ key: 'b', label: 'The Moon’s path: distance from the shadow’s centre (Moon diameters)', min: 0, max: 1.6, step: 0.05, fmt: (v) => v ? `${f(v, 2)}` : '0 (through the centre)' }],
   md: 44,
   geom(s) {
-    const md = this.md, rm = md / 2, cx = 380, cy = 125, Ru = 2.2 * md / 2, Rp = 3.9 * md / 2, b = s.b * md;
+    const md = this.md, rm = md / 2, cx = 380, cy = 130, Ru = 2.2 * md / 2, Rp = 3.9 * md / 2, b = s.b * md;
     const at = (R, out) => { const q = (R + (out ? rm : -rm)) ** 2 - b * b; return q >= 0 ? Math.sqrt(q) : null; };
     const c = [];       // moving left: first contacts at +x
     const P = at(Rp, true), U = at(Ru, true), Ui = Ru - rm >= 0 ? at(Ru, false) : null;
@@ -130,18 +248,30 @@ W['eclipse-contacts'] = {
   key(h, d, s) { s.x = clamp(s.x - d * 2, 30, 730); },
   tmin(s, x) { return (730 - x) / this.md * 60; },     // minutes since the start, at one Moon diameter an hour
   render(s) {
-    const g = this.geom(s), y = g.cy + g.b;
-    let o = `<defs><clipPath id="ixm"><circle cx="${f(s.x)}" cy="${f(y)}" r="${g.rm}"/></clipPath></defs>`;
-    o += circ(g.cx, g.cy, g.Rp, 'pen face') + circ(g.cx, g.cy, g.Ru, 'umb face');
-    o += line(20, y, 740, y, 'ix-path');
+    const k = kk(s), g = this.geom(s), y = g.cy + g.b;
+    // the shadow, face-on: penumbra and umbra (the guide's colours for a shadow seen face-on)
+    let o = `<circle class="pen face" cx="${g.cx}" cy="${g.cy}" r="${f(g.Rp)}" fill="#f2d2cb"/><circle class="umb face" cx="${g.cx}" cy="${g.cy}" r="${f(g.Ru)}" fill="#8c3a1d"/>`;
+    o += k.label(g.cx, g.cy - g.Rp - 8, 'penumbra', { size: 'sm', anchor: 'middle' });
+    o += k.label(g.cx, g.cy - g.Ru + 18, 'umbra', { size: 'sm', anchor: 'middle', color: '#fde5cf', halo: false });
+    o += k.ray(20, y, 740, y, 'orbit', { head: 'none' });
+    // contacts: a tick on the path where each one happens; orange once the Moon has passed it
     for (const [n, x] of g.c) {
       const hit = s.x <= x + 0.01;
-      o += line(x, y - 8, x, y + 8, hit ? 'ix-tick hit' : 'ix-tick') + text(x, y - 13 - (n[0] === 'P' ? 0 : 0), n, hit ? 'lbl sm ix-hit' : 'lbl sm', 'middle');
+      o += k.ray(x, y - 9, x, y + 9, hit ? 'key' : 'line', { head: 'none', width: hit ? 2.4 : 1.4 });
+      // a label on the shadow takes the shadow's own text colours (fixed in both themes); off it, the usual ones
+      const rr = Math.hypot(x - g.cx, y - 14 - g.cy), inU = rr < g.Ru - 4, inP = !inU && rr < g.Rp - 4;
+      o += k.label(x, y - 14, n, inU ? { size: 'sm', anchor: 'middle', color: hit ? '#ffc58a' : '#fde5cf', halo: false, weight: hit ? 700 : 500 }
+        : inP ? { size: 'sm', anchor: 'middle', color: hit ? '#b8410e' : '#7a3b2c', halo: false, weight: hit ? 700 : 500 }
+        : { size: 'sm', anchor: 'middle', color: hit ? 'key' : 'muted', weight: hit ? 700 : 500 });
     }
-    o += handle('moon', 'the Moon: left and right arrow keys move it', circ(s.x, y, g.rm, 'moon') +
-      `<circle class="moon eclipsed" cx="${g.cx}" cy="${g.cy}" r="${f(g.Ru)}" clip-path="url(#ixm)" style="opacity:.85"/>` + circ(s.x, y, g.rm + 10, 'ix-grab'));
-    o += text(740, 262, 'face-on · the Moon moves to the left · not to scale', 'lbl sm', 'end');
-    o += text(g.cx, g.cy - g.Rp - 6, 'penumbra', 'lbl sm', 'middle') + text(g.cx, g.cy - g.Ru + 14, 'umbra', 'lbl sm ix-onumb', 'middle');
+    // the Moon: full, and darkened where the shadow falls on it (copper in the umbra, a little grey in the penumbra; a kit gap)
+    const cid = k.id('mclip');
+    o += handle('moon', 'the Moon: left and right arrow keys move it along its path', k.moon(s.x, y, g.rm) +
+      `<defs><clipPath id="${cid}"><circle cx="${f(s.x)}" cy="${f(y)}" r="${g.rm}"/></clipPath></defs>` +
+      `<g clip-path="url(#${cid})"><circle cx="${g.cx}" cy="${g.cy}" r="${f(g.Rp)}" fill="#1a1d24" fill-opacity="0.22"/><circle cx="${g.cx}" cy="${g.cy}" r="${f(g.Ru)}" fill="#7a2a10" fill-opacity="0.72"/></g>` +
+      grab(s.x, y, g.rm + 10));
+    if (s.x > 690) o += k.arrow(s.x - g.rm - 8, y - g.rm - 10, s.x - g.rm - 48, y - g.rm - 10, 'ink');
+    o += k.note(760, 280, 'face-on · the Moon moves to the left · not to scale');
     return o;
   },
   readout(s) {
@@ -165,22 +295,25 @@ W['eclipse-contacts'] = {
 W['moonrise-slant'] = {
   title: 'The Moon rising at different latitudes', w: 640, h: 290,
   state: { lat: 40, u: 0 },
-  sliders: [{ key: 'lat', label: 'Latitude', min: 0, max: 70, step: 1, fmt: (v) => v ? `${v}° north` : 'the equator' }],
+  sliders: [{ key: 'lat', label: 'Your latitude', min: 0, max: 70, step: 1, fmt: (v) => v ? `${v}° N` : '0° (the equator)' }],
   rm: 26,
   path(s) { const a = (90 - s.lat) * D2R, hy = 190, cx = 320; return { a, hy, cx, dx: Math.cos(a), dy: -Math.sin(a) }; },
   pos(s, u) { const p = this.path(s); return [p.cx + p.dx * u, p.hy + p.dy * u]; },
   drag(h, q, s) { const p = this.path(s); s.u = clamp((q.x - p.cx) * p.dx + (q.y - p.hy) * p.dy, -140, 150); },
   key(h, d, s) { s.u = clamp(s.u + d * 2, -140, 150); },
   render(s) {
-    const p = this.path(s), rm = this.rm, L = rm / Math.sin(p.a);
-    let o = line(p.cx - p.dx * 170, p.hy - p.dy * 170, p.cx + p.dx * 170, p.hy + p.dy * 170, 'ix-path');
+    const k = kk(s), p = this.path(s), rm = this.rm, L = rm / Math.sin(p.a);
     const [x1, y1] = this.pos(s, -L), [x2, y2] = this.pos(s, L), [x, y] = this.pos(s, s.u);
-    o += circ(x, y, rm, 'moon');
-    o += `<rect class="ground" x="0" y="${p.hy}" width="640" height="100"/>` + line(0, p.hy, 640, p.hy, 'horizon');
-    o += circ(x1, y1, rm, 'ix-ghost') + circ(x2, y2, rm, 'ix-ghost');
-    o += handle('moon', 'the Moon: arrow keys move it along its path', circ(x, y, rm, 'ix-moonedge') + circ(x, y, rm + 10, 'ix-grab'));
-    o += text(x1 + rm + 6, Math.min(y1, p.hy + 40) + 4, 'mark 1', 'lbl sm onground') + text(x2 + rm + 6, y2 + 4, 'mark 2', 'lbl sm');
-    o += text(12, 22, s.lat ? `${s.lat}° north, looking east` : 'on the equator, looking east', 'lbl') + text(628, 282, 'not to scale', 'lbl sm onground', 'end');
+    let o = k.horizon(0, 640, p.hy, { sky: 'night', top: 0, depth: 100 }) + starfield(0, 0, 640, p.hy - 6, 34, 5);
+    o += `<line x1="${f(p.cx - p.dx * 170)}" y1="${f(p.hy - p.dy * 170)}" x2="${f(p.cx + p.dx * 170)}" y2="${f(p.hy + p.dy * 170)}" stroke="#c9d3df" stroke-opacity="0.7" stroke-width="1.2" stroke-dasharray="5 5"/>`;
+    o += k.moon(x, y, rm);
+    o += k.horizon(0, 640, p.hy, { depth: 100 });                // the ground in front hides the part still below the horizon
+    const ghost = (gx, gy) => `<circle cx="${f(gx)}" cy="${f(gy)}" r="${rm}" fill="none" stroke="#e9e4d6" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    o += ghost(x1, y1) + ghost(x2, y2);
+    o += handle('moon', 'the Moon: arrow keys move it along its path', grab(x, y, rm + 10));
+    o += k.label(x1 + rm + 7, p.hy + 18, 'mark 1', { size: 'sm', color: 'onsky', halo: false }) + k.label(x2 + rm + 7, y2 + 5, 'mark 2', { size: 'sm', color: 'onsky', halo: false });
+    o += k.label(14, 24, s.lat ? `${s.lat}° north, looking east` : 'on the equator, looking east', { color: '#e9edf3', halo: false });
+    o += k.label(628, 280, 'not to scale', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
     return o;
   },
   readout(s) {
@@ -196,15 +329,20 @@ W['lunar-day'] = {
   state: { step: 12 },
   sliders: [{ key: 'step', label: 'How far the Moon moves along its orbit in one day', min: 0, max: 60, step: 1, fmt: (v) => `${v}°` }],
   render(s) {
-    const cx = 220, cy = 165, re = 40, R = 140, a1 = -8 * D2R, a2 = a1 + s.step * D2R, P = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)];
-    let o = circ(cx, cy, R, 'orbitc') + circ(cx, cy, re, 'earth') + text(cx, cy + 4, 'NP', 'lbl sm', 'middle', 'style="fill:#fff"');
+    const k = kk(s), cx = 220, cy = 165, re = 40, R = 140, a1 = -8 * D2R, a2 = a1 + s.step * D2R, P = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+    let o = k.orbit(cx, cy, R, { arrow: 40, dir: 1 }) + k.earth(cx, cy, re, { lat: 90, lon: 0 }) + npTag(k, cx, cy);
     const m1 = P(R, a1), m2 = P(R, a2);
-    o += circ(...m1, 13, 'moon faint') + circ(...m2, 13, 'moon') + text(m1[0] + 18, m1[1] + 14, 'the Moon today') + text(m2[0] + 18, m2[1] - 6, 'one day later');
+    o += `<g opacity="0.45">${k.moon(...m1, 13, { top: true })}</g>` + k.moon(...m2, 13, { top: true });
+    o += k.label(m1[0] + 20, m1[1] + 16, 'the Moon today', { size: 'sm' }) + k.label(m2[0] + 20, m2[1] - 6, 'one day later');
+    // the Earth's turn: one full turn (ink), then the extra part (orange) until the same place faces the Moon again
     const r0 = re + 26, r1 = re + 62, tot = 2 * Math.PI + (a2 - a1), pts = (t0, t1, n) => {
-      let d = ''; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n, [x, y] = P(r0 + (r1 - r0) * t / tot, a1 + t); d += (i ? ' L' : 'M') + f(x) + ',' + f(y); } return d; };
-    o += `<path class="arrow" d="${pts(0.05, 2 * Math.PI, 120)}"/>`;
-    if (s.step > 0) o += `<path class="extra" d="${pts(2 * Math.PI, tot, 16)}"/>`;
-    o += text(630, 320, 'looking down on the North Pole (NP) · not to scale', 'lbl sm', 'end');
+      const q = []; for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n; q.push(P(r0 + (r1 - r0) * t / tot, a1 + t)); } return q; };
+    const end = (q) => [...q[q.length - 1], dirTo(q[q.length - 2], q[q.length - 1])];
+    const full = pts(0.05, 2 * Math.PI, 120);
+    o += k.path(poly(full), 'ink', s.step > 0 ? {} : { end: end(full) });
+    if (s.step > 0) { const ex = pts(2 * Math.PI, tot, Math.max(4, s.step / 3)); o += k.path(poly(ex), 'key', { end: end(ex) }); }
+    o += legend(k, 430, 40, [['line:ink', 'one whole turn of the Earth'], ['line:key', 'the extra turn']], { col: true });
+    o += k.note(640, 330, 'looking down on the North Pole (NP) · not to scale');
     return o;
   },
   readout(s) {
@@ -219,7 +357,7 @@ W['lunar-day'] = {
 W['half-moon'] = {
   title: 'Sun, Earth and Moon from above: when is the Moon exactly half lit?', w: 760, h: 330,
   state: { phi: 70, D: 4 },
-  sliders: [{ key: 'D', label: 'Sun’s distance (in Earth–Moon distances; drawn far too close)', min: 1.6, max: 6.5, step: 0.1, fmt: (v) => `${f(v, 1)}` }],
+  sliders: [{ key: 'D', label: 'Sun’s distance, in Earth–Moon distances (drawn far too close)', min: 1.6, max: 6.5, step: 0.1, fmt: (v) => `${f(v, 1)}` }],
   E: [120, 175], r: 92,
   g(s) {
     const [ex, ey] = this.E, r = this.r, a = s.phi * D2R, M = [ex + r * Math.cos(a), ey - r * Math.sin(a)], S = [ex + s.D * r, ey];
@@ -231,24 +369,21 @@ W['half-moon'] = {
   drag(h, p, s) { const [ex, ey] = this.E; s.phi = (Math.atan2(-(p.y - ey), p.x - ex) * R2D + 360) % 360; },
   key(h, d, s) { s.phi = (s.phi + d * 0.2 + 360) % 360; },
   render(s) {
-    const g = this.g(s);
-    let o = circ(g.ex, g.ey, g.r, 'orbitc') + circ(g.ex, g.ey, 16, 'earth') + text(g.ex, g.ey + 34, 'Earth', 'lbl sm', 'middle');
-    o += circ(...g.S, 24, 'sun') + text(g.S[0], g.S[1] + 42, 'Sun', 'lbl sm', 'middle');
-    o += line(g.ex, g.ey, ...g.M, 'sight') + line(g.ex, g.ey, ...g.S, 'sight') + line(...g.M, ...g.S, 'ix-sunray');
-    const half = Math.abs(g.alpha * R2D - 90) < 0.6;
-    if (half) {                       // the right angle at the Moon
-      const u = [(g.S[0] - g.M[0]), (g.S[1] - g.M[1])], v = [g.ex - g.M[0], g.ey - g.M[1]], nu = Math.hypot(...u), nv = Math.hypot(...v), q = 14;
-      const a = [g.M[0] + u[0] / nu * q, g.M[1] + u[1] / nu * q], b = [g.M[0] + v[0] / nv * q, g.M[1] + v[1] / nv * q], c = [a[0] + v[0] / nv * q, a[1] + v[1] / nv * q];
-      o += `<path class="ix-right" d="M${f(a[0])},${f(a[1])} L${f(c[0])},${f(c[1])} L${f(b[0])},${f(b[1])}"/>`;
-    }
-    o += handle('moon', 'the Moon: arrow keys move it round its orbit', phase(...g.M, 13, 0.5, g.sunDir) + circ(...g.M, 24, 'ix-grab'));
-    // an arc for the angle at the Earth
-    const aM = Math.atan2(-(g.M[1] - g.ey), g.M[0] - g.ex), rr = 34;
-    o += `<path class="dim" d="M${f(g.ex + rr)},${f(g.ey)} A${rr},${rr} 0 0,${aM > 0 ? 0 : 1} ${f(g.ex + rr * Math.cos(aM))},${f(g.ey - rr * Math.sin(aM))}"/>`;
-    o += text(g.ex + rr + 6, g.ey - 8, 'θ', 'lbl');
+    const k = kk(s), g = this.g(s), E = [g.ex, g.ey], half = Math.abs(g.alpha * R2D - 90) < 0.6;
+    let o = k.orbit(g.ex, g.ey, g.r);
+    o += k.ray(...E, ...g.M, 'sight') + k.ray(...E, ...g.S, 'sight');
+    o += k.ray(...g.S, ...g.M, 'light');                            // sunlight reaching the Moon
+    o += k.sun(...g.S, 24) + k.label(g.S[0], g.S[1] + 44, 'Sun', { size: 'sm', anchor: 'middle' });
+    o += k.earth(...E, 16, { lat: 90, lon: 0, sun: 0 }) + npTag(k, ...E) + k.label(g.ex, g.ey + 36, 'Earth', { size: 'sm', anchor: 'middle' });
+    // the angle at the Earth between the Moon and the Sun
+    const aM = dirTo(E, g.M);
+    const th = at(g.ex, g.ey, 50, aM / 2);
+    o += k.arc(g.ex, g.ey, 36, 0, aM, { kind: 'key' }) + k.label(th[0], th[1] + 5, 'θ', { color: 'key', anchor: 'middle' });
+    if (half) o += k.rightAngle(...g.M, dirTo(g.M, g.S), dirTo(g.M, E), 12, 'key');
+    o += handle('moon', 'the Moon: arrow keys move it round its orbit', k.moon(...g.M, 12, { top: true, sun: g.sunDir * R2D }) + grab(...g.M, 24));
     // the phase as seen from the Earth
-    o += `<rect class="ix-skybox" x="620" y="14" width="126" height="106" rx="8"/>` + phase(683, 62, 30, g.k, aM > 0 ? 0 : Math.PI) + text(683, 112, 'seen from the Earth', 'lbl sm ix-onsky', 'middle');
-    o += text(750, 322, 'from above · not to scale: the Sun is really much farther', 'lbl sm', 'end');
+    o += skybox(k, 620, 14, 126, 112, 'seen from the Earth') + k.moon(683, 60, 30, { sun: aM > 0 ? 0 : 180, lit: g.k });
+    o += k.note(760, 330, 'from above · not to scale: the Sun is really much farther');
     return o;
   },
   readout(s) {
@@ -265,25 +400,38 @@ W['parallax'] = {
   title: 'Parallax: a near object shifts against far ones', w: 760, h: 330,
   state: { y: 0, d: 300, mode: 'line', t: 0 },
   init(ds) { return { mode: ds.mode || 'line', a: ds.a || 'you', near: ds.near || 'near object', far: ds.far || 'far background' }; },
-  sliders: [{ key: 'd', label: 'Distance of the near object', min: 120, max: 560, step: 5, fmt: (v) => `${v} units` }],
+  sliders: [{ key: 'd', label: 'Distance of the near object (drawing units)', min: 120, max: 560, step: 5, fmt: (v) => `${v}` }],
   base: 70,       // half-baseline (line) or orbit radius (orbit), drawing units
   obs(s) { return s.mode === 'orbit' ? [150 + this.base * Math.cos(s.t * D2R), 150 - this.base * Math.sin(s.t * D2R)] : [150, 150 - s.y]; },
   drag(h, p, s) { if (s.mode === 'orbit') s.t = (Math.atan2(-(p.y - 150), p.x - 150) * R2D + 360) % 360; else s.y = clamp(150 - p.y, -this.base, this.base); },
   key(h, d, s) { if (s.mode === 'orbit') s.t = (s.t + d * 2 + 360) % 360; else s.y = clamp(s.y + d * 2, -this.base, this.base); },
   hit(s, o) { const N = [150 + s.d, 150], BX = 730; return o[1] + (N[1] - o[1]) * (BX - o[0]) / (N[0] - o[0]); },
+  /** the near object, drawn as what it is (the Moon, Mars, a star) */
+  body(k, s, x, y) {
+    const n = s.near.toLowerCase();
+    if (n.includes('moon')) return k.moon(x, y, 9, { top: true });
+    if (n.includes('mars')) return k.mars(x, y, 8);
+    if (n.includes('star')) return k.star(x, y, 4.5, { temp: 4200 });
+    return `<circle cx="${f(x)}" cy="${f(y)}" r="8" fill="#d2691e"/>`;
+  },
   render(s) {
-    const o = this.obs(s), N = [150 + s.d, 150], BX = 730, hy = this.hit(s, o);
+    const k = kk(s), o = this.obs(s), N = [150 + s.d, 150], BX = 730, hy = this.hit(s, o), sunBack = /sun/i.test(s.far);
     let g = '';
-    if (s.mode === 'orbit') g += circ(150, 150, this.base, 'orbitc') + circ(150, 150, 14, 'sun') + text(150, 182, 'Sun', 'lbl sm', 'middle');
-    else g += line(150, 150 - this.base, 150, 150 + this.base, 'ix-base') + text(140, 150 + this.base + 18, 'baseline', 'lbl sm', 'end');
-    for (let i = 0; i < 9; i++) { const y = 22 + i * 32; g += `<path class="ix-star" d="M${BX},${y - 5} L${BX + 2},${y - 1} L${BX + 6},${y} L${BX + 2},${y + 1} L${BX},${y + 5} L${BX - 2},${y + 1} L${BX - 6},${y} L${BX - 2},${y - 1} Z"/>`; }
-    g += text(BX, 315, s.far, 'lbl sm', 'end');
-    g += line(...o, BX, hy, 'sight') + circ(...N, 9, 'ix-near') + text(N[0], N[1] - 16, s.near, 'lbl sm', 'middle');
-    g += circ(BX - 18, hy, 5, 'ix-near') + text(BX - 28, hy + 4, 'seen here', 'lbl sm', 'end');
+    // the far background: a strip of sky with far stars, or the edge of the far-off Sun
+    if (sunBack) g += k.sun(2700, 150, 2000, { glow: false });
+    else { g += skybox(k, 698, 4, 58, 300); for (let i = 0; i < 9; i++) g += k.star(BX - 6 + (i * 37 % 3) * 7, 22 + i * 32, 1.8 + (i % 3) * 0.5, { temp: [9000, 5000, 3800][i % 3] }); }
+    g += k.label(752, 322, s.far, { size: 'sm', anchor: 'end' });
+    if (s.mode === 'orbit') g += k.orbit(150, 150, this.base) + k.sun(150, 150, 14) + k.label(150, 186, 'Sun', { size: 'sm', anchor: 'middle' });
+    else g += k.ray(150, 150 - this.base, 150, 150 + this.base, 'line', { head: 'none', width: 3 }) + k.label(138, 150 + this.base + 6, 'baseline', { size: 'sm', anchor: 'end' });
+    // from the middle (or the Sun) the near object is seen straight across; from the observer, the sight line shifts
+    g += k.ray(150, 150, 696, 150, 'guide') + k.label(690, 166, s.mode === 'orbit' ? 'seen from the Sun' : 'seen from the middle', { size: 'xs', anchor: 'end' });
+    g += k.ray(...o, BX, hy, 'sight', { width: 1.6 });
+    g += this.body(k, s, ...N) + k.label(N[0], N[1] - 18, s.near, { size: 'sm', anchor: 'middle' });
+    g += `<circle cx="${BX - 18}" cy="${f(hy)}" r="6" fill="none" stroke="#d2691e" stroke-width="2.2"/>` + k.label(BX - 30, hy - 8, 'seen here', { size: 'sm', anchor: 'end', color: 'key' });
     g += handle('obs', s.mode === 'orbit' ? 'the Earth: arrow keys move it round its orbit' : 'the observer: arrow keys move them along the baseline',
-      (s.mode === 'orbit' ? circ(...o, 8, 'earth') : circ(...o, 7, 'dotc2')) + circ(...o, 20, 'ix-grab'));
-    g += text(o[0] - 14, o[1] + (s.mode === 'orbit' ? -14 : 4), s.mode === 'orbit' ? 'Earth' : s.a, 'lbl sm', 'end');
-    g += text(750, 326, 'not to scale', 'lbl sm', 'end');
+      (s.mode === 'orbit' ? k.earth(...o, 9, { lat: 90, lon: 0, sun: dirTo(o, [150, 150]) }) : k.marker(...o, 5.5)) + grab(...o, 20));
+    g += k.label(o[0] - 16, o[1] + (s.mode === 'orbit' ? -12 : 5), s.mode === 'orbit' ? 'Earth' : s.a, { size: 'sm', anchor: 'end' });
+    g += k.label(10, 322, 'not to scale', { size: 'sm' });
     return g;
   },
   readout(s) {
@@ -301,7 +449,7 @@ W['parallax'] = {
 W['eratosthenes'] = {
   title: 'Parallel sunlight on a round Earth', w: 640, h: 360,
   state: { R: 130, th: 18 },
-  sliders: [{ key: 'R', label: 'Size of the Earth (drawing)', min: 70, max: 170, step: 1, fmt: (v) => `${v}` }],
+  sliders: [{ key: 'R', label: 'Size of the Earth: radius in drawing units', min: 70, max: 170, step: 1, fmt: (v) => `${v}` }],
   C: [230, 200],
   drag(h, p, s) { const [cx, cy] = this.C; s.th = clamp(Math.atan2(-(p.y - cy), p.x - cx) * R2D, 2, 60); },
   key(h, d, s) { s.th = clamp(s.th + d * 0.5, 2, 60); },
@@ -316,13 +464,13 @@ W['eratosthenes'] = {
     o += k.earth(cx, cy, R, { cut: true });
     o += k.ray(cx, cy, ...P(R, 0), 'oncut') + k.ray(cx, cy, ...P(R, a), 'oncut');
     const S = P(R, 0), A = P(R, a), st = 26;
-    o += line(...S, ...P(R + st, 0), 'ix-stick') + line(...A, ...P(R + st, a), 'ix-stick');
+    o += stick(S, P(R + st, 0)) + stick(A, P(R + st, a));
     o += k.ray(...P(R + st, a), ...P(R + st + 60, a), 'guide');                       // the vertical at Alexandria, extended
     const top = P(R + st, a);
     o += k.ray(top[0] + 70, top[1], top[0], top[1], 'light', { width: 2.2 });       // the ray through the stick's top
     o += k.arc(cx, cy, 34, 0, s.th, { kind: 'key' }) + k.label(cx + 40, cy - 6, 'θ', { color: 'dark', halo: '#efe3cc' });
     o += k.arc(top[0], top[1], 30, 0, s.th, { kind: 'key' }) + k.label(top[0] + 34, top[1] - 10, 'θ');
-    o += handle('alex', 'Alexandria: arrow keys move it along the Earth', k.marker(...A, 5.5) + circ(...A, 18, 'ix-grab'));
+    o += handle('alex', 'Alexandria: arrow keys move it along the Earth', k.marker(...A, 5.5) + grab(...A, 18));
     o += k.label(S[0] + 6, S[1] + 18, 'Syene', { size: 'sm' }) + k.label(A[0] - 10, A[1] - 10, 'Alexandria', { size: 'sm', anchor: 'end', color: 'dark', halo: '#efe3cc' });
     o += k.note(640, 362, 'cut through the Earth · sunlight from the right · not to scale');
     return o;
@@ -351,7 +499,7 @@ W['months'] = {
     let o = k.path(`M${S[0] + RE},${S[1]} A${RE},${RE} 0 0,0 ${f(S[0] + RE * Math.cos(1.7))},${f(S[1] - RE * Math.sin(1.7))}`, 'orbit');
     o += k.sun(...S, 26) + k.label(S[0] + 42, S[1] + 5, 'Sun', { size: 'sm' });
     const away = Math.atan2(-(E[1] - S[1]), E[0] - S[0]);
-    o += `<rect class="ix-skybox" x="618" y="40" width="128" height="100" rx="8"/>`;
+    o += skybox(k, 618, 40, 128, 100);
     o += k.orbit(...E, rm);
     o += k.ray(E[0] + 20, E[1], 750, E[1], 'sight') + k.label(748, E[1] < 165 ? E[1] + 17 : E[1] - 7, 'to a far-off star', { size: 'sm', anchor: 'end' });   // below the line when the sky box is in the way
     o += k.ray(E[0] + 19 * Math.cos(away), E[1] - 19 * Math.sin(away), E[0] + 90 * Math.cos(away), E[1] - 90 * Math.sin(away), 'light', { head: 'none' });
@@ -375,14 +523,15 @@ W['months'] = {
 
 // ============================================================== sun-moon-size
 W['sun-moon-size'] = {
-  title: 'Moon in front of Sun: total or annular?', w: 640, h: 230,
+  title: 'Moon in front of Sun: total or annular?', w: 640, h: 236,
   state: { m: 1.0 },
-  sliders: [{ key: 'm', label: 'Moon’s distance (compared with an average month)', min: 0.9, max: 1.1, step: 0.005, fmt: (v) => `× ${f(v, 3)}` }],
+  sliders: [{ key: 'm', label: 'Moon’s distance, compared with its average distance', min: 0.9, max: 1.1, step: 0.005, fmt: (v) => `× ${f(v, 3)}` }],
   render(s) {
-    const rs = 70, rmn = 70 * 0.972 / s.m;     // on average the Moon looks about 3% smaller than the Sun (31.1' and 32.0')
-    let o = `<rect class="ix-skybox" x="140" y="10" width="360" height="200" rx="10"/>`;
-    o += circ(320, 110, rs, 'sun') + circ(320, 110, rmn, 'ix-moondark');
-    o += text(320, 222, rmn >= rs ? 'total: the Moon covers the Sun' : 'annular: a ring of Sun is left', 'lbl sm', 'middle');
+    const k = kk(s), rs = 70, rmn = 70 * 0.972 / s.m;     // on average the Moon looks about 3% smaller than the Sun (31.1' and 32.0')
+    let o = skybox(k, 140, 8, 360, 204) + k.sun(320, 106, rs);
+    o += k.moon(320, 106, rmn, { sun: 90, lit: 0 });         // the Moon's night side faces us: a dark disc
+    o += k.label(320, 230, rmn >= rs ? 'total: the Moon covers the Sun' : 'annular: a ring of Sun is left', { size: 'sm', anchor: 'middle', color: 'ink' });
+    o += k.label(490, 200, 'not to scale', { size: 'xs', anchor: 'end', color: 'onsky', halo: false });
     return o;
   },
   readout(s) {
@@ -396,18 +545,21 @@ W['sun-moon-size'] = {
 W['moon-apsides'] = {
   title: 'The Moon round an oval orbit', w: 760, h: 300,
   state: { nu: 30, e: 0.4 },
-  sliders: [{ key: 'e', label: 'How oval (eccentricity; the real orbit is much rounder)', min: 0, max: 0.6, step: 0.01, fmt: (v) => f(v, 2) }],
+  sliders: [{ key: 'e', label: 'How oval: eccentricity (the real orbit is much rounder)', min: 0, max: 0.6, step: 0.01, fmt: (v) => f(v, 2) }],
   g(s) { const a = 150, F = [260, 150], r = a * (1 - s.e * s.e) / (1 + s.e * Math.cos(s.nu * D2R)); return { a, F, r, M: [F[0] - r * Math.cos(s.nu * D2R), F[1] - r * Math.sin(s.nu * D2R)] }; },
   drag(h, p, s) { const g = this.g(s); s.nu = (Math.atan2(-(p.y - g.F[1]), -(p.x - g.F[0])) * R2D + 360) % 360; },
   key(h, d, s) { s.nu = (s.nu + d * 2 + 360) % 360; },
   render(s) {
-    const g = this.g(s), b = g.a * Math.sqrt(1 - s.e * s.e), C = [g.F[0] + g.a * s.e, g.F[1]];
-    let o = `<ellipse class="orbitc" cx="${f(C[0])}" cy="${f(C[1])}" rx="${g.a}" ry="${f(b)}"/>` + circ(...g.F, 14, 'earth') + text(g.F[0], g.F[1] + 30, 'Earth', 'lbl sm', 'middle');
-    o += text(C[0] - g.a - 6, C[1] - 8, 'perigee', 'lbl sm', 'end') + text(C[0] + g.a + 6, C[1] - 8, 'apogee');
-    o += line(...g.F, ...g.M, 'sight');
-    o += handle('moon', 'the Moon: arrow keys move it round its orbit', circ(...g.M, 10, 'moon') + circ(...g.M, 22, 'ix-grab'));
-    o += `<rect class="ix-skybox" x="590" y="20" width="156" height="156" rx="10"/>` + circ(668, 98, Math.min(70, 26 * (g.a / g.r)), 'moon') + text(668, 168, 'its size in the sky', 'lbl sm ix-onsky', 'middle');
-    o += text(750, 292, 'from above · the oval exaggerated', 'lbl sm', 'end');
+    const k = kk(s), g = this.g(s), b = g.a * Math.sqrt(1 - s.e * s.e), C = [g.F[0] + g.a * s.e, g.F[1]];
+    let o = k.orbit(...C, g.a, { ry: b });
+    const pe = C[0] - g.a, ap = C[0] + g.a;
+    o += k.ray(pe, C[1] - 6, pe, C[1] + 6, 'line', { head: 'none' }) + k.ray(ap, C[1] - 6, ap, C[1] + 6, 'line', { head: 'none' });
+    o += k.label(pe - 8, C[1] - 8, 'perigee', { size: 'sm', anchor: 'end' }) + k.label(ap + 8, C[1] - 8, 'apogee', { size: 'sm' });
+    o += k.ray(...g.F, ...g.M, 'sight');
+    o += k.earth(...g.F, 14, { lat: 90, lon: 0 }) + npTag(k, ...g.F) + k.label(g.F[0], g.F[1] + 32, 'Earth', { size: 'sm', anchor: 'middle' });
+    o += handle('moon', 'the Moon: arrow keys move it round its orbit', k.moon(...g.M, 9, { top: true }) + grab(...g.M, 22));
+    o += skybox(k, 590, 16, 156, 166, 'its size in the sky') + k.moon(668, 92, Math.min(70, 26 * (g.a / g.r)));
+    o += k.note(760, 300, 'from above · the oval exaggerated · not to scale');
     return o;
   },
   readout(s) {
@@ -419,22 +571,30 @@ W['moon-apsides'] = {
 };
 
 // =========================================================== polaris-latitude
+// Drawn as a cut through the Earth (no map): the latitude is a slider, and a map would put real places at real angles.
+// Drawn as a cut through the Earth (no map): the latitude is a slider, and a map would put real places at real angles.
+// Drawn as a cut through the Earth (no map): the latitude is a slider, and a map would put real places at real angles.
+// Drawn as a cut through the Earth (no map): the latitude is a slider, and a map would put real places at real angles.
 W['polaris-latitude'] = {
   title: 'Your latitude and the height of the celestial pole', w: 640, h: 320,
   state: { lat: 40 },
-  sliders: [{ key: 'lat', label: 'Your latitude', min: -30, max: 90, step: 1, fmt: (v) => v >= 0 ? `${v}° N` : `${-v}° S` }],
+  sliders: [{ key: 'lat', label: 'Your latitude', min: -30, max: 90, step: 1, fmt: (v) => v > 0 ? `${v}° N` : v < 0 ? `${-v}° S` : '0° (the equator)' }],
   render(s) {
-    const C = [200, 175], R = 110, a = s.lat * D2R, Y = [C[0] + R * Math.cos(a), C[1] - R * Math.sin(a)];
-    let o = circ(...C, R, 'earth') + line(C[0] - R - 10, C[1], C[0] + R + 10, C[1], 'ix-radius', 'stroke-dasharray="4 3"');
-    o += line(C[0], C[1] + R + 20, C[0], C[1] - R - 40, 'ix-radius') + text(C[0] + 6, C[1] - R - 30, 'axis');
-    o += line(...C, ...Y, 'ix-radius');
-    const t = [-Math.sin(a), -Math.cos(a)];        // the horizon at you, pointing north (screen)
-    o += line(Y[0] - t[0] * 120, Y[1] - t[1] * 120, Y[0] + t[0] * 120, Y[1] + t[1] * 120, 'horizon');
-    o += line(...Y, Y[0], Y[1] - 110, 'ix-pole') + text(Y[0] + 6, Y[1] - 100, 'to the celestial pole', 'lbl sm');
-    o += circ(...Y, 5, 'dotc2') + text(Y[0] + 10, Y[1] + 16, 'you');
-    if (s.lat > 2) { const r = 42, h0 = Math.atan2(-t[1], t[0]); o += `<path class="extra" d="M${f(Y[0] + r * Math.cos(h0))},${f(Y[1] - r * Math.sin(h0))} A${r},${r} 0 0,1 ${f(Y[0])},${f(Y[1] - r)}"/>` + text(Y[0] - 22, Y[1] - 46, `${s.lat}°`, 'lbl sm', 'end'); }
-    o += `<path class="extra" d="M${f(C[0] + 30)},${f(C[1])} A30,30 0 0,${a >= 0 ? 0 : 1} ${f(C[0] + 30 * Math.cos(a))},${f(C[1] - 30 * Math.sin(a))}"/>`;
-    o += text(630, 312, 'cut through the Earth · not to scale', 'lbl sm', 'end');
+    const k = kk(s), C = [200, 175], R = 110, Y = at(...C, R, s.lat);
+    let o = k.earth(...C, R, { cut: true });
+    o += cutRay(k, [C[0] - R - 12, C[1]], [C[0] + R + 12, C[1]], C, R, 'guide') + k.label(C[0] - R + 8, C[1] - 7, 'equator', { size: 'xs', color: 'dark', halo: '#efe3cc' });
+    o += cutRay(k, [C[0], C[1] + R + 20], [C[0], C[1] - R - 40], C, R, 'line') + k.label(C[0] + 7, C[1] + R + 16, 'axis', { size: 'sm' });
+    o += k.ray(...C, ...Y, 'oncut');
+    // your horizon (the tangent at you) and the direction to the celestial pole (parallel to the axis)
+    const n = at(0, 0, 1, s.lat + 90);                            // along the horizon, toward the north
+    o += k.ray(Y[0] - n[0] * 120, Y[1] - n[1] * 120, Y[0] + n[0] * 120, Y[1] + n[1] * 120, 'line', { head: 'none', width: 1.8 });
+    o += k.label(Y[0] - n[0] * 112 + (n[0] > 0 ? -6 : 6), Y[1] - n[1] * 112 + 4, 'your horizon', { size: 'xs', anchor: n[0] > 0 ? 'end' : 'start' });
+    const top = Math.max(24, Y[1] - 110);
+    o += k.ray(...Y, Y[0], top, 'key') + k.label(Y[0] + 8, top + 10, 'to the celestial pole', { size: 'sm', color: 'key' });
+    if (s.lat > 2) o += k.arc(...Y, 42, s.lat + 90, 90, { kind: 'key' }) + k.label(Y[0] - 24, Y[1] - 46, `${s.lat}°`, { size: 'sm', anchor: 'end', color: 'key' });
+    if (Math.abs(s.lat) > 2) o += k.arc(...C, 32, 0, s.lat, { kind: 'key' }) + k.label(...at(C[0], C[1] + 4, 46, s.lat / 2), 'latitude', { size: 'xs', anchor: 'start', color: 'dark', halo: '#efe3cc' });
+    o += k.marker(...Y, 5) + k.label(...at(...C, R + 22, s.lat - 10), 'you', { size: 'md', anchor: 'middle' });
+    o += k.note(640, 320, 'cut through the Earth · not to scale');
     return o;
   },
   readout(s) {
@@ -458,30 +618,34 @@ W['obliquity-noon'] = {
   ],
   dec(s, day = s.day) { return s.tilt * Math.sin(2 * Math.PI * (day - 80) / 365.25); },
   render(s) {
-    const dec = this.dec(s), C = [165, 170], R = 92, P = (r, a) => [C[0] + r * Math.cos(a), C[1] - r * Math.sin(a)];
+    const k = kk(s), dec = this.dec(s), C = [165, 175], R = 92, P = (r, a) => [C[0] + r * Math.cos(a), C[1] - r * Math.sin(a)];
     let o = '';
-    for (let i = 0; i < 8; i++) { const y = 40 + i * 37, dy = y - C[1]; o += line(330, y, Math.abs(dy) < R ? C[0] + Math.sqrt(R * R - dy * dy) : 0, y, 'ix-sunray'); }
-    o += text(328, 22, 'sunlight', 'lbl sm', 'end');
-    o += circ(...C, R, 'earth');
+    // the Earth, cut through (made-up tilt and latitude: no map), sunlight from the right
+    for (let i = 0; i < 8; i++) { const y = 42 + i * 37, dy = y - C[1]; o += k.ray(336, y, Math.abs(dy) < R ? C[0] + Math.sqrt(R * R - dy * dy) : 4, y, 'light', { head: 'none' }) + k.head(300, y, Math.PI, 'light'); }
+    o += k.label(336, 24, 'sunlight', { size: 'sm', anchor: 'end', color: 'light' });
+    o += k.earth(...C, R, { cut: true });
     const ax = (90 - dec) * D2R;
-    o += line(...P(R + 30, ax + Math.PI), ...P(R + 30, ax), 'ix-stick') + text(...P(R + 40, ax), 'N', 'lbl sm', 'middle');
-    o += line(...P(R, -dec * D2R), ...P(R, Math.PI - dec * D2R), 'ix-radius');
+    o += cutRay(k, P(R + 26, ax + Math.PI), P(R + 26, ax), C, R, 'line', { width: 2 }) + k.label(...P(R + 38, ax).map((v, i) => v + (i ? 5 : 0)), 'N', { size: 'sm', anchor: 'middle' });
+    o += k.ray(...P(R, -dec * D2R), ...P(R, Math.PI - dec * D2R), 'oncut') + k.label(...P(R - 30, Math.PI - dec * D2R).map((v, i) => v + (i ? -5 : 0)), 'equator', { size: 'xs', anchor: 'middle', color: 'dark', halo: '#efe3cc' });
     const me = (s.lat - dec) * D2R, Y = P(R, me);
-    o += line(...C, ...Y, 'ix-radius') + line(...Y, ...P(R + 50, me), 'ix-vert');
-    o += circ(...Y, 5, 'dotc2') + text(Y[0] + 8, Y[1] - 8, 'you, at noon');
-    o += text(165, 336, 'cut through the Earth', 'lbl sm', 'middle');
-    // the local sky, looking south
-    const ox = 560, oy = 270, r = 160, alt = 90 - s.lat + dec, Q = (a, rr = r) => [ox - rr * Math.cos(a * D2R), oy - rr * Math.sin(a * D2R)];
-    o += `<path d="M${ox - r},${oy} A${r},${r} 0 0,1 ${ox + r},${oy}" style="fill:none;stroke:#2e9e4f;stroke-width:2"/>`;
+    o += k.ray(...C, ...Y, 'oncut') + k.ray(...Y, ...P(R + 46, me), 'guide');
+    o += k.marker(...Y, 5) + k.label(...P(R + 34, me + 0.22), 'you, at noon', { size: 'sm', anchor: me * R2D > 60 ? 'end' : 'start' });
+    o += k.label(165, 337, 'cut through the Earth', { size: 'sm', anchor: 'middle' });
+    // the local sky at noon, looking south: a day sky, the meridian over it, the Sun on it
+    const ox = 560, oy = 272, r = 150, alt = 90 - s.lat + dec, Q = (a, rr = r) => [ox - rr * Math.cos(a * D2R), oy - rr * Math.sin(a * D2R)];
+    o += k.horizon(ox - r - 26, ox + r + 26, oy, { sky: 'day', top: 70, depth: 40 });
+    o += `<path d="M${ox - r},${oy} A${r},${r} 0 0,1 ${ox + r},${oy}" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.3" stroke-dasharray="4 5"/>`;
     for (const [d, lab] of [[s.tilt, 'June'], [0, 'equinoxes'], [-s.tilt, 'December']]) {
-      const a = 90 - s.lat + d, q = Q(a);
-      o += circ(...q, 9, 'ix-ghost') + text(q[0] - 14, q[1] + 4, lab, 'lbl sm', 'end');
+      const q = Q(90 - s.lat + d);
+      o += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="9" fill="none" stroke="#2a323d" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 3"/>` + k.label(q[0] + 14, q[1] + 5, lab, { size: 'sm', color: 'dark', halo: '#cfe4f6' });
     }
     const q = Q(alt);
-    o += line(ox, oy, ...q, 'dim') + circ(...q, 13, 'sun');
-    o += `<rect class="ground" x="${ox - r - 20}" y="${oy}" width="${2 * r + 40}" height="40"/>` + line(ox - r - 20, oy, ox + r + 20, oy, 'horizon');
-    o += text(ox - r, oy + 24, 'south', 'lbl sm onground') + text(ox + r, oy + 24, 'north', 'lbl sm onground', 'end') + text(ox, 336, 'your sky at noon, looking south', 'lbl sm', 'middle');
-    o += text(750, 22, 'made-up numbers · not to scale', 'lbl sm', 'end');
+    if (alt > 0) o += k.arc(ox, oy, 44, 180, 180 - alt, { kind: 'key' });
+    o += k.ray(ox, oy, ...q, 'sight') + k.sun(...q, 13) + k.observer(ox, oy, { h: 26, color: 'dark' });
+    o += k.horizon(ox - r - 26, ox + r + 26, oy, { depth: 40 });
+    o += k.label(ox - r - 14, oy + 24, 'south', { size: 'sm', color: 'onsky', halo: false }) + k.label(ox + r + 14, oy + 24, 'north', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
+    o += k.label(ox, 337, 'your sky at noon, looking south', { size: 'sm', anchor: 'middle' });
+    o += k.label(750, 24, 'made-up numbers · not to scale', { size: 'sm', anchor: 'end' });
     return o;
   },
   readout(s) {
@@ -499,7 +663,7 @@ W['analemma-model'] = {
   state: { tilt: 30, e: 0.03, day: 0 },
   sliders: [
     { key: 'tilt', label: 'Tilt of the axis (made up)', min: 0, max: 40, step: 1, fmt: (v) => `${v}°` },
-    { key: 'e', label: 'How oval the orbit (made up)', min: 0, max: 0.2, step: 0.01, fmt: (v) => v ? f(v, 2) : 'a circle' },
+    { key: 'e', label: 'How oval the orbit: eccentricity (made up)', min: 0, max: 0.2, step: 0.01, fmt: (v) => v ? f(v, 2) : '0 (a circle)' },
     { key: 'day', label: 'Date', min: 0, max: 364, step: 1, fmt: (v) => gaDoyLabel(v) },
   ],
   play: { key: 'day', rate: 40, max: 364 },
@@ -512,13 +676,15 @@ W['analemma-model'] = {
   },
   xy(p) { return [320 + 8 * p[0], 190 - 3.6 * p[1]]; },          // east–west stretched
   render(s) {
-    let o = `<rect class="ix-skybox" x="0" y="0" width="640" height="380" rx="8"/>` + line(320, 8, 320, 372, 'ix-vert', 'style="stroke:#2e9e4f;stroke-dasharray:none;opacity:.8"');
-    o += text(326, 22, 'the meridian (due south)', 'lbl sm ix-onsky');
-    for (let d = 0; d < 365; d += 5) o += circ(...this.xy(this.sun(s, d)), d % 10 ? 1.6 : 3, 'ix-dot', 'style="fill:#f4c64e;opacity:.75"');
-    for (const [d, lab] of [[0, 'Jan 1'], [90, 'Apr 1'], [181, 'Jul 1'], [273, 'Oct 1']]) { const p = this.xy(this.sun(s, d)); o += text(p[0] + 14, p[1] + 4, lab, 'lbl sm ix-onsky'); }
-    const p = this.xy(this.sun(s, s.day));
-    o += circ(...p, 9, 'sun');
-    o += text(12, 368, '← east', 'lbl sm ix-onsky') + text(628, 368, 'west →', 'lbl sm ix-onsky', 'end') + text(320, 368, 'made-up tilt and oval · east–west stretched · no scale', 'lbl sm ix-onsky', 'middle');
+    const k = kk(s);
+    let o = skybox(k, 0, 0, 640, 380) + starfield(0, 0, 640, 350, 30, 3);
+    o += `<line x1="320" y1="8" x2="320" y2="350" stroke="#8fd0a4" stroke-opacity="0.8" stroke-width="1.4"/>`;
+    o += k.label(328, 24, 'the meridian (due south)', { size: 'sm', color: 'onsky', halo: false });
+    for (let d = 0; d < 365; d += 5) { const q = this.xy(this.sun(s, d)); o += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${d % 10 ? 1.6 : 2.8}" fill="#f4c64e" fill-opacity="0.8"/>`; }
+    for (const [d, lab] of [[0, 'Jan 1'], [90, 'Apr 1'], [181, 'Jul 1'], [273, 'Oct 1']]) { const p = this.xy(this.sun(s, d)); o += k.label(p[0] + 14, p[1] + 5, lab, { size: 'sm', color: 'onsky', halo: 'dark' }); }
+    o += k.sun(...this.xy(this.sun(s, s.day)), 9);
+    o += k.label(12, 370, '← east', { size: 'sm', color: 'onsky', halo: false }) + k.label(628, 370, 'west →', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
+    o += k.label(320, 370, 'made-up tilt and oval · east–west stretched · not to scale', { size: 'sm', anchor: 'middle', color: 'onsky', halo: false });
     return o;
   },
   readout(s) {
@@ -530,30 +696,34 @@ W['analemma-model'] = {
 };
 
 // Sidereal and solar days on a made-up planet with a very short year (slider), so the turns can be counted.
+// The planet is made up (a year a few days long), so it is drawn as a plain blue planet, not as the Earth with its map.
+// The planet is made up (a year a few days long), so it is drawn as a plain blue planet, not as the Earth with its map.
 W['sidereal-turns'] = {
   title: 'Turns by the stars and days by the Sun', w: 700, h: 360,
   state: { N: 5, y: 0 },
   sliders: [
-    { key: 'N', label: 'Year (made up)', min: 2, max: 10, step: 1, fmt: (v) => `${v} days` },
-    { key: 'y', label: 'Time', min: 0, max: 1, step: 0.001, fmt: (v) => `${f(v, 3)} year` },
+    { key: 'N', label: 'Length of the year (made up)', min: 2, max: 10, step: 1, fmt: (v) => `${v} days` },
+    { key: 'y', label: 'Time (years)', min: 0, max: 1, step: 0.001, fmt: (v) => f(v, 3) },
   ],
   play: { key: 'y', rate: 0.07, max: 1 },
   onSlide(k, s) { if (k === 'N') s.y = 0; },
   render(s) {
-    const S = [350, 175], R = 130, th = 2 * Math.PI * s.y, E = [S[0] + R * Math.cos(th), S[1] - R * Math.sin(th)], re = 24;
+    const k = kk(s), S = [350, 175], R = 130, th = 2 * Math.PI * s.y, E = [S[0] + R * Math.cos(th), S[1] - R * Math.sin(th)], re = 24;
     const phi = Math.PI + 2 * Math.PI * (s.N + 1) * s.y;
-    let o = circ(...S, R, 'orbitc') + line(E[0] - re, E[1], 0, E[1], 'ix-star-line') + text(4, E[1] - 6, '← to a far-off star');
-    o += circ(...S, 26, 'sun') + text(S[0], S[1] + 44, 'Sun', 'lbl sm', 'middle');
-    o += line(...E, ...S, 'ix-sunray');
-    o += circ(...E, re, 'earth');
-    const tip = [E[0] + (re + 18) * Math.cos(phi), E[1] - (re + 18) * Math.sin(phi)];
-    o += line(...E, ...tip, 'ix-stick') + circ(...tip, 4, 'dotc2');
-    o += text(690, 352, 'looking down on the north pole · the planet spins and orbits counterclockwise · not to scale', 'lbl sm', 'end');
+    let o = k.orbit(...S, R, { arrow: 135 });
+    o += k.ray(E[0] - re - 4, E[1], 4, E[1], 'sight') + k.label(8, E[1] - 8, '← to a far-off star', { size: 'sm' });
+    o += k.ray(...S, ...E, 'light', { head: 'none' });
+    o += k.sun(...S, 26) + k.label(S[0], S[1] + 46, 'Sun', { size: 'sm', anchor: 'middle' });
+    o += k.earth(...E, re, { lat: 90, map: false, sun: dirTo(E, S) });
+    // a person standing on the planet; it turns with the planet
+    const foot = [E[0] + re * Math.cos(phi), E[1] - re * Math.sin(phi)];
+    o += k.ray(...at(...foot, 30, phi * R2D), ...at(...foot, 64, phi * R2D), 'guide') + k.observer(...foot, { up: phi * R2D, h: 28 });
+    o += k.note(700, 360, 'looking down on the north pole · the planet spins and orbits counterclockwise · not to scale');
     return o;
   },
   readout(s) {
     const eps = 1e-6, turns = Math.floor((s.N + 1) * s.y + eps), days = Math.floor(s.N * s.y + eps);
-    return `<p>The arrow is a person standing on the planet. It points at the star once every <b>turn</b>; at the Sun once every <b>day</b> (noon).</p>` +
+    return `<p>The little person stands on the planet. The far-off star is straight over their head once every <b>turn</b>; the Sun, once every <b>day</b> (at noon).</p>` +
       `<p><span class="ix-chip">turns by the star: ${turns}</span> <span class="ix-chip">noons: ${days}</span>${s.y >= 1 - eps ? ' · one whole year' : ''}</p>` +
       `<p>Run a whole year for a few different year lengths. Then predict: in the Earth’s year, how many more turns than days?</p>`;
   },
@@ -566,20 +736,21 @@ W['precession-circle'] = {
   title: 'The pole wanders round a circle', w: 640, h: 400,
   state: { lam: 90 },
   C: [320, 200], k: 5.6,
-  stars: [['Polaris', 88.6, 23.9], ['Thuban', 157.5, 23.6], ['Vega', 285.3, 28.3], ['Deneb', 335.3, 30.1], ['Alderamin', 12.8, 21.1], ['Errai', 60.1, 25.3], ['Kochab', 133.3, 17.0]],
+  stars: [['Polaris', 88.6, 23.9, 6000], ['Thuban', 157.5, 23.6, 10000], ['Vega', 285.3, 28.3, 9600], ['Deneb', 335.3, 30.1, 8500], ['Alderamin', 12.8, 21.1, 7700], ['Errai', 60.1, 25.3, 4800], ['Kochab', 133.3, 17.0, 4100]],
   P(lam, p) { return [this.C[0] + this.k * p * Math.cos(lam * D2R), this.C[1] - this.k * p * Math.sin(lam * D2R)]; },
   drag(h, q, s) { s.lam = (Math.atan2(-(q.y - this.C[1]), q.x - this.C[0]) * R2D + 360) % 360; },
   key(h, d, s) { s.lam = (s.lam - d + 360) % 360; },
   render(s) {
-    let o = `<rect class="ix-skybox" x="0" y="0" width="640" height="400" rx="8"/>`;
-    o += `<circle cx="${this.C[0]}" cy="${this.C[1]}" r="${f(this.k * 23.44)}" style="fill:none;stroke:#e8b86a;stroke-width:1.4;stroke-dasharray:5 5"/>`;
-    o += circ(...this.C, 3, 'ix-star', 'style="fill:#c9d3df"') + text(this.C[0] + 6, this.C[1] + 16, 'ecliptic pole', 'lbl sm ix-onsky');
-    for (const [n, l, p] of this.stars) { const q = this.P(l, p); o += circ(...q, 4, 'ix-star', 'style="fill:#fff"') + text(q[0] + 7, q[1] - 6, n, 'lbl sm ix-onsky'); }
+    const k = kk(s);
+    let o = skybox(k, 0, 0, 640, 400) + starfield(0, 0, 640, 400, 60, 7);
+    o += `<circle cx="${this.C[0]}" cy="${this.C[1]}" r="${f(this.k * 23.44)}" fill="none" stroke="#e8b86a" stroke-opacity="0.8" stroke-width="1.4" stroke-dasharray="5 5"/>`;
+    o += `<path d="M${this.C[0] - 5},${this.C[1]}h10M${this.C[0]},${this.C[1] - 5}v10" stroke="#c9d3df" stroke-width="1.2"/>` + k.label(this.C[0] + 8, this.C[1] + 17, 'ecliptic pole', { size: 'sm', color: 'onsky', halo: false });
+    for (const [n, l, p, T] of this.stars) { const q = this.P(l, p); o += k.star(...q, 3, { temp: T }) + k.label(q[0] + 8, q[1] - 7, n, { size: 'sm', color: '#e4ebf3', halo: 'dark' }); }
     const now = this.P(90, 23.44);
-    o += circ(...now, 8, 'ix-ghost') + text(now[0] - 12, now[1] - 10, 'today', 'lbl sm ix-onsky', 'end');
+    o += `<circle cx="${f(now[0])}" cy="${f(now[1])}" r="9" fill="none" stroke="#e8b86a" stroke-width="1.3" stroke-dasharray="3 3"/>` + k.label(now[0] - 13, now[1] - 11, 'today', { size: 'sm', anchor: 'end', color: '#e8b86a', halo: 'dark' });
     const q = this.P(s.lam, 23.44);
-    o += handle('pole', 'the celestial pole: arrow keys move it round the circle', circ(...q, 7, 'ix-near') + circ(...q, 20, 'ix-grab'));
-    o += text(630, 390, 'looking up · star places sketched, roughly', 'lbl sm ix-onsky', 'end');
+    o += handle('pole', 'the celestial pole: arrow keys move it round the circle', `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="7" fill="#f0a640" stroke="#fff" stroke-width="1.6"/>` + grab(...q, 20));
+    o += k.label(630, 390, 'looking up · star places sketched, roughly · not to scale', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
     return o;
   },
   readout(s) {
@@ -587,7 +758,7 @@ W['precession-circle'] = {
     const back = d > 180, deg = back ? 360 - d : d;
     let best = null, bd = 1e9;
     for (const [n, l, p] of this.stars) { const a = this.P(l, p), b = this.P(s.lam, 23.44), dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (dd < bd) { bd = dd; best = n; } }
-    return `<p>Drag the pole (gold dot) round the circle. It moves clockwise as time goes on.</p>` +
+    return `<p>Drag the pole (the gold dot) round the circle. It moves clockwise as time goes on.</p>` +
       `<p>${deg < 0.5 ? 'The pole is where it is today.' : `${f(deg, 0)}° round the circle ${back ? 'into the past' : 'into the future'}: ${frac(f(deg, 0) + '°', '360°')} of one full cycle.`} ` +
       `${bd < 22 ? `The nearest bright star in this sketch is <b>${best}</b>.` : 'No bright star in this sketch is close to the pole here.'}</p>`;
   },
@@ -595,37 +766,41 @@ W['precession-circle'] = {
 
 // ------------------------------------------------------------- canopus
 // A made-up southern star (declination slider) seen from two made-up latitudes (drag the two places).
+// A made-up southern star (declination slider) seen from two made-up latitudes (drag the two places). A cut through the Earth,
+// no map: the places are made up and the angles exaggerated.
+// A made-up southern star (declination slider) seen from two made-up latitudes (drag the two places). A cut through the Earth,
+// no map: the places are made up and the angles exaggerated.
 W['canopus-star'] = {
   title: 'A southern star from two latitudes', w: 700, h: 380,
   state: { dec: -45, a: 40, b: 15 },
-  sliders: [{ key: 'dec', label: 'The star’s declination (made up)', min: -70, max: -20, step: 1, fmt: (v) => `${v}°` }],
+  sliders: [{ key: 'dec', label: 'The star’s declination (made up)', min: -70, max: -20, step: 1, fmt: (v) => `${num(v)}°` }],
   C: [240, 190], R: 120,
   drag(h, q, s) { s[h] = clamp(Math.round(Math.atan2(-(q.y - this.C[1]), q.x - this.C[0]) * R2D), -10, 80); },
   key(h, d, s) { s[h] = clamp(s[h] + d, -10, 80); },
   render(s) {
-    const [cx, cy] = this.C, R = this.R, u = [Math.cos(s.dec * D2R), -Math.sin(s.dec * D2R)], n = [-u[1], u[0]];
+    const k = kk(s), [cx, cy] = this.C, R = this.R, u = [Math.cos(s.dec * D2R), -Math.sin(s.dec * D2R)], n = [-u[1], u[0]];
     const P = (r, a) => [cx + r * Math.cos(a * D2R), cy - r * Math.sin(a * D2R)];
     let o = '';
-    for (let k = -5; k <= 6; k++) {
-      const x0 = cx + n[0] * k * 30 + u[0] * 700, y0 = cy + n[1] * k * 30 + u[1] * 700;
+    for (let j = -5; j <= 6; j++) {                       // starlight: parallel rays coming from far to the south
+      const x0 = cx + n[0] * j * 30 + u[0] * 700, y0 = cy + n[1] * j * 30 + u[1] * 700;
       const b = (x0 - cx) * u[0] + (y0 - cy) * u[1], c = (x0 - cx) ** 2 + (y0 - cy) ** 2 - R * R, disc = b * b - c, t = disc > 0 ? b - Math.sqrt(disc) : 900;
-      o += line(x0, y0, x0 - u[0] * t, y0 - u[1] * t, 'ix-star-line', 'style="stroke:#7d8fb3;stroke-dasharray:none;opacity:.55"');
+      o += k.ray(x0, y0, x0 - u[0] * t, y0 - u[1] * t, 'light', { head: 'none', width: 1.1 });
+      const th = Math.min(t - 30, 470); if (th > 380) o += k.head(x0 - u[0] * th, y0 - u[1] * th, Math.atan2(u[1], -u[0]), 'light');
     }
-    o += text(690, 372, 'starlight: parallel rays from far to the south', 'lbl sm', 'end');
-    o += circ(cx, cy, R, 'earth') + line(cx - R, cy, cx + R, cy, 'ix-radius', 'style="stroke:#fff"') + text(cx - R + 6, cy - 6, 'equator', 'lbl sm', 'start', 'style="fill:#fff"');
+    o += k.label(690, 372, 'starlight: parallel rays from far to the south', { size: 'sm', anchor: 'end', color: 'light' });
+    o += k.earth(cx, cy, R, { cut: true }) + k.ray(cx - R, cy, cx + R, cy, 'oncut') + k.label(cx - R + 10, cy - 7, 'equator', { size: 'xs', color: 'dark', halo: '#efe3cc' });
     for (const [h, lab] of [['a', 'place A'], ['b', 'place B']]) {
       const lat = s[h], Y = P(R, lat), hz = [Math.sin(lat * D2R), Math.cos(lat * D2R)], alt = 90 - lat + s.dec;
-      o += line(cx, cy, ...Y, 'ix-radius', 'style="stroke:#fff"');
-      o += line(Y[0] - hz[0] * 50, Y[1] - hz[1] * 50, Y[0] + hz[0] * 90, Y[1] + hz[1] * 90, 'horizon', 'style="stroke:var(--f-ink);stroke-width:1.6"');
+      o += k.ray(cx, cy, ...Y, 'oncut');
+      o += k.ray(Y[0] - hz[0] * 50, Y[1] - hz[1] * 50, Y[0] + hz[0] * 90, Y[1] + hz[1] * 90, 'line', { head: 'none', width: 1.7 });
       if (alt > 0) {
-        o += line(...Y, Y[0] + u[0] * 110, Y[1] + u[1] * 110, 'ix-sunray ix-strong', 'style="stroke:#d9a400"');
-        const ah = Math.atan2(-hz[1], hz[0]), au = Math.atan2(-u[1], u[0]), rr = 58;
-        o += `<path class="extra" style="stroke-width:2" d="M${f(Y[0] + rr * Math.cos(ah))},${f(Y[1] - rr * Math.sin(ah))} A${rr},${rr} 0 0,0 ${f(Y[0] + rr * Math.cos(au))},${f(Y[1] - rr * Math.sin(au))}"/>`;
+        o += k.ray(Y[0] + u[0] * 110, Y[1] + u[1] * 110, ...Y, 'light', { width: 2.2 });
+        o += k.arc(...Y, 54, dirTo(Y, [Y[0] + hz[0], Y[1] + hz[1]]), dirTo(Y, [Y[0] + u[0], Y[1] + u[1]]), { kind: 'key' });
       }
-      o += handle(h, `${lab}: arrow keys move it north and south`, circ(...Y, 6, 'dotc2') + circ(...Y, 18, 'ix-grab'));
-      o += text(Y[0] - 12, Y[1] - 10, lab, 'lbl', 'end', 'style="paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round"');
+      o += handle(h, `${lab}: arrow keys move it north and south`, k.marker(...Y, 5.5) + grab(...Y, 18));
+      o += k.label(Y[0] - 12, Y[1] - 10, lab, { anchor: 'end', color: 'dark', halo: '#efe3cc' });
     }
-    o += text(12, 22, 'cut through the Earth, north up · made-up numbers · not to scale', 'lbl sm');
+    o += k.label(12, 22, 'cut through the Earth, north up · made-up numbers · not to scale', { size: 'sm' });
     return o;
   },
   readout(s) {
@@ -640,8 +815,6 @@ W['canopus-star'] = {
 
 // ================================================= GROUP B widgets (added by the B guide writer)
 // All these use made-up model planets and moons (none has the period, orbit or angle a lab measures).
-const PLANET = 'style="fill:#c8643c;stroke:#8a3a1c;stroke-width:1"', JUPST = 'style="fill:#d6b98a;stroke:#8f7650;stroke-width:1"';
-const ang360 = (a) => ((a % 360) + 360) % 360;
 
 // =================================================================== synodic
 W['synodic'] = {
@@ -649,7 +822,7 @@ W['synodic'] = {
   state: { t: 0, pi: 6 },
   P: [0.4, 0.55, 0.75, 1.5, 2, 2.5, 3, 4, 6],
   sliders: [
-    { key: 'pi', label: 'Planet’s period P', min: 0, max: 8, step: 1, fmt: (v) => `${W.synodic.P[v]} years` },
+    { key: 'pi', label: 'The planet’s period P', min: 0, max: 8, step: 1, fmt: (v) => `${W.synodic.P[v]} years` },
     { key: 't', label: 'Time (years)', min: 0, max: 8, step: 0.01, fmt: (v) => f(v, 2) },
   ],
   play: { key: 't', rate: 0.5, max: 8 },
@@ -659,22 +832,30 @@ W['synodic'] = {
     return { P, a, u, S, inner: P < 1, C: [200, 180] };
   },
   render(s) {
-    const g = this.g(s), [cx, cy] = g.C, aE = 360 * s.t * D2R, aP = 360 * s.t / g.P * D2R;
+    const k = kk(s), g = this.g(s), [cx, cy] = g.C, aE = 360 * s.t * D2R, aP = 360 * s.t / g.P * D2R;
     const E = [cx + g.u * Math.cos(aE), cy - g.u * Math.sin(aE)], Q = [cx + g.u * g.a * Math.cos(aP), cy - g.u * g.a * Math.sin(aP)];
-    let o = circ(cx, cy, g.u, 'orbitc') + circ(cx, cy, g.u * g.a, 'orbitc') + circ(cx, cy, 16, 'sun');
-    o += line(cx, cy, cx + 170, cy, 'ix-star-line') + text(cx + 172, cy + 4, 'start line');
-    const lined = Math.abs(Math.sin((aE - aP) / 2)) < 0.03;
-    o += line(cx, cy, ...(g.a > 1 ? Q : E), lined ? 'ix-sunray ix-strong' : 'sight', lined ? '' : 'style="opacity:.5"');
-    o += circ(...E, 8, 'earth') + text(E[0] + 10, E[1] - 8, 'Earth') + `<circle cx="${f(Q[0])}" cy="${f(Q[1])}" r="8" ${PLANET}/>` + text(Q[0] + 10, Q[1] + 16, 'planet');
-    // lap counters on the right
-    const lE = s.t, lP = s.t / g.P;
-    o += text(420, 60, 'Laps so far', 'lbl');
-    const bar = (y, n, lab, cls) => { let b = text(420, y - 6, `${lab}: ${f(n, 2)}`); b += `<rect x="420" y="${y}" width="${f(Math.min(1, n / 8) * 320)}" height="12" class="${cls}"/>`; return b; };
-    o += bar(100, lE, 'the Earth', 'earth') + `<g>${bar(150, lP, 'the planet', 'ix-near')}</g>`;
-    o += text(420, 200, `difference: ${f(Math.abs(lE - lP), 2)} laps`, 'lbl');
-    for (let k = 1; k * g.S <= 8; k++) o += line(420 + k * g.S / 8 * 320, 222, 420 + k * g.S / 8 * 320, 232, s.t >= k * g.S - 0.005 ? 'ix-tick hit' : 'ix-tick');
-    o += line(420, 227, 740, 227, 'ix-path') + text(420, 250, g.inner ? 'ticks: inferior conjunctions (Sun, planet, Earth in a line)' : 'ticks: oppositions (Sun, Earth, planet in a line)');
-    o += text(750, 352, 'from above · model planets · not to scale', 'lbl sm', 'end');
+    let o = k.orbit(cx, cy, g.u) + k.orbit(cx, cy, g.u * g.a);
+    o += k.ray(cx, cy, cx + 205, cy, 'guide') + k.label(cx + 205, cy + 18, 'start line', { size: 'sm', anchor: 'end' });
+    const lined = Math.abs(Math.sin((aE - aP) / 2)) < 0.03, far = g.a > 1 ? Q : E;
+    o += lined ? k.ray(cx, cy, ...far, 'key', { head: 'none' }) : k.ray(cx, cy, ...far, 'sight');
+    o += k.sun(cx, cy, 16);
+    o += k.earth(...E, 8, { lat: 90, lon: 0, sun: dirTo(E, g.C) }) + k.label(E[0] + 12, E[1] - 8, 'Earth', { size: 'sm', color: 'ink' });
+    o += (g.inner ? k.venus(...Q, 7, { sun: dirTo(Q, g.C) }) : k.mars(...Q, 7, { sun: dirTo(Q, g.C) })) + k.label(Q[0] + 11, Q[1] - 10, 'planet', { size: 'sm', color: 'ink' });
+    // lap counters, and a time line with a tick at each lining-up
+    const lE = s.t, lP = s.t / g.P, bx = 420, bw = 320;
+    o += k.label(bx, 54, 'Laps so far', { size: 'md' });
+    const bar = (y, n, lab, col) => k.label(bx, y - 7, `${lab}: ${f(n, 2)}`, { size: 'sm', color: 'ink' }) +
+      `<rect x="${bx}" y="${y}" width="${bw}" height="12" rx="3" fill="#66717d" fill-opacity="0.15"/><rect x="${bx}" y="${y}" width="${f(Math.min(1, n / 8) * bw)}" height="12" rx="3" ${sp('fill', col)}/>`;
+    o += bar(86, lE, 'the Earth', 'a') + bar(132, lP, 'the planet', g.inner ? '#c9a24a' : '#c8643c');
+    o += k.label(bx, 178, `difference: ${f(Math.abs(lE - lP), 2)} laps`, { size: 'md' });
+    const ch = chart(k, { x0: bx, x1: bx + bw, y0: 234, y1: 234, x: [0, 8], y: [0, 1], xt: [0, 2, 4, 6, 8] });
+    o += k.ray(bx, 234, bx + bw, 234, 'line', { head: 'none' });
+    for (let j = 1; j * g.S <= 8; j++) { const x = ch.X(j * g.S), hit = s.t >= j * g.S - 0.005; o += k.ray(x, 224, x, 234, hit ? 'key' : 'line', { head: 'none', width: hit ? 2.4 : 1.4 }); }
+    o += `<circle cx="${f(ch.X(s.t))}" cy="234" r="4" fill="#2a323d" style="fill:var(--f-ink,#2a323d)"/>`;
+    for (const x of [0, 2, 4, 6, 8]) o += k.ray(ch.X(x), 234, ch.X(x), 239, 'line', { head: 'none' }) + k.label(ch.X(x), 253, String(x), { size: 'sm', anchor: 'middle', halo: false });
+    o += k.label(bx + bw, 272, 'years', { size: 'sm', anchor: 'end' });
+    o += k.label(bx, 212, g.inner ? 'ticks: inferior conjunctions (Sun, planet, Earth in a line)' : 'ticks: oppositions (Sun, Earth, planet in a line)', { size: 'sm' });
+    o += k.note(760, 360, 'from above · model planets · not to scale');
     return o;
   },
   readout(s) {
@@ -695,8 +876,8 @@ W['retrograde'] = {
   state: { t: -0.5, ri: 1 },
   R: [1.3, 1.8, 2.5, 3.5, 5],
   sliders: [
-    { key: 'ri', label: 'Planet’s orbit', min: 0, max: 4, step: 1, fmt: (v) => `${W.retrograde.R[v]} au` },
-    { key: 't', label: 'Years from opposition', min: -0.5, max: 0.5, step: 0.005, fmt: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v), 3) },
+    { key: 'ri', label: 'Radius of the planet’s orbit', min: 0, max: 4, step: 1, fmt: (v) => `${W.retrograde.R[v]} au` },
+    { key: 't', label: 'Time from opposition (years)', min: -0.5, max: 0.5, step: 0.005, fmt: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v), 3) },
   ],
   play: { key: 't', rate: 0.12, max: 0.5 },
   onSlide(k, s) { if (k === 'ri') s.t = -0.5; },
@@ -708,26 +889,25 @@ W['retrograde'] = {
     return out;
   },
   render(s) {
-    const r = this.R[s.ri], u = Math.min(70, 150 / r), C = [190, 180], [E, Q] = this.pos(r, s.t);
+    const k = kk(s), r = this.R[s.ri], u = Math.min(70, 150 / r), C = [190, 180], [E, Q] = this.pos(r, s.t);
     const sc = (p) => [C[0] + u * p[0], C[1] - u * p[1]], e = sc(E), q = sc(Q);
-    let o = circ(...C, u, 'orbitc') + circ(...C, u * r, 'orbitc') + circ(...C, 12, 'sun');
+    let o = k.orbit(...C, u) + k.orbit(...C, u * r);
     const dx = q[0] - e[0], dy = q[1] - e[1], L = Math.hypot(dx, dy);
-    o += line(...e, e[0] + dx / L * 420, e[1] + dy / L * 420, 'sight');
-    o += circ(...e, 7, 'earth') + text(e[0] - 10, e[1] + 4, 'Earth', 'lbl sm', 'end') + `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="7" ${PLANET}/>`;
+    o += k.ray(...e, e[0] + dx / L * 420, e[1] + dy / L * 420, 'sight');
+    o += k.sun(...C, 12) + k.earth(...e, 7, { lat: 90, lon: 0, sun: dirTo(e, C) }) + k.label(e[0] - 11, e[1] + 4, 'Earth', { size: 'sm', anchor: 'end', color: 'ink' });
+    o += k.mars(...q, 7, { sun: dirTo(q, C) }) + k.label(q[0] + 11, q[1] + 16, 'planet', { size: 'sm', color: 'ink' });
     // the sky strip: the planet's direction from the Earth against the far stars, east to the left; the track slopes down with time
     const X0 = 600, Y0 = 70;
     let lo = Infinity, hi = -Infinity; for (let t = -0.5; t <= 0.5; t += 0.01) { const l = this.lam(r, t); lo = Math.min(lo, l); hi = Math.max(hi, l); }
-    const mid = (lo + hi) / 2, k = 260 / Math.max(10, hi - lo), X = (l) => X0 - (l - mid) * k;
-    o += `<rect class="ix-skybox" x="455" y="40" width="290" height="250" rx="8"/>`;
-    for (let i = 0; i < 26; i++) { const x = 465 + ((i * 97) % 270), y = 52 + ((i * 53) % 228); o += circ(x, y, 1.2, 'ix-star'); }
-    let d = '';
-    for (let t = -0.5; t <= s.t + 1e-9; t += 0.005) d += (d ? ' L' : 'M') + f(X(this.lam(r, t))) + ',' + f(Y0 + (t + 0.5) * 200);
-    o += `<path d="${d}" style="fill:none;stroke:#e9a38a;stroke-width:2"/>`;
-    o += `<circle cx="${f(X(this.lam(r, s.t)))}" cy="${f(Y0 + (s.t + 0.5) * 200)}" r="5" ${PLANET}/>`;
-    o += text(465, 284, '← east', 'lbl sm ix-onsky') + text(735, 284, 'west →', 'lbl sm ix-onsky', 'end');
-    o += text(600, 30, 'the planet against the stars', 'lbl sm', 'middle');
-    o += text(750, 312, 'track drawn sloping down with time so the turn-backs show', 'lbl sm', 'end');
-    o += text(750, 352, 'from above, the Earth and the planet going counterclockwise · model planet · not to scale', 'lbl sm', 'end');
+    const mid = (lo + hi) / 2, kx = 260 / Math.max(10, hi - lo), X = (l) => X0 - (l - mid) * kx;
+    o += k.label(600, 30, 'the planet against the stars', { size: 'sm', anchor: 'middle', color: 'ink' });
+    o += skybox(k, 455, 40, 290, 250) + starfield(455, 40, 290, 230, 26, 11);
+    const tr = []; for (let t = -0.5; t <= s.t + 1e-9; t += 0.005) tr.push([X(this.lam(r, t)), Y0 + (t + 0.5) * 200]);
+    if (tr.length > 1) o += `<path d="${poly(tr)}" fill="none" stroke="#f0a27a" stroke-width="2" stroke-linejoin="round"/>`;
+    o += k.mars(X(this.lam(r, s.t)), Y0 + (s.t + 0.5) * 200, 5);
+    o += k.label(466, 282, '← east', { size: 'sm', color: 'onsky', halo: false }) + k.label(734, 282, 'west →', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
+    o += k.label(750, 310, 'track drawn sloping down with time so the turn-backs show', { size: 'sm', anchor: 'end' });
+    o += k.note(760, 360, 'from above, the Earth and the planet going counterclockwise · model planet · not to scale');
     return o;
   },
   readout(s) {
@@ -748,7 +928,7 @@ W['elongation'] = {
   title: 'An inner planet seen from the Earth', w: 760, h: 400,
   state: { th: 120, ri: 2 },
   R: [0.25, 0.35, 0.5, 0.6, 0.8, 0.9],
-  sliders: [{ key: 'ri', label: 'Planet’s orbit', min: 0, max: 5, step: 1, fmt: (v) => `${W.elongation.R[v]} au` }],
+  sliders: [{ key: 'ri', label: 'Radius of the planet’s orbit', min: 0, max: 5, step: 1, fmt: (v) => `${W.elongation.R[v]} au` }],
   C: [260, 185], U: 180,
   g(s) {
     const r = this.R[s.ri], [cx, cy] = this.C, U = this.U, a = s.th * D2R;
@@ -761,22 +941,18 @@ W['elongation'] = {
   drag(h, p, s) { const [cx, cy] = this.C; s.th = (Math.atan2(-(p.y - cy), p.x - cx) * R2D + 360) % 360; },
   key(h, d, s) { s.th = (s.th + d * 0.25 + 360) % 360; },
   render(s) {
-    const g = this.g(s), U = this.U;
-    let o = circ(...g.S, g.r * U, 'orbitc') + line(...g.E, ...g.S, 'dim') + line(...g.E, g.E[0] + (g.Q[0] - g.E[0]) * 1.6, g.E[1] + (g.Q[1] - g.E[1]) * 1.6, 'sight');
-    o += circ(...g.S, 16, 'sun') + circ(...g.E, 9, 'earth') + text(g.E[0] + 14, g.E[1] + 5, 'Earth');
-    if (Math.abs(g.atP * R2D - 90) < 0.6) {
-      const u = [(g.S[0] - g.Q[0]), (g.S[1] - g.Q[1])], v = [g.E[0] - g.Q[0], g.E[1] - g.Q[1]], nu = Math.hypot(...u), nv = Math.hypot(...v), q = 12;
-      const a = [g.Q[0] + u[0] / nu * q, g.Q[1] + u[1] / nu * q], b = [g.Q[0] + v[0] / nv * q, g.Q[1] + v[1] / nv * q], c = [a[0] + v[0] / nv * q, a[1] + v[1] / nv * q];
-      o += `<path class="ix-right" d="M${f(a[0])},${f(a[1])} L${f(c[0])},${f(c[1])} L${f(b[0])},${f(b[1])}"/>`;
-    }
-    const aQ = Math.atan2(-(g.Q[1] - g.E[1]), g.Q[0] - g.E[0]) * R2D, rr = 50;
-    o += `<path class="extra" d="M${f(g.E[0])},${f(g.E[1] - rr)} A${rr},${rr} 0 0,${aQ < 90 ? 1 : 0} ${f(g.E[0] + rr * Math.cos(aQ * D2R))},${f(g.E[1] - rr * Math.sin(aQ * D2R))}"/>`;
-    o += handle('pl', 'the planet: arrow keys move it round its orbit', phase(...g.Q, 8, 0.5, Math.atan2(-(g.S[1] - g.Q[1]), g.S[0] - g.Q[0])) + circ(...g.Q, 20, 'ix-grab'));
+    const k = kk(s), g = this.g(s), U = this.U;
+    let o = k.orbit(...g.S, g.r * U) + k.ray(...g.E, ...g.S, 'guide') + k.ray(...g.E, g.E[0] + (g.Q[0] - g.E[0]) * 1.6, g.E[1] + (g.Q[1] - g.E[1]) * 1.6, 'sight');
+    o += k.sun(...g.S, 16) + k.earth(...g.E, 9, { lat: 90, lon: 0, sun: 90 }) + k.label(g.E[0] + 14, g.E[1] + 5, 'Earth', { size: 'sm', color: 'ink' });
+    if (Math.abs(g.atP * R2D - 90) < 0.6) o += k.rightAngle(...g.Q, dirTo(g.Q, g.S), dirTo(g.Q, g.E), 11, 'key');
+    const aQ = dirTo(g.E, g.Q), mid = at(...g.E, 66, (90 + aQ) / 2);
+    o += k.arc(...g.E, 50, 90, aQ, { kind: 'key' }) + k.label(mid[0], mid[1] + 5, 'ε', { anchor: 'middle', color: 'key' });
+    o += handle('pl', 'the planet: arrow keys move it round its orbit', k.venus(...g.Q, 8, { sun: dirTo(g.Q, g.S) }) + grab(...g.Q, 20));
     // the view from the Earth: east on the left, the lit side toward the Sun
     const rad = Math.min(46, 10 / g.dist);
-    o += `<rect class="ix-skybox" x="520" y="30" width="226" height="170" rx="8"/>` + phase(633, 110, rad, g.k, g.east ? 0 : Math.PI);
-    o += text(633, 190, 'through a telescope', 'lbl sm ix-onsky', 'middle') + text(530, 48, 'east', 'lbl sm ix-onsky') + text(736, 48, 'west', 'lbl sm ix-onsky', 'end');
-    o += text(750, 392, 'from above · model orbits · not to scale', 'lbl sm', 'end');
+    o += skybox(k, 520, 30, 226, 172, 'through a telescope') + k.venus(633, 108, rad, { sun: g.east ? 0 : 180, lit: g.k });
+    o += k.label(530, 50, 'east', { size: 'sm', color: 'onsky', halo: false }) + k.label(736, 50, 'west', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
+    o += k.note(760, 400, 'from above · model orbits · not to scale');
     return o;
   },
   readout(s) {
@@ -811,16 +987,17 @@ W['kepler-tri'] = {
   drag(h, p, s) { const [cx, cy] = this.C; s.a1 = (Math.atan2(-(p.y - cy), p.x - cx) * R2D + 360) % 360; },
   key(h, d, s) { s.a1 = (s.a1 + d + 360) % 360; },
   render(s) {
-    const g = this.g(s), S = this.C, M = g.sc(this.M), E1 = g.sc(g.e1), E2 = g.sc(g.e2);
-    let o = circ(...S, this.U, 'orbitc') + circ(...S, this.U * 2, 'orbitc', 'style="opacity:.5"') + circ(...S, 14, 'sun');
+    const k = kk(s), g = this.g(s), S = this.C, M = g.sc(this.M), E1 = g.sc(g.e1), E2 = g.sc(g.e2);
+    let o = k.orbit(...S, this.U) + `<g opacity="0.55">${k.orbit(...S, this.U * 2)}</g>`;
     for (const E of [E1, E2]) {
       const dx = M[0] - E[0], dy = M[1] - E[1], L = Math.hypot(dx, dy);
-      o += line(...E, ...S, 'dim', 'style="opacity:.6"') + line(E[0] - dx / L * 60, E[1] - dy / L * 60, E[0] + dx / L * 600, E[1] + dy / L * 600, 'sight');
+      o += k.ray(...E, ...S, 'guide') + k.ray(E[0] - dx / L * 60, E[1] - dy / L * 60, E[0] + dx / L * 600, E[1] + dy / L * 600, 'sight');
     }
-    o += `<circle cx="${f(M[0])}" cy="${f(M[1])}" r="8" ${PLANET}/>` + text(M[0] + 12, M[1] - 8, 'Mars (model)');
-    o += handle('e1', 'the Earth on date 1: arrow keys move it round its orbit', circ(...E1, 8, 'earth') + circ(...E1, 20, 'ix-grab')) + text(E1[0] + 12, E1[1] + 18, 'E1: date 1', 'lbl');
-    o += circ(...E2, 8, 'earth') + text(E2[0] + 12, E2[1] + 18, 'E2: one Mars year later');
-    o += text(750, 372, 'from above · model Mars and model gap of 60°, not the real ones · not to scale', 'lbl sm', 'end');
+    o += k.sun(...S, 14);
+    o += k.mars(...M, 8, { sun: dirTo(M, S) }) + k.label(M[0] + 12, M[1] - 9, 'Mars (model)', { size: 'sm', color: 'ink' });
+    o += handle('e1', 'the Earth on date 1: arrow keys move it round its orbit', k.earth(...E1, 8, { lat: 90, lon: 0, sun: dirTo(E1, S) }) + grab(...E1, 20)) + k.label(E1[0] + 12, E1[1] + 19, 'E1: date 1');
+    o += k.earth(...E2, 8, { lat: 90, lon: 0, sun: dirTo(E2, S) }) + k.label(E2[0] + 12, E2[1] + 19, 'E2: one Mars year later', { size: 'sm', color: 'ink' });
+    o += k.note(760, 380, 'from above · model Mars and model gap of 60°, not the real ones · not to scale');
     return o;
   },
   readout(s) {
@@ -833,7 +1010,7 @@ W['kepler-tri'] = {
 
 // The law of areas on a model orbit (eccentricity exaggerated; Mars's is far smaller).
 W['kepler-areas'] = {
-  title: 'Equal areas in equal times', w: 760, h: 320,
+  title: 'Equal areas in equal times', w: 760, h: 330,
   state: { t: 0.05, e: 0.4 },
   sliders: [
     { key: 'e', label: 'Eccentricity', min: 0, max: 0.7, step: 0.01, fmt: (v) => f(v, 2) },
@@ -845,21 +1022,22 @@ W['kepler-areas'] = {
     const Mn = 2 * Math.PI * t; let E = Mn; for (let i = 0; i < 30; i++) E -= (E - e * Math.sin(E) - Mn) / (1 - e * Math.cos(E));
     return [this.A * (Math.cos(E) - e), this.A * Math.sqrt(1 - e * e) * Math.sin(E)];
   },
-  wedge(e, t0, cls) {
+  wedge(e, t0, col) {
     const [fx, fy] = this.F; let d = `M${fx},${fy}`;
     for (let i = 0; i <= 30; i++) { const [x, y] = this.at(e, t0 + this.DT * i / 30); d += ` L${f(fx + x)},${f(fy - y)}`; }
-    return `<path d="${d} Z" style="fill:${cls};opacity:.45;stroke:none"/>`;
+    return `<path d="${d} Z" fill="${SER[col][1]}" stroke="${SER[col][1]}" style="fill:${cv(col)};stroke:${cv(col)}" fill-opacity="0.4" stroke-width="1.2" stroke-linejoin="round"/>`;
   },
   render(s) {
-    const [fx, fy] = this.F, a = this.A, b = a * Math.sqrt(1 - s.e * s.e);
-    let o = `<ellipse class="orbitc" cx="${f(fx - a * s.e)}" cy="${fy}" rx="${a}" ry="${f(b)}"/>`;
-    o += this.wedge(s.e, 0, '#d2691e') + this.wedge(s.e, s.t, 'var(--accent)');
-    o += circ(fx, fy, 10, 'sun');
+    const k = kk(s), [fx, fy] = this.F, a = this.A, b = a * Math.sqrt(1 - s.e * s.e);
+    let o = k.orbit(fx - a * s.e, fy, a, { ry: b });
+    o += this.wedge(s.e, 0, 'key') + this.wedge(s.e, s.t, 'a');
     const [x, y] = this.at(s.e, s.t), [x2, y2] = this.at(s.e, s.t + this.DT);
-    o += line(fx, fy, fx + x, fy - y, 'dim') + line(fx, fy, fx + x2, fy - y2, 'dim');
-    o += `<circle cx="${f(fx + x2)}" cy="${f(fy - y2)}" r="7" ${PLANET}/>`;
-    o += text(fx + a * (1 - s.e) + 8, fy + 18, 'nearest the Sun') + text(fx - a * (1 + s.e) - 8, fy + 18, 'farthest', 'lbl sm', 'end');
-    o += text(750, 312, `orange: the first twelfth of a period · the other wedge: a twelfth from now on · model orbit, oval exaggerated`, 'lbl sm', 'end');
+    o += k.ray(fx, fy, fx + x, fy - y, 'line', { head: 'none' }) + k.ray(fx, fy, fx + x2, fy - y2, 'line', { head: 'none' });
+    o += k.sun(fx, fy, 10);
+    o += k.mars(fx + x2, fy - y2, 7, { sun: dirTo([fx + x2, fy - y2], [fx, fy]) });
+    o += k.label(fx + a * (1 - s.e) + 8, fy + 18, 'nearest the Sun', { size: 'sm' }) + k.label(fx - a * (1 + s.e) - 8, fy + 18, 'farthest', { size: 'sm', anchor: 'end' });
+    o += legend(k, 14, 322, [['box:key', 'the first twelfth of a period'], ['box:a', 'a twelfth from now on']]);
+    o += k.label(750, 322, 'model orbit, oval exaggerated · not to scale', { size: 'sm', anchor: 'end' });
     return o;
   },
   readout(s) {
@@ -875,26 +1053,29 @@ W['kepler-areas'] = {
 // ============================================================== jupiter-mass
 // A made-up moon: greatest elongation 400″ from a planet 4 au away, period 6 days.
 W['jupiter-moons'] = {
-  title: 'A moon going round Jupiter, seen from the Earth', w: 760, h: 340,
+  title: 'A moon going round Jupiter, seen from the Earth', w: 760, h: 350,
   state: { t: 0.6 },
   sliders: [{ key: 't', label: 'Time (days)', min: 0, max: 15, step: 0.05, fmt: (v) => f(v, 2) }],
   play: { key: 't', rate: 1.5, max: 15 },
   T: 6, TH: 400,
   render(s) {
-    const ph = 2 * Math.PI * s.t / this.T, J = [150, 140], a = 90, m = [J[0] + a * Math.cos(ph), J[1] - a * Math.sin(ph)];
-    let o = text(150, 22, 'from above', 'lbl', 'middle') + circ(...J, a, 'orbitc') + `<circle cx="${J[0]}" cy="${J[1]}" r="18" ${JUPST}/>` + circ(...m, 6, 'moon');
-    o += text(150, 262, 'to the Earth, far away ↓', 'lbl sm', 'middle');
+    const k = kk(s), ph = 2 * Math.PI * s.t / this.T, J = [150, 140], a = 90, m = [J[0] + a * Math.cos(ph), J[1] - a * Math.sin(ph)];
+    let o = k.label(150, 24, 'from above', { anchor: 'middle' }) + k.orbit(...J, a, { arrow: 45 }) + k.jupiter(...J, 18, { grs: false }) + k.moon(...m, 6, { top: true, sun: 90 });
+    o += k.arrow(150, 246, 150, 274, 'ink') + k.label(150, 294, 'to the Earth, far away', { size: 'sm', anchor: 'middle' });
     // the Earth's view: x offset only; seen from below the drawing, its left is east in our sky
-    const X0 = 520, Y0 = 70, k = 0.32, off = -this.TH * Math.cos(ph), behind = Math.sin(ph) > 0 && Math.abs(off) < 30;      // off: how far east of Jupiter
-    o += `<rect class="ix-skybox" x="320" y="30" width="400" height="80" rx="8"/>` + `<circle cx="${X0}" cy="${Y0}" r="9" ${JUPST}/>`;
-    if (!behind) o += circ(X0 - off * k, Y0, 3.5, 'moon');
-    o += text(330, 104, 'east', 'lbl sm ix-onsky') + text(710, 104, 'west', 'lbl sm ix-onsky', 'end') + text(520, 22, 'from the Earth', 'lbl', 'middle');
+    const X0 = 520, Y0 = 72, kx = 0.32, off = -this.TH * Math.cos(ph), behind = Math.sin(ph) > 0 && Math.abs(off) < 30;      // off: how far east of Jupiter
+    o += k.label(520, 24, 'from the Earth', { anchor: 'middle' });
+    o += skybox(k, 320, 34, 400, 80) + k.jupiter(X0, Y0, 9);
+    if (!behind) o += k.moon(X0 - off * kx, Y0, 3.2);
+    o += k.label(330, 106, 'east', { size: 'sm', color: 'onsky', halo: false }) + k.label(710, 106, 'west', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
     // the graph of the offset against time
-    const gx = 330, gy = 220, gw = 400, gh = 60, X = (t) => gx + t / 15 * gw, Y = (v) => gy - v / this.TH * gh;
-    o += line(gx, gy, gx + gw, gy, 'dim') + line(gx, gy - gh - 6, gx, gy + gh + 6, 'dim') + text(gx - 6, gy - gh + 4, '+400″', 'lbl sm', 'end') + text(gx - 6, gy + gh + 4, '−400″', 'lbl sm', 'end');
-    let d = ''; for (let t = 0; t <= s.t + 1e-9; t += 0.05) d += (d ? ' L' : 'M') + f(X(t)) + ',' + f(Y(-this.TH * Math.cos(2 * Math.PI * t / this.T)));
-    o += `<path d="${d}" style="fill:none;stroke:#d2691e;stroke-width:2"/>` + text(gx + gw, gy + gh + 22, 'time (days)', 'lbl sm', 'end') + text(gx + 4, gy - gh - 10, 'east of Jupiter (+) or west (−)');
-    o += text(750, 332, 'a made-up moon · not to scale', 'lbl sm', 'end');
+    const ch = chart(k, { x0: 330, x1: 730, y0: 290, y1: 150, x: [0, 15], y: [-this.TH, this.TH], xt: [0, 3, 6, 9, 12, 15], yt: [[-400, '−400″'], [0, '0'], [400, '+400″']], grid: true,
+      xtitle: 'time (days)', xtt: 730, ytitle: 'east of Jupiter (+) or west (−)' });
+    o += ch.s;
+    const pts = []; for (let t = 0; t <= s.t + 1e-9; t += 0.05) pts.push([ch.X(t), ch.Y(-this.TH * Math.cos(2 * Math.PI * t / this.T))]);
+    if (pts.length > 1) o += `<path d="${poly(pts)}" fill="none" ${sp('stroke', 'key')} stroke-width="2.2" stroke-linejoin="round"/>`;
+    o += `<circle cx="${f(ch.X(s.t))}" cy="${f(ch.Y(-this.TH * Math.cos(ph)))}" r="4" ${sp('fill', 'key')}/>`;
+    o += k.label(10, 340, 'a made-up moon · not to scale', { size: 'sm' });
     return o;
   },
   readout(s) {
@@ -907,7 +1088,6 @@ W['jupiter-moons'] = {
 
 // ================================================= GROUP C widgets (added by the C guide writer)
 // Model numbers throughout: none of these figures shows a value that a lab measures.
-const gcArrow = (id, cls = 'ahead') => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="${cls}"/></marker></defs>`;
 
 // --------------------------------------------------------- venus-transit-1769: Halley's chords
 // The Sun's face, north up. The northern observer sees Venus shifted south, the southern one north. The shift is a made-up,
@@ -916,13 +1096,14 @@ W['transit-chords'] = {
   title: 'Two observers, two chords across the Sun', w: 760, h: 320,
   state: { x: 140, b: 0.4, au: 1 },
   sliders: [
-    { key: 'b', label: 'Venus’s path: how far north of the Sun’s centre (Sun radii)', min: -0.8, max: 0.8, step: 0.02, fmt: (v) => v ? `${v > 0 ? '+' : '−'}${f(Math.abs(v), 2)}` : 'through the centre' },
+    { key: 'b', label: 'Venus’s path: how far north of the Sun’s centre (Sun radii)', min: -0.8, max: 0.8, step: 0.02, fmt: (v) => v ? `${v > 0 ? '+' : '−'}${f(Math.abs(v), 2)}` : '0 (through the centre)' },
     { key: 'au', label: 'Size of the solar system (model: × the drawing’s)', min: 0.5, max: 2, step: 0.05, fmt: (v) => `× ${f(v, 2)}` },
   ],
   C: [300, 160], R: 130, r: 7,
+  NC: '#1d3f7a', SC: '#8f2a12',       // the two observers' paths: dark blue (north), dark red (south), to read on the Sun's face
   g(s) {
     const [cx, cy] = this.C, R = this.R, r = this.r, sh = 0.24 * R / s.au, y0 = cy - s.b * R;
-    const paths = [['north', y0 + sh / 2, '#c98a12'], ['south', y0 - sh / 2, '#3f78c4']].map(([who, y, col]) => {
+    const paths = [['north', y0 + sh / 2, this.NC], ['south', y0 - sh / 2, this.SC]].map(([who, y, col]) => {
       const q = (R - r) ** 2 - (y - cy) ** 2;
       return { who, y, col, half: q > 0 ? Math.sqrt(q) : null };
     });
@@ -931,23 +1112,26 @@ W['transit-chords'] = {
   drag(h, p, s) { s.x = clamp(p.x, 120, 480); },
   key(h, d, s) { s.x = clamp(s.x + d * 2, 120, 480); },
   render(s) {
-    const g = this.g(s);
-    let o = `<rect class="ix-skybox" x="120" y="4" width="360" height="300" rx="10"/>` + circ(g.cx, g.cy, g.R, 'sun');
-    o += text(g.cx, 22, 'north', 'lbl sm ix-onsky', 'middle');
+    const k = kk(s), g = this.g(s), cid = k.id('sunclip');
+    let o = skybox(k, 120, 4, 360, 300) + k.sun(g.cx, g.cy, g.R, { glow: false });
+    o += k.label(g.cx, 24, 'north', { size: 'sm', anchor: 'middle', color: 'onsky', halo: false });
+    o += `<defs><clipPath id="${cid}"><circle cx="${g.cx}" cy="${g.cy}" r="${g.R}"/></clipPath></defs><g clip-path="url(#${cid})">`;
     for (const p of g.paths) {
-      o += line(130, p.y, 470, p.y, 'ix-path', `style="stroke:${p.col};opacity:.9"`);
-      if (p.half != null) for (const [n, x] of [['II', g.cx - p.half], ['III', g.cx + p.half]]) {
+      o += `<line x1="130" y1="${f(p.y)}" x2="470" y2="${f(p.y)}" stroke="${p.col}" stroke-width="1.4"${p.who === 'south' ? ' stroke-dasharray="6 4"' : ''}/>`;
+      if (p.half != null) for (const x of [g.cx - p.half, g.cx + p.half]) {
         const hit = s.x >= x - 0.01;
-        o += line(x, p.y - 7, x, p.y + 7, hit ? 'ix-tick hit' : 'ix-tick');
+        o += `<line x1="${f(x)}" y1="${f(p.y - 7)}" x2="${f(x)}" y2="${f(p.y + 7)}" stroke="${hit ? '#d2691e' : p.col}" stroke-width="${hit ? 2.6 : 1.5}"/>`;
       }
     }
+    o += '</g>';
     const [pn, ps] = g.paths;
-    o += circ(s.x, ps.y, g.r, 'ix-ghost', `style="stroke:${ps.col};stroke-width:1.6"`);
-    o += handle('venus', 'Venus: left and right arrow keys move it across the Sun',
-      `<circle cx="${f(s.x)}" cy="${f(pn.y)}" r="${g.r}" style="fill:#111823;stroke:${pn.col};stroke-width:1.6"/>` + circ(s.x, (pn.y + ps.y) / 2, 22, 'ix-grab'));
-    o += text(490, 40, 'solid: Venus seen from the north', 'lbl sm') + text(490, 60, 'dashed: from the south', 'lbl sm');
-    o += text(490, 92, 'The northern observer sees', 'lbl sm') + text(490, 110, 'Venus a little farther south', 'lbl sm') + text(490, 128, 'on the Sun, and vice versa.', 'lbl sm');
-    o += text(750, 314, 'face-on, north up · Venus moves left to right · the gap hugely exaggerated', 'lbl sm', 'end');
+    o += `<circle cx="${f(s.x)}" cy="${f(ps.y)}" r="${g.r}" fill="none" stroke="${ps.col}" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+    o += handle('venus', 'Venus: left and right arrow keys move it across the Sun', transitDisc(s.x, pn.y, g.r, pn.col) + grab(s.x, (pn.y + ps.y) / 2, 22));
+    // the key, in words and samples
+    o += transitDisc(500, 40, 6, this.NC) + k.label(514, 45, 'Venus seen from the north', { size: 'sm', color: 'ink' });
+    o += `<circle cx="500" cy="64" r="6" fill="none" stroke="${this.SC}" stroke-width="1.6" stroke-dasharray="3 2"/>` + k.label(514, 69, 'Venus seen from the south', { size: 'sm', color: 'ink' });
+    o += k.label(492, 104, 'The northern observer sees', { size: 'sm' }) + k.label(492, 122, 'Venus a little farther south', { size: 'sm' }) + k.label(492, 140, 'on the Sun, and vice versa.', { size: 'sm' });
+    o += k.label(492, 178, 'face-on, north up · Venus moves', { size: 'sm' }) + k.label(492, 196, 'left to right · the gap hugely', { size: 'sm' }) + k.label(492, 214, 'exaggerated · not to scale', { size: 'sm' });
     return o;
   },
   readout(s) {
@@ -968,6 +1152,8 @@ W['transit-chords'] = {
 
 // --------------------------------------------------------------- the square-on baseline (Mars, transits)
 // A cut through the Earth with the target far off to the right; two places on the circle. Real Earth radius, made-up places.
+// A cut through the Earth (no map: the two places are dragged anywhere) with the target far off to the right.
+// A cut through the Earth (no map: the two places are dragged anywhere) with the target far off to the right.
 W['square-on'] = {
   title: 'The straight line between two places, and the part square-on to the target', w: 760, h: 320,
   state: { a1: -25, a2: 55 },
@@ -977,28 +1163,28 @@ W['square-on'] = {
   drag(h, p, s) { const a = Math.atan2(-(p.y - this.C[1]), p.x - this.C[0]) * R2D; s[h] = a; },
   key(h, d, s) { s[h] = ((s[h] + d + 540) % 360) - 180; },
   render(s) {
-    const A = this.pos(s.a1), B = this.pos(s.a2), px = 470;
-    let o = gcArrow('gcsq') + circ(...this.C, this.R, 'earth', 'style="opacity:.85"');
-    o += line(this.C[0], this.C[1] - this.R - 8, this.C[0], this.C[1] + this.R + 8, 'ix-radius') + text(this.C[0] - 6, this.C[1] - this.R - 12, 'the edge of the Earth as the target sees it', 'lbl sm', 'middle');
-    o += line(...A, ...B, '', 'style="stroke:#fff;stroke-width:2;stroke-dasharray:6 4"');
-    o += line(px, 20, px, 300, 'ix-radius');
-    for (const P of [A, B]) o += line(...P, px, P[1], 'ix-vert');
-    o += line(px, A[1], px, B[1], '', 'style="stroke:#c98a12;stroke-width:5"');
-    o += text(px + 10, (A[1] + B[1]) / 2 + 4, 'square-on baseline', 'lbl');
-    o += `<path class="arrow" marker-end="url(#gcsq)" d="M${px + 150},250 h${750 - px - 160}"/>` + text(750, 240, `to ${s.target}`, 'lbl sm', 'end');
-    for (const [k, P, name] of [['a1', A, s.p1], ['a2', B, s.p2]]) {
-      const up = Math.cos(s[k] * D2R) >= 0;
-      o += handle(k, `${name}: arrow keys move it round the Earth`, circ(...P, 7, '', `style="fill:${up ? '#c98a12' : '#888'};stroke:#fff;stroke-width:1.4"`) + circ(...P, 20, 'ix-grab'));
-      o += text(P[0] + (P[0] >= this.C[0] ? 12 : -12), P[1] + (P[1] < this.C[1] ? -10 : 20), name, 'lbl sm', P[0] >= this.C[0] ? 'start' : 'end');
+    const k = kk(s), A = this.pos(s.a1), B = this.pos(s.a2), px = 470;
+    let o = k.earth(...this.C, this.R, { cut: true });
+    o += cutRay(k, [this.C[0], this.C[1] - this.R - 10], [this.C[0], this.C[1] + this.R + 10], this.C, this.R, 'guide') + k.label(this.C[0], this.C[1] - this.R - 16, 'the edge of the Earth as the target sees it', { size: 'sm', anchor: 'middle' });
+    o += `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" stroke="#2a323d" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+    o += k.ray(px, 22, px, 300, 'guide');
+    for (const P of [A, B]) o += k.ray(...P, px, P[1], 'guide');
+    o += k.ray(px, A[1], px, B[1], 'key', { head: 'none', width: 5 });
+    o += k.label(px + 12, (A[1] + B[1]) / 2 + 5, 'square-on baseline', { color: 'key' });
+    o += k.arrow(px + 150, 252, 740, 252, 'ink') + k.label(750, 240, `to ${s.target}`, { size: 'sm', anchor: 'end' });
+    for (const [key, P, name] of [['a1', A, s.p1], ['a2', B, s.p2]]) {
+      const up = Math.cos(s[key] * D2R) >= 0;
+      o += handle(key, `${name}: arrow keys move it round the Earth`, (up ? k.marker(...P, 6) : `<circle cx="${f(P[0])}" cy="${f(P[1])}" r="6" fill="#8a8f96" stroke="#fff" stroke-width="2"/>`) + grab(...P, 20));
+      o += k.label(P[0] + (P[0] >= this.C[0] ? 12 : -12), P[1] + (P[1] < this.C[1] ? -10 : 20), name, { size: 'sm', color: 'ink', anchor: P[0] >= this.C[0] ? 'start' : 'end' });
     }
-    o += text(750, 314, 'a cut through the Earth · drag the two places', 'lbl sm', 'end');
+    o += k.note(760, 320, 'a cut through the Earth · drag the two places · not to scale');
     return o;
   },
   readout(s) {
     const d = Math.abs(s.a1 - s.a2) * D2R, chord = 2 * this.RE * Math.sin(Math.min(d, 2 * Math.PI - d) / 2);
     const sq = this.RE * Math.abs(Math.sin(s.a1 * D2R) - Math.sin(s.a2 * D2R));
     const hidden = [[s.a1, s.p1], [s.a2, s.p2]].filter(([a]) => Math.cos(a * D2R) < 0).map(([, n]) => n);
-    let o = `<p>Straight line through the Earth: <b>${f(chord, 0)} km</b> · square-on to ${s.target}: <b>${f(sq, 0)} km</b> (${f(chord ? 100 * sq / chord : 0, 0)}% of it).</p>`;
+    let o = `<p>Straight line through the Earth: <b>${num(chord)} km</b> · square-on to ${s.target}: <b>${num(sq)} km</b> (${f(chord ? 100 * sq / chord : 0, 0)}% of it).</p>`;
     o += `<p>Only the square-on part makes the shift: ${frac('shift (radians)', '1')} = ${frac('square-on baseline', `distance of ${s.target}`)}.</p>`;
     if (hidden.length) o += `<p>${hidden.join(' and ')} ${hidden.length > 1 ? 'are' : 'is'} on the far side of the Earth: ${s.target} is below ${hidden.length > 1 ? 'their' : 'its'} horizon there.</p>`;
     return o;
@@ -1008,7 +1194,7 @@ W['square-on'] = {
 // ------------------------------------------------------------------ romer: the light's journey from Jupiter
 // Circular orbits, the Earth at 1 au and Jupiter at 5.2 au (drawn much closer); the time starts at a conjunction.
 W['romer-delay'] = {
-  title: 'How far the light from Io has to come, through a year', w: 760, h: 320,
+  title: 'How far the light from Io has to come, through a year', w: 760, h: 330,
   state: { t: 0 },
   sliders: [{ key: 't', label: 'Time since Jupiter was behind the Sun (months)', min: 0, max: 13, step: 0.05, fmt: (v) => f(v, 1) }],
   play: { key: 't', rate: 1.2, max: 13 },
@@ -1021,28 +1207,28 @@ W['romer-delay'] = {
     return { e, j, d, elong };
   },
   render(s) {
-    const S = [160, 160], rE = 48, rJ = 125, g = this.geo(s.t);
+    const k = kk(s), S = [160, 165], rE = 48, rJ = 125, g = this.geo(s.t);
     const E = [S[0] + rE * Math.cos(g.e), S[1] - rE * Math.sin(g.e)], J = [S[0] + rJ * Math.cos(g.j), S[1] - rJ * Math.sin(g.j)];
-    let o = circ(...S, rE, 'orbitc') + circ(...S, rJ, 'orbitc') + circ(...S, 13, 'sun');
-    o += line(...J, ...E, 'sight', 'style="stroke-dasharray:6 4"');
-    o += circ(...J, 9, '', 'style="fill:#d9a86c"') + text(J[0] + 12, J[1] - 10, 'Jupiter') + circ(...E, 7, 'earth') + text(E[0] - 10, E[1] + 20, 'Earth', 'lbl sm', 'end');
-    o += text(12, 312, 'from above · orbits not to scale', 'lbl sm');
-    // the graph: distance against time
-    const gx = 350, gw = 390, gy = 40, gh = 220, dmin = 4, dmax = 6.4, X = (t) => gx + gw * t / 13, Y = (d) => gy + gh * (dmax - d) / (dmax - dmin);
-    o += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" style="fill:none;stroke:var(--f-muted);stroke-width:1"/>`;
+    let o = k.orbit(...S, rE) + k.orbit(...S, rJ);
+    o += k.ray(...J, ...E, 'light', { head: 'mid' });                                 // the light from Io, on its way to the Earth
+    o += k.sun(...S, 13);
+    o += k.jupiter(...J, 9, { sun: dirTo(J, S) }) + k.label(J[0] + 13, J[1] - 10, 'Jupiter', { size: 'sm', color: 'ink' });
+    o += k.earth(...E, 7, { lat: 90, lon: 0, sun: dirTo(E, S) }) + k.label(E[0] - 11, E[1] + 20, 'Earth', { size: 'sm', anchor: 'end', color: 'ink' });
+    o += k.label(12, 322, 'from above · orbits not to scale', { size: 'sm' });
+    // the graph: distance against time, with the months near conjunction (grey) and near opposition (orange) shaded
+    const gx = 350, gw = 390, gy = 46, gh = 220;
+    const ch = chart(k, { x0: gx, x1: gx + gw, y0: gy + gh, y1: gy, x: [0, 13], y: [4, 6.4], xt: [0, 3, 6, 9, 12], yt: [[4, '4 au'], [5, '5 au'], [6, '6 au']], box: true, grid: true,
+      xtitle: 'months', ytitle: 'distance from the Earth to Jupiter' });
     for (let t = 0; t <= 13.001; t += 0.1) {
-      const q = this.geo(t);
-      if (q.elong < 18) o += `<rect x="${f(X(t))}" y="${gy}" width="${f(gw * 0.1 / 13 + 0.3)}" height="${gh}" style="fill:var(--f-muted);opacity:.18"/>`;
-      else if (q.elong > 172) o += `<rect x="${f(X(t))}" y="${gy}" width="${f(gw * 0.1 / 13 + 0.3)}" height="${gh}" style="fill:#c98a12;opacity:.18"/>`;
+      const q = this.geo(t), x = ch.X(t), w = gw * 0.1 / 13 + 0.3;
+      if (q.elong < 18) o += `<rect x="${f(x)}" y="${gy}" width="${f(w)}" height="${gh}" fill="#66717d" fill-opacity="0.2"/>`;
+      else if (q.elong > 172) o += `<rect x="${f(x)}" y="${gy}" width="${f(w)}" height="${gh}" fill="#d2691e" fill-opacity="0.2"/>`;
     }
-    let d = '';
-    for (let i = 0; i <= 130; i++) { const t = i / 10; d += (i ? ' L' : 'M') + f(X(t)) + ',' + f(Y(this.geo(t).d)); }
-    o += `<path d="${d}" style="fill:none;stroke:var(--f-ray-u);stroke-width:2"/>`;
-    for (const v of [4, 5, 6]) o += line(gx - 4, Y(v), gx, Y(v), 'ix-tick') + text(gx - 8, Y(v) + 4, `${v} au`, 'lbl sm', 'end');
-    for (const m of [0, 3, 6, 9, 12]) o += text(X(m), gy + gh + 16, `${m}`, 'lbl sm', 'middle');
-    o += text(gx + gw / 2, gy + gh + 34, 'months', 'lbl sm', 'middle') + text(gx, gy - 10, 'distance from the Earth to Jupiter', 'lbl sm');
-    o += circ(X(s.t), Y(g.d), 6, '', 'style="fill:var(--accent)"');
-    o += text(gx + 6, gy + 16, 'grey: too near the Sun', 'lbl sm') + text(gx + gw - 6, gy + 16, 'orange: near opposition', 'lbl sm', 'end');
+    o += ch.s;
+    const pts = []; for (let i = 0; i <= 130; i++) { const t = i / 10; pts.push([ch.X(t), ch.Y(this.geo(t).d)]); }
+    o += `<path d="${poly(pts)}" fill="none" ${sp('stroke', 'a')} stroke-width="2.2" stroke-linejoin="round"/>`;
+    o += `<circle cx="${f(ch.X(s.t))}" cy="${f(ch.Y(g.d))}" r="5.5" ${sp('fill', 'key')} stroke="#fff" stroke-width="1.5"/>`;
+    o += legend(k, gx + 6, gy + 20, [['box:#66717d', 'too near the Sun'], ['box:#d2691e', 'near opposition']]);
     return o;
   },
   readout(s) {
@@ -1059,36 +1245,39 @@ W['romer-delay'] = {
 // Left: rain (light) falling on a moving telescope, the speed hugely exaggerated. Right: the Earth's orbit from above, and where a
 // star far above the orbit seems to be, pushed by aberration (the way the Earth moves) and by parallax (away from where the Earth is).
 W['aberration'] = {
-  title: 'A moving telescope must lean into the light', w: 760, h: 330,
+  title: 'A moving telescope must lean into the light', w: 760, h: 340,
   state: { v: 0.35, t: 30 },
   sliders: [{ key: 'v', label: 'Telescope’s speed compared with the light’s (exaggerated)', min: 0, max: 0.8, step: 0.01, fmt: (v) => f(v, 2) }],
-  O: [500, 165], RO: 80,
+  O: [490, 165], RO: 80,
   drag(h, p, s) { s.t = (Math.atan2(-(p.y - this.O[1]), p.x - this.O[0]) * R2D + 360) % 360; },
   key(h, d, s) { s.t = (s.t + d * 3 + 360) % 360; },
   render(s) {
-    const a = Math.atan(s.v), bx = 150, by = 270, H = 190, L = H / Math.cos(a);
-    let o = gcArrow('gcab') + gcArrow('gcab2', 'aheado');
-    for (let i = 0; i < 10; i++) { const x = 40 + (i * 31) % 230, y = 20 + (i * 47) % 200; o += line(x, y, x, y + 12, '', 'style="stroke:#3f78c4;stroke-width:1.5"'); }
-    o += `<g transform="rotate(${f(a * R2D)} ${bx} ${by})"><rect x="${bx - 14}" y="${f(by - L)}" width="28" height="${f(L)}" rx="3" style="fill:none;stroke:var(--f-ink);stroke-width:2"/></g>`;
-    o += line(bx, by - H - 10, bx, by, '', 'style="stroke:#c98a12;stroke-width:2;stroke-dasharray:5 4"');
-    if (s.v > 0.02) o += line(bx, by - H, bx + H * s.v, by - H, 'dim', 'style="stroke-dasharray:2 3"');
-    o += `<path class="arrow" marker-end="url(#gcab)" d="M${bx - 40},${by + 22} h70"/>` + text(bx + 38, by + 26, 'moving');
-    o += text(bx, 312, `tilt α = ${f(a * R2D, 1)}°`, 'lbl', 'middle');
+    const k = kk(s), a = Math.atan(s.v), bx = 150, by = 270, H = 190, L = H / Math.cos(a);
+    let o = '';
+    for (let i = 0; i < 10; i++) { const x = 40 + (i * 31) % 230, y = 22 + (i * 47) % 196; o += k.ray(x, y, x, y + 16, 'light', { width: 1.3 }); }   // light falling straight down
+    o += `<g transform="rotate(${f(a * R2D)} ${bx} ${by})"><rect x="${bx - 14}" y="${f(by - L)}" width="28" height="${f(L)}" rx="3" fill="#fffdf8" fill-opacity="0.55" stroke="#2a323d" style="fill:var(--paper,#fffdf8);stroke:var(--f-ink,#2a323d)" stroke-width="2"/></g>`;
+    o += k.ray(bx, by - H - 10, bx, by, 'light', { head: 'none', width: 2 }).replace('stroke-linecap', 'stroke-dasharray="5 4" stroke-linecap');
+    if (s.v > 0.02) o += k.ray(bx, by - H, bx + H * s.v, by - H, 'guide');
+    if (a > 0.02) { o += k.arc(bx, by, 120, 90, 90 - a * R2D, { kind: 'key' }); const m = at(bx, by, 134, 90 - a * R2D / 2); o += k.label(m[0] + 2, m[1] + 5, 'α', { color: 'key' }); }
+    o += k.arrow(bx - 40, by + 24, bx + 30, by + 24, 'ink') + k.label(bx + 38, by + 29, 'moving', { size: 'sm', color: 'ink' });
+    o += k.label(bx, 326, `tilt α = ${f(a * R2D, 1)}°`, { anchor: 'middle', color: 'key' });
     // the orbit
     const [cx, cy] = this.O, R = this.RO, t = s.t * D2R, E = [cx + R * Math.cos(t), cy - R * Math.sin(t)];
     const V = [-Math.sin(t), -Math.cos(t)];
-    o += circ(cx, cy, R, 'orbitc') + circ(cx, cy, 12, 'sun');
-    o += `<line class="arrow" x1="${f(E[0])}" y1="${f(E[1])}" x2="${f(E[0] + 40 * V[0])}" y2="${f(E[1] + 40 * V[1])}" marker-end="url(#gcab2)" style="stroke:#d2691e;stroke-width:2.4"/>`;
-    o += handle('earth', 'the Earth: arrow keys move it round its orbit', circ(...E, 8, 'earth') + circ(...E, 22, 'ix-grab'));
-    o += text(cx, cy + R + 26, 'the Earth’s orbit, from above', 'lbl sm', 'middle');
+    o += k.orbit(cx, cy, R) + k.sun(cx, cy, 12);
+    o += k.ray(...E, E[0] + 44 * V[0], E[1] + 44 * V[1], 'key');
+    o += handle('earth', 'the Earth: arrow keys move it round its orbit', k.earth(...E, 9, { lat: 90, lon: 0, sun: dirTo(E, [cx, cy]) }) + grab(...E, 22));
+    o += k.label(cx, cy + R + 28, 'the Earth’s orbit, from above', { size: 'sm', anchor: 'middle' });
     // the star's place (same directions as the orbit drawing)
-    const bxs = 640, bys = 40, w = 112, k = 34, c = [bxs + w / 2, bys + w / 2];
-    o += `<rect class="ix-skybox" x="${bxs}" y="${bys}" width="${w}" height="${w}" rx="8"/>`;
-    o += circ(...c, k, '', 'style="fill:none;stroke:#d2691e;stroke-width:1;stroke-dasharray:3 3;opacity:.8"') + circ(...c, k * 0.55, '', 'style="fill:none;stroke:#93a1b1;stroke-width:1;stroke-dasharray:3 3;opacity:.8"');
-    o += `<path d="M${f(c[0] - 4)},${f(c[1])} h8 M${f(c[0])},${f(c[1] - 4)} v8" style="stroke:#93a1b1;stroke-width:1"/>`;
-    o += circ(c[0] + k * V[0], c[1] + k * V[1], 4.5, '', 'style="fill:#d2691e"') + circ(c[0] - k * 0.55 * Math.cos(t), c[1] + k * 0.55 * Math.sin(t), 3.5, '', 'style="fill:#c9d3df"');
-    o += text(c[0], bys + w + 16, 'the star’s place', 'lbl sm', 'middle') + text(c[0], bys + w + 32, 'orange: aberration', 'lbl sm', 'middle') + text(c[0], bys + w + 48, 'grey: parallax', 'lbl sm', 'middle');
-    o += text(750, 324, 'sizes hugely exaggerated · the cross is the star’s true place', 'lbl sm', 'end');
+    const bxs = 636, bys = 40, w = 114, kr = 34, c = [bxs + w / 2, bys + w / 2];
+    o += skybox(k, bxs, bys, w, w);
+    o += `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${kr}" fill="none" stroke="#ec8a45" stroke-opacity="0.85" stroke-width="1.1" stroke-dasharray="3 3"/>` +
+      `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(kr * 0.55)}" fill="none" stroke="#a9b6c6" stroke-opacity="0.85" stroke-width="1.1" stroke-dasharray="3 3"/>`;
+    o += `<path d="M${f(c[0] - 5)},${f(c[1])}h10M${f(c[0])},${f(c[1] - 5)}v10" stroke="#c9d3df" stroke-width="1.2"/>`;
+    o += `<circle cx="${f(c[0] + kr * V[0])}" cy="${f(c[1] + kr * V[1])}" r="4.5" fill="#ec8a45"/><circle cx="${f(c[0] - kr * 0.55 * Math.cos(t))}" cy="${f(c[1] + kr * 0.55 * Math.sin(t))}" r="3.6" fill="#dfe6f0"/>`;
+    o += k.label(c[0], bys + w + 18, 'the star’s place', { size: 'sm', anchor: 'middle', color: 'ink' });
+    o += legend(k, bxs - 6, bys + w + 38, [['dot:#d2691e', 'aberration'], ['dot:#8a96a6', 'parallax']], { col: true });
+    o += k.note(760, 340, 'sizes hugely exaggerated · the cross is the star’s true place');
     return o;
   },
   readout(s) {
@@ -1108,7 +1297,6 @@ W['aberration'] = {
   const kfmt = (T) => (Math.round(T / 10) * 10).toLocaleString('en-US');
   const sig = (x, n = 2) => { if (!isFinite(x)) return '—'; const a = Math.abs(x); if (a === 0) return '0'; const d = Math.max(0, n - 1 - Math.floor(LOG(a))); return d > 6 ? x.toExponential(n - 1) : x.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 }); };
   const P = (pts) => 'M' + pts.map(([x, y]) => `${f(x)},${f(y)}`).join(' L');
-  const sty = (x) => `style="${x}"`;
   /** the photometer's model (js/photometer.js): photons through Gaussian bands, scaled so an A0 star (9,700 K) gives B = G = R */
   const BANDS = { B: [440, 40, '#3d7be0'], G: [550, 36, '#3fa34d'], R: [640, 64, '#d9483b'] };
   const phot = (l, T) => { const x = l * 1e-9, e = 0.0143877735 / (x * T); return e > 700 ? 0 : 1 / (x ** 4 * Math.expm1(e)); };
@@ -1125,10 +1313,9 @@ W['aberration'] = {
     const k = l < 420 ? 0.3 + 0.7 * (l - 380) / 40 : l > 645 ? 0.3 + 0.7 * (750 - l) / 105 : 1;
     return `rgb(${[r, g, b].map((c) => Math.round(255 * (c * k) ** 0.8)).join(',')})`;
   };
-  const rainbow = (x0, x1, y, h, lo, hi) => { let o = ''; for (let l = Math.max(lo, 380); l < Math.min(hi, 750); l += 4) { const xa = x0 + (x1 - x0) * (l - lo) / (hi - lo); o += `<rect x="${f(xa)}" y="${y}" width="${f((x1 - x0) * 4 / (hi - lo) + 0.6)}" height="${h}" ${sty('fill:' + wlRgb(l + 2))}/>`; } return o; };
+  const rainbow = (x0, x1, y, h, lo, hi) => { let o = ''; for (let l = Math.max(lo, 380); l < Math.min(hi, 750); l += 4) { const xa = x0 + (x1 - x0) * (l - lo) / (hi - lo); o += `<rect x="${f(xa)}" y="${y}" width="${f((x1 - x0) * 4 / (hi - lo) + 0.6)}" height="${h}" fill="${wlRgb(l + 2)}"/>`; } return o; };
   /** the colour a star of temperature T looks: its B, G, R counts as blue, green, red */
   const starRgb = (T) => { const c = counts(T), m = Math.max(c.B, c.G, c.R); return `rgb(${[c.R, c.G, c.B].map((v) => Math.round(255 * (v / m) ** 0.55)).join(',')})`; };
-  const axisX = (x0, x1, y, lo, hi, step, lab) => { let o = line(x0, y, x1, y, 'dim'); for (let l = lo; l <= hi; l += step) { const x = x0 + (x1 - x0) * (l - lo) / (hi - lo); o += line(x, y, x, y + 5, 'dim') + text(x, y + 19, String(l), 'lbl sm', 'middle'); } return o + text((x0 + x1) / 2, y + 36, lab, 'lbl sm', 'middle'); };
   const tempSlider = (label) => ({ key: 'lt', label, min: 3.4, max: 4.6, step: 0.002, fmt: (v) => `${kfmt(10 ** v)} K` });
   // a little pseudo-random sequence, the same every time (for made-up scatter)
   const rnd = (seed) => { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
@@ -1142,27 +1329,26 @@ W['aberration'] = {
     drag(h, p, s) { const g = this.g(s); let vx = p.x - g.xs, vy = g.sy - p.y; const v = Math.hypot(vx, vy); if (v > 140) { vx *= 140 / v; vy *= 140 / v; } s.vx = Math.round(vx); s.vy = Math.round(vy); },
     key(h, d, s) { const v = Math.hypot(s.vx, s.vy) || 1, a = Math.atan2(s.vy, s.vx) + d * 3 * D2R; s.vx = Math.round(v * Math.cos(a)); s.vy = Math.round(v * Math.sin(a)); },
     render(s) {
-      const g = this.g(s), sx = 40, tip = [g.xs + s.vx, g.sy - s.vy];
-      let o = `<defs><marker id="dpmh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>`;
-      o += circ(sx, g.sy, 14, 'sun') + text(sx, g.sy + 32, 'Sun', 'lbl sm', 'middle');
-      o += line(sx, g.sy, g.xs, g.sy, 'ix-path') + text((sx + g.xs) / 2, g.sy + 20, `d = ${f(s.d, 1)} pc`, 'lbl sm', 'middle');
-      if (s.vx) o += line(g.xs, g.sy, tip[0], g.sy, '', `${sty('stroke:#4f8fd6;stroke-width:2.2')} marker-end="url(#dpmh)"`);
-      if (s.vy) o += line(g.xs, g.sy, g.xs, tip[1], '', `${sty('stroke:#d2691e;stroke-width:2.2')} marker-end="url(#dpmh)"`);
-      o += line(tip[0], g.sy, ...tip, 'ix-vert') + line(g.xs, tip[1], ...tip, 'ix-vert');
-      o += line(g.xs, g.sy, ...tip, '', `${sty('stroke:var(--f-ink);stroke-width:2.6')} marker-end="url(#dpmh)"`);
-      o += circ(g.xs, g.sy, 6, '', sty('fill:#ffb36b;stroke:#9a5a10'));
-      o += handle('v', 'the tip of the velocity arrow: drag it; arrow keys turn it', circ(...tip, 5, '', sty('fill:var(--f-ink)')) + circ(...tip, 16, 'ix-grab'));
-      o += text(g.xs + 4, g.sy + 36, 'along', 'lbl sm', 'start', sty('fill:#4f8fd6')) + text(g.xs - 8, g.sy - 10, 'across', 'lbl sm', 'end', sty('fill:#d2691e'));
-      o += text(12, 22, 'seen from above', 'lbl') + text(12, 290, 'drag the arrow’s tip · not to scale', 'lbl sm');
+      const k = kk(s), g = this.g(s), sx = 40, tip = [g.xs + s.vx, g.sy - s.vy];
+      let o = k.sun(sx, g.sy, 13) + k.label(sx, g.sy + 32, 'Sun', { size: 'sm', anchor: 'middle' });
+      o += k.ray(sx + 16, g.sy, g.xs - 8, g.sy, 'sight') + k.label((sx + g.xs) / 2, g.sy + 20, `d = ${f(s.d, 1)} pc`, { size: 'sm', anchor: 'middle', color: 'ink' });
+      o += k.ray(tip[0], g.sy, ...tip, 'guide') + k.ray(g.xs, tip[1], ...tip, 'guide');
+      if (s.vx) o += arrowC(g.xs, g.sy, tip[0], g.sy, 'a', 2.4);
+      if (s.vy) o += arrowC(g.xs, g.sy, g.xs, tip[1], 'key', 2.4);
+      o += arrowC(g.xs, g.sy, ...tip, 'ink', 2.6);
+      o += k.star(g.xs, g.sy, 5, { temp: 4300 });
+      o += handle('v', 'the tip of the velocity arrow: drag it; arrow keys turn it', `<circle cx="${f(tip[0])}" cy="${f(tip[1])}" r="5" ${sp('fill', 'ink')}/>` + grab(...tip, 16));
+      o += k.label(g.xs + 4, g.sy + 36, 'along the line of sight', { size: 'sm', color: cv('a') }) + k.label(g.xs - 8, g.sy - 10, 'across', { size: 'sm', anchor: 'end', color: 'key' });
+      o += k.label(12, 24, 'seen from above') + k.label(12, 292, 'drag the arrow’s tip · not to scale', { size: 'sm' });
       // the sky, over ten years: the across part moves the star up (or down) the picture
-      const bx = 530, by = 20, bw = 220, bh = 260, cx = bx + bw / 2, cy = by + bh / 2, k = 0.4, mu = Math.abs(s.vy) / (4.74 * s.d);
-      o += `<rect class="ix-skybox" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8"/>`;
-      for (const [dx, dy] of [[24, 30], [190, 52], [40, 214], [170, 230], [120, 20], [200, 150], [16, 120], [90, 246], [150, 96]]) o += circ(bx + dx, by + dy, 1.6, '', sty('fill:#c9d3e0'));
+      const bx = 530, by = 26, bw = 220, bh = 254, cx = bx + bw / 2, cy = by + bh / 2, kq = 0.4, mu = Math.abs(s.vy) / (4.74 * s.d);
+      o += k.label(cx, by - 8, 'on the sky, a dot a year', { size: 'sm', anchor: 'middle', color: 'ink' });
+      o += skybox(k, bx, by, bw, bh);
+      for (const [dx, dy] of [[24, 30], [190, 52], [40, 214], [170, 230], [120, 20], [200, 150], [16, 120], [90, 246], [150, 96]]) o += k.star(bx + dx, by + dy, 1.4, { temp: 7000 });
       const sgn = s.vy >= 0 ? -1 : 1;
-      for (let yr = 0; yr <= 10; yr++) o += circ(cx, cy + sgn * k * mu * yr, yr === 0 || yr === 10 ? 4 : 2, '', sty(`fill:#ffb36b;opacity:${yr === 0 || yr === 10 ? 1 : 0.55}`));
-      o += text(cx + 10, cy + 4, 'now', 'lbl sm ix-onsky') + (mu * 10 * k > 14 ? text(cx + 10, cy + sgn * k * mu * 10 + 4, '10 years later', 'lbl sm ix-onsky') : '');
-      o += line(bx + 14, by + bh - 14, bx + 14 + 100 * k, by + bh - 14, '', sty('stroke:#c9d3e0;stroke-width:2')) + text(bx + 14 + 50 * k, by + bh - 20, '100″', 'lbl sm ix-onsky', 'middle');
-      o += text(cx, by - 6, 'on the sky, a dot a year', 'lbl sm', 'middle');
+      for (let yr = 0; yr <= 10; yr++) { const end = yr === 0 || yr === 10; o += `<circle cx="${f(cx)}" cy="${f(cy + sgn * kq * mu * yr)}" r="${end ? 4 : 2}" fill="#ffb36b" fill-opacity="${end ? 1 : 0.6}"/>`; }
+      o += k.label(cx + 10, cy + 4, 'now', { size: 'sm', color: 'onsky', halo: false }) + (mu * 10 * kq > 14 ? k.label(cx + 10, cy + sgn * kq * mu * 10 + 4, '10 years later', { size: 'sm', color: 'onsky', halo: false }) : '');
+      o += `<line x1="${bx + 14}" y1="${by + bh - 14}" x2="${f(bx + 14 + 100 * kq)}" y2="${by + bh - 14}" stroke="#c9d3df" stroke-width="2"/>` + k.label(bx + 14 + 50 * kq, by + bh - 21, '100″', { size: 'sm', anchor: 'middle', color: 'onsky', halo: false });
       return o;
     },
     readout(s) {
@@ -1174,29 +1360,29 @@ W['aberration'] = {
 
   // ======================================================= star-colors.html: the filters
   W['d-filters'] = {
-    title: 'A glowing body seen through the blue, green and red filters', w: 760, h: 320,
+    title: 'A glowing body seen through the blue, green and red filters', w: 760, h: 330,
     state: { lt: LOG(6000) },
     sliders: [tempSlider('Temperature of the glowing body')],
     render(s) {
-      const T = 10 ** s.lt, x0 = 60, x1 = 520, y0 = 250, y1 = 30, X = (l) => x0 + (x1 - x0) * (l - 300) / 700;
+      const k = kk(s), T = 10 ** s.lt, x0 = 70, x1 = 520, y0 = 262, y1 = 44;
+      const ch = chart(k, { x0, x1, y0, y1, x: [300, 1000], y: [0, 1], xt: [300, 400, 500, 600, 700, 800, 900, 1000], xtitle: 'wavelength (nm)', ytitle: 'photons per nm (scaled to fit)' });
       let mx = 0; const pts = [];
       for (let l = 300; l <= 1000; l += 5) { const v = phot(l, T); pts.push([l, v]); mx = Math.max(mx, v); }
-      let o = '';
+      let o = rainbow(x0, x1, y0 - 7, 7, 300, 1000);
       for (const [b, [c, w, col]] of Object.entries(BANDS)) {
-        const bell = []; for (let l = 300; l <= 1000; l += 5) bell.push([X(l), y0 - 70 * Math.exp(-0.5 * ((l - c) / w) ** 2)]);
-        o += `<path d="${P(bell)} Z" ${sty(`fill:${col};opacity:.15;stroke:${col};stroke-width:1`)}/>` + text(X(c), y0 - 76, b, 'lbl', 'middle', sty('fill:' + col));
+        const bell = []; for (let l = 300; l <= 1000; l += 5) bell.push([ch.X(l), y0 - 7 - 72 * Math.exp(-0.5 * ((l - c) / w) ** 2)]);
+        o += `<path d="${P(bell)} Z" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-width="1.2"/>` + k.label(ch.X(c), y0 - 86, b, { anchor: 'middle', color: col });
       }
-      o += `<path d="${P(pts.map(([l, v]) => [X(l), y0 - (y0 - y1) * v / mx]))}" ${sty('fill:none;stroke:var(--f-ink);stroke-width:2.4')}/>`;
-      o += rainbow(x0, x1, y0 + 1, 8, 300, 1000) + axisX(x0, x1, y0 + 9, 300, 1000, 100, 'wavelength (nm)');
-      o += text(x0, y1 - 10, 'photons per nm (scaled to fit)', 'lbl sm');
-      // the three filters' counts, as bars (A0 star = equal)
-      const c = counts(T), m = Math.max(c.B, c.G, c.R);
+      o += ch.s + `<path d="${P(pts.map(([l, v]) => [ch.X(l), ch.Y(v / mx)]))}" fill="none" ${sp('stroke', 'ink')} stroke-width="2.4" stroke-linejoin="round"/>`;
+      // the three filters' counts, as bars (an A0 star gives equal bars)
+      const c = counts(T), m = Math.max(c.B, c.G, c.R), bb = y0;
+      o += k.label(655, 30, 'counts through each filter', { size: 'sm', anchor: 'middle', color: 'ink' });
       [['B', 580], ['G', 635], ['R', 690]].forEach(([b, x]) => {
-        const h = 170 * c[b] / m;
-        o += `<rect x="${x}" y="${f(y0 - h)}" width="40" height="${f(h)}" rx="3" ${sty(`fill:${BANDS[b][2]};opacity:.85`)}/>` + text(x + 20, y0 + 18, b, 'lbl', 'middle', sty('fill:' + BANDS[b][2]));
+        const h = 150 * c[b] / m;
+        o += `<rect x="${x}" y="${f(bb - h)}" width="40" height="${f(h)}" rx="3" fill="${BANDS[b][2]}" fill-opacity="0.85"/>` + k.label(x + 20, bb + 19, b, { anchor: 'middle', color: BANDS[b][2] });
       });
-      o += text(655, y0 + 38, 'counts through each filter', 'lbl sm', 'middle');
-      o += circ(655, 40, 16, '', sty(`fill:${starRgb(T)};stroke:var(--f-muted)`)) + text(680, 45, 'its colour', 'lbl sm');
+      o += k.ray(570, bb, 740, bb, 'line', { head: 'none' });
+      o += `<circle cx="640" cy="70" r="16" fill="${starRgb(T)}" stroke="#66717d" stroke-width="1"/>` + k.label(664, 75, 'its colour', { size: 'sm' });
       return o;
     },
     readout(s) {
@@ -1208,26 +1394,26 @@ W['aberration'] = {
 
   // ======================================================= star-colors.html#spectra: Wien's law
   W['d-wien'] = {
-    title: 'Where a glowing body is brightest: Wien’s law', w: 760, h: 300,
+    title: 'Where a glowing body is brightest: Wien’s law', w: 760, h: 310,
     state: { lt: LOG(5000) },
     sliders: [tempSlider('Temperature')],
-    g() { return { x0: 70, x1: 720, y0: 230, y1: 46 }; },
+    g() { return { x0: 70, x1: 720, y0: 236, y1: 46 }; },
     X(l) { const g = this.g(); return g.x0 + (g.x1 - g.x0) * (l - 300) / 700; },
     drag(h, p, s) { const g = this.g(), l = clamp(300 + (p.x - g.x0) / (g.x1 - g.x0) * 700, 300, 1000); s.lt = clamp(LOG(WIEN / l), 3.4, 4.6); },
     key(h, d, s) { s.lt = clamp(s.lt - d * 0.004, 3.4, 4.6); },
     render(s) {
-      const T = 10 ** s.lt, g = this.g(), lp = WIEN / T, top = planck(lp, T), Y = (v) => g.y0 - (g.y0 - g.y1) * v / top;
-      const pts = []; for (let l = 300; l <= 1000; l += 4) pts.push([this.X(l), Y(planck(l, T))]);
-      let o = rainbow(g.x0, g.x1, g.y0 + 1, 8, 300, 1000) + axisX(g.x0, g.x1, g.y0 + 9, 300, 1000, 100, 'wavelength (nm): the Spectrograph’s Wide view');
-      o += line(g.x0, g.y0, g.x0, g.y1 - 6, 'dim') + text(g.x0 - 6, g.y1 + 4, '1', 'lbl sm', 'end') + text(g.x0 - 6, g.y0 + 4, '0', 'lbl sm', 'end');
-      o += text(g.x0 - 6, 16, 'brightness, as a share of this body’s peak', 'lbl sm');
-      o += `<path d="${P(pts)}" ${sty('fill:none;stroke:var(--f-ink);stroke-width:2.4')}/>`;
+      const k = kk(s), T = 10 ** s.lt, g = this.g(), lp = WIEN / T, top = planck(lp, T);
+      const ch = chart(k, { x0: g.x0, x1: g.x1, y0: g.y0, y1: g.y1, x: [300, 1000], y: [0, 1], xt: [300, 400, 500, 600, 700, 800, 900, 1000], yt: [0, 0.5, 1], grid: true,
+        xtitle: 'wavelength (nm): the Spectrograph’s Wide view', ytitle: 'brightness, as a share of this body’s peak', yty: 18 });
+      const pts = []; for (let l = 300; l <= 1000; l += 4) pts.push([this.X(l), ch.Y(planck(l, T) / top)]);
+      let o = rainbow(g.x0, g.x1, g.y0 - 7, 7, 300, 1000) + ch.s;
+      o += `<path d="${P(pts)}" fill="none" ${sp('stroke', 'ink')} stroke-width="2.4" stroke-linejoin="round"/>`;
       if (lp >= 300) {
         const x = this.X(lp);
-        o += line(x, g.y1, x, g.y0, 'ix-path') + handle('peak', 'the peak: drag it; arrow keys move it', circ(x, g.y1, 6, '', sty('fill:#d2691e')) + circ(x, g.y1, 16, 'ix-grab'));
-        o += text(x + (lp > 850 ? -10 : 10), g.y1 - 10, `peak ${Math.round(lp)} nm`, 'lbl', lp > 850 ? 'end' : 'start', sty('fill:#d2691e'));
+        o += k.ray(x, g.y1, x, g.y0 - 8, 'sight') + handle('peak', 'the peak: drag it; arrow keys move it', `<circle cx="${f(x)}" cy="${g.y1}" r="6" ${sp('fill', 'key')} stroke="#fff" stroke-width="1.5"/>` + grab(x, g.y1, 16));
+        o += k.label(x + (lp > 850 ? -12 : 12), g.y1 - 10, `peak ${Math.round(lp)} nm`, { anchor: lp > 850 ? 'end' : 'start', color: 'key' });
       } else {
-        o += `<path d="M${g.x0 + 30},${g.y1 + 30} h-22 m8,-6 l-8,6 l8,6" ${sty('fill:none;stroke:#d2691e;stroke-width:2')}/>` + text(g.x0 + 36, g.y1 + 35, 'the peak is off the left end, in the ultraviolet', 'lbl', 'start', sty('fill:#d2691e'));
+        o += k.arrow(g.x0 + 34, g.y1 + 30, g.x0 + 8, g.y1 + 30, 'key') + k.label(g.x0 + 40, g.y1 + 35, 'the peak is off the left end, in the ultraviolet', { color: 'key' });
       }
       return o;
     },
@@ -1241,33 +1427,32 @@ W['aberration'] = {
 
   // ======================================================= hr-diagram.html: sizes from L and T
   W['d-hr-size'] = {
-    title: 'A star on the H–R diagram, and its size', w: 760, h: 340,
+    title: 'A star on the H–R diagram, and its size', w: 760, h: 350,
     state: { lt: LOG(4500), ll: 2 },
     sliders: [tempSlider('Temperature (across)'), { key: 'll', label: 'Luminosity (up)', min: -4, max: 6, step: 0.02, fmt: (v) => `${sig(10 ** v, 2)} L☉` }],
-    g() { return { x0: 70, x1: 450, y0: 290, y1: 20 }; },
+    g() { return { x0: 76, x1: 450, y0: 290, y1: 30 }; },
     X(lt) { const g = this.g(); return g.x0 + (g.x1 - g.x0) * (4.6 - lt) / 1.2; },
     Y(ll) { const g = this.g(); return g.y0 - (g.y0 - g.y1) * (ll + 4) / 10; },
     drag(h, p, s) { const g = this.g(); s.lt = clamp(4.6 - (p.x - g.x0) / (g.x1 - g.x0) * 1.2, 3.4, 4.6); s.ll = clamp((g.y0 - p.y) / (g.y0 - g.y1) * 10 - 4, -4, 6); },
     key(h, d, s) { s.ll = clamp(s.ll + d * 0.05, -4, 6); },
     R(s) { return Math.sqrt(10 ** s.ll) / (10 ** s.lt / 5772) ** 2; },
     render(s) {
-      const g = this.g(), T = 10 ** s.lt;
-      let o = `<rect x="${g.x0}" y="${g.y1}" width="${g.x1 - g.x0}" height="${g.y0 - g.y1}" ${sty('fill:none;stroke:var(--f-ink);stroke-width:1')}/>`;
-      for (const t of [30000, 10000, 5000, 3000]) o += line(this.X(LOG(t)), g.y0, this.X(LOG(t)), g.y0 + 5, 'dim') + text(this.X(LOG(t)), g.y0 + 19, t.toLocaleString('en-US'), 'lbl sm', 'middle');
-      for (let e = -4; e <= 6; e += 2) o += line(g.x0 - 5, this.Y(e), g.x0, this.Y(e), 'dim') + text(g.x0 - 8, this.Y(e) + 4, e === 0 ? '1' : `10<tspan dy="-5" font-size="10">${e}</tspan>`, 'lbl sm', 'end');
-      o += text((g.x0 + g.x1) / 2, g.y0 + 36, 'temperature (K), hot on the left', 'lbl sm', 'middle') + text(g.x0 + 4, g.y1 - 6, 'luminosity, in Suns', 'lbl sm');
+      const k = kk(s), g = this.g(), T = 10 ** s.lt;
+      const ch = chart(k, { x0: g.x0, x1: g.x1, y0: g.y0, y1: g.y1, x: [10 ** 4.6, 10 ** 3.4], xlog: true, y: [1e-4, 1e6], ylog: true, box: true, grid: true,
+        xt: [[30000, '30,000'], [10000, '10,000'], [5000, '5,000'], [3000, '3,000']], yt: [-4, -2, 0, 2, 4, 6].map((e) => [10 ** e, e === 0 ? '1' : `10<tspan dy="-6" font-size="10">${num(e)}</tspan>`]),
+        xtitle: 'temperature (K), hot on the left', ytitle: 'luminosity, in Suns' });
+      let o = ch.s;
       const sx = this.X(LOG(5772)), sy = this.Y(0);
-      o += circ(sx, sy, 5, 'sun') + text(sx + 8, sy + 16, 'Sun', 'lbl sm');
+      o += k.sun(sx, sy, 5) + k.label(sx + 8, sy + 16, 'Sun', { size: 'sm' });
       const px = this.X(s.lt), py = this.Y(s.ll);
-      o += line(px, py, px, g.y0, 'ix-vert') + line(px, py, g.x0, py, 'ix-vert');
-      o += handle('star', 'the star: drag it; arrow keys change its luminosity', circ(px, py, 7, '', sty(`fill:${starRgb(T)};stroke:var(--f-ink);stroke-width:1.2`)) + circ(px, py, 16, 'ix-grab'));
-      // the sizes, side by side: the Sun 18 px across
-      const R = this.R(s), r0 = 9, r = r0 * R, cx = 610, cy = 160;
-      o += `<defs><clipPath id="dhrc"><rect x="480" y="20" width="270" height="270" rx="10"/></clipPath></defs><rect class="ix-skybox" x="480" y="20" width="270" height="270" rx="10"/>`;
-      o += `<g clip-path="url(#dhrc)">` + circ(cx, cy, Math.max(r, 0.8), '', sty(`fill:${starRgb(T)};opacity:.92`)) + `</g>`;
-      o += `<g clip-path="url(#dhrc)">` + circ(cx, cy, Math.max(r, 0.8), '', sty('fill:none;stroke:var(--f-ink);stroke-width:1')) + `</g>`;
-      o += circ(500 + r0, 270 - r0, r0, '', sty('fill:#fff1c9;stroke:#9a6a10;stroke-width:1.5')) + text(480, 310, 'bottom left: the Sun, to the same scale', 'lbl sm');
-      o += text(cx, 12, r > 135 ? 'the star: too big to fit, only part of it shows' : r < 2 ? 'the star: a dot, far smaller than the Sun' : 'the star, beside the Sun', 'lbl sm', 'middle');
+      o += k.ray(px, py, px, g.y0, 'guide') + k.ray(px, py, g.x0, py, 'guide');
+      o += handle('star', 'the star: drag it; arrow keys change its luminosity', `<circle cx="${f(px)}" cy="${f(py)}" r="7" fill="${starRgb(T)}" ${sp('stroke', 'ink')} stroke-width="1.4"/>` + grab(px, py, 16));
+      // the sizes, side by side: the Sun 18 units across, the star to the same scale
+      const R = this.R(s), r0 = 9, r = r0 * R, cx = 615, cy = 160, cid = k.id('hrclip');
+      o += k.label(cx, 18, r > 135 ? 'the star: too big to fit, only part of it shows' : r < 2 ? 'the star: a dot, far smaller than the Sun' : 'the star, beside the Sun', { size: 'sm', anchor: 'middle', color: 'ink' });
+      o += skybox(k, 480, 30, 270, 270) + `<defs><clipPath id="${cid}"><rect x="480" y="30" width="270" height="270" rx="8"/></clipPath></defs>`;
+      o += `<g clip-path="url(#${cid})">${starDisc(k, cx, cy, Math.max(r, 0.8), starRgb(T))}</g>`;
+      o += k.sun(500 + r0, 280 - r0, r0, { glow: false }) + k.label(480, 320, 'bottom left: the Sun, to the same scale', { size: 'sm' });
       return o;
     },
     readout(s) {
@@ -1285,7 +1470,7 @@ W['aberration'] = {
     return a + b - 0.5 * Math.sqrt((-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2));
   };
   W['d-eclipse'] = {
-    title: 'A made-up eclipsing pair and its light curve', w: 760, h: 340,
+    title: 'A made-up eclipsing pair and its light curve', w: 760, h: 370,
     state: { ph: 0.3, inc: 86 },
     sliders: [{ key: 'inc', label: 'Tilt of the orbit (90° = edge-on)', min: 70, max: 90, step: 0.5, fmt: (v) => `${f(v, 1)}°` }],
     play: { key: 'ph', rate: 0.06, max: 1 },
@@ -1295,24 +1480,24 @@ W['aberration'] = {
       const p = this.pos(s, ph), LA = Math.PI * this.rA ** 2, LB = this.SB * Math.PI * this.rB ** 2, ov = overlap(Math.hypot(p.x, p.y), this.rA, this.rB);
       return (LA + LB - (p.front ? ov : this.SB * ov)) / (LA + LB);
     },
-    X(ph) { return 50 + 670 * ph; },
-    Y(v) { return 320 - 140 * (v - 0.1) / 0.9; },
-    drag(h, p, s) { s.ph = clamp((p.x - 50) / 670, 0, 1); },
+    X(ph) { return 70 + 660 * ph; },
+    Y(v) { return 330 - 130 * (v - 0.1) / 0.9; },
+    drag(h, p, s) { s.ph = clamp((p.x - 70) / 660, 0, 1); },
     key(h, d, s) { s.ph = clamp(s.ph + d * 0.004, 0, 1); },
     render(s) {
-      const cx = 380, cy = 75, p = this.pos(s, s.ph), ci = Math.cos(s.inc * D2R);
-      let o = `<rect class="ix-skybox" x="0" y="0" width="760" height="150" rx="8"/>`;
-      o += `<ellipse cx="${cx}" cy="${cy}" rx="${this.a}" ry="${f(Math.max(0.5, this.a * ci))}" ${sty('fill:none;stroke:#6f86a3;stroke-width:1;stroke-dasharray:4 4')}/>`;
-      const A = circ(cx, cy, this.rA, '', sty('fill:#e6eeff;stroke:#9fb4dc')), B = circ(cx + p.x, cy + p.y, this.rB, '', sty('fill:#d9823f;stroke:#f0b27a'));
+      const k = kk(s), cx = 380, cy = 78, p = this.pos(s, s.ph), ci = Math.cos(s.inc * D2R);
+      let o = skybox(k, 0, 0, 760, 156);
+      o += `<ellipse cx="${cx}" cy="${cy}" rx="${this.a}" ry="${f(Math.max(0.5, this.a * ci))}" fill="none" stroke="#8ea2bd" stroke-opacity="0.8" stroke-width="1" stroke-dasharray="4 4"/>`;
+      const A = starDisc(k, cx, cy, this.rA, '#e6eeff') + `<circle cx="${cx}" cy="${cy}" r="${this.rA * 1.6}" fill="#cfe0ff" fill-opacity="0.12"/>`, B = starDisc(k, cx + p.x, cy + p.y, this.rB, '#d9823f');
       o += p.front ? A + B : B + A;
-      o += text(12, 20, 'as we see it: the big, dim star goes round the small, bright one', 'lbl sm ix-onsky');
+      o += k.label(14, 22, 'as we see it: the big, dim star goes round the small, bright one', { size: 'sm', color: 'onsky', halo: false });
       // the light curve
+      const ch = chart(k, { x0: 70, x1: 730, y0: 330, y1: 200, x: [0, 1], y: [0.1, 1], yt: [[0.1, '10%'], [0.5, '50%'], [1, '100%']], grid: true,
+        xtitle: 'time: one turn of the orbit →', xtt: 730, ytitle: 'light, % of full', yty: 186 });
       const pts = []; for (let i = 0; i <= 400; i++) pts.push([this.X(i / 400), this.Y(this.light(s, i / 400))]);
-      o += line(50, this.Y(1), 720, this.Y(1), 'ix-path') + text(46, this.Y(1) + 4, 'full', 'lbl sm', 'end') + text(46, this.Y(0.1) + 4, '10%', 'lbl sm', 'end');
-      o += line(50, 324, 720, 324, 'dim') + text(720, 338, 'time: one turn of the orbit →', 'lbl sm', 'end');
-      o += `<path d="${P(pts)}" ${sty('fill:none;stroke:var(--f-ink);stroke-width:2')}/>`;
+      o += ch.s + `<path d="${P(pts)}" fill="none" ${sp('stroke', 'ink')} stroke-width="2" stroke-linejoin="round"/>`;
       const x = this.X(s.ph), y = this.Y(this.light(s, s.ph));
-      o += line(x, 170, x, 324, 'ix-vert') + handle('t', 'the moment shown: drag it along the curve; arrow keys step it', circ(x, y, 6, '', sty('fill:#d2691e')) + circ(x, y, 16, 'ix-grab'));
+      o += k.ray(x, 196, x, 330, 'guide') + handle('t', 'the moment shown: drag it along the curve; arrow keys step it', `<circle cx="${f(x)}" cy="${f(y)}" r="6" ${sp('fill', 'key')} stroke="#fff" stroke-width="1.5"/>` + grab(x, y, 16));
       return o;
     },
     readout(s) {
@@ -1324,46 +1509,45 @@ W['aberration'] = {
 
   // ======================================================= binaries.html: a double-lined pair
   W['d-sb2'] = {
-    title: 'A made-up double-lined pair: two stars, two velocity curves, two lines', w: 760, h: 360,
+    title: 'A made-up double-lined pair: two stars, two velocity curves, two lines', w: 760, h: 380,
     state: { ph: 0.1, q: 1.6, inc: 60 },
-    sliders: [{ key: 'q', label: 'Star 1 is this many times heavier', min: 1, max: 3, step: 0.05, fmt: (v) => f(v, 2) },
-      { key: 'inc', label: 'Tilt (90° = edge-on)', min: 10, max: 90, step: 1, fmt: (v) => `${v}°` }],
+    sliders: [{ key: 'q', label: 'Star 1 is this many times heavier than star 2', min: 1, max: 3, step: 0.05, fmt: (v) => `× ${f(v, 2)}` },
+      { key: 'inc', label: 'Tilt of the orbit (90° = edge-on)', min: 10, max: 90, step: 1, fmt: (v) => `${v}°` }],
     play: { key: 'ph', rate: 0.15, max: 1 },
     K(s) { const k = 300 * Math.sin(s.inc * D2R); return [k / (1 + s.q), k * s.q / (1 + s.q)]; },
     drag(h, p, s) {
       if (h === 'orb') { s.ph = ((Math.atan2(-(p.y - 170), p.x - 150) / (2 * Math.PI)) + 1) % 1; return; }
-      s.ph = clamp((p.x - 340) / 400, 0, 1);
+      s.ph = clamp((p.x - 360) / 380, 0, 1);
     },
     key(h, d, s) { s.ph = ((s.ph + d * 0.005) % 1 + 1) % 1; },
     render(s) {
-      const [K1, K2] = this.K(s), th = 2 * Math.PI * s.ph, A = 110, a1 = A / (1 + s.q), a2 = A * s.q / (1 + s.q), C = [150, 170];
+      const k = kk(s), [K1, K2] = this.K(s), th = 2 * Math.PI * s.ph, A = 110, a1 = A / (1 + s.q), a2 = A * s.q / (1 + s.q), C = [150, 170];
       const p1 = [C[0] + a1 * Math.cos(th), C[1] - a1 * Math.sin(th)], p2 = [C[0] - a2 * Math.cos(th), C[1] + a2 * Math.sin(th)];
-      let o = `<defs><marker id="dsbh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>`;
-      o += circ(...C, a1, 'orbitc') + circ(...C, a2, 'orbitc') + line(C[0] - 4, C[1], C[0] + 4, C[1], 'dim') + line(C[0], C[1] - 4, C[0], C[1] + 4, 'dim');
-      o += text(12, 22, 'from above the orbit', 'lbl') + `<path class="arrow" d="M150,${C[1] + A + 14} v22" marker-end="url(#dsbh)"/>` + text(160, C[1] + A + 34, 'to the Earth', 'lbl sm');
-      o += circ(...p2, 9, '', sty('fill:#ffd9a8;stroke:#9a6a10')) + text(p2[0], p2[1] + 4, '2', 'lbl sm', 'middle', sty('fill:#1d232b'));
-      o += handle('orb', 'star 1: drag it round its orbit; arrow keys move it', circ(...p1, 13, '', sty('fill:#dfe9ff;stroke:#7b93c4')) + text(p1[0], p1[1] + 5, '1', 'lbl', 'middle', sty('fill:#1d232b')) + circ(...p1, 20, 'ix-grab'));
+      let o = k.orbit(...C, a1) + k.orbit(...C, a2) + `<path d="M${C[0] - 4},${C[1]}h8M${C[0]},${C[1] - 4}v8" ${sp('stroke', 'ink')} stroke-width="1.2"/>`;
+      o += k.label(12, 24, 'from above the orbit') + k.arrow(150, C[1] + A + 12, 150, C[1] + A + 36, 'ink') + k.label(160, C[1] + A + 32, 'to the Earth', { size: 'sm' });
+      o += starDisc(k, ...p2, 9, '#ffd9a8') + k.label(p2[0], p2[1] + 4.5, '2', { size: 12, anchor: 'middle', color: 'dark', halo: false });
+      o += handle('orb', 'star 1: drag it round its orbit; arrow keys move it', starDisc(k, ...p1, 13, '#dfe9ff') + k.label(p1[0], p1[1] + 5, '1', { size: 14, anchor: 'middle', color: 'dark', halo: false }) + grab(...p1, 20));
       // velocity curves: v1 = K1 cos th (away +), v2 = -K2 cos th
-      const x0 = 340, x1 = 740, ym = 110, k = 80 / 300, X = (u) => x0 + (x1 - x0) * u, Y = (v) => ym - k * v;
-      o += line(x0, ym, x1, ym, 'ix-path') + line(x0, 20, x0, 200, 'dim') + text(x0 - 6, 30, 'away', 'lbl sm', 'end') + text(x0 - 6, 196, 'toward', 'lbl sm', 'end');
-      o += text(x1, 16, 'velocity along the line of sight, one turn (dashed: 0)', 'lbl sm', 'end');
-      const c1 = [], c2 = []; for (let i = 0; i <= 200; i++) { const u = i / 200, t = 2 * Math.PI * u; c1.push([X(u), Y(K1 * Math.cos(t))]); c2.push([X(u), Y(-K2 * Math.cos(t))]); }
-      o += `<path d="${P(c1)}" ${sty('fill:none;stroke:#4f8fd6;stroke-width:2')}/><path d="${P(c2)}" ${sty('fill:none;stroke:#d2691e;stroke-width:2')}/>`;
-      const xc = X(s.ph), v1 = K1 * Math.cos(th), v2 = -K2 * Math.cos(th);
-      o += line(xc, 20, xc, 200, 'ix-vert') + circ(xc, Y(v1), 4.5, '', sty('fill:#4f8fd6')) + handle('t', 'the moment shown: drag it; arrow keys step it', circ(xc, Y(v2), 4.5, '', sty('fill:#d2691e')) + circ(xc, Y(v2), 14, 'ix-grab'));
+      const ch = chart(k, { x0: 360, x1: 740, y0: 200, y1: 36, x: [0, 1], y: [-300, 300], yt: [[-300, '−300'], [0, '0'], [300, '+300']], grid: true, ytitle: 'velocity along the line of sight (km/s): + away, − toward', yty: 22, ytx: 40 });
+      o += ch.s;
+      const c1 = [], c2 = []; for (let i = 0; i <= 200; i++) { const u = i / 200, t = 2 * Math.PI * u; c1.push([ch.X(u), ch.Y(K1 * Math.cos(t))]); c2.push([ch.X(u), ch.Y(-K2 * Math.cos(t))]); }
+      o += `<path d="${P(c1)}" fill="none" ${sp('stroke', 'a')} stroke-width="2.2"/><path d="${P(c2)}" fill="none" ${sp('stroke', 'b')} stroke-width="2.2"/>`;
+      const xc = ch.X(s.ph), v1 = K1 * Math.cos(th), v2 = -K2 * Math.cos(th);
+      o += k.ray(xc, 36, xc, 200, 'guide') + `<circle cx="${f(xc)}" cy="${f(ch.Y(v1))}" r="4.5" ${sp('fill', 'a')}/>` + handle('t', 'the moment shown: drag it; arrow keys step it', `<circle cx="${f(xc)}" cy="${f(ch.Y(v2))}" r="4.5" ${sp('fill', 'b')}/>` + grab(xc, ch.Y(v2), 14));
+      o += legend(k, 368, 222, [['line:a', 'star 1'], ['line:b', 'star 2'], ['', 'one turn of the orbit →']]);
       // the helium line, split in two
-      const lo = 586.8, hi = 588.3, l0 = 587.56, sx0 = 340, sx1 = 740, sy0 = 335, sy1 = 235, LX = (l) => sx0 + (sx1 - sx0) * (l - lo) / (hi - lo);
+      const lo = 586.8, hi = 588.3, l0 = 587.56, sx0 = 360, sx1 = 740, sy0 = 345, sy1 = 262, LX = (l) => sx0 + (sx1 - sx0) * (l - lo) / (hi - lo);
       const l1 = l0 * (1 + v1 / 299792), l2 = l0 * (1 + v2 / 299792), prof = (l) => 1 - 0.55 * Math.exp(-0.5 * ((l - l1) / 0.05) ** 2) - 0.2 * Math.exp(-0.5 * ((l - l2) / 0.05) ** 2);
-      const sp = []; for (let i = 0; i <= 300; i++) { const l = lo + (hi - lo) * i / 300; sp.push([LX(l), sy0 - (sy0 - sy1) * prof(l)]); }
-      o += line(LX(l0), sy1 - 6, LX(l0), sy0, 'ix-vert') + text(sx1, 226, 'dotted: 587.56 nm, at rest', 'lbl sm', 'end');
-      o += `<path d="${P(sp)}" ${sty('fill:none;stroke:var(--f-ink);stroke-width:1.8')}/>` + line(sx0, sy0 + 2, sx1, sy0 + 2, 'dim');
-      o += text(LX(l1), sy0 + 16, '1', 'lbl sm', 'middle', sty('fill:#4f8fd6')) + text(LX(l2), sy0 + 16, '2', 'lbl sm', 'middle', sty('fill:#d2691e'));
-      o += text(sx0, 226, 'the helium line, divided by the continuum', 'lbl sm');
+      const sp2 = []; for (let i = 0; i <= 300; i++) { const l = lo + (hi - lo) * i / 300; sp2.push([LX(l), sy0 - (sy0 - sy1) * prof(l)]); }
+      o += k.ray(LX(l0), sy1 - 4, LX(l0), sy0, 'guide') + k.label(sx1, sy0 + 34, 'dotted: 587.56 nm, at rest', { size: 'sm', anchor: 'end' });
+      o += `<path d="${P(sp2)}" fill="none" ${sp('stroke', 'ink')} stroke-width="1.8"/>` + k.ray(sx0, sy0 + 2, sx1, sy0 + 2, 'line', { head: 'none' });
+      o += k.label(LX(l1), sy0 + 18, '1', { size: 'sm', anchor: 'middle', color: cv('a'), weight: 700 }) + k.label(LX(l2), sy0 + 18, '2', { size: 'sm', anchor: 'middle', color: cv('b'), weight: 700 });
+      o += k.label(sx0, 252, 'the helium line, divided by the continuum', { size: 'sm', color: 'ink' });
       return o;
     },
     readout(s) {
       const [K1, K2] = this.K(s), th = 2 * Math.PI * s.ph, v1 = K1 * Math.cos(th), v2 = -K2 * Math.cos(th);
-      return `<p>Now: star 1 <b>${f(v1, 0)} km/s</b>, star 2 <b>${f(v2, 0)} km/s</b> (+ away, − toward). Shifts of the line: ${f(587.56 * v1 / 299792, 3)} nm and ${f(587.56 * v2 / 299792, 3)} nm.</p>` +
+      return `<p>Now: star 1 <b>${num(v1)} km/s</b>, star 2 <b>${num(v2)} km/s</b> (+ away, − toward). Shifts of the line: ${num(587.56 * v1 / 299792, 3)} nm and ${num(587.56 * v2 / 299792, 3)} nm.</p>` +
         `<p>The heights of the two waves: <i>K</i><sub>1</sub> = ${f(K1, 0)} km/s, <i>K</i><sub>2</sub> = ${f(K2, 0)} km/s, and ${frac('<i>K</i><sub>2</sub>', '<i>K</i><sub>1</sub>')} = <b>${f(K2 / K1, 2)}</b>, the same as ${frac('<i>M</i><sub>1</sub>', '<i>M</i><sub>2</sub>')}. ` +
         `At this tilt we see only sin ${s.inc}° = ${f(Math.sin(s.inc * D2R), 2)} of each star’s true speed. (A made-up pair.)</p>`;
     },
@@ -1374,25 +1558,26 @@ W['aberration'] = {
   const NEAR = (() => { const r = rnd(7), out = []; for (let c = 0.3; c <= 1.001; c += 0.045) out.push([c + (r() - 0.5) * 0.02, MS(c) + (r() - 0.5) * 0.3]); out.push([0.2, 1.2], [0.26, 1.5]); return out; })();
   const FAR = (() => { const r = rnd(11), out = []; for (let c = 0.06; c <= 1.001; c += 0.05) out.push([c + (r() - 0.5) * 0.02, MS(c) + 1.7 + (r() - 0.5) * 0.3]); return out; })();
   W['d-msfit'] = {
-    title: 'Sliding a far cluster’s main sequence onto a near one’s (made-up clusters)', w: 760, h: 330,
+    title: 'Sliding a far cluster’s main sequence onto a near one’s (made-up clusters)', w: 760, h: 340,
     state: { dm: 0 },
     sliders: [{ key: 'dm', label: 'Subtract from the far cluster’s magnitudes', min: 0, max: 3.5, step: 0.02, fmt: (v) => f(v, 2) }],
-    g() { return { x0: 70, x1: 730, y0: 290, y1: 20 }; },
+    g() { return { x0: 70, x1: 730, y0: 290, y1: 30 }; },
     X(c) { const g = this.g(); return g.x0 + (g.x1 - g.x0) * c; },
     Y(m) { const g = this.g(); return g.y1 + (g.y0 - g.y1) * m / 13; },
     drag(h, p, s) { const g = this.g(); s.dm = clamp(Math.round(((MS(0.75) + 1.7) - (p.y - g.y1) / (g.y0 - g.y1) * 13) * 50) / 50, 0, 3.5); },
     key(h, d, s) { s.dm = clamp(Math.round((s.dm + d * 0.02) * 50) / 50, 0, 3.5); },
     render(s) {
-      const g = this.g();
-      let o = `<rect x="${this.X(0.4)}" y="${g.y1}" width="${this.X(1) - this.X(0.4)}" height="${g.y0 - g.y1}" ${sty('fill:var(--accent-soft);opacity:.6')}/>` + text(this.X(0.42), g.y0 - 8, 'fit here, where both clusters are still on the main sequence', 'lbl sm');
-      o += line(g.x0, g.y0, g.x1, g.y0, 'dim') + line(g.x0, g.y0, g.x0, g.y1, 'dim') + text((g.x0 + g.x1) / 2, g.y0 + 22, 'colour: bluer ←  → redder', 'lbl sm', 'middle');
-      for (let m = 0; m <= 12; m += 2) o += line(g.x0 - 5, this.Y(m), g.x0, this.Y(m), 'dim') + text(g.x0 - 8, this.Y(m) + 4, String(m), 'lbl sm', 'end');
-      o += text(g.x0 - 30, 12, 'magnitude (brighter up)', 'lbl sm');
-      for (const [c, m] of NEAR) o += circ(this.X(c), this.Y(m), 4.5, '', sty('fill:#4f8fd6'));
-      for (const [c, m] of FAR) o += circ(this.X(c), this.Y(m - s.dm), 4.5, '', sty('fill:none;stroke:#d2691e;stroke-width:2'));
-      const hc = 0.75, hy = this.Y(MS(hc) + 1.7 - s.dm);
-      o += handle('far', 'the far cluster: drag it up or down; arrow keys move it', circ(this.X(hc) + 30, hy, 8, '', sty('fill:#d2691e')) + circ(this.X(hc) + 30, hy, 18, 'ix-grab'));
-      o += text(this.X(0.03), this.Y(10), '● near cluster', 'lbl', 'start', sty('fill:#4f8fd6')) + text(this.X(0.03), this.Y(11.2), '○ far cluster', 'lbl', 'start', sty('fill:#d2691e'));
+      const k = kk(s), g = this.g();
+      const ch = chart(k, { x0: g.x0, x1: g.x1, y0: g.y0, y1: g.y1, x: [0, 1], y: [13, 0], yt: [0, 2, 4, 6, 8, 10, 12], grid: true,
+        xtitle: 'colour: bluer ←  → redder', ytitle: 'magnitude (brighter up)', ytx: 40 });
+      let o = `<rect x="${this.X(0.4)}" y="${g.y1}" width="${this.X(1) - this.X(0.4)}" height="${g.y0 - g.y1}" fill="#d2691e" fill-opacity="0.08"/>` + ch.s;
+      o += k.label(this.X(0.42), g.y0 - 9, 'fit here, where both clusters are still on the main sequence', { size: 'sm' });
+      for (const [c, m] of NEAR) o += `<circle cx="${f(this.X(c))}" cy="${f(this.Y(m))}" r="4.5" ${sp('fill', 'a')}/>`;
+      for (const [c, m] of FAR) o += `<circle cx="${f(this.X(c))}" cy="${f(this.Y(m - s.dm))}" r="4.3" fill="none" ${sp('stroke', 'b')} stroke-width="2"/>`;
+      const hc = 0.75, hy = this.Y(MS(hc) + 1.7 - s.dm), hx = this.X(hc) + 30;
+      o += handle('far', 'the far cluster: drag it up or down; arrow keys move it', `<circle cx="${f(hx)}" cy="${f(hy)}" r="8" ${sp('fill', 'b')} stroke="#fff" stroke-width="1.5"/>` +
+        `<path d="M${f(hx)},${f(hy - 13)}l-4,5h8zM${f(hx)},${f(hy + 13)}l-4,-5h8z" ${sp('fill', 'b')}/>` + grab(hx, hy, 18));
+      o += legend(k, this.X(0.03), this.Y(10.2), [['dot:a', 'near cluster'], ['ring:b', 'far cluster']], { col: true, dy: 22 });
       return o;
     },
     readout(s) {
@@ -1407,28 +1592,27 @@ W['aberration'] = {
   // ======================================================= clusters.html: the turnoff
   const MASSES = Array.from({ length: 28 }, (_, i) => 0.7 * (20 / 0.7) ** (i / 27));
   W['d-turnoff'] = {
-    title: 'A made-up cluster growing old: the heaviest stars leave the main sequence first', w: 760, h: 320,
+    title: 'A made-up cluster growing old: the heaviest stars leave the main sequence first', w: 760, h: 330,
     state: { la: 7.5 },
     sliders: [{ key: 'la', label: 'Age of the cluster', min: 6.5, max: 10.1, step: 0.01, fmt: (v) => { const a = 10 ** v; return a >= 1e9 ? `${f(a / 1e9, 1)} billion years` : `${Math.round(a / 1e6)} million years`; } }],
     play: { key: 'la', rate: 0.4, max: 10.1 },
     X(T) { return 70 + 660 * (LOG(40000) - LOG(T)) / (LOG(40000) - LOG(2500)); },
-    Y(L) { return 280 - 260 * (LOG(L) + 1) / 7; },
+    Y(L) { return 280 - 252 * (LOG(L) + 1) / 7; },
     render(s) {
-      const age = 10 ** s.la;
-      let o = `<rect x="70" y="20" width="660" height="260" ${sty('fill:none;stroke:var(--f-ink);stroke-width:1')}/>`;
-      for (const t of [30000, 10000, 5000, 3000]) o += line(this.X(t), 280, this.X(t), 285, 'dim') + text(this.X(t), 299, t.toLocaleString('en-US'), 'lbl sm', 'middle');
-      for (let e = 0; e <= 6; e += 2) o += line(65, this.Y(10 ** e), 70, this.Y(10 ** e), 'dim') + text(62, this.Y(10 ** e) + 4, e === 0 ? '1' : `10<tspan dy="-5" font-size="10">${e}</tspan>`, 'lbl sm', 'end');
-      o += text(400, 316, 'temperature (K), hot on the left', 'lbl sm', 'middle') + text(74, 14, 'luminosity, in Suns', 'lbl sm');
-      let gone = 0;
+      const k = kk(s), age = 10 ** s.la;
+      const ch = chart(k, { x0: 70, x1: 730, y0: 280, y1: 28, x: [40000, 2500], xlog: true, y: [0.1, 1e6], ylog: true, box: true, grid: true,
+        xt: [[30000, '30,000'], [10000, '10,000'], [5000, '5,000'], [3000, '3,000']], yt: [0, 2, 4, 6].map((e) => [10 ** e, e === 0 ? '1' : `10<tspan dy="-6" font-size="10">${e}</tspan>`]),
+        xtitle: 'temperature (K), hot on the left', ytitle: 'luminosity, in Suns', yty: 16 });
+      let o = ch.s;
       for (const m of MASSES) {
-        const L = m ** 3.5, T = 5772 * m ** 0.55, life = 1e10 * m ** -2.5;
-        if (life >= age) o += circ(this.X(T), this.Y(L), 3 + m ** 0.35, '', sty(`fill:${starRgb(T)};stroke:var(--f-muted);stroke-width:.6`));
-        else if (life > age / 1.3) { const Tg = 4300 - 600 * (1 - life / age) * 3, Lg = L * 1.6; o += circ(this.X(Tg), this.Y(Lg), 3 + m ** 0.35, '', sty(`fill:${starRgb(Tg)};stroke:var(--f-muted);stroke-width:.6`)); gone++; }
-        else { o += circ(this.X(T), this.Y(L), 3 + m ** 0.35, '', sty('fill:none;stroke:var(--f-muted);stroke-width:.8;stroke-dasharray:2 2')); gone++; }
+        const L = m ** 3.5, T = 5772 * m ** 0.55, life = 1e10 * m ** -2.5, r = 3 + m ** 0.35;
+        if (life >= age) o += `<circle cx="${f(this.X(T))}" cy="${f(this.Y(L))}" r="${f(r)}" fill="${starRgb(T)}" stroke="#66717d" stroke-width="0.7"/>`;
+        else if (life > age / 1.3) { const Tg = 4300 - 600 * (1 - life / age) * 3, Lg = L * 1.6; o += `<circle cx="${f(this.X(Tg))}" cy="${f(this.Y(Lg))}" r="${f(r)}" fill="${starRgb(Tg)}" stroke="#66717d" stroke-width="0.7"/>`; }
+        else o += `<circle cx="${f(this.X(T))}" cy="${f(this.Y(L))}" r="${f(r)}" fill="none" ${sp('stroke', 'muted')} stroke-width="1" stroke-dasharray="2 2"/>`;
       }
       const mT = (age / 1e10) ** -0.4;
-      if (mT < MASSES[MASSES.length - 1] && mT > MASSES[0]) { const T = 5772 * mT ** 0.55; o += line(this.X(T), 20, this.X(T), 280, 'ix-path') + text(this.X(T) + 6, 36, 'turnoff', 'lbl', 'start', sty('fill:#d2691e')); }
-      o += text(730, 14, 'dashed rings: stars that have left the main sequence', 'lbl sm', 'end');
+      if (mT < MASSES[MASSES.length - 1] && mT > MASSES[0]) { const T = 5772 * mT ** 0.55; o += k.ray(this.X(T), 28, this.X(T), 280, 'key', { head: 'none', width: 1.6 }) + k.label(this.X(T) + 6, 46, 'turnoff', { color: 'key' }); }
+      o += legend(k, 470, 16, [['ring:muted', 'stars that have left the main sequence']]).replace('stroke-width="2"', 'stroke-width="1" stroke-dasharray="2 2"');
       return o;
     },
     readout(s) {
@@ -1447,42 +1631,37 @@ const candCeph = (phi, rise = 0.28) => {      // Cepheid-like brightness, 1 at m
   phi = ((phi % 1) + 1) % 1;
   return phi < 1 - rise ? 0.5 * (1 + Math.cos(Math.PI * phi / (1 - rise))) : 0.5 * (1 - Math.cos(Math.PI * (phi - (1 - rise)) / rise));
 };
-const candAxes = (x0, y0, x1, y1) => line(x0, y1, x1, y1, 'dim') + line(x0, y1, x0, y0, 'dim');
 
 // ------------------------------------------------------------ cand-sampling: how often to read a variable star
 W['cand-sampling'] = {
-  title: 'Reading a variable star: how often is often enough?', w: 760, h: 300,
+  title: 'Reading a variable star: how often is often enough?', w: 760, h: 310,
   state: { P: 2.6, dt: 24, fold: false },
   sliders: [
     { key: 'P', label: 'Period (made-up star)', min: 0.3, max: 8, step: 0.05, fmt: (v) => `${f(v, 2)} days` },
     { key: 'dt', label: 'Time between readings', min: 0.5, max: 48, step: 0.5, fmt: (v) => v < 24 ? `${f(v, 1)} hours` : `${f(v / 24, v % 24 ? 2 : 0)} day${v === 24 ? '' : 's'}` },
   ],
-  buttons: [['Fold on the period', (s) => { s.fold = true; }], ['Unfold', (s) => { s.fold = false; }]],
+  buttons: [['Fold on the period', (s) => { s.fold = !s.fold; }, 'fold']],
   T: 20,
   render(s) {
-    const x0 = 60, x1 = 740, yt = 34, yb = 250, X = (u, span) => x0 + u / span * (x1 - x0), Y = (b) => yb - 14 - b * (yb - yt - 34);
-    let o = candAxes(x0, yt - 10, x1, yb);
-    const span = s.fold ? 2 : this.T;
+    const k = kk(s), span = s.fold ? 2 : this.T;
+    const ch = chart(k, { x0: 60, x1: 740, y0: 250, y1: 34, x: [0, span], y: [-0.08, 1.08], xt: s.fold ? [0, 0.5, 1, 1.5, 2] : [0, 5, 10, 15, 20], grid: true,
+      xtitle: s.fold ? 'phase: cycles since a maximum (two cycles shown)' : 'days', xtt: 740, ytitle: 'brighter ↑', ytx: 46 });
+    let o = ch.s;
     // the true curve, faint
-    let d = '';
-    const n = s.fold ? 400 : 2400;
-    for (let i = 0; i <= n; i++) { const u = span * i / n, b = candCeph(s.fold ? u : u / s.P); d += (i ? 'L' : 'M') + f(X(u, span)) + ',' + f(Y(b)); }
-    o += `<path d="${d}" style="fill:none;stroke:var(--f-muted);stroke-width:1;opacity:.45"/>`;
+    const n = s.fold ? 400 : 2400, tr = [];
+    for (let i = 0; i <= n; i++) { const u = span * i / n; tr.push([ch.X(u), ch.Y(candCeph(s.fold ? u : u / s.P))]); }
+    o += `<path d="${poly(tr)}" fill="none" ${sp('stroke', 'muted')} stroke-width="1.2" stroke-opacity="0.55"/>`;
     // the readings
     const pts = [];
     for (let t = 0; t <= this.T + 1e-9; t += s.dt / 24) pts.push([t, candCeph(t / s.P)]);
+    const dot = (x, y, op = 1) => `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" ${sp('fill', 'b')}${op < 1 ? ` fill-opacity="${op}"` : ''}/>`;
     if (!s.fold) {
-      o += `<path d="${pts.map(([t, b], i) => (i ? 'L' : 'M') + f(X(t, span)) + ',' + f(Y(b))).join('')}" style="fill:none;stroke:var(--accent);stroke-width:1.6"/>`;
-      o += pts.map(([t, b]) => circ(X(t, span), Y(b), 3.2, 'ix-near')).join('');
-      for (let k = 0; k <= this.T; k += 5) o += line(X(k, span), yb, X(k, span), yb + 5, 'ix-tick') + text(X(k, span), yb + 20, String(k), 'lbl sm', 'middle');
-      o += text(x1, yb + 38, 'days', 'lbl sm', 'end');
+      o += `<path d="${poly(pts.map(([t, b]) => [ch.X(t), ch.Y(b)]))}" fill="none" ${sp('stroke', 'b')} stroke-width="1.6" stroke-linejoin="round"/>`;
+      o += pts.map(([t, b]) => dot(ch.X(t), ch.Y(b))).join('');
     } else {
-      for (const [t, b] of pts) { const ph = ((t / s.P) % 1 + 1) % 1; o += circ(X(ph, span), Y(b), 3.2, 'ix-near') + circ(X(ph + 1, span), Y(b), 3.2, 'ix-near', 'style="opacity:.5"'); }
-      for (const k of [0, 0.5, 1, 1.5, 2]) o += line(X(k, span), yb, X(k, span), yb + 5, 'ix-tick') + text(X(k, span), yb + 20, String(k), 'lbl sm', 'middle');
-      o += text(x1, yb + 38, 'phase: cycles since a maximum (two cycles shown)', 'lbl sm', 'end');
+      for (const [t, b] of pts) { const ph = ((t / s.P) % 1 + 1) % 1; o += dot(ch.X(ph), ch.Y(b)) + dot(ch.X(ph + 1), ch.Y(b), 0.5); }
     }
-    o += text(x0 - 14, (yt + yb) / 2, 'brighter ↑', 'lbl sm', 'middle', `transform="rotate(-90 ${x0 - 14} ${(yt + yb) / 2})"`);
-    o += text(x0 + 8, yt - 14, s.fold ? 'folded: each reading placed by where in its cycle it was taken' : 'faint: what the star does · orange: your readings, joined up', 'lbl sm');
+    o += legend(k, 330, 20, s.fold ? [['dot:b', 'each reading, placed by where in its cycle it was taken']] : [['line:muted', 'what the star does'], ['dot:b', 'your readings, joined up']]);
     return o;
   },
   readout(s) {
@@ -1505,23 +1684,20 @@ W['cand-modulus'] = {
   drag(h, p, s) { s.lg = clamp(1 + (p.x - this.x0) / (this.x1 - this.x0) * 4, 1, 5); },
   key(h, d, s) { s.lg = clamp(s.lg + d * 0.01, 1, 5); },
   render(s) {
-    const ya = 230, x = this.X(s.lg), r = Math.pow(10, s.lg - 1);
-    let o = '';
-    // the two stars in the sky: the same star at 10 pc and at d
-    const disc = (cx, cy, k) => { const rad = clamp(22 * Math.sqrt(k), 1.1, 22); return circ(cx, cy, rad, 'sun', `style="opacity:${f(clamp(0.35 + 0.65 * Math.sqrt(k) * 4, 0.35, 1), 2)}"`); };
-    o += `<rect class="ix-skybox" x="80" y="16" width="250" height="120" rx="8"/><rect class="ix-skybox" x="450" y="16" width="250" height="120" rx="8"/>`;
-    o += disc(205, 70, 1) + text(205, 128, 'the star at 10 pc', 'lbl sm ix-onsky', 'middle');
-    o += disc(575, 70, 1 / (r * r)) + text(575, 128, 'the same star at your distance', 'lbl sm ix-onsky', 'middle');
-    // the distance axis (log) and the magnitude-difference axis under it
-    o += line(this.x0, ya, this.x1, ya, 'dim');
-    for (let k = 1; k <= 5; k++) {
-      const X = this.X(k), lab = ['10 pc', '100 pc', '1,000 pc', '10,000 pc', '100,000 pc'][k - 1];
-      o += line(X, ya - 6, X, ya + 6, 'ix-tick') + text(X, ya - 12, lab, 'lbl sm', 'middle') + text(X, ya + 24, String(5 * (k - 1)), 'lbl sm', 'middle');
+    const k = kk(s), ya = 226, x = this.X(s.lg), r = Math.pow(10, s.lg - 1);
+    // the two stars in the sky: the same star at 10 pc and at your distance (brightness drawn as size and glow)
+    const shine = (cx, cy, q) => k.star(cx, cy, clamp(12 * Math.sqrt(q), 0.9, 12), { temp: 6200, glow: 2.2 });
+    let o = skybox(k, 80, 14, 250, 124, 'the star at 10 pc') + skybox(k, 450, 14, 250, 124, 'the same star at your distance');
+    o += shine(205, 66, 1) + shine(575, 66, 1 / (r * r));
+    // the distance axis (log) and the magnitude difference under it
+    o += k.ray(this.x0, ya, this.x1, ya, 'line', { head: 'none' }) + k.ray(this.x0, ya, x, ya, 'key', { head: 'none', width: 3.5 });
+    for (let j = 1; j <= 5; j++) {
+      const X = this.X(j), lab = ['10 pc', '100 pc', '1,000 pc', '10,000 pc', '100,000 pc'][j - 1];
+      o += k.ray(X, ya - 6, X, ya + 6, 'line', { head: 'none' }) + k.label(X, ya - 13, lab, { size: 'sm', anchor: 'middle', halo: false }) + k.label(X, ya + 24, String(5 * (j - 1)), { size: 'sm', anchor: 'middle', halo: false });
     }
-    o += text(this.x0 - 42, ya - 12, 'distance', 'lbl sm', 'end') + text(this.x0 - 42, ya + 24, '<tspan font-style="italic">m</tspan> − <tspan font-style="italic">M</tspan>', 'lbl sm', 'end');
-    o += line(this.x0, ya, x, ya, 'ix-base');
-    o += handle('star', 'the star: left and right arrow keys move it nearer or farther', circ(x, ya, 8, 'sun') + circ(x, ya, 20, 'ix-grab'));
-    o += text(740, 292, 'each tenfold step in distance is the same length · drag the star', 'lbl sm', 'end');
+    o += k.label(this.x0 - 30, ya - 13, 'distance', { size: 'sm', anchor: 'end', color: 'ink' }) + k.label(this.x0 - 30, ya + 24, '<tspan font-style="italic">m</tspan> − <tspan font-style="italic">M</tspan>', { size: 'sm', anchor: 'end', color: 'ink' });
+    o += handle('star', 'the star: left and right arrow keys move it nearer or farther', k.star(x, ya, 6, { temp: 6200, glow: 2 }) + grab(x, ya, 20));
+    o += k.note(760, 300, 'each tenfold step in distance is the same length · drag the star');
     return o;
   },
   readout(s) {
@@ -1545,7 +1721,7 @@ W['sn-stretch'] = {
   title: 'Type Ia supernovae: the brighter, the slower', w: 760, h: 320,
   state: { s: 1.15, t: 15 },
   sliders: [{ key: 's', label: 'How slowly it evolves (1 = standard)', min: 0.8, max: 1.25, step: 0.01, fmt: (v) => `× ${f(v, 2)}` }],
-  x0: 70, x1: 740, yt: 30, yb: 270, T0: -20, T1: 60,
+  x0: 70, x1: 740, yt: 34, yb: 270, T0: -20, T1: 60,
   X(t) { return this.x0 + (t - this.T0) / (this.T1 - this.T0) * (this.x1 - this.x0); },
   Y(m) { return this.yt + (m + 0.6) / 4.1 * (this.yb - this.yt); },
   dm15(s) { return snTemplate(15 / s); },
@@ -1555,20 +1731,20 @@ W['sn-stretch'] = {
   key(h, d, s) { s.t = clamp(s.t + d, -12, 60); },
   curve(fn) { let d = '', on = false; for (let i = 0; i <= 800; i++) { const t = this.T0 + (this.T1 - this.T0) * i / 800, m = fn(t); if (m == null || m > 3.4) { on = false; continue; } d += (on ? 'L' : 'M') + f(this.X(t)) + ',' + f(this.Y(m)); on = true; } return d; },
   render(s) {
-    let o = candAxes(this.x0, this.yt - 8, this.x1, this.yb);
-    for (let t = -20; t <= 60; t += 10) o += line(this.X(t), this.yb, this.X(t), this.yb + 5, 'ix-tick') + text(this.X(t), this.yb + 20, String(t), 'lbl sm', 'middle');
-    o += text(this.x1, this.yb + 38, 'days from the peak', 'lbl sm', 'end');
-    o += text(this.x0 - 16, (this.yt + this.yb) / 2, 'brighter ↑', 'lbl sm', 'middle', `transform="rotate(-90 ${this.x0 - 16} ${(this.yt + this.yb) / 2})"`);
-    o += `<path d="${this.curve((t) => snTemplate(t))}" style="fill:none;stroke:var(--f-muted);stroke-width:1.5;stroke-dasharray:6 4"/>`;
-    o += `<path d="${this.curve((t) => this.mag(s, t))}" style="fill:none;stroke:var(--accent);stroke-width:2.6"/>`;
-    o += text(this.X(28), this.Y(3.25), 'dashed: a standard one', 'lbl sm');
+    const k = kk(s);
+    const ch = chart(k, { x0: this.x0, x1: this.x1, y0: this.yb, y1: this.yt, x: [this.T0, this.T1], y: [0, 1], xt: [-20, -10, 0, 10, 20, 30, 40, 50, 60].map((t) => [t, num(t)]), grid: true,
+      xtitle: 'days from the peak', xtt: this.x1, ytitle: 'brighter ↑', ytx: 46 });
+    let o = ch.s;
+    o += `<path d="${this.curve((t) => snTemplate(t))}" fill="none" ${sp('stroke', 'muted')} stroke-width="1.6" stroke-dasharray="6 4"/>`;
+    o += `<path d="${this.curve((t) => this.mag(s, t))}" fill="none" ${sp('stroke', 'a')} stroke-width="2.6" stroke-linejoin="round"/>`;
     const pk = this.mag(s, 0), m15 = this.mag(s, 15);
-    o += line(this.X(0), this.Y(pk), this.X(26), this.Y(pk), 'ix-vert') + line(this.X(15), this.Y(m15), this.X(26), this.Y(m15), 'ix-vert');
-    o += line(this.X(24), this.Y(pk), this.X(24), this.Y(m15), 'ix-pole') + text(this.X(25.5), (this.Y(pk) + this.Y(m15)) / 2 + 5, 'fade in 15 days', 'lbl sm');
-    const mt = this.mag(s, s.t);
-    o += handle('t', 'the cursor: left and right arrow keys move it a day', line(this.X(s.t), this.yt, this.X(s.t), this.yb, 'ix-star-line') +
-      (mt != null ? circ(this.X(s.t), this.Y(mt), 5, 'ix-near') : '') + `<rect x="${f(this.X(s.t) - 12)}" y="${this.yt}" width="24" height="${this.yb - this.yt}" class="ix-grab"/>`);
-    o += text(this.x1, this.yt - 12, 'made-up model · no real supernova’s magnitudes', 'lbl sm', 'end');
+    o += k.ray(this.X(0), this.Y(pk), this.X(26), this.Y(pk), 'guide') + k.ray(this.X(15), this.Y(m15), this.X(26), this.Y(m15), 'guide');
+    o += k.ray(this.X(24), this.Y(pk), this.X(24), this.Y(m15), 'key', { head: 'none' }) + k.label(this.X(25.5), (this.Y(pk) + this.Y(m15)) / 2 + 5, 'fade in 15 days', { size: 'sm', color: 'key' });
+    const mt = this.mag(s, s.t), xt = this.X(s.t);
+    o += handle('t', 'the cursor: left and right arrow keys move it a day', k.ray(xt, this.yt, xt, this.yb, 'sight') +
+      (mt != null ? `<circle cx="${f(xt)}" cy="${f(this.Y(mt))}" r="5" ${sp('fill', 'key')} stroke="#fff" stroke-width="1.5"/>` : '') + `<rect x="${f(xt - 12)}" y="${this.yt}" width="24" height="${this.yb - this.yt}" class="ix-grab"/>`);
+    o += legend(k, 380, 20, [['dash:muted', 'a standard one'], ['line:a', 'this one']]);
+    o += k.label(this.x1, this.yb - 8, 'made-up model · no real supernova’s magnitudes', { size: 'sm', anchor: 'end' });
     return o;
   },
   readout(s) {
@@ -1581,10 +1757,10 @@ W['sn-stretch'] = {
 
 // ------------------------------------------------------------ hub-redshift: pin a line, get a velocity
 W['hub-redshift'] = {
-  title: 'Measure a galaxy’s velocity from its calcium lines', w: 760, h: 300,
+  title: 'Measure a galaxy’s velocity from its calcium lines', w: 760, h: 310,
   state: { v: 4170, pin: 400, show: false },
-  buttons: [['Another galaxy', (s) => { s.v = 600 + Math.round(Math.random() * 84) * 100 + Math.round(Math.random() * 99); s.show = false; }], ['Show the model’s velocity', (s) => { s.show = !s.show; }]],
-  L0: 385, L1: 420, x0: 50, x1: 740, yt: 40, yb: 220, K: 393.37, H: 396.85, C: 3.0e5,
+  buttons: [['Another galaxy', (s) => { s.v = 600 + Math.round(Math.random() * 84) * 100 + Math.round(Math.random() * 99); s.show = false; }], ['Show the model’s velocity', (s) => { s.show = !s.show; }, 'show']],
+  L0: 385, L1: 420, x0: 50, x1: 740, yt: 46, yb: 230, K: 393.37, H: 396.85, C: 3.0e5,
   X(l) { return this.x0 + (l - this.L0) / (this.L1 - this.L0) * (this.x1 - this.x0); },
   lam(x) { return this.L0 + (x - this.x0) / (this.x1 - this.x0) * (this.L1 - this.L0); },
   flux(l, s) {
@@ -1596,23 +1772,22 @@ W['hub-redshift'] = {
   drag(h, p, s) { s.pin = clamp(this.lam(p.x), this.L0, this.L1); },
   key(h, d, s) { s.pin = clamp(s.pin + d * 0.01, this.L0, this.L1); },
   render(s) {
-    const Y = (v) => this.yb - v * (this.yb - this.yt);
-    let o = candAxes(this.x0, this.yt - 10, this.x1, this.yb);
-    for (let l = 385; l <= 420; l += 5) o += line(this.X(l), this.yb, this.X(l), this.yb + 5, 'ix-tick') + text(this.X(l), this.yb + 20, String(l), 'lbl sm', 'middle');
-    o += text(this.x1, this.yb + 38, 'wavelength (nm)', 'lbl sm', 'end');
-    let d = ''; for (let i = 0; i <= 700; i++) { const l = this.L0 + (this.L1 - this.L0) * i / 700; d += (i ? 'L' : 'M') + f(this.X(l)) + ',' + f(Y(this.flux(l, s))); }
-    o += `<path d="${d}" style="fill:none;stroke:var(--f-ink);stroke-width:1.4"/>`;
-    for (const [lab, n] of [[this.K, 'K'], [this.H, 'H']]) o += line(this.X(lab), this.yt - 6, this.X(lab), this.yb, 'ix-vert') + text(this.X(lab), this.yt - 12, `${n} in the lab`, 'lbl sm', n === 'K' ? 'end' : 'start');
+    const k = kk(s);
+    const ch = chart(k, { x0: this.x0, x1: this.x1, y0: this.yb, y1: this.yt, x: [this.L0, this.L1], y: [0, 1], xt: [385, 390, 395, 400, 405, 410, 415, 420], grid: true, xtitle: 'wavelength (nm)', xtt: this.x1, ytitle: 'brightness', yty: 20 });
+    let o = ch.s;
+    const sp2 = []; for (let i = 0; i <= 700; i++) { const l = this.L0 + (this.L1 - this.L0) * i / 700; sp2.push([this.X(l), ch.Y(this.flux(l, s))]); }
+    o += `<path d="${poly(sp2)}" fill="none" ${sp('stroke', 'ink')} stroke-width="1.5" stroke-linejoin="round"/>`;
+    for (const [lab, n] of [[this.K, 'K'], [this.H, 'H']]) o += k.ray(this.X(lab), this.yt - 6, this.X(lab), this.yb, 'sight') + k.label(this.X(lab) + (n === 'K' ? -5 : 5), this.yt - 12, `${n} in the lab`, { size: 'sm', anchor: n === 'K' ? 'end' : 'start' });
     const xp = this.X(s.pin);
-    o += handle('pin', 'the pin: left and right arrow keys move it 0.01 nm', line(xp, this.yt, xp, this.yb, 'ix-pole') + circ(xp, this.yt + 4, 6, 'ix-near') +
+    o += handle('pin', 'the pin: left and right arrow keys move it 0.01 nm', k.ray(xp, this.yt, xp, this.yb, 'key', { head: 'none' }) + `<circle cx="${f(xp)}" cy="${this.yt + 4}" r="6" ${sp('fill', 'key')} stroke="#fff" stroke-width="1.5"/>` +
       `<rect x="${f(xp - 12)}" y="${this.yt}" width="24" height="${this.yb - this.yt}" class="ix-grab"/>`);
-    o += text(this.x0 + 6, this.yb - 8, 'a model spectrum, made-up velocity', 'lbl sm');
+    o += k.label(this.x1 - 8, this.yb - 9, 'a model spectrum, made-up velocity', { size: 'sm', anchor: 'end' });
     return o;
   },
   readout(s) {
     const dl = s.pin - this.K, v = this.C * dl / this.K;
-    let o = `<p>Pin at <b>${f(s.pin, 2)} nm</b>. If it is on the K line: Δλ = ${f(s.pin, 2)} − 393.37 = <b>${f(dl, 2)} nm</b>.</p>` +
-      `<p class="ix-eq"><i>v</i> = <i>c</i> × ${frac('Δλ', 'λ<sub>lab</sub>')} = 3.00 × 10<sup>5</sup> km/s × ${frac(f(dl, 2) + ' nm', '393.37 nm')} = <b>${Math.round(v).toLocaleString('en-US')} km/s</b></p>` +
+    let o = `<p>Pin at <b>${f(s.pin, 2)} nm</b>. If it is on the K line: Δλ = ${f(s.pin, 2)} − 393.37 = <b>${num(dl, 2)} nm</b>.</p>` +
+      `<p class="ix-eq"><i>v</i> = <i>c</i> × ${frac('Δλ', 'λ<sub>lab</sub>')} = 3.00 × 10<sup>5</sup> km/s × ${frac(num(dl, 2) + ' nm', '393.37 nm')} = <b>${num(Math.round(v))} km/s</b></p>` +
       `<p>A pin 0.01 nm off changes this by ${f(this.C * 0.01 / this.K, 0)} km/s. Check with the H line: does it give the same velocity?</p>`;
     if (s.show) o += `<p class="ix-good">This model galaxy was given ${s.v.toLocaleString('en-US')} km/s.</p>`;
     return o;
@@ -1632,19 +1807,21 @@ W['hub-expand'] = {
   drag(h, p, s) { s.home = +h.slice(1); },
   key(h, d, s) { s.home = +h.slice(1); },
   render(s) {
-    let o = '';
+    const k = kk(s);
+    let o = skybox(k, 0, 0, 760, 360) + starfield(0, 0, 760, 360, 40, 13);
     this.G.forEach((g, i) => {
       if (i === s.home) return;
       const [x0, y0] = this.start(s, i), [x, y] = this.pos(s, i);
-      if (s.a > 1.005) o += line(x0, y0, x, y, 'ix-sunray ix-strong');
+      if (s.a > 1.005) o += arrowC(x0, y0, x, y, '#f0c060', 1.8);
     });
     this.G.forEach((g, i) => {
       const [x, y] = this.pos(s, i), me = i === s.home;
-      o += handle('g' + i, `galaxy ${this.names[i]}: click to watch from here`, circ(x, y, me ? 9 : 6, me ? 'ix-near' : 'ix-star') + circ(x, y, 16, 'ix-grab')) +
-        text(x + 10, y - 8, this.names[i], me ? 'lbl' : 'lbl sm');
+      o += handle('g' + i, `galaxy ${this.names[i]}: click to watch from here`, k.galaxy(x, y, me ? 13 : 10, { rot: (i * 47) % 180, ratio: 0.35 + (i % 4) * 0.12 }) +
+        (me ? `<circle cx="${f(x)}" cy="${f(y)}" r="17" fill="none" stroke="#ec8a45" stroke-width="2"/>` : '') + grab(x, y, 16)) +
+        k.label(x + 12, y - 9, this.names[i], { size: me ? 'md' : 'sm', color: me ? '#ffc58a' : 'onsky', halo: 'dark' });
     });
-    o += text(12, 22, `watching from galaxy ${this.names[s.home]} (click another galaxy to move there)`, 'lbl sm');
-    o += text(748, 352, 'yellow: how far each galaxy has moved · made-up positions', 'lbl sm', 'end');
+    o += k.label(12, 24, `watching from galaxy ${this.names[s.home]} (click another galaxy to move there)`, { size: 'sm', color: '#e4ebf3', halo: false });
+    o += k.label(748, 350, 'gold arrows: how far each galaxy has moved · made-up positions · not to scale', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
     return o;
   },
   readout(s) {
@@ -1662,4 +1839,4 @@ W['hub-expand'] = {
 for (const fig of document.querySelectorAll('figure.ix[data-ix]')) mount(fig);
 
 // The book (guide/book/book.js) adds its own widgets to these and mounts them.
-export { W, mount, NS, D2R, R2D, f, clamp, frac, circ, line, text, handle, phase };
+export { W, mount, NS, D2R, R2D, f, clamp, frac, handle, kk, at, dirTo, skybox, starfield, grab, npTag, poly, legend, chart };

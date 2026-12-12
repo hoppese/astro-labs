@@ -1,7 +1,7 @@
 // guide/book/book.js: the book's interactive figures. It loads the lab guides' widget kit (../guide.js, which mounts
 // its own widgets, such as 'months' or 'moon-apsides', wherever a chapter uses them), adds the book's widgets (names
 // starting 'bk-') and mounts those. It also turns each sim card (<figure class="sim" data-sim>) into the sim on request.
-import { W, mount, D2R, R2D, f, clamp, frac, circ, line, text, handle, phase } from '../guide.js';
+import { W, mount, D2R, R2D, f, clamp, frac, handle, kk, at, skybox, grab, npTag } from '../guide.js';     // the widget frame and the figure kit's helpers
 
 const TAU = 2 * Math.PI;
 const norm = (a) => ((a % TAU) + TAU) % TAU;                 // 0..2π
@@ -34,31 +34,33 @@ W['bk-phases'] = {
   key(hh, d, s) { s.E = norm(s.E + d * 2 * D2R); },
   phiP(s) { return Math.PI + (s.h - 12) * 15 * D2R; },
   render(s) {
-    const [cx, cy] = this.C, RE = this.RE, pm = Math.PI + s.E, M = [cx + this.RO * Math.cos(pm), cy - this.RO * Math.sin(pm)];
-    let o = '';
-    for (const y of [70, 130, 195, 260, 320]) o += line(56, y, 100, y, 'ix-sunray') + `<path class="ahead" d="M100,${y - 4} L108,${y} L100,${y + 4} Z" style="fill:var(--f-sun-line)"/>`;
-    o += `<path class="sun" d="M0,${cy - 70} A70,70 0 0,1 0,${cy + 70} Z"/>` + text(8, cy - 80, 'sunlight', 'lbl sm');
-    o += circ(cx, cy, this.RO, 'orbitc');
-    o += circ(cx, cy, RE, 'earth') + `<path d="M${cx},${cy - RE} A${RE},${RE} 0 0,1 ${cx},${cy + RE} Z" style="fill:rgba(5,10,20,.55)"/>`;
-    const pp = this.phiP(s), u = [Math.cos(pp), -Math.sin(pp)], t = [-u[1], u[0]], P = [cx + RE * u[0], cy + RE * u[1]];
-    o += line(P[0] - t[0] * 46, P[1] - t[1] * 46, P[0] + t[0] * 46, P[1] + t[1] * 46, 'ix-path');
-    o += `<g class="person"><path d="M${f(P[0])},${f(P[1])} L${f(P[0] + u[0] * 15)},${f(P[1] + u[1] * 15)}"/>${circ(P[0] + u[0] * 19, P[1] + u[1] * 19, 4, '')}</g>`;
-    o += phase(M[0], M[1], 15, 0.5, Math.PI) + handle('moon', 'the Moon: left and right arrow keys move it round its orbit', circ(M[0], M[1], 26, 'ix-grab'));
-    o += text(cx, cy + this.RO + 26, 'looking down on the North Pole · not to scale', 'lbl sm', 'middle');
+    const k = kk(s), [cx, cy] = this.C, RE = this.RE, pm = Math.PI + s.E, M = [cx + this.RO * Math.cos(pm), cy - this.RO * Math.sin(pm)];
+    let o = k.sun(0, cy, 70) + k.label(82, 56, 'sunlight', { size: 'sm', color: 'light' });
+    for (const y of [70, 130, 195, 260, 320]) o += k.ray(82, y, 118, y, 'light');
+    o += k.orbit(cx, cy, this.RO, { arrow: 45 });
+    // the Earth from above the North Pole, turned to the time of day: the person stands on the equator in Ecuador (78° W)
+    const pp = this.phiP(s), ppd = pp * R2D, P = at(cx, cy, RE, ppd);
+    o += k.earth(cx, cy, RE, { lat: 90, lon: -78 + 270 - ppd, sun: 180 }) + npTag(k, cx, cy);
+    const t = at(0, 0, 1, ppd + 90);
+    o += k.ray(P[0] - t[0] * 46, P[1] - t[1] * 46, P[0] + t[0] * 46, P[1] + t[1] * 46, 'sight') + k.observer(...P, { up: ppd, h: 20 });
+    o += handle('moon', 'the Moon: left and right arrow keys move it round its orbit', k.moon(...M, 15, { top: true, sun: 180 }) + grab(...M, 26));
+    o += k.label(cx, cy + this.RO + 28, 'looking down on the North Pole · not to scale', { size: 'sm', anchor: 'middle' });
     // the person's sky: a dome over their horizon, east on the left, west on the right
     const bx = 470, by = 40, bw = 276, bh = 250, gx = bx + bw / 2, gy = by + bh - 46, R = 108;
     const dS = signed(Math.PI - pp), dM = signed(pm - pp), sunUp = Math.abs(dS) < Math.PI / 2;
-    o += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" class="ix-skybox" ${sunUp ? 'style="fill:#5f8fc4"' : ''}/>`;
-    const at = (d) => [gx - R * Math.sin(d), gy - R * Math.cos(d)];
-    o += `<path d="M${gx - R},${gy} A${R},${R} 0 0,1 ${gx + R},${gy}" fill="none" stroke="#c9d3df" stroke-width="1" stroke-dasharray="3 5" opacity=".6"/>`;
-    if (sunUp) { const S = at(dS); o += circ(S[0], S[1], 13, 'sun'); }
+    const cid = k.id('skyclip');
+    o += `<defs><clipPath id="${cid}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8"/></clipPath></defs><g clip-path="url(#${cid})">`;
+    o += k.horizon(bx, bx + bw, gy, { sky: sunUp ? 'day' : 'night', top: by, depth: by + bh - gy });
+    const sat = (d) => [gx - R * Math.sin(d), gy - R * Math.cos(d)];
+    o += `<path d="M${gx - R},${gy} A${R},${R} 0 0,1 ${gx + R},${gy}" fill="none" stroke="${sunUp ? '#ffffff' : '#c9d3df'}" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.7"/>`;
+    if (sunUp) { const S = sat(dS); o += k.sun(S[0], S[1], 13); }
     if (Math.abs(dM) < Math.PI / 2) {
-      const Mm = at(dM), S = at(dS), dir = Math.atan2(-(S[1] - Mm[1]), S[0] - Mm[0]);
-      o += phase(Mm[0], Mm[1], 15, (1 - Math.cos(s.E)) / 2, dir);
+      const Mm = sat(dM), S = sat(dS), dir = Math.atan2(-(S[1] - Mm[1]), S[0] - Mm[0]) * R2D;
+      o += k.moon(Mm[0], Mm[1], 15, { sun: dir, lit: (1 - Math.cos(s.E)) / 2, earthshine: !sunUp });
     }
-    o += `<rect x="${bx}" y="${gy}" width="${bw}" height="${by + bh - gy}" class="ground" rx="0"/>`;
-    o += text(bx + 12, gy + 20, 'E', 'lbl sm onground') + text(gx, gy + 20, 'looking south', 'lbl sm onground', 'middle') + text(bx + bw - 12, gy + 20, 'W', 'lbl sm onground', 'end');
-    o += text(gx, by + bh + 20, 'what the person sees', 'lbl sm', 'middle');
+    o += k.horizon(bx, bx + bw, gy, { depth: by + bh - gy }) + '</g>';
+    o += k.label(bx + 12, gy + 22, 'E', { size: 'sm', color: 'onsky', halo: false }) + k.label(gx, gy + 22, 'looking south', { size: 'sm', anchor: 'middle', color: 'onsky', halo: false }) + k.label(bx + bw - 12, gy + 22, 'W', { size: 'sm', anchor: 'end', color: 'onsky', halo: false });
+    o += k.label(gx, by + bh + 22, 'what the person sees', { size: 'sm', anchor: 'middle' });
     return o;
   },
   readout(s) {
@@ -73,23 +75,23 @@ W['bk-phases'] = {
 
 // Does the Moon spin? A mark on the Moon, an orbit, and how fast the Moon turns on its axis.
 W['bk-one-face'] = {
-  title: 'Why we always see the same face of the Moon', w: 680, h: 270,
+  title: 'Why we always see the same face of the Moon', w: 680, h: 280,
   state: { th: 40, spin: 1 },
-  sliders: [{ key: 'th', label: 'Orbit position', min: 0, max: 360, step: 1, fmt: (v) => `${v}°` },
-            { key: 'spin', label: 'Spins per orbit', min: 0, max: 2, step: 0.25, fmt: (v) => v === 0 ? 'none' : `${v}` }],
+  sliders: [{ key: 'th', label: 'Position round the orbit', min: 0, max: 360, step: 1, fmt: (v) => `${v}°` },
+            { key: 'spin', label: 'Spins per orbit', min: 0, max: 2, step: 0.25, fmt: (v) => v === 0 ? '0 (none)' : `${v}` }],
   play: { key: 'th', rate: 40, max: 360 },
   render(s) {
-    const C = [230, 150], R = 112, a = s.th * D2R, M = [C[0] + R * Math.cos(a), C[1] - R * Math.sin(a)];
+    const k = kk(s), C = [230, 150], R = 112, a = s.th * D2R, M = [C[0] + R * Math.cos(a), C[1] - R * Math.sin(a)];
     const m = Math.PI + s.spin * a, mk = [M[0] + 17 * Math.cos(m), M[1] - 17 * Math.sin(m)];
-    let o = circ(...C, R, 'orbitc') + circ(...C, 22, 'earth') + text(C[0], C[1] + 40, 'Earth', 'lbl sm', 'middle');
-    o += circ(...M, 22, 'moon') + line(...M, ...mk, 'ix-right') + circ(...mk, 5, 'aheado');
-    o += line(...C, ...M, 'ix-path');
-    // the near side seen from the Earth: where is the mark?
-    const d = signed(m - (a + Math.PI)), bx = 520, by = 70, r = 56;
-    o += `<rect x="${bx - 80}" y="${by - 50}" width="160" height="200" rx="10" class="ix-skybox"/>` + circ(bx, by + 50, r, 'moon');
-    if (Math.cos(d) > 0) o += circ(bx - r * Math.sin(d), by + 50, 7, 'aheado');
-    o += text(bx, by + 140, Math.cos(d) > 0 ? 'the mark faces us' : 'the mark is round the back', 'lbl sm ix-onsky', 'middle');
-    o += text(12, 22, 'from above · the orbit not to scale', 'lbl sm');
+    let o = k.orbit(...C, R, { arrow: 120 }) + k.ray(...C, ...M, 'sight');
+    o += k.earth(...C, 22, { lat: 90, lon: 0 }) + npTag(k, ...C) + k.label(C[0], C[1] + 40, 'Earth', { size: 'sm', anchor: 'middle' });
+    o += k.moon(...M, 22, { top: true }) + k.ray(...M, ...mk, 'key', { head: 'none' }) + `<circle cx="${f(mk[0])}" cy="${f(mk[1])}" r="5" fill="#d2691e" stroke="#fff" stroke-width="1.2"/>`;
+    // the Moon seen from the Earth: the face turned by how far the mark has swung from facing us; the mark when it is on our side
+    const d = signed(m - (a + Math.PI)), bx = 540, by = 122, r = 56;
+    o += skybox(k, bx - 82, 22, 164, 214, Math.cos(d) > 0 ? 'the mark faces us' : 'the mark is round the back') + k.moon(bx, by, r, { lon: d * R2D });
+    if (Math.cos(d) > 0) o += `<ellipse cx="${f(bx - r * Math.sin(d))}" cy="${by}" rx="${f(7 * Math.max(0.25, Math.cos(d)))}" ry="7" fill="#d2691e" stroke="#fff" stroke-width="1.2"/>`;
+    o += k.label(bx, 16, 'seen from the Earth', { size: 'sm', anchor: 'middle', color: 'ink' });
+    o += k.label(12, 24, 'from above · not to scale', { size: 'sm' });
     return o;
   },
   readout(s) {

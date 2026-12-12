@@ -45,6 +45,10 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links):
 
     import hashlib
     JSV = hashlib.md5(open(os.path.join(out, 'book.js'), 'rb').read() + open(os.path.join(out_root, 'guide.js'), 'rb').read()).hexdigest()[:8]
+    # book.js imports ../guide.js, which imports ./bodies.js (the figure kit); the import map gives both a version, as build.py
+    # does for the guides, so an edit to either is never hidden by a cached copy
+    v = lambda n: hashlib.md5(open(os.path.join(out_root, n), 'rb').read()).hexdigest()[:8]
+    IMAP = f'<script type="importmap">{{"imports": {{"../guide.js": "../guide.js?v={v("guide.js")}", "../bodies.js": "../bodies.js?v={v("bodies.js")}"}}}}</script>'
     chs = [c for c in CHAPTERS]
     written, wanted = 0, []
     for k, c in enumerate(chs):
@@ -92,7 +96,7 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links):
         prev_, next_ = (chs[k - 1] if k > 0 else None), (chs[k + 1] if k + 1 < len(chs) else None)
         nav = ((f'<a href="{prev_["id"]}.html">‹ {esc(prev_["title"])}</a>' if prev_ else '<span></span>') + '<a href="index.html">All chapters</a>' +
                (f'<a href="{next_["id"]}.html">{esc(next_["title"])} ›</a>' if next_ else '<span></span>'))
-        js = f'<script type="module" src="book.js?v={JSV}"></script>'
+        js = IMAP + f'<script type="module" src="book.js?v={JSV}"></script>'
         o = page_head(f'{c["title"]} · PHYS 115 book', c['lede']) + band(f'<span class="crumb">›</span><span>{esc(s["term"])}</span>')
         o += '<div class="wrap">'
         o += (f'<header class="lab"><div class="eyebrow">{esc(s["name"].split(":")[0])} · chapter {n_in_sem}</div><h1>{esc(c["title"])}</h1>'
