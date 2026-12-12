@@ -10,6 +10,16 @@
 - A link to another lab's guide that does not exist yet is pointed at that lab in the planetarium instead.
 - ALIASES: labs covered by another lab's guide (a section of it). guide/<alias>.html is a small page that sends the reader
   there; the index links straight to the section, and the lab card links to the alias page.
+- DIG DEEPER (keeps a guide short; see dig_layout below and "dig deeper" in guide/guide.css). The main text holds only what a
+  student needs to do the lab. Anything extra goes in a block placed right after the paragraph, list, figure or steps it
+  belongs to:
+      <aside class="dig" data-title="Why a mosaic?"> ...any HTML, figures too... </aside>
+  The build turns each into a closed <details class="dig"> (summary "Dig deeper · Why a mosaic?"). On a wide screen it sits
+  in a column to the right of the main text, level with the thing it follows, and opens in place; on a narrow screen it is
+  an ordinary closed fold right after that thing; printed, only its title shows unless it was opened. Several asides in a
+  row share one spot. A guide with no aside looks exactly as before.
+  For notes to the instructor ("to check"), use one <details class="instr"><summary>Instructor: to check</summary>...</details>
+  at the end of the last section: closed, visible, out of the students' way.
 """
 import html, os, re
 
@@ -64,17 +74,72 @@ def fix_links(body):
         return f'href="../?lab={lab}" target="_blank" rel="noopener"' if lab in BY else m.group(0)
     return re.sub(r'href="([a-z0-9-]+)\.html"', sub, body)
 
+from html.parser import HTMLParser
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+class _Tree(HTMLParser):
+    """Element spans (start and end offsets in the text) with their children, enough to find an aside's previous sibling."""
+    def __init__(self, text):
+        super().__init__(convert_charrefs=False)
+        self.text, self.lines = text, [0]
+        for ln in text.split('\n')[:-1]: self.lines.append(self.lines[-1] + len(ln) + 1)
+        self.root = dict(tag='', attrs={}, kids=[]); self.stack = [self.root]
+        self.feed(text); self.close()
+    def _at(self): l, c = self.getpos(); return self.lines[l - 1] + c
+    def handle_starttag(self, tag, attrs):
+        a = self._at(); n = dict(tag=tag, attrs=dict(attrs), start=a, open_end=a + len(self.get_starttag_text()), kids=[])
+        if tag in VOID: n['end'] = n['open_end']; self.stack[-1]['kids'].append(n)
+        else: self.stack.append(n)
+    def handle_startendtag(self, tag, attrs):
+        a = self._at(); self.stack[-1]['kids'].append(dict(tag=tag, attrs=dict(attrs), start=a, end=a + len(self.get_starttag_text()), kids=[]))
+    def handle_endtag(self, tag):
+        if not any(n['tag'] == tag for n in self.stack[1:]): return
+        a = self._at(); close = self.text.index('>', a) + 1
+        while True:
+            n = self.stack.pop(); n['close_start'], n['end'] = (a, close) if n['tag'] == tag else (n.get('close_start', a), a)
+            self.stack[-1]['kids'].append(n)
+            if n['tag'] == tag: break
+
+def dig_layout(body, lab_id):
+    """<aside class="dig" data-title="..."> after an element -> <div class="dig-pair"><details class="dig">...</details>element</div>.
+    The details come first so that on a wide screen they float into the right-hand column level with the element's top;
+    on a narrow screen the pair is a flex column that shows them after it (guide.css, "dig deeper")."""
+    tree = _Tree(body)
+    def is_dig(n): return n['tag'] == 'aside' and 'dig' in (n['attrs'].get('class') or '').split()
+    groups = []                                     # (prev sibling or None, [dig asides])
+    def walk(n):
+        kids = n['kids']; i = 0
+        while i < len(kids):
+            if is_dig(kids[i]):
+                j = i
+                while j < len(kids) and is_dig(kids[j]): j += 1
+                groups.append((kids[i - 1] if i else None, kids[i:j])); i = j
+            else: walk(kids[i]); i += 1
+    walk(tree.root)
+    for prev, digs in sorted(groups, key=lambda g: -g[1][0]['start']):
+        out = ''
+        for d in digs:
+            t = d['attrs'].get('data-title')
+            if not t: print(f'warning: {lab_id}: an <aside class="dig"> with no data-title')
+            out += (f'<details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">{t or "More"}</span></summary>'
+                    f'<div class="dig-body">{body[d["open_end"]:d["close_start"]]}</div></details>')
+        a = prev['start'] if prev else digs[0]['start']
+        keep = body[prev['start']:prev['end']] if prev else ''
+        body = body[:a] + '<div class="dig-pair">' + out + keep + '</div>' + body[digs[-1]['end']:]
+    return body
+
 def page(lab_id):
     src = open(os.path.join(SRC, lab_id + '.html'), encoding='utf8').read()
     meta = dict(re.findall(r'^(\w+):\s*(.+)$', re.search(r'<!--(.*?)-->', src, re.S).group(1), re.M))
     body = src[src.index('-->') + 3:]
     body = re.sub(r'<!--FIG:([\w-]+)-->', lambda m: open(os.path.join(HERE, m.group(1) + '.svg.html'), encoding='utf8').read(), body)
     body = fix_links(body)
+    dig = 'class="dig"' in body
+    if dig: body = dig_layout(body, lab_id)
     toc = re.findall(r'<section id="([^"]+)">\s*<h2>(.*?)</h2>', body)
     lab = BY[lab_id]
     title = meta.get('title', lab['title'])
     out = head(f'{title} · Lab guide', meta.get('lede', '')) + BAND
-    out += '<div class="wrap">'
+    out += '<div class="wrap has-dig">' if dig else '<div class="wrap">'
     out += (f'<header class="lab"><div class="eyebrow">{html.escape(lab["group"])} · lab guide</div><h1>{title}</h1>'
             f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>') +
             f'<p class="lede">{meta.get("lede", "")}</p></header>')

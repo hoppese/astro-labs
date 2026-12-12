@@ -308,3 +308,54 @@ figure.fig { margin: 18px auto; text-align: center; }
 figure.fig img { max-width: 100%; height: auto; border-radius: 6px; }
 figure.fig.small { max-width: 320px; } figure.fig.medium { max-width: 540px; }
 figure.fig figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+/* ---------------------------------------------------------------- dig deeper (lab guides: tools/guide/build.py, dig_layout)
+   Keeps a guide short. The main text holds only what a student needs to do the lab; anything extra goes in a block written
+   right after the paragraph, list, figure or steps it belongs to:
+       <aside class="dig" data-title="Why a mosaic?"> ... </aside>
+   The build turns it into <div class="dig-pair"><details class="dig"><summary>…</summary><div class="dig-body">…</div></details>
+   (the element it follows)</div>, and gives the page <div class="wrap has-dig">. Pages without one are unchanged.
+   - Wide (1180px and up): the main column leaves a right-hand column, and each block floats into it level with the top of
+     the element it follows, as a short titled item that opens in place. Blocks never overlap: one that would collide with
+     the block above (or with one opened above it) moves down.
+   - Narrower: the pair becomes a column, so the block is an ordinary closed fold right after its element.
+   - Print: closed blocks print as their title only; an opened one prints in full. Instructor notes do not print.
+   Instructor notes ("to check") go in one <details class="instr"><summary>Instructor: to check</summary>…</details> at the end. */
+details.dig { border-left: 3px solid var(--rule); padding: 3px 0 3px 12px; font-size: 15.5px; line-height: 1.5; }
+details.dig > summary { cursor: pointer; list-style: none; font-weight: 600; line-height: 1.35; color: var(--ink); }
+details.dig > summary::-webkit-details-marker { display: none; }
+details.dig > summary:focus-visible, details.instr > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+details.dig .dig-k { display: block; font: 600 11px/1.6 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+details.dig .dig-t::after { content: " ▸"; color: var(--accent); font-weight: 400; }
+details.dig[open] .dig-t::after { content: " ▾"; }
+details.dig > summary:hover .dig-t { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+details.dig[open] { border-left-color: var(--accent); }
+details.dig .dig-body { padding-top: 4px; }
+details.dig .dig-body > :first-child { margin-top: 4px; }
+details.dig .dig-body > :last-child { margin-bottom: 4px; }
+details.dig .dig-body p, details.dig .dig-body li { max-width: none; }
+details.dig .dig-body ul, details.dig .dig-body ol { padding-left: 20px; }
+details.dig .dig-body figure { margin: 10px 0; padding: 8px 8px 6px; }
+details.dig .dig-body figcaption { font-size: 14px; }
+details.dig .dig-body .eq { font-size: 15px; padding: 8px 4px; margin: 10px 0; }
+details.dig .dig-body .eq .row { gap: 0 .2em; }
+@media (max-width: 1179.98px) {
+  .dig-pair { display: flex; flex-direction: column; margin: 1em 0; }
+  .dig-pair > details.dig { order: 1; margin-top: 10px; max-width: 68ch; }
+  .dig-pair > :not(.dig) { margin-top: 0; margin-bottom: 0; }
+}
+@media (min-width: 1180px) {
+  .wrap.has-dig { max-width: 1360px; }
+  .has-dig main { padding-right: 304px; }
+  .has-dig details.dig { float: right; clear: right; width: 268px; margin: 2px -304px 18px 0; }
+}
+details.instr { max-width: 72ch; margin: 34px 0 0; padding: 10px 16px; font-size: 15px; background: var(--warn); border: 1px dashed var(--warn-line); border-radius: 10px; }
+details.instr > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+details.instr ul { padding-left: 20px; margin: 8px 0 4px; }
+@media print {
+  .has-dig main { padding-right: 0; }
+  details.dig { float: none; width: auto; margin: 8px 0 0; border-left-width: 2px; }
+  details.dig:not([open]) .dig-t::after { content: ""; }
+  details.instr { display: none; }
+  .has-dig .eq, .has-dig .dig-pair > figure { break-inside: avoid; }
+}
