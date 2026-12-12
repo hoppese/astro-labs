@@ -1,0 +1,159 @@
+<!--
+title: How old are your clusters? The turnoff in your own two-filter images
+lede: Early in the semester your team asked a robotic telescope for two open clusters and a globular cluster, each through a blue and a visual filter. Measure how bright each star is through both, plot every star by its colour and brightness, and find where the main sequence stops. That colour tells you how heavy the heaviest surviving stars are, and so how long ago the cluster was born.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>Which of your three clusters is youngest, which oldest, and roughly how old the two open clusters are, from your team’s own images. You build a <b>colour–magnitude diagram</b> for each cluster by hand and read its <b>turnoff</b>, where the main sequence ends.</p>
+  <p>You need your team’s B and V images, Afterglow, the lab notebook, a calculator, and the numbers given in class: a few stars’ catalogue colours in each field, and how much dust lies in front of each cluster. Do the planetarium’s <a href="clusters.html">Star clusters</a> lab first: it is the practice run.</p>
+  <aside class="dig" data-title="Where this lab comes from: Skynet’s MWU! curriculum">
+    <p>Imaging two open clusters and a globular cluster in two filters, and dating them from their colour–magnitude diagrams, follows Module 2 of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students fit model isochrones to their diagrams by eye; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). This version, with the turnoff read by hand and the age from a mass ratio, is written for this course; the text, figures and questions are this course’s own, and MWU!’s materials are not reproduced.</p>
+    <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>, December 2026). The main-sequence masses are from E. Mamajek’s table of main-sequence stars (Pecaut &amp; Mamajek 2013, updated online).</p>
+  </aside>
+</section>
+
+<section id="request">
+  <h2>Request your three clusters</h2>
+  <p>Each team asks for the three clusters given in class: a young open cluster, an older one, and a globular. For each cluster you want frames through <b>two filters</b>, B (blue) and V (visual), with a short and a long exposure in each.</p>
+  <aside class="dig" data-title="Why two exposures?">
+    <p>A camera pixel can hold only so many counts. A long exposure shows the faint stars but fills up (<b>saturates</b>) on the bright ones, and a saturated star’s counts are wrong. The short exposure measures the bright stars, the long one the faint ones.</p>
+  </aside>
+  <ol class="steps">
+    <li><b>Target.</b> Type the cluster’s name and pick it from the list.</li>
+    <li><b>Data request.</b> <b>Add request</b>, <b>Optical imaging</b>, filter <b>B</b>, <b>Fixed</b> exposure, the short time given in class. Add three more: B long, V short, V long.</li>
+    <li><b>Where.</b> In <b>Configuration</b>, the telescopes given in class. Name the observation with your team and the cluster.</li>
+    <li><b>Watch it.</b> Every few days, check under <b>Results</b>. Log what came back.</li>
+  </ol>
+</section>
+
+<section id="idea">
+  <h2>The idea: the heavy stars go first</h2>
+  <p>A cluster’s stars were born together, so they share an age and a distance. They differ in mass. Heavy stars are hot and blue, and they use up their core hydrogen fast; then they swell into red giants and leave the main sequence. So a cluster loses its main sequence from the top down. The <b>turnoff</b>, the bluest star still on the main sequence, tells the age.</p>
+  <figure>
+    <!--FIG:dstar_cmd-->
+    <figcaption><b>Young and old.</b> In an older cluster the top of the main sequence is gone, and a few red giants sit above and to the right of the turnoff.</figcaption>
+  </figure>
+  <h3>Colour and brightness from two filters</h3>
+  <p>A blue star gives more counts through B than through V; a red star fewer. So the <b>colour</b> is a ratio of counts, written as a difference of magnitudes, <b>B&nbsp;−&nbsp;V</b>: a bigger B&nbsp;−&nbsp;V is a redder star.</p>
+  <figure>
+    <!--FIG:sa_twofilter-->
+    <figcaption><b>Two filters, one dot per star.</b> Each star’s B and V counts give its colour, across, and its V magnitude, up.</figcaption>
+  </figure>
+  <div class="eq">
+    <div class="row"><i>b</i> − <i>v</i> = −2.5 log <span class="frac"><span>B counts</span><span>V counts</span></span> <span class="eqnote">(your star’s instrumental colour)</span></div>
+    <div class="row"><i>v</i> = −2.5 log <span class="frac"><span>V counts</span><span>1 count</span></span> <span class="eqnote">(its instrumental V magnitude)</span></div>
+  </div>
+  <p>Your camera and filters are not quite the catalogue’s, so <i>b</i> − <i>v</i> is off from the true B&nbsp;−&nbsp;V by a fixed amount, the same for every star in the frame. A star whose B&nbsp;−&nbsp;V the catalogue gives (given in class) tells you that amount:</p>
+  <div class="eq"><div class="row"><span>B&nbsp;−&nbsp;V</span> = <span>(<i>b</i> − <i>v</i>)</span> + <i>Z</i>, <span class="so">with</span> <i>Z</i> = <span>(B&nbsp;−&nbsp;V)<sub>catalogue</sub></span> − <span>(<i>b</i> − <i>v</i>)<sub>that star</sub></span></div></div>
+  <p>Use two or three such stars and average their <i>Z</i>. The brightness can stay instrumental: only the colour of the turnoff matters here.</p>
+</section>
+
+<section id="measure">
+  <h2>Measure the stars</h2>
+  <figure>
+    <!--FIG:sa_aperture-->
+    <figcaption><b>A star’s counts.</b> The circle holds the star and some sky; the ring tells how much of that is sky.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Open one cluster’s four frames</b> in one Afterglow session (<b>Open in Afterglow…</b> from the observation’s <b>…</b> menu).</li>
+    <li><b>Line them up.</b> The <b>Aligner</b> (<kbd>a</kbd>), <b>Mosaic Mode</b> off, so each star sits on the same pixel in every frame.</li>
+    <li><b>Choose your stars.</b> On the long V frame, pick 30 to 40 stars across the whole range of brightness, bright to faint, near the cluster’s middle. Number them on a printout or screenshot. Split them in your team.</li>
+    <li><b>Photometry.</b> Open the <b>Photometry</b> tool (<kbd>p</kbd>). Click each of your stars; the table gives its <b>Flux</b>, the counts with the sky taken away. Do the same stars in the B frame of the same exposure.</li>
+    <li><b>Short or long?</b> For each star, use the long pair unless the star is saturated there; then use the short pair. Never mix a short B with a long V.</li>
+    <li><b>The reference stars.</b> Measure the stars whose catalogue colour was given in class, in the same frames.</li>
+    <li><b>Record.</b> One row per star: its number, which pair, B counts, V counts. Then two formula columns: <i>b</i> − <i>v</i> and <i>v</i>.</li>
+  </ol>
+  <aside class="dig" data-title="Which stars belong to the cluster?">
+    <p>Some stars in your frame are in front of the cluster or behind it. They scatter across the diagram, off the cluster’s bands. Stars near the cluster’s middle are more likely members. Astronomers sort them out with Gaia’s measurements of each star’s motion and distance; here, judge by eye, and say which stars you left out and why.</p>
+  </aside>
+</section>
+
+<section id="diagram">
+  <h2>Your colour–magnitude diagram</h2>
+  <p><a class="go" href="../notebook.html?slot=skynet-cluster-ages" target="_blank" rel="noopener">Open the lab notebook ↗</a></p>
+  <ol class="steps">
+    <li><b>The true colour.</b> Work out <i>Z</i> from the reference stars. Add a column: <i>b</i> − <i>v</i> + <i>Z</i>.</li>
+    <li><b>Take out the dust.</b> Dust in front of the cluster makes every star redder by the same amount, E(B&nbsp;−&nbsp;V), given in class. Add a column: B&nbsp;−&nbsp;V − E(B&nbsp;−&nbsp;V).</li>
+    <li><b>The graph.</b> Your dust-free colour across, <i>v</i> up. In <b>Graph options</b>, tick <b>Flip vertical axis</b>, so brighter is higher.</li>
+    <li><b>Find the bands.</b> Sketch the main sequence by eye. Mark any giants.</li>
+    <li><b>Read the turnoff.</b> Find the bluest star still on the main sequence band. Write down its dust-free colour, and how far either way you could reasonably put it.</li>
+  </ol>
+  <figure>
+    <!--FIG:sa_redden-->
+    <figcaption><b>Dust moves the whole diagram</b>, redder and fainter. Take the reddening out before you read the turnoff.</figcaption>
+  </figure>
+  <aside class="dig" data-title="Stars that fool you">
+    <ul>
+      <li>A star <b>well above</b> the band has already left it, even if it is not yet red.</li>
+      <li>A <b>blue straggler</b> sits bluer and brighter than the turnoff, most likely two stars that merged. Not the turnoff.</li>
+      <li>A <b>double star</b> looks brighter than a single star of its colour, so it sits a little above the band.</li>
+    </ul>
+  </aside>
+</section>
+
+<section id="age">
+  <h2>From the turnoff to an age</h2>
+  <p>On the main sequence, a star’s colour tells its mass. Read your turnoff star’s mass from this table, going between rows in proportion:</p>
+  <table class="rec" aria-label="The colour and mass of main-sequence stars">
+    <tr><th>B&nbsp;−&nbsp;V, dust-free</th><td>−0.16</td><td>−0.11</td><td>0.00</td><td>0.16</td><td>0.30</td><td>0.44</td><td>0.60</td><td>0.65</td></tr>
+    <tr><th>Mass (Suns)</th><td>4.7</td><td>3.4</td><td>2.2</td><td>1.9</td><td>1.6</td><td>1.3</td><td>1.06</td><td>1.00</td></tr>
+  </table>
+  <p>A heavier star has more fuel but burns it much faster. Its time on the main sequence goes roughly as its mass to the power −2.5. The Sun’s is about 10 billion years. Ratio first:</p>
+  <div class="eq">
+    <div class="row"><span class="frac"><span><i>t</i><sub>cluster</sub></span><span><i>t</i><sub>Sun</sub></span></span> = <span>( <span class="frac"><span><i>M</i><sub>turnoff</sub></span><span><i>M</i><sub>Sun</sub></span></span> )<sup>−2.5</sup></span></div>
+    <div class="row"><span class="so">so</span><i>t</i><sub>cluster</sub> = 10 billion years × <span>( <span class="frac"><span><i>M</i><sub>turnoff</sub></span><span>1 Sun</span></span> )<sup>−2.5</sup></span></div>
+  </div>
+  <ol>
+    <li><b>Ratio first.</b> Before the numbers: for your two open clusters, how many times older is the older? It depends only on their two turnoff masses.</li>
+    <li><b>Then the ages</b> of both, in years. Use your range of turnoff colours to give a range of ages.</li>
+    <li><b>The globular.</b> Do the same. Is it the oldest of your three, or not? Compare its giants and its turnoff with your old open cluster’s. Something is odd: what?</li>
+  </ol>
+  <aside class="dig" data-title="Why the power −2.5, and how good is it?">
+    <p>The fuel goes as the mass <i>M</i>. The rate of burning is the luminosity, which on the main sequence goes roughly as <i>M</i><sup>3.5</sup>. So the time is fuel over rate, <i>M</i> over <i>M</i><sup>3.5</sup>, which is <i>M</i><sup>−2.5</sup>.</p>
+    <p>It is a rough rule: the true exponent changes along the main sequence, and the turnoff stars have already changed a little. Expect your ages to be good to a factor of about two. The planetarium lab’s table, and MWU!’s model curves, come from detailed computer models of stars instead.</p>
+  </aside>
+  <aside class="dig" data-title="The globular’s puzzle">
+    <p>Globular clusters formed when the galaxy was young, before many heavy elements (“metals”) had been made. A star with few metals is hotter, and so bluer, than a star of the same mass with the Sun’s mix. The table is for stars like the Sun. Which way does that push the mass you read for the globular’s turnoff, and so its age?</p>
+    <figure class="ix" data-ix="d-turnoff">
+      <p class="ix-ask"><b>Try it.</b> A toy cluster on an H–R diagram. Slide its age and watch the main sequence burn down from the top. How does the turnoff move as the cluster ages?</p>
+      <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
+    </figure>
+  </aside>
+</section>
+
+<section id="handin">
+  <h2>What to hand in</h2>
+  <ul>
+    <li>Your table of stars, and how you got <i>Z</i>.</li>
+    <li>A colour–magnitude diagram for each cluster, turnoff marked, and the stars you left out.</li>
+    <li>The turnoff colours and masses, your ratio of the open clusters’ ages, and the ages with their ranges.</li>
+    <li>Two sentences on the globular: what is odd about its age from the table, and why.</li>
+  </ul>
+  <aside class="dig" data-title="What can go wrong">
+    <ul>
+      <li><b>Saturated stars.</b> A star whose middle has filled up gives too few counts. Check the brightest stars in the short frames.</li>
+      <li><b>B and V from different exposures.</b> Use a pair with the same exposure time, or divide each by its time first.</li>
+      <li><b>Frames not lined up,</b> so a click in B lands on a different star than in V.</li>
+      <li><b>The colour backwards.</b> B counts over V counts, with the minus sign: a red star has a big B&nbsp;−&nbsp;V.</li>
+      <li><b>Dust forgotten.</b> Without the correction your turnoff is too red, and the cluster too old.</li>
+      <li><b>Crowding.</b> In the globular’s middle, stars overlap; the circle catches two. Measure stars farther out.</li>
+    </ul>
+  </aside>
+  <aside class="dig" data-title="Going further">
+    <ul>
+      <li><b>The distance, by main-sequence fitting.</b> Plot your two open clusters on one diagram and slide one onto the other, as in the <a href="clusters.html#fitting">planetarium lab</a>. For that you need true V magnitudes: get the V zero point the same way as <i>Z</i>.</li>
+      <li><b>A picture.</b> Combine your B and V frames into a colour image (the <a href="skynet-color-images.html">colour-images lab</a>). Can you see the turnoff stars and the giants by their colours?</li>
+      <li>Globular clusters are home to RR Lyrae stars, the next standard candle: the <a href="skynet-rr-lyrae.html">RR Lyrae lab</a>.</li>
+    </ul>
+  </aside>
+  <details class="instr">
+    <summary>Instructor: to check <span class="sketch">to check</span></summary>
+    <ul>
+      <li><b>Targets: for Seth to confirm.</b> The schedule has M67 and M41 with the globular NGC 2808, from Chile, requested in mid-February 2028. The open clusters are well placed then (worked out for Cerro Tololo: M41 above 30° for about 5 hours of the dark night in mid-February, M67 about 6). For the globular, NGC 3201 is suggested instead of NGC 2808: its horizontal branch is about 1.5 magnitudes brighter (Harris catalogue, V = 14.8 against 16.2), so its turnoff, about 3.5 magnitudes below that, is near V = 18 rather than nearly 20, which a 16-inch telescope reaches far more easily; it is up 8 hours of the dark night in mid-February. M41 is wide (half its members within about 20′ of the middle): check the field of view, or use the more compact NGC 2477.</li>
+      <li>The exposure times for the short and long frames in B and V, on the telescopes the class uses; the telescopes to list in <b>Configuration</b>; that Skynet’s target search finds each cluster by name.</li>
+      <li>The reference stars and their catalogue B&nbsp;−&nbsp;V (for example from APASS), two or three per field; and E(B&nbsp;−&nbsp;V) for each cluster (in the instructor values).</li>
+      <li>The request steps follow Skynet’s public documentation and have not been tried. The Afterglow steps come from Afterglow Access’s open source code (the Photometry tool, key <kbd>p</kbd>, with Flux and Mag columns), not from trying the live site. Afterglow’s photometry can also calibrate magnitudes against a catalogue; this guide has students do the colour calibration by hand.</li>
+      <li>Whether the class’s images reach the globular’s turnoff at all: it needs the longest exposures the class can get.</li>
+    </ul>
+  </details>
+</section>

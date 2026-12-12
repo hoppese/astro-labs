@@ -1,0 +1,138 @@
+<!--
+title: The Milky Way’s rotation, from your own radio spectra
+lede: Cold hydrogen gas fills the disc of the Milky Way, and it gives out radio waves at one exact frequency. Point a 20-metre radio telescope along the Milky Way, read the Doppler shift of the hydrogen line by hand, and build the rotation curve of our galaxy: how fast it turns at each distance from its centre.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>How fast the Milky Way turns at different distances from its centre: its <b>rotation curve</b>. Each group points a radio telescope at two places along the Milky Way; the class pools the results.</p>
+  <ul>
+    <li><b>Part A</b> (Mon 10 April, about 10 minutes, with the galaxy requests): ask for your spectra.</li>
+    <li><b>Part B</b> (Mon 24 April, about 25 minutes, after the practice questions): read the spectra, build the curve.</li>
+  </ul>
+  <p>You need your group’s spectra, printed or on screen, a ruler, graph paper and a calculator. Practice first: the <a href="hubble.html#idea">Hubble lab</a>’s redshift figure (a Doppler shift read by hand) and the <a href="binaries.html">binary-stars lab</a> (velocities from shifted lines).</p>
+  <aside class="dig" data-title="Where this lab comes from: Skynet’s radio curriculum">
+    <p>Observing the hydrogen line with Skynet’s 20-metre radio telescope at the Green Bank Observatory follows the radio modules of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum: Module 4A, where students map the plane of the Milky Way with the 20 m, and Module 6, where they take high-resolution hydrogen spectra of galaxies; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). The rotation curve by the tangent-point method is a classic exercise of radio astronomy; this version, read by hand and pooled across the class, is written for this course. The text, figures and questions are this course’s own, and MWU!’s materials are not reproduced.</p>
+    <p>The telescope settings follow the Green Bank Observatory’s advice for hydrogen spectra with the 20 m (<a href="https://www.gb.nrao.edu/20m/spectra20m_advice.html" target="_blank" rel="noopener">gb.nrao.edu/20m</a>). The hydrogen line’s frequency and the speed of light are standard values.</p>
+  </aside>
+</section>
+
+<section id="idea">
+  <h2>The idea: a radio line, and its Doppler shift</h2>
+  <p>A hydrogen atom on its own, in cold gas, now and then gives out a radio wave at <b>1420.406 MHz</b> (a wavelength of 21 cm). Radio waves pass straight through the dust that hides most of the Milky Way’s stars, so we hear gas from all across the disc.</p>
+  <p>Gas moving away from us is heard at a lower frequency; gas moving toward us, higher. With <i>f</i><sub>0</sub> = 1420.406 MHz and <i>c</i> = 3.00 × 10<sup>5</sup> km/s:</p>
+  <div class="eq">
+    <div class="row"><span class="frac"><span><i>v</i></span><span><i>c</i></span></span> = <span class="frac"><span><i>f</i><sub>0</sub> − <i>f</i></span><span><i>f</i><sub>0</sub></span></span> <span class="eqnote">(<i>v</i> positive: moving away)</span></div>
+  </div>
+  <p>A shift of 1 km/s is only 4.74 kHz, so read the frequency to a few kHz.</p>
+</section>
+
+<section id="tangent">
+  <h2>Which gas, how far from the centre?</h2>
+  <p>A spectrum along one line of sight mixes gas at every distance. One place is special: the <b>tangent point</b>, where the line passes closest to the centre. There the gas’s orbit runs straight along your line of sight, so it shows its <i>whole</i> orbital speed toward or away from you, more than any other gas on that line.</p>
+  <figure>
+    <!--FIG:sb_tangent-->
+    <figcaption><b>The tangent point.</b> At galactic longitude <i>l</i>, the line of sight passes the centre at <i>R</i> = <i>R</i><sub>0</sub> × sin <i>l</i>. Not to scale.</figcaption>
+  </figure>
+  <p>So: the <b>far edge</b> of the line, the highest velocity in your spectrum, belongs to the tangent point. With the Sun’s distance from the centre <i>R</i><sub>0</sub> and its own orbital speed <i>V</i><sub>0</sub> (both given in class):</p>
+  <div class="eq">
+    <div class="row"><i>R</i> = <span><i>R</i><sub>0</sub> × sin <i>l</i></span></div>
+    <div class="row"><i>V</i> = <span><i>v</i><sub>edge</sub> + <i>V</i><sub>0</sub> × sin <i>l</i></span></div>
+  </div>
+  <aside class="dig" data-title="Where the second formula comes from">
+    <p>We move too. The Sun goes round at <i>V</i><sub>0</sub>, and the velocity in your spectrum is the gas’s motion <i>relative to us</i>, along the line of sight. At the tangent point the gas moves straight along the line at its speed <i>V</i>. The Sun’s own motion makes an angle with that line; its part along the line is <i>V</i><sub>0</sub> × sin <i>l</i>, in the same direction. What you measure is the difference: <i>v</i><sub>edge</sub> = <i>V</i> − <i>V</i><sub>0</sub> × sin <i>l</i>. Draw it on the figure to check the angle.</p>
+    <p>The method works only for <i>l</i> between 0° and 90° (and between 270° and 360°, from the southern hemisphere): elsewhere the line of sight never passes closer to the centre than the Sun is.</p>
+  </aside>
+</section>
+
+<section id="request">
+  <h2>Part A. Ask for your spectra</h2>
+  <p>Radio works by day and through clouds, so your spectra can come back within a day or two. Each group takes two longitudes from the class list: 15°, 20°, 25° … 70°, all with galactic latitude <i>b</i> = 0°.</p>
+  <ol class="steps">
+    <li><b>New radio observation.</b> On <a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>, choose the Green Bank 20-metre telescope.</li>
+    <li><b>Where.</b> Your longitude and <i>b</i> = 0, in galactic coordinates (or its RA and Dec, below).</li>
+    <li><b>The receiver.</b> High resolution mode; both frequencies 1420 MHz; 1024 channels.</li>
+    <li><b>How.</b> Track, 60 seconds, as given in class. Name it with your group and the longitude.</li>
+  </ol>
+  <aside class="dig" data-title="Your longitudes in RA and Dec">
+    <table class="rec">
+      <tr><th><i>l</i></th><th>RA</th><th>Dec</th></tr>
+      <tr><td>15°</td><td>18h&nbsp;17.9m</td><td>−15°&nbsp;54′</td></tr>
+      <tr><td>20°</td><td>18h&nbsp;27.5m</td><td>−11°&nbsp;29′</td></tr>
+      <tr><td>25°</td><td>18h&nbsp;36.9m</td><td>−7°&nbsp;03′</td></tr>
+      <tr><td>30°</td><td>18h&nbsp;46.1m</td><td>−2°&nbsp;37′</td></tr>
+      <tr><td>35°</td><td>18h&nbsp;55.2m</td><td>+1°&nbsp;50′</td></tr>
+      <tr><td>40°</td><td>19h&nbsp;04.4m</td><td>+6°&nbsp;17′</td></tr>
+      <tr><td>45°</td><td>19h&nbsp;13.7m</td><td>+10°&nbsp;43′</td></tr>
+      <tr><td>50°</td><td>19h&nbsp;23.3m</td><td>+15°&nbsp;09′</td></tr>
+      <tr><td>55°</td><td>19h&nbsp;33.3m</td><td>+19°&nbsp;32′</td></tr>
+      <tr><td>60°</td><td>19h&nbsp;43.9m</td><td>+23°&nbsp;53′</td></tr>
+      <tr><td>65°</td><td>19h&nbsp;55.2m</td><td>+28°&nbsp;12′</td></tr>
+      <tr><td>70°</td><td>20h&nbsp;07.5m</td><td>+32°&nbsp;27′</td></tr>
+    </table>
+  </aside>
+</section>
+
+<section id="read">
+  <h2>Part B. Read the far edge by hand</h2>
+  <figure>
+    <!--FIG:sb_hi-->
+    <figcaption><b>Reading the far edge.</b> Not the tallest hump: the last one, where it has fallen halfway to the noise. Made up.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Look at the whole spectrum.</b> How many humps? Which is gas near the Sun?</li>
+    <li><b>Find the far edge.</b> On the low-frequency side (moving away, for these longitudes), the last hump before the noise. Mark where it has fallen halfway to the noise. Read its frequency.</li>
+    <li><b>How sure?</b> Also read where it starts to fall and where it reaches the noise. That range is your uncertainty.</li>
+    <li><b>Into a velocity.</b> With the Doppler formula, then add the correction for the Earth’s own motion given in class.</li>
+  </ol>
+  <aside class="dig" data-title="Why a correction for the Earth?">
+    <p>The Earth spins and goes round the Sun at about 30 km/s, so the telescope itself moves toward or away from the gas, by a different amount each day. The correction takes it out, so every group’s velocity is measured as if from the Sun, moving round the galaxy in a perfect circle.</p>
+  </aside>
+</section>
+
+<section id="curve">
+  <h2>The rotation curve</h2>
+  <p>For each of your longitudes, fill in a row of the class table:</p>
+  <table class="rec" style="width:100%">
+    <tr><th><i>l</i></th><th>sin <i>l</i></th><th><i>R</i> (kpc)</th><th><i>v</i><sub>edge</sub> (km/s)</th><th><i>V</i> (km/s)</th><th>who</th></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+    <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  </table>
+  <p>Then, by hand, graph the whole class’s <i>V</i> against <i>R</i>, with error bars from your ranges. Add the Sun’s own point, <i>V</i><sub>0</sub> at <i>R</i><sub>0</sub>.</p>
+  <ol>
+    <li>Does <i>V</i> rise, fall, or stay about level as <i>R</i> grows?</li>
+    <li>In the solar system almost all the mass is in the middle, and the planets farther out go slower: Mercury at 48 km/s, Neptune at 5.4 km/s. If the Milky Way’s mass sat mostly in its bright middle, what shape would your curve have?</li>
+    <li>Is that what you found? If not, where would the mass have to be?</li>
+  </ol>
+  <aside class="dig" data-title="Planets as a check">
+    <p>For orbits round one heavy middle, the speed goes as 1 over the square root of the distance. Neptune is 78 times as far from the Sun as Mercury: check that <span class="frac"><span>48</span><span>5.4</span></span> is close to √78. Sketch that shape on your graph, starting from your innermost point, and compare.</p>
+  </aside>
+</section>
+
+<section id="handin">
+  <h2>What to hand in</h2>
+  <ul>
+    <li>Your spectra, with the far edge and its range marked.</li>
+    <li>Your rows of the class table, with the arithmetic shown.</li>
+    <li>The class graph, and your answers to the three questions.</li>
+    <li>Two sentences: what shape is the Milky Way’s rotation curve, and what does that suggest about where its mass is?</li>
+  </ul>
+  <aside class="dig" data-title="What can go wrong">
+    <ul>
+      <li><b>Reading the peak.</b> The tallest hump is usually gas near us. You want the far edge.</li>
+      <li><b>The wrong side.</b> At these longitudes the tangent point is on the moving-away side. Check your sign.</li>
+      <li><b>Radio interference.</b> A single sharp spike one channel wide is a phone or a satellite, not hydrogen.</li>
+      <li><b>Small longitudes.</b> Near the centre (below about 15°) the gas does not move in circles, and the method fails.</li>
+      <li><b>Large longitudes.</b> Near 70° the far edge is only a few km/s from zero, so a small reading error is a big error in <i>V</i>.</li>
+    </ul>
+  </aside>
+  <details class="instr">
+    <summary>Instructor: to check <span class="sketch">to check</span></summary>
+    <ul>
+      <li><b>Is the 20 m available?</b> A UNC story (14 September 2026) says the 20 m is being connected to Skynet 2.0, the rebuilt network, with joining expected “by the end of 2026 or early 2027” (a projection). Check before the request class. If it is not available: (1) Skynet’s archive of earlier 20 m hydrogen spectra, if the class can open it; or (2) the Bonn LAB survey’s profile tool (<a href="https://www.astro.uni-bonn.de/hisurvey/euhou/LABprofile" target="_blank" rel="noopener">astro.uni-bonn.de/hisurvey/euhou/LABprofile</a>), which gives a spectrum for any position, with velocities already corrected to the local standard of rest, from a 25 m survey (Kalberla et al. 2005). Students then read a velocity axis directly and skip the frequency step.</li>
+      <li>The request steps on Skynet 2.0’s radio form: the names of the modes, whether galactic coordinates can be typed, “Track” and its duration. The settings here (high resolution, 1420 MHz, 1024 channels of 15.26 kHz, Track 60 s on the plane) are from the Green Bank 20 m advice page, written for the old Skynet.</li>
+      <li>What comes back: a plot or a table, with frequency or velocity; whether Skynet already corrects to the local standard of rest. If not, compute the correction for each spectrum’s date and pointing (astropy can) and hand it out.</li>
+      <li>Whether daytime observing near the Sun adds a ripple to the baseline at 18h–20h RA in March and April (the Sun is far from these pointings then).</li>
+      <li><i>R</i><sub>0</sub> and <i>V</i><sub>0</sub> to give in class, and the expected far-edge velocities, are in the instructor notes, not on this page.</li>
+    </ul>
+  </details>
+</section>

@@ -1,0 +1,145 @@
+<!--
+title: How far is a globular cluster? Its RR Lyrae stars, in a week of your images
+lede: The globular cluster Omega Centauri holds nearly two hundred RR Lyrae stars, which pulse every half day or so and all give out about the same light. For a week the class’s robotic telescopes photograph it once an hour. Follow one star through the week against steady neighbours, find its period and its average brightness, and the inverse-square law gives the cluster’s distance.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The distance to the globular cluster <b>Omega Centauri</b> (ω Centauri, NGC 5139), from the class’s own images, using its <b>RR Lyrae stars</b> as <b>standard candles</b>: stars whose luminosity you know without knowing their distance.</p>
+  <ul>
+    <li><b>Part A:</b> the class asks for one image an hour for about a week.</li>
+    <li><b>Part B</b> (in the standard-candles class): each of you follows one RR Lyrae star, finds its period and average brightness, and works out the distance.</li>
+  </ul>
+  <p>You need the class’s Omega Centauri images, Afterglow, the lab notebook, a calculator and, from class, a finder chart with the RR Lyrae stars and two comparison stars marked, with their magnitudes. Do the planetarium’s <a href="rr-lyrae.html">RR Lyrae</a> lab first: it is the practice run, and its <a href="cepheid-distance.html#idea">guide</a> explains magnitudes and the distance modulus.</p>
+  <aside class="dig" data-title="Where this lab comes from: Skynet’s OPIS! curriculum">
+    <p>Measuring the distance to a globular cluster with an RR Lyrae star as a standard candle, from Skynet images, is Lab 5 of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). This version, with a week of hourly class images, a hand fit and folding, is written for this course; the text, figures and questions are this course’s own, and OPIS!’s materials are not reproduced.</p>
+    <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). Omega Centauri’s position is from SIMBAD.</p>
+  </aside>
+</section>
+
+<section id="request">
+  <h2>Part A. One image an hour, for a week</h2>
+  <p>Omega Centauri is in Centaurus, at right ascension 13<sup>h</sup> 26.8<sup>m</sup> and declination −47° 29′. From Chile in late March it is high in the sky for most of the dark night, and the Moon is new on 26 March 2028: that is why the class observes it that week.</p>
+  <aside class="dig" data-title="Why once an hour?">
+    <p>An RR Lyrae star goes through a whole cycle in well under a day. Read it once a night and the dots, joined up, trace a slow wave that is not there. Several readings per cycle catch the shape.</p>
+    <figure class="ix" data-ix="cand-sampling">
+      <p class="ix-ask"><b>Try it.</b> A made-up pulsating star. Read it once a day, then make its period shorter than a day: what do your joined-up readings show? Now press <b>Fold on the period</b>.</p>
+      <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: read a variable star several times per cycle, or the readings joined up show a false, slower wave.</div>
+    </figure>
+  </aside>
+  <ol class="steps">
+    <li><b>Target.</b> Type <b>NGC 5139</b> (Omega Centauri) and pick it from the list.</li>
+    <li><b>Data request.</b> <b>Add request</b>, <b>Optical imaging</b>, filter <b>V</b>, <b>Fixed</b> exposure, the time given in class.</li>
+    <li><b>Once an hour.</b> In <b>Configuration</b>, <b>Epochs</b>, <b>Cadence</b> and <b>Cancel on</b> as given in class: about seven nights of hourly visits. Name it with your initials.</li>
+    <li><b>Where.</b> The Chilean telescopes given in class. The class shares the requests out, so a cloudy night at one telescope may be clear at another.</li>
+    <li><b>Watch it.</b> Every day, check what came back, and log it in the class table.</li>
+  </ol>
+</section>
+
+<section id="idea">
+  <h2>The idea: a standard candle</h2>
+  <p>RR Lyrae stars are old, low-mass stars that now burn helium in their cores. They all have nearly the same average luminosity: an <b>absolute magnitude</b> of about <i>M</i><sub>V</sub> = +0.6. So how bright one <i>looks</i>, its average <b>apparent magnitude</b> <i>m</i>, gives its distance:</p>
+  <div class="eq">
+    <div class="row"><i>m</i> − <i>M</i> = 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div>
+    <div class="row"><span class="so">so</span><span class="frac"><span><i>d</i></span><span>10 pc</span></span> = 10<sup>0.2 (<i>m</i> − <i>M</i>)</sup></div>
+  </div>
+  <p>Every star in a globular cluster is at nearly the same distance. So every RR Lyrae star in Omega Centauri should give nearly the same answer: the class has a built-in check.</p>
+  <aside class="dig" data-title="Then why measure the period?">
+    <p>For an RR Lyrae star you do not need the period to get the luminosity, as you do for a Cepheid. But you need it to find the <i>average</i> brightness: the average must be over whole cycles. And the period proves the star is an RR Lyrae star: a pulsing star with a period of a few hours to about a day, in a globular cluster.</p>
+  </aside>
+</section>
+
+<section id="measure">
+  <h2>Part B. Measure your star, frame by frame</h2>
+  <p>Compare your star with two steady <b>comparison stars</b> in the same frame. Clouds, haze and the height of the cluster in the sky dim all three together; the comparison takes that out.</p>
+  <div class="eq"><div class="row"><i>m</i> = <i>m</i><sub>comparison</sub> − 2.5 log <span class="frac"><span>counts</span><span>counts<sub>comparison</sub></span></span></div></div>
+  <figure>
+    <!--FIG:sa_aperture-->
+    <figcaption><b>A star’s counts.</b> The circle holds the star and some sky; the ring tells how much of that is sky.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Your star.</b> Choose one RR Lyrae star from the finder chart, out in the cluster’s edge where stars do not crowd. Tell the class which, so the stars are shared out.</li>
+    <li><b>Open the frames</b> in one Afterglow session, sorted by time. Line them up with the <b>Aligner</b> (<kbd>a</kbd>), <b>Mosaic Mode</b> off.</li>
+    <li><b>Every frame.</b> In the <b>Photometry</b> tool (<kbd>p</kbd>), click your star and the two comparison stars. Write down the time (UTC, from <b>File Info</b>, <kbd>i</kbd>) and the three <b>Flux</b> values.</li>
+    <li><b>Your star’s magnitude,</b> from each comparison star. The two values should agree; if a frame’s do not, note it.</li>
+    <li><b>Skip bad frames:</b> clouds, a trail, a star on a hot pixel. Say which, and why.</li>
+  </ol>
+  <aside class="dig" data-title="Why two comparison stars?">
+    <p>If one comparison star were itself variable, or caught a cosmic ray, the difference between the two would jump. Check that their difference stays steady all week.</p>
+  </aside>
+</section>
+
+<section id="curve">
+  <h2>The light curve, the period and the average</h2>
+  <p><a class="go" href="../notebook.html?slot=skynet-rr-lyrae" target="_blank" rel="noopener">Open the lab notebook ↗</a></p>
+  <figure>
+    <!--FIG:sa_rrweek-->
+    <figcaption><b>A week of hourly images</b> (a made-up star). Each night is a short run; folded on the right period, the runs fall on one curve.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Time as a number.</b> Days since a moment you choose: 1 hour is 0.0417 day. Say which moment.</li>
+    <li><b>The light curve.</b> Graph magnitude against time; <b>Flip vertical axis</b> so brighter is higher. Look for the fast rise and the slow fade.</li>
+    <li><b>A first period.</b> Find two maxima as far apart as you can. Count the cycles between them, and divide the time by the count. If you are not sure of the count, try both neighbours.</li>
+    <li><b>Fit it by hand.</b> Under <b>Model</b>, <b>Sine wave</b>. Start with your period; move one slider at a time, with <b>Show residuals under the graph</b> on, until the <b>sum of squared residuals</b> is as small as you can make it. A sine wave is the wrong shape, so the residuals will not vanish; the period is what you want from it.</li>
+    <li><b>Check by folding.</b> In a spreadsheet, work out each point’s phase: <span class="frac"><span>time − time of a maximum</span><span>period</span></span>, keeping only the part after the decimal point (in most spreadsheets, <code>MOD(t - t0, P) / P</code>). Graph magnitude against phase. Right period: one clean curve. Change the period a little: how fast does it fall apart?</li>
+    <li><b>The average magnitude</b> <i>m</i>, over the folded curve: read the middle of its brightness by eye, or average the points if they cover the cycle evenly. Say how.</li>
+  </ol>
+  <aside class="dig" data-title="Several periods fit: which is right?">
+    <p>Your images come in nightly runs, one day apart. A wave that goes round one extra time per day between your runs can fit almost as well as the right one. Folding settles it: on the wrong period, points from different nights land on different parts of the curve. The planetarium’s sampling figure shows the same trap.</p>
+  </aside>
+</section>
+
+<section id="distance">
+  <h2>The distance</h2>
+  <ol>
+    <li><b>Dust.</b> Dust between us and the cluster dims it a little, by <i>A</i><sub>V</sub> magnitudes (given in class). Take it off: <i>m</i><sub>0</sub> = <i>m</i> − <i>A</i><sub>V</sub>.</li>
+    <li><b>The distance modulus,</b> <i>m</i><sub>0</sub> − <i>M</i>, with <i>M</i> = +0.6.</li>
+    <li><b>The distance, ratio first:</b> how many times 10 pc is Omega Centauri? Then in parsecs and light-years.</li>
+    <li><b>Pool the class.</b> Every RR Lyrae star’s distance in one table. Do they agree, within the spread you expect? Average them.</li>
+  </ol>
+  <aside class="dig" data-title="Why the class’s stars scatter a little">
+    <p>Omega Centauri is an odd globular: its stars were not all born with the same mix of metals. An RR Lyrae star’s luminosity depends a little on its metals, so this cluster’s RR Lyrae stars are not quite identical candles. Some astronomers think Omega Centauri is the core of a small galaxy that the Milky Way swallowed.</p>
+  </aside>
+  <ol start="5">
+    <li><b>How sure?</b> If <i>M</i> were off by 0.2 magnitude, by what percent would the distance change?</li>
+  </ol>
+  <table class="rec" style="width:100%" aria-label="A table to fill in">
+    <tr><th>Your star</th><th>Period (days)</th><th>Average <i>m</i></th><th><i>m</i><sub>0</sub> − <i>M</i></th><th>Distance (pc)</th><th>Class average (pc)</th></tr>
+    <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  </table>
+</section>
+
+<section id="handin">
+  <h2>What to hand in</h2>
+  <ul>
+    <li>Your table of times, fluxes and magnitudes, with the frames you skipped.</li>
+    <li>Your light curve, your folded curve, and the period with how far it can move.</li>
+    <li>The average magnitude, the distance, and the class table with its average.</li>
+    <li>Two sentences: why the period and the folding matter even though the luminosity does not need the period.</li>
+  </ul>
+  <aside class="dig" data-title="What can go wrong">
+    <ul>
+      <li><b>Magnitudes upside down.</b> More counts is a smaller magnitude.</li>
+      <li><b>A crowded star.</b> Near the cluster’s middle, the circle catches a neighbour, and the light curve flattens.</li>
+      <li><b>The wrong period</b> from miscounting cycles across a gap: fold to check.</li>
+      <li><b>Averaging the points, not the cycle.</b> If your frames caught the star mostly when faint, the plain average is too faint.</li>
+      <li><b>A variable comparison star.</b> Watch the two comparisons’ difference.</li>
+      <li><b>Times.</b> Image times are UTC; do not mix in local times.</li>
+    </ul>
+  </aside>
+  <aside class="dig" data-title="Going further">
+    <ul>
+      <li>Harlow Shapley used RR Lyrae stars and Cepheids in globular clusters to show, in 1918, that the Sun is far from the centre of the Milky Way: the globulars are spread round a point thousands of parsecs away.</li>
+      <li>Is your star’s light curve a steep sawtooth or a gentle, nearly even wave? RR Lyrae stars come in both kinds; the gentle ones have shorter periods. Compare with classmates.</li>
+      <li>The next rungs: <a href="skynet-supernova.html">Cepheids and a Type Ia supernova</a>.</li>
+    </ul>
+  </aside>
+  <details class="instr">
+    <summary>Instructor: to check <span class="sketch">to check</span></summary>
+    <ul>
+      <li><b>Target and week: for Seth to confirm.</b> The fall plan used NGC 1261 (RA 3<sup>h</sup> 12<sup>m</sup>), which in spring 2028 is low in the sky by March and nearly gone by April. The schedule now has Omega Centauri, 24 to 31 March 2028, round the new Moon of 26 March; worked out for Cerro Tololo, it is above 30° altitude for 8.0 to 8.5 hours of the astronomical night that week, and culminates at 73°. M68 (NGC 4590) would do as well (8.3 to 8.8 hours, culminating at 86°) and is a simpler cluster: one metal content, little dust; Omega Centauri is brighter (its horizontal branch about a magnitude brighter) and has far more RR Lyrae stars (187 candidates in Braga et al. 2016). The guide is written for Omega Centauri; the numbers are in the instructor values.</li>
+      <li>The finder chart: which RR Lyrae stars (uncrowded, of the longer-period sawtooth kind) and which two comparison stars, with their V magnitudes (for example from APASS); and <i>A</i><sub>V</sub> for Omega Centauri. Omega Centauri is half a degree across: choose stars well outside the crowded middle, all in one field of the class’s cameras.</li>
+      <li>The exposure time in V for magnitude 14 to 15 stars on the class’s telescopes; the Cadence for one visit an hour (the documentation offers a minimum gap or a fixed period between visits), the number of Epochs, and how many requests the class should split this into.</li>
+      <li>The request steps follow Skynet’s public documentation and have not been tried; the Afterglow steps come from Afterglow Access’s open source code (Photometry tool, key <kbd>p</kbd>), not from trying the live site. Afterglow also has a batch photometry that measures the same stars in many frames; this guide has students click each frame.</li>
+    </ul>
+  </details>
+</section>
