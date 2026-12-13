@@ -1,11 +1,11 @@
 <!--
 title: How old are your clusters? The turnoff in your own two-filter images
-lede: Early in the semester your team asked a robotic telescope for two open clusters and a globular cluster, each through a blue and a visual filter. Measure how bright each star is through both, plot every star by its colour and brightness, and find where the main sequence stops. That colour tells you how heavy the heaviest surviving stars are, and so how long ago the cluster was born.
+lede: Early in the semester your team asked a robotic telescope for two open clusters and a globular cluster, each through a blue and a visual filter. Make a colour–magnitude diagram of each, as you did for one cluster in the H–R lab, and find where the main sequence stops. That colour tells you how heavy the heaviest surviving stars are, and so how long ago the cluster was born.
 -->
 <section id="goal">
   <h2>What you will find out</h2>
   <p>Which of your three clusters is youngest, which oldest, and roughly how old the two open clusters are, from your team’s own images. You build a <b>colour–magnitude diagram</b> for each cluster by hand and read its <b>turnoff</b>, where the main sequence ends.</p>
-  <p>You need your team’s B and V images, Afterglow, the lab notebook, a calculator, and the numbers given in class: a few stars’ catalogue colours in each field, and how much dust lies in front of each cluster. Do the planetarium’s <a href="clusters.html">Star clusters</a> lab first: it is the practice run.</p>
+  <p>You need your team’s B and V images, your table and diagram from the <a href="skynet-cluster-hr.html">H–R diagram lab</a>, Afterglow, the lab notebook, a calculator, and the numbers given in class: a few stars’ catalogue colours in each field, and how much dust lies in front of each cluster. Do the planetarium’s <a href="clusters.html">Star clusters</a> lab first: it is the practice run.</p>
   <aside class="dig" data-title="Where this lab comes from: Skynet’s MWU! curriculum">
     <p>Imaging two open clusters and a globular cluster in two filters, and dating them from their colour–magnitude diagrams, follows Module 2 of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students fit model isochrones to their diagrams by eye; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). This version, with the turnoff read by hand and the age from a mass ratio, is written for this course; the text, figures and questions are this course’s own, and MWU!’s materials are not reproduced.</p>
     <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>, December 2026). The main-sequence masses are from E. Mamajek’s table of main-sequence stars (Pecaut &amp; Mamajek 2013, updated online).</p>
@@ -14,16 +14,7 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
 
 <section id="request">
   <h2>Request your three clusters</h2>
-  <p>Each team asks for the three clusters given in class: a young open cluster, an older one, and a globular. For each cluster you want frames through <b>two filters</b>, B (blue) and V (visual), with a short and a long exposure in each.</p>
-  <aside class="dig" data-title="Why two exposures?">
-    <p>A camera pixel can hold only so many counts. A long exposure shows the faint stars but fills up (<b>saturates</b>) on the bright ones, and a saturated star’s counts are wrong. The short exposure measures the bright stars, the long one the faint ones.</p>
-  </aside>
-  <ol class="steps">
-    <li><b>Target.</b> Type the cluster’s name and pick it from the list.</li>
-    <li><b>Data request.</b> <b>Add request</b>, <b>Optical imaging</b>, filter <b>B</b>, <b>Fixed</b> exposure, the short time given in class. Add three more: B long, V short, V long.</li>
-    <li><b>Where.</b> In <b>Configuration</b>, the telescopes given in class. Name the observation with your team and the cluster.</li>
-    <li><b>Watch it.</b> Every few days, check under <b>Results</b>. Log what came back.</li>
-  </ol>
+  <p>Each team asks for the three clusters given in class: a young open cluster, an older one, and a globular. Ask for each as in <a href="skynet-star-colors.html#request">Part A of the star-colors lab</a>: B and V, a short and a long exposure in each, the telescopes given in class, and your team and the cluster in the name. Every few days, check under <b>Results</b>. Log what came back.</p>
 </section>
 
 <section id="idea">
@@ -33,39 +24,24 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
     <!--FIG:dstar_cmd-->
     <figcaption><b>Young and old.</b> In an older cluster the top of the main sequence is gone, and a few red giants sit above and to the right of the turnoff.</figcaption>
   </figure>
-  <h3>Colour and brightness from two filters</h3>
-  <p>A blue star gives more counts through B than through V; a red star fewer. So the <b>colour</b> is a ratio of counts, written as a difference of magnitudes, <b>B&nbsp;−&nbsp;V</b>: a bigger B&nbsp;−&nbsp;V is a redder star.</p>
-  <figure>
-    <!--FIG:sa_twofilter-->
-    <figcaption><b>Two filters, one dot per star.</b> Each star’s B and V counts give its colour, across, and its V magnitude, up.</figcaption>
-  </figure>
+  <h3>The colour, calibrated in magnitudes</h3>
+  <p>You make colour and brightness from B and V counts as in the H–R lab. For your new clusters the colour correction is done in magnitudes, from catalogue colours given in class:</p>
   <div class="eq">
     <div class="row"><i>b</i> − <i>v</i> = −2.5 log <span class="frac"><span>B counts</span><span>V counts</span></span> <span class="eqnote">(your star’s instrumental colour)</span></div>
-    <div class="row"><i>v</i> = −2.5 log <span class="frac"><span>V counts</span><span>1 count</span></span> <span class="eqnote">(its instrumental V magnitude)</span></div>
   </div>
-  <p>Your camera and filters are not quite the catalogue’s, so <i>b</i> − <i>v</i> is off from the true B&nbsp;−&nbsp;V by a fixed amount, the same for every star in the frame. A star whose B&nbsp;−&nbsp;V the catalogue gives (given in class) tells you that amount:</p>
+  <p>Your camera and filters are not quite the catalogue’s, so <i>b</i> − <i>v</i> is off from the true B&nbsp;−&nbsp;V by a fixed amount, the same for every star in the frame. A star whose B&nbsp;−&nbsp;V the catalogue gives tells you that amount:</p>
   <div class="eq"><div class="row"><span>B&nbsp;−&nbsp;V</span> = <span>(<i>b</i> − <i>v</i>)</span> + <i>Z</i>, <span class="so">with</span> <i>Z</i> = <span>(B&nbsp;−&nbsp;V)<sub>catalogue</sub></span> − <span>(<i>b</i> − <i>v</i>)<sub>that star</sub></span></div></div>
-  <p>Use two or three such stars and average their <i>Z</i>. The brightness can stay instrumental: only the colour of the turnoff matters here.</p>
+  <p>Use two or three such stars and average their <i>Z</i>. The brightness, <i>v</i>, can stay instrumental: only the colour of the turnoff matters here.</p>
 </section>
 
 <section id="measure">
   <h2>Measure the stars</h2>
-  <figure>
-    <!--FIG:sa_aperture-->
-    <figcaption><b>A star’s counts.</b> The circle holds the star and some sky; the ring tells how much of that is sky.</figcaption>
-  </figure>
+  <p>You already have one cluster, M41 or M35, from the H–R lab: keep its table. For each of the others:</p>
   <ol class="steps">
-    <li><b>Open one cluster’s four frames</b> in one Afterglow session (<b>Open in Afterglow…</b> from the observation’s <b>…</b> menu).</li>
-    <li><b>Line them up.</b> The <b>Aligner</b> (<kbd>a</kbd>), <b>Mosaic Mode</b> off, so each star sits on the same pixel in every frame.</li>
-    <li><b>Choose your stars.</b> On the long V frame, pick 30 to 40 stars across the whole range of brightness, bright to faint, near the cluster’s middle. Number them on a printout or screenshot. Split them in your team.</li>
-    <li><b>Photometry.</b> Open the <b>Photometry</b> tool (<kbd>p</kbd>). Click each of your stars; the table gives its <b>Flux</b>, the counts with the sky taken away. Do the same stars in the B frame of the same exposure.</li>
-    <li><b>Short or long?</b> For each star, use the long pair unless the star is saturated there; then use the short pair. Never mix a short B with a long V.</li>
+    <li><b>Measure 30 to 40 stars.</b> Bright to faint, near the cluster’s middle, as in the <a href="skynet-cluster-hr.html#measure">H–R lab</a>: the four frames lined up, your stars numbered, the B and V <b>Flux</b> of each from the same pair of frames (the long pair unless the star is saturated there). Split them in your team.</li>
     <li><b>The reference stars.</b> Measure the stars whose catalogue colour was given in class, in the same frames.</li>
-    <li><b>Record.</b> One row per star: its number, which pair, B counts, V counts. Then two formula columns: <i>b</i> − <i>v</i> and <i>v</i>.</li>
+    <li><b>Record.</b> One row per star: its number, which pair, B counts, V counts. Then two formula columns: <i>b</i> − <i>v</i>, and <i>v</i> as in the H–R lab.</li>
   </ol>
-  <aside class="dig" data-title="Which stars belong to the cluster?">
-    <p>Some stars in your frame are in front of the cluster or behind it. They scatter across the diagram, off the cluster’s bands. Stars near the cluster’s middle are more likely members. Astronomers sort them out with Gaia’s measurements of each star’s motion and distance; here, judge by eye, and say which stars you left out and why.</p>
-  </aside>
 </section>
 
 <section id="diagram">
@@ -73,7 +49,7 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
   <p><a class="go" href="../notebook.html?slot=skynet-cluster-ages" target="_blank" rel="noopener">Open the lab notebook ↗</a></p>
   <ol class="steps">
     <li><b>The true colour.</b> Work out <i>Z</i> from the reference stars. Add a column: <i>b</i> − <i>v</i> + <i>Z</i>.</li>
-    <li><b>Take out the dust.</b> Dust in front of the cluster makes every star redder by the same amount, E(B&nbsp;−&nbsp;V), given in class. Add a column: B&nbsp;−&nbsp;V − E(B&nbsp;−&nbsp;V).</li>
+    <li><b>Take out the dust.</b> Dust in front of the cluster makes every star redder by the same amount, E(B&nbsp;−&nbsp;V), given in class. Add a column: B&nbsp;−&nbsp;V − E(B&nbsp;−&nbsp;V). (Your H–R lab colours are already dust-free, because the star-colors reference stars were: skip this step for that cluster.)</li>
     <li><b>The graph.</b> Your dust-free colour across, <i>v</i> up. In <b>Graph options</b>, tick <b>Flip vertical axis</b>, so brighter is higher.</li>
     <li><b>Find the bands.</b> Sketch the main sequence by eye. Mark any giants.</li>
     <li><b>Read the turnoff.</b> Find the bluest star still on the main sequence band. Write down its dust-free colour, and how far either way you could reasonably put it.</li>
@@ -131,12 +107,9 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
   </ul>
   <aside class="dig" data-title="What can go wrong">
     <ul>
-      <li><b>Saturated stars.</b> A star whose middle has filled up gives too few counts. Check the brightest stars in the short frames.</li>
-      <li><b>B and V from different exposures.</b> Use a pair with the same exposure time, or divide each by its time first.</li>
-      <li><b>Frames not lined up,</b> so a click in B lands on a different star than in V.</li>
-      <li><b>The colour backwards.</b> B counts over V counts, with the minus sign: a red star has a big B&nbsp;−&nbsp;V.</li>
+      <li>Everything on the <a href="skynet-cluster-hr.html#handin">H–R lab’s list</a>: saturated stars, mixed pairs of frames, magnitudes upside down, crowding.</li>
       <li><b>Dust forgotten.</b> Without the correction your turnoff is too red, and the cluster too old.</li>
-      <li><b>Crowding.</b> In the globular’s middle, stars overlap; the circle catches two. Measure stars farther out.</li>
+      <li><b>Crowding in the globular.</b> In its middle, stars overlap; the circle catches two. Measure stars farther out.</li>
     </ul>
   </aside>
   <aside class="dig" data-title="Going further">
@@ -154,6 +127,7 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
       <li>The reference stars and their catalogue B&nbsp;−&nbsp;V (for example from APASS), two or three per field; and E(B&nbsp;−&nbsp;V) for each cluster (in the instructor values).</li>
       <li>The request steps follow Skynet’s public documentation and have not been tried. The Afterglow steps come from Afterglow Access’s open source code (the Photometry tool, key <kbd>p</kbd>, with Flux and Mag columns), not from trying the live site. Afterglow’s photometry can also calibrate magnitudes against a catalogue; this guide has students do the colour calibration by hand.</li>
       <li>Whether the class’s images reach the globular’s turnoff at all: it needs the longest exposures the class can get.</li>
+      <li>The request, measuring and diagram steps now point to the star-colors and H–R guides (classes 6 and 19) instead of repeating them. The M41 or M35 table is reused from the H–R lab, whose colours are already dust-free (the star-colors reference stars are given dust-free), so the dust step is skipped for it. If Seth decides instead that the teams’ class-9 frames of M41/M35 are used here, those are calibrated with <i>Z</i> from catalogue colours and the dust step applies, as for the other two clusters; then the “keep its table” line in Measure the stars should change.</li>
     </ul>
   </details>
 </section>
