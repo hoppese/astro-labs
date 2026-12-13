@@ -371,6 +371,7 @@ details.instr ul { padding-left: 20px; margin: 8px 0 4px; }
   details.dig { float: none; width: auto; margin: 8px 0 0; border-left-width: 2px; }
   details.dig:not([open]) .dig-t::after { content: ""; }
   details.instr { display: none; }
+  h2, h3 { break-after: avoid; }
   .has-dig .eq, .has-dig .dig-pair > figure { break-inside: avoid; }
 }
 
