@@ -10,7 +10,7 @@
 
 <section id="request">
   <h2>Request your three clusters</h2>
-  <p>Each team asks for the three clusters given in class: a young open cluster, an older one, and a globular. Ask for each as in <a href="skynet-star-colors.html#request">Part A of the star-colors lab</a>: B and V, a short and a long exposure in each, the telescopes given in class, and your team and the cluster in the name. Every few days, check under <b>Results</b>. Log what came back.</p>
+  <p>Each team asks for the three clusters given in class: a young open cluster (M41 or M35 again), an older one (M67), and a globular. Ask for each as in <a href="skynet-star-colors.html#request">Part A of the star-colors lab</a>: B and V, a short and a long exposure in each, the telescopes given in class, and your team and the cluster in the name. Every few days, check under <b>Results</b>. Log what came back. You measure the M41 or M35 frames first, in the <a href="skynet-cluster-hr.html">H–R diagram lab</a>.</p>
 </section>
 
 <section id="idea">
@@ -80,7 +80,7 @@
   <p><a class="go" href="../notebook.html?slot=skynet-cluster-ages" target="_blank" rel="noopener">Open the lab notebook ↗</a></p>
   <ol class="steps">
     <li><b>The true colour.</b> Work out <i>Z</i> from the reference stars. Add a column: <i>b</i> − <i>v</i> + <i>Z</i>.</li>
-    <li><b>Take out the dust.</b> Dust in front of the cluster makes every star redder by the same amount, E(B&nbsp;−&nbsp;V), given in class. Add a column: B&nbsp;−&nbsp;V − E(B&nbsp;−&nbsp;V). (Your H–R lab colours are already dust-free, because the star-colors reference stars were: skip this step for that cluster.)</li>
+    <li><b>Take out the dust.</b> Dust in front of the cluster makes every star redder by the same amount, E(B&nbsp;−&nbsp;V), given in class. Add a column: B&nbsp;−&nbsp;V − E(B&nbsp;−&nbsp;V). (Your H–R lab colours are already dust-free, because the reference stars’ true ratios you used there were given dust-free: skip this step for that cluster.)</li>
     <li><b>The graph.</b> Your dust-free colour across, <i>v</i> up. In <b>Graph options</b>, tick <b>Flip vertical axis</b>, so brighter is higher.</li>
     <li><b>Find the bands.</b> Sketch the main sequence by eye. Mark any giants.</li>
     <li><b>Read the turnoff.</b> Find the bluest star still on the main sequence band. Write down its dust-free colour, and how far either way you could reasonably put it.</li>
@@ -164,7 +164,7 @@
       <li>The reference stars and their catalogue B&nbsp;−&nbsp;V (for example from APASS), two or three per field; and E(B&nbsp;−&nbsp;V) for each cluster (in the instructor values).</li>
       <li>The request steps follow Skynet’s public documentation and have not been tried. The Afterglow steps come from Afterglow Access’s open source code (the Photometry tool, key <kbd>p</kbd>, with Flux and Mag columns), not from trying the live site. Afterglow’s photometry can also calibrate magnitudes against a catalogue; this guide has students do the colour calibration by hand.</li>
       <li>Whether the class’s images reach the globular’s turnoff at all: it needs the longest exposures the class can get.</li>
-      <li>The request, measuring and diagram steps now point to the star-colors and H–R guides (classes 6 and 19) instead of repeating them. The M41 or M35 table is reused from the H–R lab, whose colours are already dust-free (the star-colors reference stars are given dust-free), so the dust step is skipped for it. If Seth decides instead that the teams’ class-9 frames of M41/M35 are used here, those are calibrated with <i>Z</i> from catalogue colours and the dust step applies, as for the other two clusters; then the “keep its table” line in Measure the stars should change.</li>
+      <li>The request, measuring and diagram steps now point to the star-colors and H–R guides (classes 6 and 19) instead of repeating them. The M41 or M35 table is reused from the H–R lab, which (Seth, December 2026) measures the teams’ class-9 frames with a fresh ratio correction from reference stars given dust-free. Its colours are therefore already dust-free, so the dust step is skipped for it; M67 and the globular get <i>Z</i> from catalogue colours (with dust in them) and then E(B&nbsp;−&nbsp;V) taken out once. A team that fell back on the class-1 frames in the H–R lab used the star-colors correction, from the same dust-free reference values: the same rule holds.</li>
     </ul>
   </details>
 </section>
