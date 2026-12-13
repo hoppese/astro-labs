@@ -1,0 +1,119 @@
+<!--
+title: Build the H–R diagram from your own cluster
+lede: In the catalog lab every star needed its own distance before its brightness meant anything. The stars of a cluster are all at one distance, so how bright each one looks is already a fair comparison of how much light it gives out. Measure thirty or more stars of your cluster through two filters, plot brightness against color yourself, and see what pattern they make.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>What an H–R diagram looks like when you make it from your own images: brightness against color for the stars of one cluster. Where do the stars fall, and where do they not?</p>
+  <p>You do this on Mon 13 March, after the planetarium’s <a href="hr-diagram.html">Build the H–R diagram</a> lab (the catalog stars, the practice run). You need:</p>
+  <ul>
+    <li>the B and V frames of M41 or M35 from the <a href="skynet-star-colors.html">star-colors lab</a>, and your table and correction from it;</li>
+    <li>Afterglow, the lab notebook or graph paper, a calculator, and the class finder chart.</li>
+  </ul>
+  <p>Reading: OpenStax <i>Astronomy 2e</i>, <a href="https://openstax.org/books/astronomy-2e/pages/18-4-the-h-r-diagram" target="_blank" rel="noopener">§18.4</a>.</p>
+  <aside class="dig" data-title="Where this lab comes from: Skynet’s MWU! curriculum, and Hertzsprung">
+    <p>Plotting a cluster’s stars by color and brightness from two-filter images follows Module 2 of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). The way of working follows <b><i>Our Place In Space!</i></b>, the earlier curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). This version is written for this course; the text, figures and questions are this course’s own, and neither curriculum’s materials are reproduced.</p>
+    <p>The idea is old. In 1911 Ejnar Hertzsprung plotted the stars of two clusters, the Pleiades and the Hyades, by brightness and color, for the reason this lab uses: in a cluster the distances cancel.</p>
+  </aside>
+</section>
+
+<section id="idea">
+  <h2>The idea: one distance for every star</h2>
+  <p>How bright a star looks depends on two things: how much light it gives out (its <b>luminosity</b>) and how far away it is. In a cluster the second is the same for every star. So the ratio of how bright two stars look is the ratio of their luminosities:</p>
+  <div class="eq">
+    <div class="row"><span class="frac"><span><i>L</i><sub>1</sub></span><span><i>L</i><sub>2</sub></span></span> = <span class="frac"><span>V counts per second<sub>1</sub></span><span>V counts per second<sub>2</sub></span></span> <span class="eqnote">(both at the same distance)</span></div>
+  </div>
+  <p>And color tells temperature. So a plot of how bright each star looks against its color is an H–R diagram, with no distances needed.</p>
+  <aside class="dig" data-title="Is “the same distance” good enough?">
+    <p>A cluster has a size, so its far side is a little farther than its near side. Suppose a cluster is a hundred times farther away than it is wide. By the inverse-square law, how much fainter would a star at the back look than the same star at the front? Compare that with the range of brightness among your stars.</p>
+    <p>Some stars in your frame are not in the cluster at all, but in front or behind. They have their own distances, so they land anywhere on your diagram.</p>
+  </aside>
+</section>
+
+<section id="measure">
+  <h2>Measure thirty or more stars</h2>
+  <p>Your star-colors lab measured about ten stars. A pattern needs more, across the whole range of brightness: from the brightest to the faintest you can measure well. Measure them as before (<a href="skynet-star-colors.html#measure">the star-colors steps</a>).</p>
+  <ol class="steps">
+    <li><b>Open and line up.</b> Your four frames, as in the star-colors lab.</li>
+    <li><b>Choose your stars.</b> On the long V frame, pick 30 to 40 stars near the cluster’s middle, from bright to faint, with room around each. Include your star-colors stars. Number them from the class finder chart; split them with a partner.</li>
+    <li><b>Photometry.</b> For each star, the <b>Flux</b> in V and in B, from the long pair unless the star is saturated there; then the short pair.</li>
+    <li><b>Per second.</b> Divide every count by its exposure time.</li>
+    <li><b>Color.</b> Your ratio times your correction from the star-colors lab gives the true ratio; then B&nbsp;−&nbsp;V&nbsp;=&nbsp;−2.5&nbsp;log&nbsp;(true&nbsp;ratio). The same frames need the same correction.</li>
+    <li><b>Brightness.</b> The V magnitude, on your camera’s own scale:
+      <div class="eq"><div class="row"><i>v</i> = −2.5 log <span class="frac"><span>V counts per second</span><span>1 count per second</span></span></div></div></li>
+    <li><b>Pool.</b> Enter your stars in the class table in Astro Data under their finder-chart numbers.</li>
+  </ol>
+  <p><a class="go" href="../notebook.html?slot=skynet-cluster-hr" target="_blank" rel="noopener">Open the lab notebook ↗</a></p>
+  <aside class="dig" data-title="Why your v is “instrumental”">
+    <p>Your <i>v</i> is not the catalog’s V magnitude: your telescope collects more or less light than the standard, so every star’s <i>v</i> is off by the same amount. That moves the whole diagram up or down together and changes no star’s place against the others. For differences between your stars it does not matter.</p>
+  </aside>
+</section>
+
+<section id="diagram">
+  <h2>Your diagram</h2>
+  <figure>
+    <!--FIG:sch_axes-->
+    <figcaption><b>The frame.</b> Color across, bluer on the left; brightness up. The scales are yours to choose.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Choose what to plot.</b> Across: B&nbsp;−&nbsp;V, or the true ratio. Up: <i>v</i>, or V counts per second on a log scale. Whichever you choose, put blue on the left and bright at the top (in the notebook’s <b>Graph options</b>, flip an axis that runs the wrong way). Say what you chose and why.</li>
+    <li><b>Choose the scales.</b> Make your stars fill the frame. Plot by hand on graph paper, or in the notebook with no trend line.</li>
+    <li><b>A temperature scale.</b> Along the top, mark the colors of four rows of the star-colors table and write their temperatures. Which way does temperature run?</li>
+    <li><b>Look.</b> Do the stars scatter evenly, or follow a pattern? Sketch any band you see by eye.</li>
+    <li><b>The class diagram.</b> Plot the class’s stars from Astro Data. What becomes clearer with more stars?</li>
+  </ol>
+  <aside class="dig" data-title="Points that do not fit">
+    <p>Before you call a star odd, check its row: a slipped digit, a saturated star, or a B and a V from different pairs. Then think of what it could be: a star in front of or behind the cluster, or two stars too close to separate, which look brighter than one. Say which stars you left out, and why.</p>
+  </aside>
+</section>
+
+<section id="read">
+  <h2>Read your diagram</h2>
+  <ol>
+    <li>Where do most of your stars lie? If they make a band, describe it in words: from which corner to which?</li>
+    <li>Are there stars well off the band? Where, and roughly how many? What does their place say about their temperature and their luminosity, compared with band stars of the same color?</li>
+    <li><b>Ratio first.</b> Take the brightest and the faintest star on your band. How many times more light does the brighter give out? (The ratio of their V counts per second.)</li>
+    <li>Compare with the catalog diagram from the planetarium lab. Which features appear in both? Is anything in the catalog diagram missing from yours? Why might that be?</li>
+    <li>The star-colors question again: are the brightest stars the hottest?</li>
+  </ol>
+  <p>Keep your table and your diagram. In the <a href="skynet-cluster-ages.html">cluster-ages lab</a> (Fri 31 March) you compare this cluster with two others, and read their ages from the top of the band.</p>
+  <aside class="dig" data-title="Why magnitudes, and why the 2.5">
+    <p>Your stars’ brightnesses span a big factor, so on an ordinary scale the faint ones crowd at the bottom. A log scale spaces factors evenly; <i>v</i> is a log scale, turned over and stretched by 2.5, so that 5 magnitudes are a factor of 100. From the planetarium lab: <span class="frac"><span><i>L</i><sub>1</sub></span><span><i>L</i><sub>2</sub></span></span> = 10<sup>(<i>v</i><sub>2</sub> − <i>v</i><sub>1</sub>) / 2.5</sup>, the same ratio as above.</p>
+  </aside>
+</section>
+
+<section id="handin">
+  <h2>What to hand in</h2>
+  <ul>
+    <li>Your table of stars (counts per second, B&nbsp;−&nbsp;V, <i>v</i>), and the stars you left out.</li>
+    <li>Your diagram, with its temperature scale, and the class diagram, each with what you chose to plot.</li>
+    <li>Your answers to the five questions.</li>
+    <li>Two sentences: why a cluster lets you skip the distances, and what your diagram shows about stars.</li>
+  </ul>
+  <aside class="dig" data-title="What can go wrong">
+    <ul>
+      <li><b>Mixing short and long frames</b> without dividing by the exposure time: the stars from one pair shift up or down against the rest.</li>
+      <li><b>Saturated bright stars.</b> Too faint and the wrong color: the top of the diagram goes wrong.</li>
+      <li><b>Faint stars in the noise.</b> Their colors scatter widely. Stop where the scatter gets bigger than the pattern, and say where.</li>
+      <li><b>Magnitudes upside down.</b> More counts is a smaller <i>v</i>: flip the axis.</li>
+      <li><b>Crowding.</b> Two stars in one circle look brighter and have a blended color.</li>
+      <li><b>One star twice in the class table,</b> under two numbers. Use the finder chart’s numbers.</li>
+    </ul>
+  </aside>
+  <aside class="dig" data-title="Going further">
+    <ul>
+      <li>If your diagram has a band that matches one in the catalog diagram, slide one onto the other: how far must your band move up or down? That shift depends on the cluster’s distance. The <a href="clusters.html#fitting">clusters lab</a> shows how to turn it into one.</li>
+      <li>Mark on your diagram the stars that look orange in a color picture of the cluster. Where are they?</li>
+    </ul>
+  </aside>
+  <details class="instr">
+    <summary>Instructor: to check <span class="sketch">to check</span></summary>
+    <ul>
+      <li><b>Which images: for Seth to decide.</b> Written for the class-1 frames of M41 (Chile) or M35 (North America), the same as the star-colors lab, so students reuse their correction and their first ten stars. The schedule’s class-9 note has the teams ask for M41 or M35 again with M67 and a globular, “used in classes 19 and 27”. Either (a) the class-1 request includes long exposures deep enough for this lab and class 9 asks only for M67 and the globular, or (b) this lab uses the teams’ class-9 frames of M41/M35, in which case the correction must be found again from the reference stars in those frames (the star-colors steps). (a) saves telescope time; (b) gives deeper frames if the class-1 ones are shallow. Either way, check from a test frame that the long V reaches well down the main sequence (a few magnitudes below the brightest members) with stars that are not lost in the noise.</li>
+      <li>The class finder chart, with 60 or more stars numbered near the middle (bright to faint, uncrowded), so the class table in Astro Data has one row per star; the table itself (star number, observer, B and V counts per second, B&nbsp;−&nbsp;V, <i>v</i>) is not set up yet.</li>
+      <li>M35 has a richer field around it (it lies toward the Milky Way’s outer disc, with the background cluster NGC 2158 about 15′ away): keep the stars near M35’s middle and away from NGC 2158.</li>
+      <li>Students may already notice where the band ends at the top. This guide leaves that, the dust and the ages to the cluster-ages lab; that guide’s request, measuring and diagram steps now repeat this one’s and could point here instead.</li>
+      <li>The Afterglow steps come from Afterglow Access’s open source code, not from trying the live site; the notebook’s log scale and axis flips are in its Graph options.</li>
+    </ul>
+  </details>
+</section>

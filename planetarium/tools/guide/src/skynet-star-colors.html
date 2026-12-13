@@ -1,0 +1,154 @@
+<!--
+title: The colors of the stars and their temperatures, in your own images
+lede: On the first day of the semester you ask a robotic telescope for a bright star cluster through a blue and a visual filter. Measure the same stars in both pictures: how much more light comes through one filter than the other is the star’s color, and the color is its temperature.
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>The surface temperatures of about ten stars in a cluster, from your own images. You measure each star’s light through two filters, turn the two counts into a <b>color ratio</b>, and read the temperature from a table.</p>
+  <ul>
+    <li><b>Part A</b> (first class, Mon 24 January, about 10 minutes): ask for the cluster through two filters.</li>
+    <li><b>Part B</b> (Fri 4 February, after the planetarium’s <a href="star-colors.html">colors of the stars</a> lab, which is the practice run): measure the stars and find their temperatures.</li>
+  </ul>
+  <p>You need your images, Afterglow, the lab notebook, a calculator, and from class a finder chart with two <b>reference stars</b> marked and their colors. Reading: OpenStax <i>Astronomy 2e</i>, <a href="https://openstax.org/books/astronomy-2e/pages/17-2-colors-of-stars" target="_blank" rel="noopener">§17.2</a>.</p>
+  <aside class="dig" data-title="Where this lab comes from: Skynet’s MWU! and OPIS! curricula">
+    <p>Measuring a cluster’s stars through two filters follows Module 2 of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). The way of working, requesting your own images and measuring them in Afterglow, follows <b><i>Our Place In Space!</i></b>, the earlier curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). This version, with the color as a ratio of counts and the temperature read by hand, is written for this course; the text, figures and questions are this course’s own, and neither curriculum’s materials are reproduced.</p>
+    <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>, December 2026). The temperatures in the table are for main-sequence stars, from E. Mamajek’s table (Pecaut &amp; Mamajek 2013, updated online), rounded.</p>
+  </aside>
+</section>
+
+<section id="request">
+  <h2>Part A. Ask for a cluster through two filters</h2>
+  <p>Everyone asks for the same cluster: <b>M41</b> from Chile, or <b>M35</b> from North America, as given in class. Both are high on January evenings, and the Moon is new on 26 January. You want four frames: a short and a long exposure through the <b>B</b> (blue) filter, and the same through <b>V</b> (visual).</p>
+  <aside class="dig" data-title="Why a short and a long exposure?">
+    <p>A camera pixel can hold only so many counts. A long exposure shows the faint stars but fills up (<b>saturates</b>) on the bright ones, and a saturated star’s counts are wrong. The short exposure is for the bright stars, the long one for the faint.</p>
+  </aside>
+  <ol class="steps">
+    <li><b>Start an observation.</b> At <a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>, <b>Observe</b>. In <b>Observing as</b>, choose the class, then <b>Create a new observation</b>. Tick the class’s account.</li>
+    <li><b>Target.</b> Type the cluster’s name and pick it from the list.</li>
+    <li><b>Data requests.</b> <b>Add request</b>, <b>Optical imaging</b>, filter <b>B</b>, exposure <b>Fixed</b> with the short time given in class. <b>Duplicate</b> it three times and change the copies: B long, V short, V long. Write all four times down.</li>
+    <li><b>Configuration.</b> Name it with your initials and the cluster. <b>Epochs</b> 1. In <b>Instrument access</b>, the telescopes given in class. <b>Cancel on</b> as given.</li>
+    <li><b>Submit.</b> When the checklist is all green, <b>Submit</b>. Check it every few days under <b>Results</b>.</li>
+  </ol>
+  <p>Keep these images: the <a href="skynet-cluster-hr.html">H–R diagram lab</a> uses them again.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea: a color is a ratio</h2>
+  <p>Hotter is bluer. A hot star gives more light through B than through V; a cool star gives less. So divide one count by the other:</p>
+  <figure>
+    <!--FIG:scx_filters-->
+    <figcaption><b>Two filters.</b> The hotter star’s light rises toward the blue, so more of it comes through B. The cooler star’s falls.</figcaption>
+  </figure>
+  <div class="eq"><div class="row">your color ratio = <span class="frac"><span>B counts per second</span><span>V counts per second</span></span></div></div>
+  <p>Divide each count by its exposure time first, so a short frame and a long frame can be compared.</p>
+  <p>Astronomers scale the ratio so that a star like Vega, about 9,700 K, gives 1. Your camera and filters are not scaled that way, so your ratios are all off by the same factor. A reference star whose true ratio is known (given in class) tells you that factor:</p>
+  <div class="eq">
+    <div class="row">correction = <span class="frac"><span>true ratio of the reference star</span><span>your ratio of the reference star</span></span></div>
+    <div class="row"><span class="so">then</span> true ratio = your ratio × correction</div>
+  </div>
+  <p>Use both reference stars. Do their two corrections agree?</p>
+  <aside class="dig" data-title="Why is every ratio off by the same factor?">
+    <p>Your filters let through a little more or less than the standard ones, and the camera is more sensitive to some colors than others. That changes every star’s B counts by one factor and its V counts by another, so it changes every ratio by the same factor. One star of known color is enough to find it.</p>
+    <p>The reference stars’ true ratios are given with the dust in front of the cluster already taken out. Dust makes starlight redder, so the correction then takes out the dust as well, for the stars in the cluster. A star that lies in front of the cluster, with less dust, comes out a little too blue.</p>
+  </aside>
+</section>
+
+<section id="measure">
+  <h2>Part B. Measure your stars</h2>
+  <figure>
+    <!--FIG:sa_aperture-->
+    <figcaption><b>A star’s counts.</b> The circle holds the star and some sky; the ring tells how much of that is sky.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Open your four frames.</b> In one Afterglow session: <b>Open in Afterglow…</b> from the observation’s <b>…</b> menu.</li>
+    <li><b>Line them up.</b> The <b>Aligner</b> (<kbd>a</kbd>), <b>Mosaic Mode</b> off, so each star sits on the same pixel in every frame.</li>
+    <li><b>Choose your stars.</b> The two reference stars, and about eight more: the brightest few, any that look orange, and some fainter ones. Number them on a screenshot.</li>
+    <li><b>Exposure times.</b> In <b>File Info</b> (<kbd>i</kbd>), check each frame’s filter and exposure time.</li>
+    <li><b>Photometry.</b> Open the <b>Photometry</b> tool (<kbd>p</kbd>). Click each star in a V frame; the table gives its <b>Flux</b>, the counts with the sky taken away. Then the same stars in the B frame of the same length.</li>
+    <li><b>Short or long?</b> Use the long pair unless the star is saturated there; then the short pair. Take B and V from the same pair.</li>
+    <li><b>Record.</b> In the notebook, one row per star: its number, B counts, B time, V counts, V time.</li>
+  </ol>
+  <p><a class="go" href="../notebook.html?slot=skynet-star-colors" target="_blank" rel="noopener">Open the lab notebook ↗</a></p>
+  <aside class="dig" data-title="How to tell a saturated star">
+    <p>In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), draw a line through the star. A good star is a smooth peak. A saturated one has a flat top: its middle stopped counting. Saturation takes more light from B or from V, whichever is brighter, so the color comes out wrong too.</p>
+  </aside>
+</section>
+
+<section id="temperature">
+  <h2>From the color to the temperature</h2>
+  <ol class="steps">
+    <li><b>Your ratios.</b> <b>Add Column</b>, Calculate: B counts per second over V counts per second.</li>
+    <li><b>The correction.</b> Work it out from each reference star; average the two. A second calculated column: the true ratio.</li>
+    <li><b>The temperatures.</b> Read each star’s from the table, going between rows in proportion (as in the <a href="star-colors.html#table">planetarium lab</a>).</li>
+  </ol>
+  <table class="rec" aria-label="Color and temperature of main-sequence stars">
+    <tr><th>True ratio <span class="frac"><span>B</span><span>V</span></span></th><th>B&nbsp;−&nbsp;V</th><th>Temperature (K)</th></tr>
+    <tr><td>1.318</td><td>−0.30</td><td>31,400</td></tr>
+    <tr><td>1.213</td><td>−0.21</td><td>20,600</td></tr>
+    <tr><td>1.159</td><td>−0.16</td><td>15,700</td></tr>
+    <tr><td>1.107</td><td>−0.11</td><td>12,500</td></tr>
+    <tr><td>1.000</td><td>0.00</td><td>9,700</td></tr>
+    <tr><td>0.863</td><td>0.16</td><td>8,100</td></tr>
+    <tr><td>0.759</td><td>0.30</td><td>7,200</td></tr>
+    <tr><td>0.667</td><td>0.44</td><td>6,500</td></tr>
+    <tr><td>0.549</td><td>0.65</td><td>5,800</td></tr>
+    <tr><td>0.470</td><td>0.82</td><td>5,300</td></tr>
+    <tr><td>0.347</td><td>1.15</td><td>4,500</td></tr>
+    <tr><td>0.268</td><td>1.43</td><td>3,900</td></tr>
+  </table>
+  <p>Astronomers write the color as <b>B&nbsp;−&nbsp;V</b>, a difference of magnitudes. It is the same ratio, on a log scale:</p>
+  <div class="eq"><div class="row">B&nbsp;−&nbsp;V = −2.5 log <span class="frac"><span>B</span><span>V</span></span> <span class="eqnote">(the true ratio; log is base 10)</span></div></div>
+  <p>Check one row of the table with it. The H–R diagram lab uses B&nbsp;−&nbsp;V.</p>
+  <aside class="dig" data-title="Why the minus sign, and why a bigger B − V is redder">
+    <p>Magnitudes run backwards: more light is a smaller magnitude. A blue star has a ratio above 1, its log is positive, and the minus sign makes its B&nbsp;−&nbsp;V negative. A red star’s ratio is below 1, so its B&nbsp;−&nbsp;V is positive.</p>
+  </aside>
+  <aside class="dig" data-title="Why not the planetarium’s table?">
+    <p>The planetarium lab compares B with R, red. V sits between them, closer to B, so the B-to-V ratio changes less from star to star than the B-to-R ratio, and the tables differ. The table here is for main-sequence stars; a giant of the same color is a little cooler. And as in the planetarium lab, the ratio hardly changes among the hottest stars, so there a small error in the ratio moves the temperature a long way.</p>
+  </aside>
+</section>
+
+<section id="look">
+  <h2>What your stars say</h2>
+  <ol>
+    <li>Put your stars in order of temperature. Which is hottest, which coolest? How many times hotter, ratio first?</li>
+    <li>Does the order by your ratios match the colors you see in a color picture or on screen? Which star surprises you?</li>
+    <li>Are your brightest stars your hottest? Your coolest? Or is there no pattern? Keep this question for the H–R diagram lab.</li>
+    <li><b>Pool the class.</b> Enter your stars in the class table in Astro Data, numbered from the class finder chart. For a star several of you measured, how far apart are the temperatures? Is that spread bigger for the hot stars or the cool ones? Why?</li>
+  </ol>
+</section>
+
+<section id="handin">
+  <h2>What to hand in</h2>
+  <ul>
+    <li>Your numbered screenshot, and your table: counts, times, your ratio, the correction, the true ratio and the temperature of each star.</li>
+    <li>Your answers to the four questions.</li>
+    <li>Two sentences: how a camera that sees only brightness can tell a star’s temperature, and which of your temperatures you trust least, and why.</li>
+  </ul>
+  <aside class="dig" data-title="What can go wrong">
+    <ul>
+      <li><b>The ratio upside down.</b> B over V: a blue star’s true ratio is above 1.</li>
+      <li><b>Exposure times left out.</b> A long V against a short B makes every star look red.</li>
+      <li><b>Saturated stars.</b> Check the brightest stars, and use the short pair for them.</li>
+      <li><b>Frames not lined up,</b> so a click in B lands on a different star than in V.</li>
+      <li><b>Crowding.</b> Two stars in one circle: the color is a blend. Choose stars with room around them.</li>
+      <li><b>Thin cloud in one frame.</b> It dims that filter for every star. The correction takes it out only if both frames are from the same night and the reference stars are in the same frames.</li>
+    </ul>
+  </aside>
+  <aside class="dig" data-title="Going further">
+    <ul>
+      <li>Make a color picture of your cluster from the B and V frames, as in the <a href="skynet-color-images.html">color-images lab</a> (B in blue, V in green, and a third color of your choice). Do your hottest and coolest stars stand out?</li>
+      <li>Your hottest star’s temperature is the least certain. Change its true ratio by 2% and read the table again: how many kelvin does it move? Do the same for your coolest star.</li>
+    </ul>
+  </aside>
+  <details class="instr">
+    <summary>Instructor: to check <span class="sketch">to check</span></summary>
+    <ul>
+      <li><b>Targets: for Seth to confirm.</b> The schedule’s class-1 note has M41 from Chile or M35 from North America, requested Mon 24 January 2028 with the new Moon of 26 January; both are high in the evening then (M41 crosses the meridian near local midnight from Chile, about 80° up; M35 a little before, about 80° up from mid-northern sites). M41 has little dust in front of it; M35 has more, which the reference stars’ dust-free values take out. A second choice for each: NGC 2516 from Chile (far south, up all night in January, bright and rich) and M37 from North America (more compact than M35, with several red giants, but its stars are fainter). M41 is about 38′ across and M35 about 28′: check the class telescopes’ field of view, and aim at the middle.</li>
+      <li><b>One request for three labs.</b> These frames can serve this lab, the <a href="skynet-cluster-hr.html">H–R diagram lab</a> (class 19) and the young cluster of the <a href="skynet-cluster-ages.html">cluster-ages lab</a> (class 27), if the long exposures reach well down the main sequence. Then the teams’ class-9 request needs only M67 and the globular. The schedule notes for classes 1 and 9 still have M41/M35 requested twice.</li>
+      <li>The B and V exposure times (short and long) and the number of samples, from a test request; the telescopes to list; that Skynet’s target search finds “M41” and “M35”; the Cancel on date (before Fri 4 February).</li>
+      <li>The finder chart: the stars numbered, so the class table in Astro Data uses one numbering; two reference stars per field with their dust-free B&nbsp;−&nbsp;V (for example APASS B&nbsp;−&nbsp;V minus E(B&nbsp;−&nbsp;V)), given in class as a true ratio, 10<sup>−0.4 (B − V)</sup>. Choose reference stars of middling color, uncrowded and unsaturated in the long frames.</li>
+      <li>The request steps follow Skynet’s public documentation and the other telescope guides, and have not been tried. The Afterglow steps (Aligner, Photometry tool with its Flux column, File Info, Plotter) come from Afterglow Access’s open source code, not from trying the live site; check that File Info shows the exposure time (otherwise <b>Show Raw Header Data</b>, EXPTIME).</li>
+      <li>The class table in Astro Data for this lab is not set up yet (columns: star number, observer, B and V counts per second, true ratio, temperature).</li>
+    </ul>
+  </details>
+</section>

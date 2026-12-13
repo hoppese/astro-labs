@@ -41,6 +41,8 @@ TELESCOPE = [dict(id='skynet-first-images', title='Your first telescope images: 
              dict(id='skynet-asteroid-parallax', title='The astronomical unit in kilometres, from an asteroid seen from two continents'),
              dict(id='skynet-color-images', title='The Moon and Jupiter in color, from your own black-and-white images'),
              dict(id='skynet-observing-project', title='The observing project: one kind of object, your own images, its history'),
+             dict(id='skynet-star-colors', title='The colors of the stars and their temperatures, in your own images'),
+             dict(id='skynet-cluster-hr', title='Build the H–R diagram from your own cluster'),
              dict(id='skynet-cluster-ages', title='How old are your clusters? The turnoff in your own two-filter images'),
              dict(id='skynet-alpha-cen', title='The distance to Alpha Centauri, from three archive images'),
              dict(id='skynet-rr-lyrae', title='How far is a globular cluster? Its RR Lyrae stars, in a week of your images'),
