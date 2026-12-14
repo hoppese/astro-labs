@@ -65,6 +65,9 @@
       else if (d.type === 'save-failed') { if (hooks.onSaveFailed) hooks.onSaveFailed(String(d.reason || ''), String(d.why || '')); }
     }
 
+    // Inside Moodle the site's own top band is clutter: pages hide it with html.in-moodle (see guide.css)
+    if (targets.length > 0) document.documentElement.classList.add('in-moodle');
+
     var api = {
       embedded: targets.length > 0,
       connected: false,          // true once the shell has answered (Moodle's saved work has arrived)

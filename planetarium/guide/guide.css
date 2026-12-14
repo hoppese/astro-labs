@@ -426,3 +426,7 @@ main figure > svg.fig + figcaption { margin-top: 10px; }
 @media print { .ix-step { display: none; } }
 /* a table in a Dig deeper fold scrolls inside the fold (the side column is narrow), never the page */
 details.dig .dig-body table { display: block; max-width: 100%; overflow-x: auto; }
+
+/* A page shown inside Moodle by the SCORM shell (grade-bridge.js adds the class): no site band, less space on top */
+html.in-moodle .band { display: none; }
+html.in-moodle body { padding-top: 0; }
