@@ -1,0 +1,101 @@
+<!--
+chapter: gravity
+question: How do the planets move, and why?
+sources: written for PHYS 115 from standard astronomy, following the lesson plans s1-25, s1-26 and s1-30 and homework pages 25, 26, 29 and 30. OpenStax is linked, not read. Not given: Jupiter's mass and its moons' periods and distances (the Weighing Jupiter lab), and the Moon's distance in Earth radii (measured earlier in the course).
+-->
+<section id="falling">
+  <h2>Everything falls the same way</h2>
+  <p>Drop a heavy ball and a light one from the same height. They land together. A sheet of paper floats down slowly, but crumple it into a ball and it falls as fast as the rest: the difference was the air, not gravity.</p>
+  <p>Why? The Earth pulls harder on a heavier ball, but a heavier ball is also harder to get moving, by exactly the same factor. The two effects cancel, so without air everything falls with the same speeding-up.</p>
+  <aside class="dig" data-title="A hammer and a feather">
+    <p>Galileo argued this around 1600. In 1971 the astronaut David Scott tested it on the Moon, where there is no air: he dropped a hammer and a falcon feather together, and they hit the ground at the same moment.</p>
+  </aside>
+  <p>Isaac Newton (1642 to 1727) asked a bolder question: does the Moon fall too? Picture a cannon on top of an impossibly tall mountain, firing balls sideways.</p>
+  <figure>
+    <!--FIG:gravity-cannonball-->
+    <figcaption><b>Newton’s cannonball.</b> The faster the ball, the farther it lands. Fast enough, the ground curves away as fast as the ball falls, and it never lands.</figcaption>
+  </figure>
+  <p>A slow ball curves down and lands nearby. A faster one lands farther round the Earth. Fast enough, and the ball falls all the time but the curved ground falls away beneath it just as fast: it goes all the way round. That is an <b>orbit</b>. An orbit is a fall that keeps missing.</p>
+  <p>So the Moon is a cannonball. It falls toward the Earth every moment, and it moves sideways fast enough to keep missing. Without gravity it would fly off in a straight line.</p>
+  <aside class="dig" data-title="Newton’s Moon test">
+    <p>Newton guessed that the Earth’s pull gets weaker with distance, as one over the distance squared. He knew the Moon’s distance in Earth radii from the Greek methods (you measure it in this course), so he could work out how much weaker the Earth’s gravity should be out there. Then he worked out how far the Moon actually curves away from a straight line in each second, from the size of its orbit and its month.</p>
+    <p>The two matched. The force that pulls an apple down is the same force that holds the Moon in its orbit, weakened by distance. Nobody before him had joined the sky and the ground under one law.</p>
+  </aside>
+</section>
+
+<section id="law">
+  <h2>The law of gravity</h2>
+  <p>Newton’s <b>law of gravity</b>: every two bodies pull on each other with a force</p>
+  <p>\[ F = \dfrac{G\, m_1 m_2}{d^2} \]</p>
+  <p>where \(m_1\) and \(m_2\) are their masses, \(d\) is the distance between their centers, and \(G\) is a constant, the same everywhere. In words:</p>
+  <ul>
+    <li><b>Twice the mass</b> (of either body), <b>twice the pull.</b></li>
+    <li><b>Twice the distance, a quarter of the pull.</b> Three times the distance, a ninth. This is an <b>inverse-square law</b>.</li>
+  </ul>
+  <figure class="ix" data-ix="gravity-ratio">
+    <p class="ix-ask"><b>Try it.</b> Drag the moon from 1 × to 2 × the distance, then to 3 ×. Predict the bar each time before you look. Then double the moon’s mass and move it again.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: at twice the distance the pull is a quarter as strong, at three times a ninth, at four times a sixteenth; twice the mass doubles the pull at any distance.</div>
+  </figure>
+  <p>You rarely need \(G\) itself. Work in <b>ratios</b> instead: write what changes, and set every factor that stays the same to 1. Double one mass and triple the distance, and the new pull is</p>
+  <p>\[ F_\text{ratio} = \dfrac{2}{3^2} = \dfrac{2}{9} \]</p>
+  <p>of the old one. The pull gets weaker and weaker with distance, but it never reaches zero.</p>
+  <aside class="dig" data-title="Why one over the distance squared?">
+    <p>Think of the pull spreading out from a body in every direction, like light from a bulb. At twice the distance it is spread over a sphere with twice the radius, which has four times the area. So each square meter gets a quarter as much. Light obeys the same inverse-square law, which you will meet again in semester 2.</p>
+  </aside>
+  <aside class="dig" data-title="The number G">
+    <p>\(G\) is about 6.67 × 10<sup>−11</sup> in metric units (newtons, meters, kilograms). It is tiny: two people a meter apart pull on each other with less than a millionth of a newton. Gravity is only strong when at least one mass is huge, like a planet.</p>
+    <p>Henry Cavendish first measured the pull between lead balls in his laboratory in 1798, with a delicate twisting balance. Once \(G\) was known, the Earth’s own pull on things gave the Earth’s mass.</p>
+  </aside>
+  <p><b>Mass</b> is how much matter something has, in kilograms; it is the same anywhere. <b>Weight</b> is the force of gravity on you. On the Moon your mass is unchanged but you weigh about a sixth as much. On any planet, your weight goes as the planet’s mass over its radius squared.</p>
+</section>
+
+<section id="float">
+  <h2>Floating in orbit</h2>
+  <p>The Space Station orbits about 400 km above the ground. That is only about 6% farther from the Earth’s center than you are, so gravity there is still about 90% as strong. The astronauts float because they and the station are falling together, like Newton’s cannonball. Nothing pushes them against the floor.</p>
+  <p>To stay in orbit just above the air, a spacecraft must move sideways at about 8 km/s, which takes it round the Earth in about an hour and a half. At about 11 km/s it would leave the Earth for good: this is the <b>escape speed</b>, ball 4 in the figure.</p>
+</section>
+
+<section id="weigh">
+  <h2>An orbit weighs what it goes round</h2>
+  <p>Kepler’s third law, \(P^2 = a^3\), fits every planet (<a href="kepler.html">Kepler’s laws</a>). Newton showed where it comes from, and found a number hiding in it: the mass \(M\) of the body in the middle.</p>
+  <p>\[ M P^2 = a^3 \]</p>
+  <p>with \(P\) in years, \(a\) in au, and \(M\) in Sun masses. For the planets \(M = 1\), so Kepler never saw it. A heavier center pulls harder, so at the same distance the orbit is faster. The orbiting body’s own mass hardly matters: it cancels, as it did for the falling balls.</p>
+  <p>For example, a planet 4 au from a star of 2 Sun masses has \(P^2 = \dfrac{4^3}{2} = 32\), so its year is about 5.7 years.</p>
+  <p>Turn it round, and an orbit weighs what it goes round:</p>
+  <p>\[ M = \dfrac{a^3}{P^2} \]</p>
+  <p>Measure a moon’s distance from its planet and its period, and you have the planet’s mass. The Moon’s orbit weighs the Earth: about a third of a million Earths make one Sun. In the <a href="jupiter-mass.html">Weighing Jupiter</a> lab you weigh Jupiter this way, with its four big moons, comparing them with our Moon by the ratio method.</p>
+  <aside class="dig" data-title="The small print">
+    <p>Strictly, \(M\) is the two masses added together. For a planet and the Sun, or a small moon and its planet, the smaller one adds almost nothing. For two stars of similar mass, it matters: that is how astronomers weigh stars in binary systems (<a href="binaries.html">semester 2</a>).</p>
+  </aside>
+</section>
+
+<section id="trust">
+  <h2>A law you can test</h2>
+  <p>Newton’s law predicts every planet’s path, including the small tugs of the planets on each other. By the 1840s Uranus was clearly drifting from its predicted path. Urbain Le Verrier blamed an unseen planet farther out and calculated where it must be. In 1846 Johann Galle pointed a telescope there and found Neptune: the first planet found by arithmetic.</p>
+  <aside class="dig" data-title="The planet that wasn’t there">
+    <p>Mercury drifted too: the point of its orbit nearest the Sun creeps round a little faster than the other planets’ pulls explain. Le Verrier tried the same trick and predicted a planet inside Mercury’s orbit, nicknamed Vulcan. It was never found. In 1915 Einstein’s general relativity explained the drift exactly: Newton’s law is extremely good, but not the last word (<a href="relativity.html">semester 2</a>). More in <a href="os:3.6">OpenStax §3.6</a>.</p>
+  </aside>
+</section>
+
+<section id="check">
+  <h2>Check yourself</h2>
+  <ol>
+    <li>Explain to a friend, with Newton’s cannonball, why astronauts float in the Space Station although the Earth’s gravity there is nearly as strong as on the ground.</li>
+    <li>Sketch the pull between two bodies against their distance, from 1 × to 4 ×. Why does the curve never reach zero?</li>
+    <li>Predict, then check with the figure: you halve the moon’s distance and double its mass. Stronger or weaker pull, and by what factor?</li>
+    <li>A small moon and a large moon go round the same planet at the same distance. Which takes longer to go round? Why?</li>
+    <li>To weigh a planet with one of its moons, what two things must you measure? Why don’t you need the moon’s mass?</li>
+  </ol>
+</section>
+
+<section id="memorize">
+  <h2>Memorize me</h2>
+  <ul>
+    <li>\(F = \dfrac{G\, m_1 m_2}{d^2}\): twice the mass, twice the pull; twice the distance, a quarter of the pull.</li>
+    <li>An orbit is a fall that keeps missing. Astronauts float because they are falling, not because gravity is gone.</li>
+    <li>Mass is how much matter; weight is the force of gravity on it.</li>
+    <li>\(M P^2 = a^3\): \(M\) in Sun masses, \(P\) in years, \(a\) in au. An orbit weighs what it goes round.</li>
+    <li>About a third of a million Earths make one Sun.</li>
+    <li>Neptune was found by calculation (1846).</li>
+  </ul>
+</section>
