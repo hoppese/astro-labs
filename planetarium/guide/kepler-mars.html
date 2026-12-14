@@ -50,7 +50,7 @@
   <h2>In the planetarium, step by step</h2>
   <p><a class="go" href="../?lab=kepler-mars" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>
   <ol class="steps">
-    <li><b>Date 1: Sun to Mars.</b> The Sun is the bright one on the yellow line (the ecliptic); Mars is labeled. Press <kbd>R</kbd> for the angle tool (a panel opens lower left), click the Sun, then Mars: a row with the angle appears. Write the angle down and which side of the Sun Mars is on along the yellow line: left is east, right is west (the row also says “toward the …east” or “…west”; the N, E letters on the horizon don’t matter here).</li>
+    <li><b>Date 1: Sun to Mars.</b> The Sun is the bright one on the yellow line (the ecliptic); Mars is labeled. Press <kbd>R</kbd> for the angle tool and click the Sun, then Mars: a row with the angle appears, lower left. Write the angle down and which side of the Sun Mars is on along the yellow line: left is east, right is west (the row also says “toward the …east” or “…west”).</li>
     <li><b>How far short of two laps.</b> Two pink dots mark the Sun’s place among the stars today and one Mars year later. Drag the sky left until the Sun and the dot with a date are both on screen. The angle tool is still on (don’t press <kbd>R</kbd> again): click the Sun, then that dot. A second row appears.</li>
     <li><b>Date 2: Sun to Mars again.</b> Click the date and time (bottom right), then <b>+1 Mars yr</b> in the box that opens; close the box with its ×. The first row now shows the new Sun–Mars angle: read it. Note the side (drag the sky, or search for Mars with <kbd>/</kbd>).</li>
   </ol>
@@ -134,9 +134,9 @@
     </ul>
   </div></details><ol class="steps">
     <li><b>The reference row.</b> The lab starts at the opposition of April 2014, the notebook open. Mars is already selected. In the notebook (right) open <b>Choose what Record copies</b>, tick <b>Date as a decimal year</b> and, under <b>Ecliptic longitudes</b>, <b>The Sun</b> and <b>The selected object</b> (Mars); name the columns and save, then press <b>Record</b>. Mars’s longitude is λ<sub>0</sub>. Leave this row out of the graph (step 4).</li>
-    <li><b>Ten Mars years.</b> Click the date at the bottom of the sky, press <b>+1 Mars yr</b>, then <b>Record</b>, Mars still selected. <b>Record</b> closes the date box: open it again each time. Stop at 10 rows, the last in 2031 (each row a new date). Each reading carries about 1′ of simulated error, as Tycho’s did.</li>
+    <li><b>Ten Mars years.</b> Click the date at the bottom of the sky, press <b>+1 Mars yr</b>, then <b>Record</b>, Mars still selected. Stop at 10 rows, the last in 2031 (each row a new date). Each reading carries about 1′ of simulated error, as Tycho’s did.</li>
     <li><b>The Earth’s places.</b> Formula columns (<b>Add Column</b> › <b>Calculate from other columns</b>; type λ<sub>0</sub> as a number from row 1) for <i>r</i> (the law of sines above) and the Earth’s direction, then <i>x</i> and <i>y</i>.</li>
-    <li><b>The circle.</b> Delete row 1 (its ×; λ<sub>0</sub> is already in your formula). Press <b>Big notebook</b>; in the graph (right) choose <i>x</i> and <i>y</i> for the axes, and under <b>Model</b> choose <b>Circle</b> (it ticks <b>Same scale on both axes</b>). Read its center and diameter; the radius is half.</li>
+    <li><b>The circle.</b> Untick row 1 (the box by its number) to leave it out of the graph. Press <b>Big notebook</b>; in the graph (right) choose <i>x</i> and <i>y</i> for the axes, and under <b>Model</b> choose <b>Circle</b> (it ticks <b>Same scale on both axes</b>). Read its center and diameter; the radius is half.</li>
     <li><b>The results.</b> Mars’s distance from the Sun at λ<sub>0</sub> in au; how far off center the Sun is, as a fraction of the radius; and the direction of the center from the Sun (atan of <span class="frac"><span><i>y</i></span><span><i>x</i></span></span>, plus 180° if <i>x</i> is negative). Write these down for Kepler II: its notebook starts empty.</li>
   </ol></div>
 </section>
@@ -150,8 +150,8 @@
   </div></details><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Ellipse or off-center circle?</span></summary><div class="dig-body">
     <p>Mars’s orbit is so nearly round that telling an ellipse from an off-center circle by shape takes better than 1′ measurements: with your data, both fit. What shows plainly is that the Sun is off center and the swept areas match. Kepler found an 8′ disagreement with his circles in Tycho’s best data, and that was enough to make him give them up.</p>
   </div></details><ol class="steps">
-    <li><b>Record pairs.</b> Record the date and the longitudes of the Sun and Mars; step <b>+1 Mars yr</b> and record again. Then <b>−1 Mars yr</b> and <b>+1 month</b> twice, and repeat (reopen the date box after each <b>Record</b>): 12 pairs over two years, each pair on two consecutive rows.</li>
-    <li><b>The Earth’s place, then Mars’s.</b> Formula columns, as the lab panel’s steps 3 and 4 give them. A column lettered G goes in as <b>[G]</b> (a bare G is the gravitational constant). Delete both rows of any pair whose sight lines are within about 9° of parallel.</li>
+    <li><b>Record pairs.</b> Record the date and the longitudes of the Sun and Mars; step <b>+1 Mars yr</b> and record again. Then <b>−1 Mars yr</b> and <b>+1 month</b> twice, and repeat: 12 pairs over two years, each pair on two consecutive rows.</li>
+    <li><b>The Earth’s place, then Mars’s.</b> Formula columns, as the lab panel’s steps 2a and 2b give them. A column lettered G goes in as <b>[G]</b> (a bare G is the gravitational constant). Untick both rows of any pair whose sight lines are within about 9° of parallel.</li>
     <li><b>The shape.</b> Graph Mars’s places and lay a circle over them. Add a column for Mars’s distance from the Sun, √(<i>x</i>² + <i>y</i>²); its smallest and largest, <i>r</i><sub>min</sub> and <i>r</i><sub>max</sub>, give:
       <div class="eq"><div class="row"><i>a</i> = <span class="frac"><span><i>r</i><sub>max</sub> + <i>r</i><sub>min</sub></span><span>2</span></span> &emsp; <i>e</i> = <span class="frac"><span><i>r</i><sub>max</sub> − <i>r</i><sub>min</sub></span><span><i>r</i><sub>max</sub> + <i>r</i><sub>min</sub></span></span></div></div></li>
     <li><b>The law of areas.</b> For each two consecutive first dates, find the angle Δθ Mars moved round the Sun and the area it swept, about ½ <i>r</i><sub>1</sub> <i>r</i><sub>2</sub> sin Δθ (inside sin, Δθ in radians, as acos gives it). Does Mars move through equal angles in equal times? Through equal areas?</li>
@@ -177,4 +177,4 @@
     <li>Kepler II: <i>a</i>, <i>e</i>, and your answers on equal angles and equal areas.</li>
   </ul></div>
 </section>
-</main></div><script type="importmap">{"imports": {"./bodies.js": "./bodies.js?v=32432558"}}</script><script type="module" src="guide.js?v=7d99b9cb"></script></body></html>
+</main></div><script type="importmap">{"imports": {"./bodies.js": "./bodies.js?v=c308b09f"}}</script><script type="module" src="guide.js?v=7d99b9cb"></script></body></html>
