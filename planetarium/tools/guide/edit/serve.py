@@ -1,13 +1,19 @@
-"""tools/guide/edit/serve.py: the astronomy homework pages and book chapters on this Mac, with an Edit switch.
+"""tools/guide/edit/serve.py: the astronomy pages on this Mac, with an Edit switch: lab guides, lesson plans, homework pages, book chapters.
 
   python3 planetarium/tools/guide/edit/serve.py [PORT]     (default 8135; or double-click "Edit the astronomy pages.command")
 
-It serves the whole astro-labs site at http://localhost:PORT/ and adds the editor to every homework page and book chapter
-that has a source (tools/guide/homework/<id>.html, tools/guide/book/<id>.html). The editor is added HERE, never by the
+It serves the whole astro-labs site at http://localhost:PORT/ and adds the editor to every page that has a source:
+  lab guide     guide/<id>.html           from tools/guide/src/<id>.html
+  lesson plan   guide/course/<id>.html    from tools/guide/course/<id>.html (a rerun's class pages, such as s1f-03, reuse
+                                          the first run's plan: edit that one)
+  homework      guide/homework/<id>.html  from tools/guide/homework/<id>.html
+  book chapter  guide/book/<id>.html      from tools/guide/book/<id>.html The editor is added HERE, never by the
 build, so the public site carries no Edit switch. Each Save rewrites the source, rebuilds the guide, and makes ONE COMMIT
 holding only that page (its source, its built page, any pictures), which is pushed: THE PAGE IS THEN LIVE on the public
 site. If other unpublished commits are waiting in this repository (for instance "dev voice" work), nothing is pushed and
-the editor says so. A page's History is the list of commits that changed its source.
+the editor says so. A page's History is the list of commits that changed its source (the editor shows each one with what
+changed marked, and Restore saves an earlier version again as a new commit). If the source changed on disk while it was
+being edited, Save combines both sets of changes, or refuses if they overlap.
 
 editor.js and editor.css are copies of physics1-book/edit/ (the same editor serves both courses): change them there, then copy.
 """
@@ -21,7 +27,8 @@ REPO = os.path.dirname(PL)                                      # astro-labs
 IMG = os.path.join(PL, 'guide', 'img')
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8135
 MARK = 'Saved from the page editor.'
-KEY = r'(homework|book)/([\w-]+)'
+KEY = r'(homework|book|guide|course)/([\w-]+)'
+FOLDER = {'homework': 'homework', 'book': 'book', 'guide': 'src', 'course': 'course'}      # kind -> its sources in tools/guide/
 # the editor's colours are named for the physics pages; these are the same roles in guide.css
 CSS_VARS = ':root { --acc: var(--accent); --acc-soft: var(--accent-soft); --good: #2e7d4f; --know: var(--warn); --know-line: var(--warn-line); }\n'
 INJECT = '<script>window.__EDIT = %s;</script><link rel="stylesheet" href="/_edit/editor.css"><script defer src="/_edit/editor.js"></script></body>'
@@ -34,7 +41,8 @@ def git(*a, timeout=20):
     except subprocess.TimeoutExpired:
         return False, ''
 
-def src_path(kind, pid): return os.path.join(GUIDE_SRC, kind, pid + '.html')
+def src_path(kind, pid): return os.path.join(GUIDE_SRC, FOLDER[kind], pid + '.html')
+def built_path(kind, pid): return os.path.join(PL, 'guide', *([] if kind == 'guide' else [kind]), pid + '.html')
 def rel(path): return os.path.relpath(path, REPO)
 
 def pull(force=False):
@@ -45,9 +53,9 @@ def pull(force=False):
 
 def waiting():
     """The commits not on GitHub yet: (how many, whether every one of them was made by this editor)."""
-    ok, out = git('log', '@{u}..HEAD', '--format=%b%x1e')
-    bodies = [b for b in out.split('\x1e') if b.strip()] if ok else []
-    return len(bodies), all(MARK in b for b in bodies)
+    ok, out = git('log', '@{u}..HEAD', '--format=%H%x1f%b%x1e')
+    recs = [r.strip('\n').split('\x1f', 1) for r in out.split('\x1e') if r.strip()] if ok else []     # a commit with no body counts too
+    return len(recs), all(len(r) > 1 and MARK in r[1] for r in recs)
 
 def publish():
     """Push, but only this editor's own saves: never somebody else's unfinished work."""
@@ -74,6 +82,20 @@ def at(kind, pid, rev):
     ok, out = git('show', f'{rev}:{rel(src_path(kind, pid))}')
     return out if ok else ''
 
+def merge(mine, base, theirs):
+    """The page changed on disk while it was being edited (Claude, another window): combine both sets of changes, line by
+    line, as git does. Returns (the combined page, whether it combined cleanly)."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        ps = []
+        for n, t in (('yours', mine), ('before', base), ('theirs', theirs)):
+            ps.append(os.path.join(d, n)); open(ps[-1], 'w', encoding='utf8', newline='').write(t)
+        r = subprocess.run(['git', 'merge-file', '-p', *ps], capture_output=True, text=True)
+        return r.stdout, r.returncode == 0
+
+CONFLICT = ('Not saved: while you were editing, this page was also changed somewhere else (by Claude, or in another window), '
+            'in the same places you changed. Your edits are still here on the screen. Tell Claude, who can combine the two.')
+
 def build():
     r = subprocess.run([sys.executable, os.path.join(GUIDE_SRC, 'build.py')], capture_output=True, text=True, cwd=PL)
     return r.stdout + r.stderr
@@ -81,10 +103,19 @@ def build():
 def config(kind, pid, page):
     h1 = re.search(r'<h1[^>]*>(.*?)</h1>', page, re.S)
     name = re.sub(r'<[^>]+>', '', h1.group(1)).strip() if h1 else pid
+    figs = ['/planetarium/tools/guide/', '/planetarium/tools/guide/book/figs/']    # drawn figures (<!--FIG:name-->), shown in their rows while editing
+    if kind in ('guide', 'course'):
+        # lab guides and lesson plans: no MathJax (their equations are stacked-fraction blocks, kept whole); no videos,
+        # key boxes or uploaded pictures in their builds. A guide's title and lede are edited in its header.
+        m = re.match(r'(s\d)-(\d+)$', pid)
+        label = 'Lab guide: ' + name if kind == 'guide' else f'Lesson plan, semester {m.group(1)[1]} class {int(m.group(2))}: {name}' if m else 'Lesson plan: ' + name
+        return {'key': f'{kind}/{pid}', 'label': label, 'end': 'p.daynav' if kind == 'course' else None, 'q': None, 'keyClass': 'knowlist',
+                'math': False, 'supsub': True, 'calc': False, 'figs': figs, 'meta': kind == 'guide',
+                'dig': 'aside' if kind == 'guide' else None, 'skip': ['vid', 'key', 'fig'] + ([] if kind == 'guide' else ['deeper'])}
     if kind == 'homework': label = name + (', second semester' if pid.startswith('s2') else '')
     else: label = 'Book: ' + name
     return {'key': f'{kind}/{pid}', 'label': label, 'end': 'p.daynav', 'q': {'cls': 'hw-q', 'before': 'header.lab .hw-go'} if kind == 'homework' else None,
-            'keyClass': 'knowlist', 'math': True, 'supsub': True, 'calc': False}
+            'keyClass': 'knowlist', 'math': True, 'supsub': True, 'calc': False, 'figs': figs, 'dig': 'aside'}          # Dig deeper: <aside class="dig" data-title> (homework, book: BOOK.md)
 
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=REPO, **k)
@@ -120,10 +151,11 @@ class H(SimpleHTTPRequestHandler):
         if m:
             kind, pid, rev = m.groups(); src = at(kind, pid, rev)
             return self.send({'source': src, 'before': at(kind, pid, rev + '^')} if src else {'error': 'That version could not be read.'})
-        m = re.match(r'^/planetarium/guide/%s\.html$' % KEY, p)
-        if m and os.path.exists(src_path(*m.groups())) and os.path.isfile(os.path.join(REPO, p.lstrip('/'))):
+        m = re.match(r'^/planetarium/guide/(?:(homework|book|course)/)?([\w-]+)\.html$', p)
+        kp = (m.group(1) or 'guide', m.group(2)) if m else None
+        if kp and os.path.exists(src_path(*kp)) and os.path.isfile(os.path.join(REPO, p.lstrip('/'))):
             page = open(os.path.join(REPO, p.lstrip('/')), encoding='utf8').read()
-            return self.send(page.replace('</body>', INJECT % json.dumps(config(*m.groups(), page))), 'text/html')
+            return self.send(page.replace('</body>', INJECT % json.dumps(config(*kp, page))), 'text/html')
         if p == '/': self.path = '/planetarium/guide/course/index.html'
         return super().do_GET()
 
@@ -137,19 +169,32 @@ class H(SimpleHTTPRequestHandler):
             f = src_path(kind, pid); src = data['source']
             if not os.path.exists(f) or '<section' not in src: return self.send({'error': 'Nothing saved: the page came through empty.'}, code=400)
             pull()
+            disk, base, merged = open(f, encoding='utf8').read(), data.get('base'), None
+            if base is not None and disk != base and src != disk:      # changed underneath: keep both, or refuse if they overlap
+                merged, clean = merge(src, base, disk)
+                if not clean or '<section' not in merged: return self.send({'error': CONFLICT, 'conflict': True}, code=409)
+                src = merged
+            reruns = lambda: set(l[3:] for l in git('status', '--porcelain', '--', rel(os.path.join(PL, 'guide', 'course')))[1].splitlines()
+                                 if kind == 'course' and re.search(r'/%s[a-z]+-\d+\.html$' % pid.split('-')[0], l))
+            clean = reruns()
             open(f, 'w', encoding='utf8').write(src)
             out = build()
-            warns = [l.strip() for l in out.splitlines() if f' {pid}:' in l and 'sentences in a row' in l or 'Traceback' in l or 'Error' in l]
+            warns = [l.strip() for l in out.splitlines() if (f' {pid}:' in l and ('sentences in a row' in l or 'warning' in l.lower())) or 'Traceback' in l or 'Error' in l]
             # one save = one commit holding ONLY this page: its source, its built page, pictures, the list of videos wanted
-            paths = [rel(f), rel(os.path.join(PL, 'guide', kind, pid + '.html')), rel(os.path.join(GUIDE_SRC, 'videos-wanted.txt'))] + ([rel(IMG)] if os.path.isdir(IMG) else [])
+            # a lesson plan is also shown on the class pages of a rerun of its semester (s1f-05 shows s1-05's plan): those
+            # pages, if this save changed them (and nothing else had), go in the same commit
+            paths = [rel(f), rel(built_path(kind, pid)), rel(os.path.join(GUIDE_SRC, 'videos-wanted.txt'))] + ([rel(IMG)] if os.path.isdir(IMG) else []) + sorted(reruns() - clean)
             git('add', '--', *[x for x in paths if os.path.exists(os.path.join(REPO, x))])
+            # nothing new in the source (and no new picture): no commit, even if the rebuild changed the built page
+            if git('diff', '--cached', '--quiet', '--', rel(f), *([rel(IMG)] if os.path.isdir(IMG) else []))[0]: git('reset', '-q', '--', *[x for x in paths if os.path.exists(os.path.join(REPO, x))])
             changed = not git('diff', '--cached', '--quiet')[0]
             if changed:
                 msg = re.sub(r'\s+', ' ', data.get('summary') or '').strip()[:200] or f'{pid}: edited'
                 if not git('commit', '-q', '-m', msg, '-m', MARK)[0]:
                     return self.send({'error': 'The page was written but could not be recorded in the history. Tell Claude.'})
             up, note = publish()
-            return self.send({'ok': True, 'changed': changed, 'uploaded': up, 'note': note, 'warnings': warns})
+            return self.send({'ok': True, 'changed': changed, 'uploaded': up, 'note': note, 'warnings': warns, **({'merged': merged} if merged else {})})
+        if kind in ('guide', 'course'): return self.send({'error': 'Pictures cannot be added to this page here yet.'}, code=400)
         name = re.sub(r'[^a-z0-9]+', '-', os.path.splitext(data.get('name') or 'figure')[0].lower()).strip('-')[:40] or 'figure'
         ext = {'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/webp': 'webp'}.get(data.get('type'))
         if not ext: return self.send({'error': 'That file is not a picture (use PNG, JPEG, GIF, SVG or WebP).'}, code=400)
