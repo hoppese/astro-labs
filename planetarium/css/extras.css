@@ -439,7 +439,8 @@ body:has(.xpanel:not([hidden])) .xtoast, body:has(.xpanel.wide:not([hidden])) .x
 @media (max-width: 560px) { .steady-note:not(.survey-note) { left: 8px; right: 8px; transform: none; width: auto; max-width: none; } .xtoast { left: 50%; max-width: calc(100% - 16px); } }
 .trackchip.away { border-color: var(--accent); max-width: min(330px, calc(var(--ww) * 0.8)); }
 .trackchip.away button { white-space: normal; text-align: left; }
-.dt-msg { margin-top: 8px; font-size: 12px; line-height: 1.4; color: #f0a58c; }
+.dt-msg { font-size: 12px; line-height: 1.4; color: #f0a58c; }
+.dt-notes { margin-top: 8px; min-height: 34px; } .dt-notes .calnote { margin-top: 0; } .dt-notes:has(.dt-msg:not([hidden])) .calnote { display: none; }
 .hb-msg { padding: 6px 14px 0; font-size: 12px; line-height: 1.4; color: #f0a58c; } .hb-msg:empty { display: none; }
 .hint.err { color: #f0a58c !important; }
 .lcard-body input.num { width: 74px; font-family: var(--mono); }

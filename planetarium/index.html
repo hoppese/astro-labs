@@ -82,9 +82,9 @@
     <label class="sm">Day <input type="number" id="dtDay" min="1" max="31" step="1" inputmode="numeric"></label>
     <label>Time <input type="time" id="dtTime" step="1"></label>
   </div>
-  <div class="dt-msg" id="dtMsg" role="alert" hidden></div>
   <div class="steps" id="stepBtns"></div>
-  <div class="calnote" id="calNote" hidden>Before 15 Oct 1582 dates are proleptic Gregorian (not the Julian calendar then in use). Year 0 = 1 BC.</div>
+  <!-- below the steps, in a place of its own size: a message or the note never moves the step buttons under the pointer -->
+  <div class="dt-notes"><div class="dt-msg" id="dtMsg" role="alert" hidden></div><div class="calnote" id="calNote">Before 15 Oct 1582 dates are proleptic Gregorian (not the Julian calendar then in use). Year 0 = 1 BC.</div></div>
   <div class="pop-foot"><span class="utc" id="timeUtc"></span><button class="btn" id="dtNow">Now</button></div>
 </div>
 

@@ -94,6 +94,7 @@ svg.line { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: 
 .infopanel .note { color: var(--muted); font-size: 11.5px; line-height: 1.45; margin-top: 8px; }
 .infopanel .nodata { color: #7f8ea1; font-family: var(--font); font-style: italic; }
 .infopanel .phot-fs { display: flex; gap: 4px; margin-top: 4px; }
+.infopanel .phot-why { margin-top: 3px; font-size: 11px; color: var(--muted); }
 .infopanel .phot-f { padding: 1px 8px; font-size: 11.5px; }
 .infopanel .phot-f[data-f="B"].on { background: #8fb2ff; border-color: #8fb2ff; color: #0d1420; }
 .infopanel .phot-f[data-f="G"].on { background: #86d692; border-color: #86d692; color: #0d1420; }
@@ -118,7 +119,7 @@ svg.line { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: 
 .mp-units { margin-left: 6px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted, #9aa4b2); }
 .mp-hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 .mp-row { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; align-items: baseline; margin-top: 6px; font-size: 12.5px; }
-.mp-names { color: #cfd9e5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-names { color: #cfd9e5; overflow-wrap: anywhere; }      /* both names in full ("Sun 2026-06-20 → Sun 2026-12-27"), on two lines if need be */
 .mp-val { font: 600 12px var(--mono); color: #fff; white-space: nowrap; }
 .mp-list { max-height: min(230px, 34vh); overflow-y: auto; overflow-x: hidden; }
 .mp-row + .mp-row { border-top: 1px solid var(--line); padding-top: 5px; }
@@ -160,6 +161,7 @@ html.kb .bottombar { display: none; }
 .tbtn svg { width: 16px; height: 16px; fill: currentColor; }
 .rate { font: 600 11.5px var(--mono); color: var(--accent); min-width: 84px; text-align: center; }
 .rate.rt { color: var(--muted); }
+.rate.rev { color: #ff9c7a; }
 .clock { font-family: var(--mono); font-size: 12.5px; gap: 9px; }
 .clock .time { font-weight: 600; color: #fff; min-width: 62px; }
 .clock .tz { color: var(--muted); font-size: 11px; }

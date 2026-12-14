@@ -16,7 +16,7 @@ import { LabelLayer } from './render/labels.js';
 import { skyConditions, drawSkyBackground } from './render/sky.js';
 import { drawStars, stats as starStats } from './render/stars.js';
 import { drawTransients } from './render/transients.js';
-import { drawGrids } from './render/grids.js';
+import { drawGrids, drawMeridian } from './render/grids.js';
 import { drawConstellations } from './render/constellations.js';
 import { drawBodies } from './render/planets.js';
 import { drawDso } from './render/dso.js';
@@ -114,7 +114,7 @@ function draw(frame, now) {
   drawTransients(ctx);                     // a Cepheid in another galaxy and the supernovae (js/variables.js): models, not catalog stars         // Gaia DR3, bundled tiles + online: the stars fainter than the base catalog holds (js/deepstars.js)
   drawDso(ctx); lap('dso');
   for (const fn of underlays) fn(ctx, R);
-  drawBodies(ctx); lap('bodies');
+  drawBodies(ctx); drawMeridian(ctx); lap('bodies');
   drawGround(ctx); lap('ground');
   drawSelection(frame, bodies);
   for (const fn of overlays) fn(ctx, R);

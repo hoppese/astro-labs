@@ -168,5 +168,15 @@ export function drawGrids(ctx) {
     // true ecliptic of date (it precesses with the equinox; longitude 0 is the equinox of date)
     circle((l) => mulMV(f.Mjh, mulMV(f.Mtj, sph(l, 0))), 'rgba(240,190,80,0.6)', 'Ecliptic', true);
   }
-  if (sh.meridian && !eff.space) circle((l) => { const a = l * DEG; return [Math.cos(a), 0, Math.sin(a)]; }, 'rgba(120,220,160,0.58)', 'Meridian', false);
+}
+/** The meridian, drawn over the Sun, Moon and planets (renderer.js calls it after the bodies): it is the line a lab times them against,
+ *  and under the Moon it was hidden on one night and seen on the next. */
+export function drawMeridian(ctx) {
+  if (!state.show.meridian || eff.space) return;
+  const n = 180, pts = new Float64Array((n + 1) * 3);
+  for (let i = 0; i <= n; i++) { const a = i * 2 * Math.PI / n; pts.set([Math.cos(a), 0, Math.sin(a)], 3 * i); }
+  const strips = projectPolyline(pts, Math.max(cam.fov / 10, 1e-3), false);
+  ctx.strokeStyle = 'rgba(120,220,160,0.58)'; ctx.lineWidth = 1.3;
+  strokeStrips(ctx, strips);
+  edgeLabel(strips, 'Meridian', 'grid', 6, 1);
 }

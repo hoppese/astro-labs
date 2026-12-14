@@ -2,14 +2,14 @@
 // (location, sky, mount, markings), menu and modals, keyboard shortcuts, read-out.
 
 import { state, eff, on, emit, toggle, set, save, SHOW_DEFAULTS } from './state.js';
-import { cam, setMount, lookAtHor } from './camera.js';
+import { cam, setMount, lookAtHor, centerHor } from './camera.js';
 import { getFrame } from './skyframe.js';
 import { VANTAGES, MOON_PARENT, SURFACES, SITES, getBodies } from './ephem.js';
 import { cities } from './catalog.js';
 import { setNow, togglePlay, faster, slower, setRate, stepTime, setTime, rateLabel, rateWords, rateCap, SIDEREAL_DAY_MS, T_MIN, T_MAX } from './clock.js';
 import { wallParts, wallToMs, zoneLabel, fmtDate, fmtTime, browserZone, zoneFromLongitude, dateProblem, daysInMonth } from './timeutil.js';
 import { findCities } from './fuzzy.js';
-import { readNumber, toast } from './xui.js';
+import { readNumber, toast, selectAllOnFocus } from './xui.js';
 import { fmtFov, fmtLat, fmtLon, azAltToHor, horToAzAlt } from './astro.js';
 import { BORTLE_NAMES, BORTLE_NELM } from './render/sky.js';
 import { centerOn, toggleTracking, select, stopTracking, flyTo } from './nav.js';
@@ -88,7 +88,12 @@ export function initUI({ search }) {
 }
 
 // ---------- toolbar ----------
-const runTool = (t) => (t.act ? t.act() : t.mount ? switchMount() : toggle(t.key));
+const runTool = (t) => {
+  const r = t.act ? t.act() : t.mount ? switchMount() : toggle(t.key);
+  // refraction has no button in the bar: say what F did (its state is also in the info panel's Az / Alt, "(no refraction)")
+  if (t.key === 'refraction') toast(state.show.refraction ? 'Refraction on: low objects are lifted by the air (F switches it off).' : 'Refraction off: true positions, no lift by the air (F switches it on).', { ms: 2600 });
+  return r;
+};
 function switchMount() { setMount(state.mount === 'eq' ? 'altaz' : 'eq', getFrame()); save(); emit('mount'); }
 function buildToolbar() {
   const bar = $('toolbar');
@@ -129,9 +134,9 @@ let lastClockText = '', lastZone = '', clockParts = null;
 const putText = (n, s) => { if (n.data !== s) n.data = s; };
 function buildTimeBar() {
   $('tSlower').innerHTML = TICON.slower; $('tFaster').innerHTML = TICON.faster; $('tNow').innerHTML = TICON.now;
-  $('tSlower').addEventListener('click', slower);
-  $('tFaster').addEventListener('click', faster);
-  $('tPlay').addEventListener('click', togglePlay);
+  $('tSlower').addEventListener('click', () => { slower(); rateNotice(); });
+  $('tFaster').addEventListener('click', () => { faster(); rateNotice(); });
+  $('tPlay').addEventListener('click', () => { togglePlay(); rateNotice(); });
   $('tNow').addEventListener('click', jumpNow);
   const pop = $('timePop');
   const openPop = (open) => { pop.hidden = !open; draft = false; dateMsg(''); if (open) { fillEditor(true); (touchy() ? $('timeClose') : $('dtYear')).focus({ preventScroll: true }); } };
@@ -162,21 +167,30 @@ function buildTimeBar() {
     if (bad) return;                      // what was typed stays in the boxes until it is right (fillEditor)
     jump('Changed the date', () => setTime(wallToMs(y, mo, d, +t[1], +t[2], +(t[3] || 0), state.loc.tz)), { kind: 'progress', merge: 'date' });      // box by box: one undo
   };
+  selectAllOnFocus($('timePop'), '#dtYear, #dtMonth, #dtDay');      // typing a year replaces the old one (it is never rewritten while typing)
   for (const id of ['dtYear', 'dtMonth', 'dtDay', 'dtTime']) { $(id).addEventListener('change', apply); $(id).addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); }
   for (const b of [sb, $('dtNow'), $('tNow')]) b.addEventListener('click', () => { draft = false; if (state.timeMs > T_MIN && state.timeMs < T_MAX) dateMsg(''); fillEditor(true); });
   on('clock-end', () => dateMsg(`The clock runs from the year −3000 to the year 3000: it stopped at the ${state.timeMs <= T_MIN ? 'first' : 'last'} moment of that span.`));
   on('rate', syncRate); on('selection', syncRate); on('time', () => { updateClock(true); }); on('tick', () => updateClock(false)); on('loc', () => updateClock(true));
   setInterval(() => updateClock(false), 500);
-  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('clockBtn').contains(e.target)) openPop(false); });
+  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('clockBtn').contains(e.target) && !(e.target.closest && e.target.closest('.nbpanel, .measurepanel'))) openPop(false); });      // (open across the notebook's Record: step, Record, step…)
 }
 let draft = false;               // the date box holds something typed that is not a date
 function dateMsg(text) { const m = $('dtMsg'); m.textContent = text; m.hidden = !text; }
+/** J, L, K, 7 and the transport buttons say what the clock now does, in words, wherever the rate label is too small or hidden (a phone). */
+export function rateNotice() {
+  const r = state.rate, back = r < 0;
+  toast(!state.playing ? 'Clock stopped. (7 or ▶ runs it again.)'
+    : Math.abs(r) === 1 ? (back ? 'Clock running BACKWARDS at real time. (J: faster backwards; L: forward; 7 stops.)' : 'Clock running forward at real time. (L faster, J slower, 7 stops.)')
+      : `Clock ${rateLabel()}: ${rateWords().replace(', backwards', '')}${back ? ', BACKWARDS' : ''}. (7 stops.)`, { ms: 2200, kind: back ? 'warn' : '' });
+}
 function syncRate() {
   $('tPlay').innerHTML = state.playing ? TICON.pause : TICON.play;
   const r = $('rateLabel'); r.textContent = rateLabel();
   // plain words under the figure once it is too large to mean anything
   if (state.playing && Math.abs(state.rate) >= 1000) { const w = document.createElement('small'); w.textContent = rateWords().replace('about ', '≈ ').replace(' per second', '/s').replace(', backwards', ''); r.appendChild(w); }
   r.classList.toggle('rt', state.playing && state.rate === 1);
+  r.classList.toggle('rev', state.playing && state.rate < 0);      // running backwards: its own color, never only a small minus sign
   r.classList.toggle('paused', !state.playing);
   r.title = state.playing ? (state.rate === 1 ? 'Real-time rate' : `Time runs ${rateWords()} (${rateLabel()} real time)`) : 'Time is paused';
 }
@@ -202,7 +216,8 @@ function fillEditor(force) {
   const active = document.activeElement;
   const put = (id, v) => { if (force || active !== $(id)) $(id).value = v; };
   if (!draft || force) { put('dtYear', p.year); put('dtMonth', p.month); put('dtDay', p.day); put('dtTime', fmtTime(p)); }
-  $('calNote').hidden = state.timeMs >= Date.UTC(1582, 9, 15);
+  // the note's place is kept when it is not needed: the step buttons never move under the pointer as the date crosses 1582
+  $('calNote').style.visibility = state.timeMs >= Date.UTC(1582, 9, 15) ? 'hidden' : '';
   $('timeTz').textContent = zoneLabel(state.timeMs, tz);
   $('timeUtc').textContent = new Date(state.timeMs).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 }
@@ -447,14 +462,25 @@ export function readPlace(a, b) {
   return la.err || lo.err ? { err: la.err || lo.err } : { lat: la.v, lon: lo.v };
 }
 /** Float at the center of body `id` (null: back on the Earth). Turns to the body worth seeing from there. */
+// what was selected, followed and looked at on the Earth before going to another vantage: coming back puts it back
+// (it came back "Tracking Earth", pointed at empty sky)
+let homeView = null;
 export function setVantage(id) {
   id = id && VANTAGES.includes(id) ? id : null;
   if (id === (state.vantage || null)) return;
+  if (!state.vantage && id) homeView = { sel: state.selected, ref: state.tracking ? state.trackRef : null, fov: cam.fov, dir: centerHor() };
   state.vantage = id;
   if (state.surface) state.surface = SURFACES.includes(id) ? defaultSite(id) : null;      // still standing, on the new body
   if (state.trackRef && state.trackRef.id === id) stopTracking();
   if (state.selected && state.selected.id === id) select(null);
   emit('loc');
+  if (!id) {           // back on the Earth
+    if (state.trackRef && state.trackRef.id === 'Earth') stopTracking();
+    if (state.selected && state.selected.id === 'Earth') select(null);
+    const h = homeView; homeView = null;
+    if (h) { cam.fov = h.fov; emit('fov'); if (h.sel) select(h.sel); if (h.ref) centerOn(h.ref); else if (h.dir) { stopTracking(); lookAtHor(h.dir); emit('render'); } }
+    return;
+  }
   if (id === 'Above') { lookDown(); return; }
   if (eff.onSurface) { lookAround(); return; }
   const look = lookTarget(id);
@@ -621,7 +647,12 @@ function buildShortcuts(search) {
   const byKey = {};
   for (const t of TOOLS) if (t) byKey[t.k.toLowerCase()] = t;
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (closeEverything()) return; if (measure.active) toggleMeasure(false); else if (state.selected) select(null); return; }
+    if (e.key === 'Escape') {
+      if (closeEverything()) return;
+      // Escape in a drop-down or a box (the Events finder's list, a card's field) only leaves it: the innermost thing, not the angle tool too
+      if (e.target && e.target.matches && e.target.matches('select, input, textarea')) { e.target.blur(); $('sky').focus({ preventScroll: true }); return; }
+      if (measure.active) toggleMeasure(false); else if (state.selected) select(null); return;
+    }
     const el = e.target;
     if (takesKeys(el, e)) return;
     if (document.querySelector('.modal-backdrop.show')) return;
@@ -637,10 +668,10 @@ function buildShortcuts(search) {
     switch (k) {
       case ' ': e.preventDefault(); { const ref = state.selected || (state.tracking && state.trackRef); if (ref) centerOn(ref); } return;
       case 't': toggleTracking(); return;
-      case 'j': slower(); return;
-      case 'l': faster(); return;
-      case 'k': setRate(1); return;
-      case '7': togglePlay(); return;
+      case 'j': slower(); rateNotice(); return;
+      case 'l': faster(); rateNotice(); return;
+      case 'k': setRate(1); rateNotice(); return;
+      case '7': togglePlay(); rateNotice(); return;
       case '8': jumpNow(); return;
       case ']': stepTime(DAY); return;
       case '[': stepTime(-DAY); return;

@@ -27,7 +27,7 @@ and Saturn's moons and Saturn's rings.</p>
 <h3>Keyboard</h3>
 <div class="keys">
   ${K('Search', ['/', 'F3'])}
-  ${K('Pan', ['←', '↑', '↓', '→'])}
+  ${K('Pan the view (without Shift: the arrows alone move the view, not the clock)', ['←', '↑', '↓', '→'])}
   ${K('Face north · east · south · west on the horizon', ['Shift N', 'Shift E', 'Shift S', 'Shift W'])}
   ${K('Look straight up (the zenith)', ['Shift Z'])}
   ${K('Zoom in / out', ['+', '−'])}
@@ -42,8 +42,8 @@ and Saturn's moons and Saturn's rings.</p>
   ${K('Back / forward one day', ['[', ']'])}
   ${K('Back / forward one sidereal day', ['{', '}'])}
   ${K('Back / forward one hour', ['<', '>'])}
-  ${K('Back / forward one second', ['Shift ←', 'Shift →'])}
-  ${K('Back / forward one minute', ['Shift ↓', 'Shift ↑'])}
+  ${K('Clock back / forward one second (with Shift; the arrow alone pans the view)', ['Shift ←', 'Shift →'])}
+  ${K('Clock back / forward one minute (with Shift)', ['Shift ↓', 'Shift ↑'])}
   ${K('Mark the time (stopwatch)', ['X'])}
   ${K('Measure an angle', ['R'])}
   ${K('Constellation lines', ['C'])}

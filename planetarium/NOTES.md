@@ -1648,3 +1648,51 @@ Two pieces, one idea of "the state".
   solar-system view mid-lab → same view, memory kept, "Back to the lab's view" works; lunar-parallax, eclipse-timing,
   jupiter-mass, hr-diagram, venus-transit-1769 at step 2/3: drag + now + new place → Back and Start of step. No console errors.
 
+
+# Lab notebook after the notebook-lab testers (2026-12-13)
+
+Overrides the Record and formula paragraphs above where they disagree.
+- **Formulas by name**: `[B counts]` (any case; a one-word name may be bare: `distance`), as well as letters. `store.parseFormula(nb, text)`
+  resolves both; a tree node `{t: 'col', id: letter, name}` keeps the name, `serialize` writes it back as `[name]`, so moving columns never
+  changes a named formula and `renameColumn` rewrites formulas that use the old name. `[A]`, `[G]` (one or two letters) stay letters, so
+  old saved formulas mean what they did. A name two columns share is refused with their letters. Formula chips insert the name.
+- **Record line** (`.nb-recline`, under the bar): "Record copies A star · B distance … Change" always (Choose what Record copies is no longer
+  only in ⋯), and Record's last word: refusals in plain words per column, "Another object is selected: X. All 5 rows so far are Algol
+  [Record X] [Cancel]" (rows carry `$o`, the selected object's name; asked only while the rows so far hold one object), blank optional
+  readings (clusters' G), "same as the row above: the clock has not moved". The button reads "Record δ Cep" (host `subject()`,
+  `bySelection(key)`). Record fills an empty last row (one made by Add Column) instead of adding one.
+- **Naming page** shows the letter each reading lands in and ↑ ↓; columns come in the order ticked.
+- **The Sun** is recorded with its distance today in pc (key `pc`), so the H-R lab needs no Add Row.
+- **Keys** (`keys.js notebookKey`): only typing, dialogs, menus, Enter/Space on a button and plain arrows in the table stay in the notebook;
+  `] [ > <`, Shift + arrows and letters go to the sky from buttons, tabs and the panel. The old "focus fell to body → swallow" rule is gone.
+- **One table**: Clear asks, offers Export CSV first, and can clear the rows only (columns, formulas, axes and Record set-up stay).
+  Files are named `<title or lab>-<object>-<date>.csv/.png`.
+- Graph: JD-like ticks written in full (`chart.js tickText`), enough figures for close counts; Second series beside the axes; new data
+  columns show all figures, a new formula column all figures when its numbers are large and close together (`autoSig`).
+- Slash, never ÷, in shown formulas and conversion rules; `ln` and `log₁₀` buttons (`log10(` typed). A number that took a unit beside
+  a column but is a pure number elsewhere: the dialog says what to type ("Type “587.56 nm” in every place it appears").
+- Sort rows by a column (column dialog; refused while a formula uses next()/prev()). First click into a cell selects it.
+- Closed with × during a notebook lab: the side tab "Open the notebook" stays.
+- Tests: check-notebook.mjs (section 20) has names, moves, renames, hints, sort, tick labels and the key rule. Browser (port 8831/9831,
+  1440 × 900 and 390 × 844): hr-diagram, clusters, binaries, cepheid-distance, star-colors re-done with real input.
+- parallax-lab's `tools/sync-notebook.mjs` copies these files: it now also needs `keys.js` (and `../focus.js` for `takesKeys`).
+
+## 2026-12-13: the app after the testers' run-through (everything but the notebook)
+- Lab cards number their steps as the written guides do: a lab's `nums` in presets.js ('' = "Before you start", 'B2' = "Part B, step 2 of 6"
+  with `parts` names, '2a' = a guide step split in two, other text shown as is); `stepName()` in presets.js. Labs split to match their guide:
+  moonrise, lunar-parallax, eclipse-two-sites, moon-apsides, eratosthenes, sun-apsides, obliquity, zodiac, elongation, venus-phases, synodic,
+  retrograde, jupiter-mass, transits, mercury-transit, mars-parallax, proper-motion, polaris-latitude, star-colors, hr-diagram, binaries, clusters,
+  cepheid-calibrate. `HELP()` starts with a space ("…mark it.To the second" was a missing space); an unclosed CSS comment in labs.css had
+  disabled the hint box, the hidden duplicate title and the angle tool's warnings.
+- Answers taken out of About texts and blurbs (elongation, synodic, obliquity, zodiac, venus-phases, sidereal-day, analemma, precession-equinox,
+  months, half-moon, hubble, kepler-orbit, rr-lyrae, transits' square-on baselines, hr-diagram's 1690000000).
+- Angle tool: a click on the unlit side of a planet or the Moon (or across the disc from a first limb point) snaps to the limb; inside the second
+  observer's dashed Moon after the real Moon's centre snaps to the dashed centre; buttons never move (Clear all greyed, not removed); names wrap.
+  `followByEye` (jupiter-mass): a by-eye point on a moon stays on it as the clock steps (fresh 0.15″ placing error each second), and the
+  notebook's Record (`clearMeasures()` without `true`) keeps that pair.
+- Clock: J/L/K/7 say what the clock now does (a notice; backwards in its own color in the bar); ↩ on a stopwatch mark stops the clock.
+  F says refraction on/off. Date box: the 1582 note and messages sit below the steps in a reserved place; number boxes select on the first click.
+- Tracking chip judged on the frame just drawn. Back from another vantage: what was followed/looked at on the Earth comes back; rows measured
+  there are labelled as seen from there. Labs menu: "Reopen the lab: …" after × (sky not reset). Events finder: UTC times for phases,
+  apsides, oppositions, seasons; "Full Moons only"; a new planet goes back to the first page. Square-on: opens on the Sun in the transit labs,
+  under the prompt; its ruler says when the clock has moved. Meridian drawn over the bodies. Supernova names are clickable.

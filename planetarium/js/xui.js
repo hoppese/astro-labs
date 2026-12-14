@@ -93,6 +93,14 @@ export function toast(text, { ms = 4200, kind = '' } = {}) {
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
 }
+/** A number box whose old value is replaced by what is typed: the first click into it selects all of it (a later click places the caret as usual).
+ *  Nothing is rewritten while typing. `sel` picks the boxes inside `root`. */
+export function selectAllOnFocus(root, sel) {
+  // (a box can have the focus already, given it when its panel opened: the first click still selects; `picked` = the user has clicked into it since)
+  root.addEventListener('mousedown', (e) => { const i = e.target.closest && e.target.closest(sel); if (i && !i.dataset.picked && e.button === 0) { e.preventDefault(); i.dataset.picked = '1'; i.focus(); try { i.select(); } catch (er) { /* fine */ } } });
+  root.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches(sel)) try { e.target.select(); } catch (er) { /* fine */ } });
+  root.addEventListener('focusout', (e) => { if (e.target.dataset) delete e.target.dataset.picked; });
+}
 export function hideToast() { if (toastEl) toastEl.hidden = true; }
 
 // ---- tooltips: the same bubble the toolbar uses, for any element with data-tip ----------

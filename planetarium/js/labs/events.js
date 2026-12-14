@@ -80,18 +80,18 @@ export const CATEGORIES = [
       return jovianEvents(t0, n, { planet }).map((e) => ({ t: e.end ? (e.t + e.end) / 2 : e.t, clock: e.t, end: e.end, text: e.text, target: planet, fov: e.kind === 'spot' ? 0.03 : fov,
         detail: e.end ? `${hms(e.t)} – ${hms(e.end)} UTC` : `${hms(e.t)} UTC` }));
     }, empty: `None in the 40 days from this date: the moons pass above and below ${planet}, as they do whenever its orbit is tipped wide open toward us.` })),
-  { id: 'phases', label: 'Moon phases', span: 7.4, list(t0, n) {
+  { id: 'phases', label: 'Moon phases', span: 7.4, utc: true, phase: true, list(t0, n, opt, only = -1) {
     const out = []; let q = A.SearchMoonQuarter(at(t0));
     const names = ['New Moon', 'First quarter', 'Full Moon', 'Last quarter'];
-    while (out.length < n) { out.push({ t: ms(q.time), text: names[q.quarter], target: 'Moon', detail: `${hms(q.time)} UTC (Sun–Moon ecliptic longitude difference ${q.quarter * 90}°)` }); q = A.NextMoonQuarter(q); }
+    while (out.length < n) { if (only < 0 || q.quarter === only) out.push({ t: ms(q.time), text: names[q.quarter], target: 'Moon', detail: `${hms(q.time)} UTC (Sun–Moon ecliptic longitude difference ${q.quarter * 90}°)` }); q = A.NextMoonQuarter(q); }
     return out;
   } },
-  { id: 'apsis', label: 'Moon: perigee and apogee', span: 13.8, list(t0, n) {
+  { id: 'apsis', label: 'Moon: perigee and apogee', span: 13.8, utc: true, list(t0, n) {
     const out = []; let a = A.SearchLunarApsis(at(t0));
     while (out.length < n) { out.push({ t: ms(a.time), text: a.kind === 0 ? 'Moon at perigee (closest)' : 'Moon at apogee (farthest)', target: 'Moon', detail: rowHidden('Distance') ? `${hms(a.time)} UTC` : `${hms(a.time)} UTC, ${Math.round(a.dist_km).toLocaleString('en-US')} km (center to center)` }); a = A.NextLunarApsis(a); }
     return out;
   } },
-  { id: 'oppo', label: 'Oppositions and conjunctions', span: 420, planet: true, list(t0, n, body) {
+  { id: 'oppo', label: 'Oppositions and conjunctions', span: 420, planet: true, utc: true, list(t0, n, body) {
     const out = [];
     const inner = body === 'Mercury' || body === 'Venus';
     const kinds = inner ? [[0, 'inferior conjunction (between us and the Sun)'], [180, 'superior conjunction (beyond the Sun)']] : [[0, 'opposition'], [180, 'conjunction with the Sun']];
@@ -117,7 +117,7 @@ export const CATEGORIES = [
     }
     return all.sort((a, b) => a.t - b.t).slice(0, n);
   } },
-  { id: 'seasons', label: 'Equinoxes and solstices', span: 91, list(t0, n) {
+  { id: 'seasons', label: 'Equinoxes and solstices', span: 91, utc: true, list(t0, n) {
     const out = []; let y = new Date(t0).getUTCFullYear();
     while (out.length < n) {
       const s = A.Seasons(y++);
@@ -127,14 +127,15 @@ export const CATEGORIES = [
     }
     return out;
   } },
-  { id: 'earthApsis', label: 'Earth: perihelion and aphelion', span: 183, list(t0, n) {
+  { id: 'earthApsis', label: 'Earth: perihelion and aphelion', span: 183, utc: true, list(t0, n) {
     const out = []; let a = A.SearchPlanetApsis('Earth', at(t0));
     while (out.length < n) { out.push({ t: ms(a.time), text: a.kind === 0 ? 'Earth at perihelion (closest to the Sun)' : 'Earth at aphelion (farthest)', target: 'Sun', detail: `${hms(a.time)} UTC, ${a.dist_au.toFixed(5)} au` }); a = A.NextPlanetApsis('Earth', a); }
     return out;
   } },
 ];
 
-export const ev = { cat: 'lunar', planet: 'Mars', anchor: null, instructor: INSTRUCTOR, rows: [] };
+// first: where the list began (its first page: a new planet goes back to it); phase: −1 all phases, or only one (0 new, 2 full)
+export const ev = { cat: 'lunar', planet: 'Mars', anchor: null, first: null, phase: -1, instructor: INSTRUCTOR, rows: [] };
 let card = null, pending = '';
 const N = 8;
 
@@ -166,7 +167,7 @@ function seenHere(e) {
   } catch (err) { return null; }
 }
 /** A lab begins: its own list, from its own date, whatever was shown before. */
-export function resetEvents(cat, planet) { ev.cat = cat || 'lunar'; ev.planet = planet || 'Mars'; ev.anchor = null; ev.rows = []; pending = ''; refresh(); }
+export function resetEvents(cat, planet) { ev.cat = cat || 'lunar'; ev.planet = planet || 'Mars'; ev.anchor = null; ev.first = null; ev.phase = -1; ev.rows = []; pending = ''; refresh(); }
 let later = 0;
 /** The lists and buttons stay in place while the results change: rebuilding them under somebody typing in a list sent the rest of the word to the sky. */
 function refresh(soon = false) {
@@ -175,11 +176,12 @@ function refresh(soon = false) {
   if (soon) { head(); later = setTimeout(refresh, 160); return; }      // typing runs through several lists: search only the one it ends on
   const cat = CATEGORIES.find((c) => c.id === ev.cat);
   if (ev.anchor == null) ev.anchor = state.timeMs;
+  if (ev.first == null) ev.first = ev.anchor;
   // the positions for the years to be searched first; the search itself runs on whatever is here
   const tt = ev.anchor / DAY - 10957.5, key = ev.cat + ev.anchor + ev.planet, reach = ev.cat === 'transit' ? 366 * 260 : Math.min(cat.span * N * 1.3, 36500);
   if (pending !== key && !jpl.failed) { pending = key; ensure(tt - 400, tt + reach).then(() => { if (pending === key) refresh(); }); }
   let rows = [], error = '';
-  try { rows = cat.list(ev.anchor, N, ev.planet); } catch (e) { error = 'No events found from this date (the search range of the ephemeris ends).'; }
+  try { rows = cat.list(ev.anchor, N, ev.planet, ev.phase); } catch (e) { error = 'No events found from this date (the search range of the ephemeris ends).'; }
   ev.rows = rows;
   if (!rows.length && !error) error = cat.empty || 'No events found from this date.';
   head();
@@ -191,12 +193,14 @@ function refresh(soon = false) {
       const vis = alt == null ? '' : ' · ' + (seenHere(e) ?? (alt > 0 ? `${e.target} above your horizon` : `${e.target} below your horizon`));
       // an event that lasts: when it starts and, for who may know, its middle; what has one instant: that
       const local = (t) => fmtClock(t, state.loc.tz), times = !e.clock ? '' : running.id && !ev.instructor ? '' : e.end ? ` <small>starts</small> ${local(e.clock)} <small>middle</small> ${local(e.t)}` : ` <small>at</small> ${local(e.clock)}`;
-      return `<li><button data-i="${i}" title="Set the clock to ${e.end ? 'the middle of this event' : esc((cat.sets || 'this instant').split(/[(;.]/)[0].trim())}"><span class="when">${fmtDate(e.clock ? wallParts(e.clock, state.loc.tz) : wallParts(e.t, 'UTC'))}${times}</span><span class="what">${esc(e.text)}<span style="color:var(--muted)">${vis}</span></span>` +
+      // lists whose instant is no answer (a phase, an apsis, an opposition: a click goes there anyway) give it in UTC, so a table needs no clock arithmetic across a change to summer time
+      const utc = cat.utc ? ` ${hms(e.t).slice(0, 5)} <small>UTC</small>` : '';
+      return `<li><button data-i="${i}" title="Set the clock to ${e.end ? 'the middle of this event' : esc((cat.sets || 'this instant').split(/[(;.]/)[0].trim())}"><span class="when">${fmtDate(e.clock ? wallParts(e.clock, state.loc.tz) : wallParts(e.t, 'UTC'))}${utc}${times}</span><span class="what">${esc(e.text)}<span style="color:var(--muted)">${vis}</span></span>` +
         (ev.instructor && e.detail ? `<span class="more">${esc(e.detail)}</span>` : '') + '</button></li>';
     }).join('') + '</ul>';
   }
   card.body.querySelector('.ev-out').innerHTML = list;
-  card.body.querySelector('.ev-foot').textContent = `${cat.short ? 'Dates and times are those of the place’s clock.' : 'Dates are UTC.'} A click sets the clock to ${cat.sets || 'that instant'}${cat.short || !cat.sets ? '' : '; measure the rest yourself'}.`;
+  card.body.querySelector('.ev-foot').textContent = `${cat.short ? 'Dates and times are those of the place’s clock.' : cat.utc ? 'Dates and times are UTC (the clock below shows local time).' : 'Dates are UTC.'} A click sets the clock to ${cat.sets || 'that instant'}${cat.short || !cat.sets ? '' : '; measure the rest yourself'}.`;
 }
 /** The part that stays: built once, then only kept in step. */
 function head() {
@@ -204,6 +208,7 @@ function head() {
   if (!card.body.querySelector('#evCat')) {
     card.body.innerHTML = `<div class="row"><select id="evCat" aria-label="Kind of event">${CATEGORIES.map((c) => `<option value="${c.id}">${c.label}</option>`).join('')}</select></div>` +
       `<div class="row" id="evPlanetRow"><select id="evPlanet" aria-label="Planet">${PLANETS.map((p) => `<option>${p}</option>`).join('')}</select></div>` +
+      `<div class="row" id="evPhaseRow"><select id="evPhase" aria-label="Which phases"><option value="-1">All four phases</option><option value="2">Full Moons only</option><option value="0">New Moons only</option></select></div>` +
       `<div class="row"><button class="btn" data-act="earlier" title="Earlier events">&#9664; Earlier</button><button class="btn" data-act="now" title="List from the date on the clock">From clock date</button><button class="btn" data-act="later" title="Later events">Later &#9654;</button></div>` +
       `<div class="ev-out"></div><p class="hint ev-foot"></p>` + (INSTRUCTOR ? `<label class="chk" style="margin-top:6px"><input type="checkbox" id="evInst"><span>Instructor: show contact times</span></label>` : '');
   }
@@ -212,19 +217,22 @@ function head() {
   if (q('evPlanet').value !== ev.planet) q('evPlanet').value = ev.planet;
   for (const o of q('evCat').options) o.hidden = o.disabled = eventsHidden(o.value);      // a list that answers the running lab's question
   q('evPlanetRow').hidden = !cat.planet;
+  q('evPhaseRow').hidden = !cat.phase; if (q('evPhase').value !== String(ev.phase)) q('evPhase').value = String(ev.phase);
   if (q('evInst')) q('evInst').checked = ev.instructor;
 }
 export function initEvents() {
-  card = makeCard('events', 'Events finder', { onOpen() { ev.anchor = state.timeMs; refresh(); } });
+  card = makeCard('events', 'Events finder', { onOpen() { ev.anchor = ev.first = state.timeMs; refresh(); } });
   card.body.addEventListener('change', (e) => {
-    if (e.target.id === 'evCat') { ev.cat = e.target.value; ev.anchor = state.timeMs; refresh(true); }
-    else if (e.target.id === 'evPlanet') { ev.planet = e.target.value; refresh(true); }
+    if (e.target.id === 'evCat') { ev.cat = e.target.value; ev.anchor = ev.first = state.timeMs; refresh(true); }
+    // another planet starts again at the first page (it stayed on a later one, years on)
+    else if (e.target.id === 'evPlanet') { ev.planet = e.target.value; if (ev.first != null) ev.anchor = ev.first; refresh(true); }
+    else if (e.target.id === 'evPhase') { ev.phase = +e.target.value; refresh(); }
     else if (e.target.id === 'evInst') { ev.instructor = e.target.checked; refresh(); }
   });
   card.body.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const cat = CATEGORIES.find((c) => c.id === ev.cat);
-    if (b.dataset.act === 'now') { ev.anchor = state.timeMs; refresh(); }
+    if (b.dataset.act === 'now') { ev.anchor = ev.first = state.timeMs; refresh(); }
     else if (b.dataset.act === 'later') { if (!ev.rows.length) { ev.anchor += (cat.short ? 40 : cat.span) * DAY; refresh(); } else { const r = ev.rows[ev.rows.length - 1]; ev.anchor = (r.clock ?? r.t) + (CATEGORIES.find((c) => c.id === ev.cat).short ? 60000 : DAY); refresh(); } }
     else if (b.dataset.act === 'earlier') {
       // back by as much time as the page on show covers (the fixed "typical interval x 8" overshot by years in mixed

@@ -10,6 +10,7 @@ import { state, on } from '../state.js';
 import { starRecord, starLabel, dso } from '../catalog.js';
 import { makeCard } from './dock.js';
 import { el, esc } from './util.js';
+import { selectAllOnFocus } from '../xui.js';
 import { loadTypes, typeOfHip, makeStar, makeGalaxy, makeBinary, SB2 } from '../spectro.js';
 import { jdOf } from '../variables.js';
 import { see } from '../notebook/seeing.js';
@@ -219,7 +220,7 @@ export function initSpectrograph() {
     else if (k === 'labels') { sp.labels = e.target.checked && !spectroHidden(); draw(); }
   });
   // the From and To boxes: typing replaces what is there (appending to it once made 380385 nm, clamped to 1100)
-  card.body.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches('.spg-zoom input')) e.target.select(); });
+  selectAllOnFocus(card.body, '.spg-zoom input');      // typing a range replaces the old number
   // a pin can be nudged with the arrow keys once the plot has the focus (clicking it gives it the focus): a quarter of a pixel's
   // width of wavelength a press, ten times that with Shift
   card.body.addEventListener('keydown', (e) => {

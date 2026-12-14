@@ -2,7 +2,8 @@
 // screen with the prompt: what to measure, never the answer.
 
 import { state, emit, set, homeLand } from '../state.js';
-import { LABS, GROUPS, labById, truthFor } from './presets.js';
+import { LABS, GROUPS, labById, truthFor, stepName } from './presets.js';
+export { stepName };
 import { GUIDES } from './guides.js';
 import { INSTRUCTOR } from './hidden.js';
 import { see } from '../notebook/seeing.js';
@@ -24,6 +25,7 @@ import { linkTerms } from '../glossary.js';
 import { jump } from '../undo.js';
 import { stepEntered, backToStep, sync as syncBack, setMemo } from './stepback.js';
 import { restore } from './snapshot.js';
+import { measure } from '../measure.js';
 
 export const lab = { current: null };
 // (each lab also puts back the viewer's own landscape, `land: homeLand()`, unless its setup forces one: the horizon labs want it flat)
@@ -31,6 +33,8 @@ const LAB_SHOW = { refraction: true, atmosphere: true, ground: true, meridian: f
 let card = null, modal = null, step = 0, all = false;      // all: every step at once
 
 export const labStep = () => step;
+/** The card's name for the step on screen now (the notebook's copy of the prompt uses it too). */
+export const labStepName = () => (lab.current ? stepName(lab.current, step) : '');
 export function setLabStep(k) { if (!lab.current) return; offer = null; step = Math.max(0, Math.min(lab.current.steps.length - 1, k)); stepEntered(step); renderCard(); rememberLab(lab.current.id, step); emit('labstep'); }
 /** The offer to go back is still on the card and nothing has been done yet: what it would go back to must not be overwritten. */
 let starting = false;             // a lab is being set up: the sky is not at its date yet, nothing to remember
@@ -39,9 +43,9 @@ let offer = null;                 // where this student was the last time, when 
 export async function startLab(id, { extra = null, at = 0, fresh = false, marks = null } = {}) {
   const L = labById(id);
   if (!L) return false;
-  starting = true; offer = null;
+  starting = true; offer = null; closed = null;
   emit('lab-start', L);           // js/point/: a phone held at the sky lets go, with everything put back, before the lab sets its own
-  lab.current = L; running.id = L.id; running.photometer = !!L.photometer; phot.filter = 'clear'; running.lonErr = L.lonErr || 0; state.keepTracked = false;
+  lab.current = L; running.id = L.id; running.photometer = !!L.photometer; phot.filter = 'clear'; running.lonErr = L.lonErr || 0; state.keepTracked = false; measure.followByEye = !!L.followByEye;
   clearMarks(); closePanels(); closeBoxes();
   // start clean: no leftovers from another lab
   const base = { closeOthers: true, tools: [], obs2: null, trail: null, clearMeasures: true, lightTime: true, land: homeLand(), play: false, rate: 1, mount: 'altaz',
@@ -50,6 +54,8 @@ export async function startLab(id, { extra = null, at = 0, fresh = false, marks 
   const s = { ...base, ...L.setup, fx: { ...base.fx, ...(L.setup.fx || {}) }, show: { ...base.show, ...(L.setup.show || {}) } };
   await applySetup(s);
   if (extra) await applySetup(extra);
+  // Earth seen square-on opens from where this lab needs it (the transits: the Sun), also from the Two observers panel's own button
+  { const m = /data-from="(\w+)"/.exec(L.steps.join(' ')); setSquareFrom(m ? m[1] : 'Moon'); }
   if (marks) restoreMarks(marks);
   emit('lab', L);                 // js/notebook/host.js opens the lab's notebook and sets its observing conditions
   step = Math.max(0, Math.min(L.steps.length - 1, at)); offer = at || extra || fresh ? null : savedLab(id); starting = false; stepEntered(step); renderCard(); emit('labstep');
@@ -72,8 +78,8 @@ function renderCard() {
     (GUIDES.has(L.id) ? `<a class="lab-guide" href="guide/${L.id}.html" target="_blank" rel="noopener">Full guide: background, diagrams, step by step ↗</a>` : '') +
     // one step at a time, so that the prompt leaves the sky (and the stopwatch) free; its buttons above the text, so that they stay where they are
     (offer ? `<p class="lab-offer">You were here before: ${esc(resumeText(offer))}. <button class="btn" data-act="resume">Go back there</button></p>` : '') +
-    (!all || L.notebook ? `<div class="lab-nav"><button class="btn" data-act="prev" aria-label="Previous step"${step ? '' : ' disabled'}>&lsaquo;</button><span>Step ${step + 1} of ${L.steps.length}</span><button class="btn" data-act="next" aria-label="Next step"${step < L.steps.length - 1 ? '' : ' disabled'}>&rsaquo;</button></div>${BACK_ROW}<div class="lab-step">${L.steps[step]}</div>`
-      : `<div class="lab-nav"><span>All ${L.steps.length} steps</span></div>${BACK_ROW}<ol>${L.steps.map((s) => `<li>${s}</li>`).join('')}</ol>`) +
+    (!all || L.notebook ? `<div class="lab-nav"><button class="btn" data-act="prev" aria-label="Previous step"${step ? '' : ' disabled'}>&lsaquo;</button><span>${esc(stepName(L, step))}</span><button class="btn" data-act="next" aria-label="Next step"${step < L.steps.length - 1 ? '' : ' disabled'}>&rsaquo;</button></div>${BACK_ROW}<div class="lab-step">${L.steps[step]}</div>`
+      : `<div class="lab-nav"><span>All the steps</span></div>${BACK_ROW}<div class="lab-all">${L.steps.map((s, k) => `<p><b>${esc(stepName(L, k, true))}</b> ${s}</p>`).join('')}</div>`) +
     // the instructor's key for THIS student's sky (their seed; open the lab with &seed=<their seed>&instructor=1)
     (INSTRUCTOR && truthFor(L.id) ? `<p class="lab-truth"><b>Instructor, seed ${getModelSeed() || 'none (catalog values)'}:</b> ${truthFor(L.id)}</p>` : '') +
     `<details><summary>About this measurement, restart, links</summary><p><i>${esc(L.who)}.</i> ${L.about}</p>${see.seed > 0 ? `<p class="lab-seed">Your seed: <b>${see.seed}</b>. It makes your measurement errors${L.photometer ? ' and your sky' : ''} your own; give it to your instructor with your results.</p>` : ''}` +
@@ -83,13 +89,24 @@ function renderCard() {
 }
 // "Back to this step" (js/labs/stepback.js): always on the card, also when it is folded (a copy in its title bar)
 const BACK_TIP = 'Put back the date, place and view as they were at your last clock step or measurement in this step. Your measurements stay.';
-const BACK_ROW = `<div class="lab-back"><button class="btn" data-act="back" title="${BACK_TIP}">&#8630; Back to this step</button><button class="btn linkish" data-act="stepstart" hidden title="Put back the date, place and view as they were when this step began. Your measurements stay.">Start of step</button></div>` +
+const BACK_ROW = `<div class="lab-back"><button class="btn" data-act="back" title="${BACK_TIP}">&#8630; Back to this step</button><button class="btn linkish" data-act="stepstart" hidden title="Put back the date, place and view as they were when this step began. Your measurements stay.">Start of step</button><button class="btn linkish lab-restart" data-act="restart" title="Put the date, place and view back to the start of this lab (Ctrl/Cmd+Z undoes it)">Restart lab</button></div>` +
   '<p class="lab-lost">Lost? <b>Back to this step</b> puts the date, place and view back.</p>';
 /** Back where the student was (a reload, or "Go back there"): the lab at that step, then the exact state and the step's memory when they were stored. */
 export async function resumeAt(o) {
   await startLab(o.id, { extra: o.setup, at: o.step, marks: o.marks });
   if (o.snap) restore(o.snap);
   if (o.memo) setMemo(o.memo, step); else stepEntered(step);
+}
+/** The lab whose card was closed with × (the sky stays as it was): the Labs menu offers to bring the card back, at the same step. */
+let closed = null;
+export const closedLab = () => (closed && !lab.current ? labById(closed.id) : null);
+export function reopenLab() {
+  const L = closedLab(); if (!L) return false;
+  const k = closed.step; closed = null;
+  lab.current = L; running.id = L.id; running.photometer = !!L.photometer; running.lonErr = L.lonErr || 0; measure.followByEye = !!L.followByEye;
+  emit('lab', L);                 // the lab's notebook, rings and hidden rows come back with it; the date, place and view are left as they are
+  step = Math.max(0, Math.min(L.steps.length - 1, k)); offer = null; stepEntered(step); renderCard(); card.open(); rememberLab(L.id, step); emit('labstep');
+  return true;
 }
 /** Close the lab card (as its × does). */
 export function closeLab() { if (card && card.isOpen()) card.close(); }
@@ -109,7 +126,13 @@ const DO = {
   swap: swapObservers,
   light: () => { set('lightTime', !state.lightTime); toast('Light-travel time is now ' + (state.lightTime ? 'on: you see things as they were.' : 'off: you see things as they are.'), { ms: 3200 }); },
   shadow: () => setFx('earthShadow', !state.fx.earthShadow),
-  square: (b) => { setSquareFrom(b.dataset.from || 'Moon'); const c = getCard('squareon'); if (c) c.open(); },
+  // the picture opens right under the prompt, the other cards folded, so that the prompt stays in view (it was scrolled off the top)
+  square: (b) => {
+    setSquareFrom(b.dataset.from || 'Moon'); const c = getCard('squareon'); if (!c) return;
+    card.root.after(c.root);
+    for (const id of ['stopwatch', 'compare', 'events', 'corrections']) { const o = getCard(id); if (o && o.isOpen()) o.root.classList.add('min'); }
+    c.open(); const d = getDock(); d.scrollTop = Math.min(d.scrollTop, card.root.offsetTop);
+  },
   goto: (b) => { state.playing = false; emit('rate'); setTime(Date.parse(b.dataset.t)); },
   nextring: (b) => emit('nextring', b.dataset.cl),      // js/labs/clusters.js: the next ringed star of a cluster
 };
@@ -136,7 +159,7 @@ export function openLabsList() {
   const f = modal.querySelector('.close'); if (f) f.focus();
 }
 export function initLabs() {
-  card = makeCard('lab', 'Lab', { cls: 'lab-card', onClose() { forgetLab(); lab.current = null; running.id = null; running.photometer = false; running.lonErr = 0; emit('lab', null); emit('selection'); } });
+  card = makeCard('lab', 'Lab', { cls: 'lab-card', onClose(byUser) { if (lab.current && byUser) { closed = { id: lab.current.id, step }; toast('Lab panel closed. To bring it back: Labs (top bar) → Reopen the lab.', { ms: 5000 }); } forgetLab(); lab.current = null; measure.followByEye = false; running.id = null; running.photometer = false; running.lonErr = 0; emit('lab', null); emit('selection'); } });
   { const hb = el('button', { class: 'lc-back', type: 'button', title: BACK_TIP }, '&#8630; Back to this step'), head = card.root.querySelector('.lcard-head');
     head.insertBefore(hb, head.querySelector('button.mini')); hb.addEventListener('click', (e) => { e.stopPropagation(); backToStep('here'); }); }
   card.body.addEventListener('click', (e) => {

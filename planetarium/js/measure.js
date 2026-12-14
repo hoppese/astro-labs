@@ -23,7 +23,10 @@ import { linkTerms } from './glossary.js';
 // byEye (lab notebook, js/notebook/host.js): stars and other point sources are NOT snapped to; a magnifier opens and the
 // student places the point on the image by eye (discs still snap to centre and limb). onRecord: the notebook's Record.
 // showPa: the measurement whose position angle is drawn on the sky (a press on the angle keeps it, pointing at the row shows it)
-export const measure = { showPa: null, overPa: null, active: false, list: [], pending: null, hover: null, snap: true, byEye: false, onRecord: null };
+// followByEye (a lab's `followByEye`, js/labs/labs.js): a by-eye point placed on a planet's moon is kept on that moon as the clock steps, with a fresh
+// placing error each clock second, so one pair can be read hour after hour (Jupiter's moons: four clicks a reading were too many)
+export const measure = { showPa: null, overPa: null, active: false, list: [], pending: null, hover: null, snap: true, byEye: false, onRecord: null, followByEye: false };
+const EYE_SIGMA = 0.15 / 3600;          // deg: how far, one sigma each way, an eye places the cross from the center of a blurred moon
 let panel = null;
 
 /** J2000 direction under a screen point (refraction removed). */
@@ -75,6 +78,16 @@ function pointAt(x, y, ref) {
     const h = mulMV(f.Mjh, v), s = [0, 0];
     return projectHor(eff.refraction ? refractHor(h) : h, s) && Math.hypot(s[0] - x, s[1] - y) > 0.6 * c.r;      // across the disc, not a gap beside the first point
   };
+  // the unlit side of a planet or the Moon is not drawn: a click there, away from the middle, means the limb that is not seen (edge to edge across a
+  // crescent Venus gave half a diameter, "Venus → Venus limb"). Also the far side of a disc whose near limb is the first point (a diameter's second end).
+  const unlitLimb = (c, px, py) => {
+    const b = c.p.ref && c.p.ref.kind === 'body' ? byId[c.p.ref.id] : null;
+    if (!b || c.p.ref.id === 'Sun' || !(b.phaseFrac < 0.97)) return false;
+    const f = getFrame(), u = refEqj(c.p.ref, f, getBodies(f)), sun = refEqj({ kind: 'body', id: 'Sun' }, f, getBodies(f));
+    if (!u || !sun) return false;
+    const d = Math.abs(((paOf(u, sun) - paOf(u, skyVec(px, py))) % 360 + 540) % 360 - 180);
+    return d > 100;                                   // on the dark half, away from the Sun's side
+  };
   let best = null, bestScore = Infinity;
   // the Sun, Moon and resolved planets hide what is behind them: a star inside such a disc is not a target
   // (with the faint-star tiles there is nearly always one behind the Moon's limb, and it used to steal the snap)
@@ -89,9 +102,13 @@ function pointAt(x, y, ref) {
       const dl = Math.abs(d - c.r);
       const lx = c.x + (x - c.x) * c.r / (d || 1), ly = c.y + (y - c.y) * c.r / (d || 1);
       if (dl <= tol && !covered(c, lx, ly)) { const s = 1 + dl / tol - (mate(c) ? 1.5 : 0); if (s < bestScore) { bestScore = s; best = { c, limb: true }; } }
+      else if (d < c.r && d >= 0.45 * c.r && !c.custom && !covered(c, lx, ly) && (mate(c) || unlitLimb(c, x, y))) { if (0.9 < bestScore) { bestScore = 0.9; best = { c, limb: true }; } }
       // a click well inside a body's disc means its centre (a shadow or ghost outline has no such claim); one right on the centre means it even where
       // the second observer's circle happens to pass
       else if (d < c.r && !c.custom && !covered(c, c.x, c.y)) { const at = Math.min(9, 0.35 * c.r), s = d < at ? 0.3 + d / at : 3 + d / c.r; if (s < bestScore) { bestScore = s; best = { c, limb: false }; } }
+      // from the real Moon's centre to the second observer's (dashed) Moon: any click inside the dashed disc means its centre, so the shift does not
+      // depend on where in the disc the click fell (the real Moon's disc overlaps it and used to win)
+      else if (d < c.r && c.custom && !c.limbOnly && pend && pend.limb == null && pend.ref && c.p.custom.type === 'ghost' && pend.ref.id === c.p.custom.id) { if (0.2 < bestScore) { bestScore = 0.2; best = { c, limb: false }; } }
       else if (d < 9 && c.custom && !c.limbOnly) { const s = d / 9; if (s < bestScore) { bestScore = s; best = { c, limb: false }; } }
     } else {
       const reach = Math.max(10, c.r + 4);
@@ -128,6 +145,11 @@ function eqjOf(p, frame, bodies) {
   const c = centreOf(p, frame, bodies);
   if (!c) return null;
   const v = p.limb == null ? c.u : offsetPoint(c.u, c.angRadius, p.limb);
+  if (p.follow) {      // placed by eye on a moon and kept on it: each clock second is a new placing (as a new exposure would be)
+    const g = [0, 0]; noisePair(see.seed, Math.floor(frame.timeMs / 1000) | 0, p.follow, 3, 0x0e1e5e, g);
+    const e = unit(cross([0, 0, 1], v)), n = cross(v, e);
+    return unit([0, 1, 2].map((k) => v[k] + (e[k] * g[0] + n[k] * g[1]) * EYE_SIGMA * DEG));
+  }
   if (!p.off) return v;
   // the pointing error of this snapped end (see commit): a small step east and north of where the snap put it
   const e = unit(cross([0, 0, 1], v)), n = cross(v, e);
@@ -184,7 +206,9 @@ export const mixedLimbs = (m) => (m.a.limb != null || m.b.limb != null) && !!m.a
 const partOf = (p) => nameOf(p).replace(/ limb$/, '') + (p.limb == null ? ' center' : ' edge');
 /** Delete one finished measurement. */
 function removeMeasure(m) { const i = measure.list.indexOf(m); if (i < 0) return; measure.list.splice(i, 1); if (measure.showPa === m) measure.showPa = null; if (measure.overPa === m) measure.overPa = null; updatePanel(); emit('measure'); emit('render'); }
-export function clearMeasures() { measure.list.length = 0; measure.showPa = measure.overPa = null; measure.pending = null; updatePanel(); emit('measure'); }
+/** Clear the measurements. all = false (the notebook's Record, after a by-eye reading) keeps a pair that follows its moon: it is read again after the next step. */
+export function clearMeasures(all = false) { if (!all) { const keep = measure.list.filter((m) => m.a.follow || m.b.follow); if (keep.length) { measure.list.length = 0; measure.list.push(...keep); measure.pending = null; updatePanel(); emit('measure'); return; } }
+  measure.list.length = 0; measure.showPa = measure.overPa = null; measure.pending = null; updatePanel(); emit('measure'); }
 
 /** Called by input.js for every click on the sky; returns true when the click was used. */
 export function measureClick(x, y, ref) {
@@ -193,7 +217,8 @@ export function measureClick(x, y, ref) {
   const p = pointAt(x, y, ref);
   if (p.byEye) {
     // the magnifier: the second click, inside it, is the measured point (to a tenth of a screen pixel)
-    openLoupe(document.getElementById('sky'), x, y, (fx, fy) => commit({ vec: skyVec(fx, fy), near: nearName(fx, fy), byEye: true }));
+    openLoupe(document.getElementById('sky'), x, y, (fx, fy) => { const r = measure.followByEye ? nearRef(fx, fy) : null;
+      commit(r && r.kind === 'body' ? { ref: r, follow: ++serial * 7 + 1, body: JSON.stringify([r, 0]) } : { vec: skyVec(fx, fy), near: nearName(fx, fy), byEye: true }); });
     emit('render');                                   // without the names: the magnifier shows ten times everything
     const iv = setInterval(() => { if (!loupeOpen()) { clearInterval(iv); emit('render'); } }, 120);
     return true;
@@ -207,12 +232,18 @@ function commit(p) {
   // A snapped end lands exactly on the object, which no hand or eye does: it gets a pointing error of about half a screen pixel
   // (one sigma each way), drawn from the student's seed (js/notebook/seeing.js), so readings differ a little between students and
   // shrink as you zoom in, as they would at a real eyepiece. By-eye ends (the notebook's magnifier) and free clicks carry their own.
-  if (!p.vec) { const s = 0.5 / cam.pxPerDeg, t = Math.floor(state.timeMs / 1000); noisePair(see.seed, t | 0, serial + 1, measure.pending ? 2 : 1, 0x0a9e1e, gg); p.off = [gg[0] * s, gg[1] * s]; }
+  if (!p.vec && !p.follow) { const s = 0.5 / cam.pxPerDeg, t = Math.floor(state.timeMs / 1000); noisePair(see.seed, t | 0, serial + 1, measure.pending ? 2 : 1, 0x0a9e1e, gg); p.off = [gg[0] * s, gg[1] * s]; }
   p.t = state.timeMs; dropped = false; measure.hover = null;      // (the old end of the rubber band is not the new one)
   dropStale();
   if (!measure.pending) measure.pending = p;
   else { measure.list.push({ a: measure.pending, b: p, t: p.t, n: ++serial }); measure.pending = null; emit('progress', 'measure'); if (measure.list.length > 12) { const x = measure.list.shift(); if (measure.showPa === x) measure.showPa = null; } }
   updatePanel(); emit('measure');
+}
+/** The object whose image is under a by-eye point. */
+function nearRef(x, y) {
+  let best = null, bd = Infinity;
+  for (const it of allPicks()) { if (!it.ref || it.ref.kind === 'con') continue; const d = Math.hypot(it.x - x, it.y - y); if (d <= Math.max(8, it.r) && d < bd) { bd = d; best = it; } }
+  return best ? best.ref : null;
 }
 /** Name of the object whose image is under a by-eye point (a label for the record only: the point itself stays free). */
 function nearName(x, y) {
@@ -244,7 +275,7 @@ export function initMeasure(canvas, panelEl) {
     if (b.dataset.act === 'del') removeMeasure(m);
     else if (b.dataset.act === 'undo') { measure.pending = null; measure.hover = null; closeLoupe(); updatePanel(); emit('measure'); emit('render'); }
     else if (b.dataset.act === 'pa') { measure.showPa = measure.showPa === m ? null : m; updatePanel(); emit('render'); }
-    else if (b.dataset.act === 'clear') clearMeasures();
+    else if (b.dataset.act === 'clear') clearMeasures(true);
     else if (b.dataset.act === 'done') toggleMeasure(false);
     else if (b.dataset.act === 'snap') { measure.snap = !measure.snap; updatePanel(); }
     else if (b.dataset.act === 'record' && measure.onRecord) measure.onRecord();
@@ -264,6 +295,8 @@ function updatePanel() {
   const frame = getFrame(), bodies = getBodies(frame);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let html = '<div class="mp-head">Angular distance <span class="mp-units">1° = 60′ (arcmin) = 3600″ (arcsec)</span></div>';
+  // away from the Earth (the solar-system view, another body) every row is the angle seen from there: say so, so that it is not copied as the angle from the Earth
+  if (state.vantage && measure.list.length) html += `<div class="mp-warn">These angles are seen from ${state.vantage === 'Above' ? 'high above the Sun' : esc(state.vantage === 'Sun' || state.vantage === 'Moon' ? 'the ' + state.vantage : state.vantage)}, not from the Earth. Look from the Earth again to read them.</div>`;
   if (measure.active) html += `<div class="mp-hint">${dropped ? '<b>The clock has moved</b>, so the first point was dropped: click it again.' : measure.pending ? 'Click the second point (' + esc(nameOf(measure.pending)) + ' → ?) <button class="mp-x" data-act="undo" title="Take back the first point" aria-label="Take back the first point">&times;</button>' : (measure.byEye ? 'Click near each of two objects. A magnifier opens: place the cross on the center of the image by eye.' + (measure.snap ? ' Discs still snap to center and limb.' : '') : measure.snap ? 'Click two points. Clicks snap to objects; near the edge of a disc they snap to its limb. Each snapped point is off by about half a screen pixel, as a hand would be: zoom in for a finer reading.' : 'Click two points (free: no snapping).')}</div>`;
   const rows = measure.list.map((m) => {
     const a = eqjOf(m.a, frame, bodies), b = eqjOf(m.b, frame, bodies);
@@ -277,7 +310,8 @@ function updatePanel() {
       + (shown ? `<span class="mp-why">The direction of your line. Stand at the first point (${esc(nameOf(m.a))}): turn from celestial <b>north</b> (0°) through <b>east</b> (90°) until you face the second. It is drawn on the sky. East is to the left of north, because we look up at the sky, not down at a map.</span>` : '') + `${mix}</div>`;
   }).join('');
   html += `<div class="mp-list">${rows}</div>`;
-  html += `<div class="mp-acts">${measure.onRecord ? `<button class="btn rec" data-act="record" title="Copy this reading into your notebook"${measure.list.length ? '' : ' disabled'}>Record</button>` : ''}${measure.list.length ? '<button class="btn" data-act="clear">Clear all</button>' : ''}${measure.active ? `<button class="btn${measure.snap ? ' on' : ''}" data-act="snap" aria-pressed="${measure.snap}" title="Snap clicks to objects and limbs">Snap</button><button class="btn" data-act="done">Done <kbd>R</kbd></button>` : ''}</div>`;
+  // the buttons are always all there, in the same places (Clear all only greyed out): a second click never lands on another button that moved up
+  html += `<div class="mp-acts">${measure.onRecord ? `<button class="btn rec" data-act="record" title="Copy this reading into your notebook"${measure.list.length ? '' : ' disabled'}>Record</button>` : ''}<button class="btn" data-act="clear"${measure.list.length ? '' : ' disabled'}>Clear all</button>${measure.active ? `<button class="btn${measure.snap ? ' on' : ''}" data-act="snap" aria-pressed="${measure.snap}" title="Snap clicks to objects and limbs">Snap</button><button class="btn" data-act="done">Done <kbd>R</kbd></button>` : ''}</div>`;
   if (html !== panel.dataset.html) {
     const L = panel.querySelector('.mp-list'), st = L ? L.scrollTop : 0, count = measure.list.length, f = panel.contains(document.activeElement) ? document.activeElement.dataset : null, sel = f && f.act ? `[data-act="${f.act}"]${f.n ? `[data-n="${f.n}"]` : ''}` : '';
     panel.innerHTML = html; panel.dataset.html = html; linkTerms(panel);

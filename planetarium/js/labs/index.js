@@ -11,6 +11,7 @@ import { addOverlay } from '../renderer.js';
 import { stepTime } from '../clock.js';
 import { measure, toggleMeasure } from '../measure.js';
 import { el } from './util.js';
+import { hideToast } from '../xui.js';
 import { getCard } from './dock.js';
 import { initShadow, drawShadow } from './shadow.js';
 import { initStopwatch, mark } from './stopwatch.js';
@@ -21,7 +22,7 @@ import { initEvents } from './events.js';
 import { initCompare, drawCompare } from './compare.js';
 import { initSquareOn } from './squareon.js';
 import { initTrails, drawTrail, startTrail, stopTrail, trail, canTrail, trailDefaults } from './trails.js';
-import { initLabs, openLabsList, startLab, lab, labLink, labStep, resumeAt, closeLab } from './labs.js';
+import { initLabs, openLabsList, startLab, lab, labLink, labStep, resumeAt, closeLab, closedLab, reopenLab } from './labs.js';
 import { capture, restore, same } from './snapshot.js';
 import { initStepBack, stepEntered } from './stepback.js';
 import { setSnapshots, initUndo } from '../undo.js';
@@ -35,6 +36,8 @@ import { initNotebookHost, toggleNotebook, notebookOpen } from '../notebook/host
 const FLASK = '<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.200 9.200A1.800 1.800 0 0 0 6.400 21h11.200a1.800 1.800 0 0 0 1.600-2.800L14 9V3"/><path d="M7.600 15h8.800"/></svg>';
 
 const MENU = [
+  // shown only after a lab's card was closed with ×: the one obvious way back to it (the sky is not reset)
+  { id: 'reopen', ico: '&#8617;', label: 'Reopen the lab panel', run: () => reopenLab(), show: () => !!closedLab() },
   { id: 'labs', ico: '&#9878;', label: 'Labs: classic measurements…', run: openLabsList },
   null,
   { id: 'stopwatch', ico: '&#9201;', label: 'Stopwatch · mark time', card: 'stopwatch' },
@@ -70,6 +73,7 @@ function syncMenu() {
   for (const m of MENU) {
     if (!m) continue;
     const b = menu.querySelector(`[data-id="${m.id}"]`); if (!b) continue;
+    if (m.show) { const L = m.show() && closedLab(); b.hidden = !L; if (L) b.querySelector('.lbl').textContent = 'Reopen the lab: ' + L.title; }
     const pressed = m.card ? getCard(m.card).isOpen() : m.on ? m.on() : null;
     if (pressed != null) b.setAttribute('aria-pressed', pressed);
   }
@@ -91,7 +95,7 @@ function buildMenu() {
   }
   wrap.append(btn, menu);
   bar.insertBefore(wrap, bar.firstChild);
-  btn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; syncMenu(); });
+  btn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; if (!menu.hidden) hideToast(); syncMenu(); });      // (a notice would cover the menu's first line)
   document.addEventListener('click', (e) => { if (!menu.hidden && !wrap.contains(e.target)) menu.hidden = true; });
 }
 

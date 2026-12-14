@@ -5,7 +5,7 @@
 
 import { describeView, setupFromQuery } from './setup.js';
 import { lab, labStep, offerOpen } from './labs.js';
-import { labById } from './presets.js';
+import { labById, stepName } from './presets.js';
 import { marks } from './stopwatch.js';
 import { fmtDate, wallParts } from '../timeutil.js';
 import { capture, forStorage } from './snapshot.js';
@@ -27,7 +27,9 @@ export function reloadedLab() {
   const n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
   return n && (n.type === 'reload' || n.type === 'back_forward') ? whole(read(sessionStorage, TAB)) : null;
 }
-export const resumeText = (o) => `step ${o.step + 1}, ${fmtDate(wallParts(o.setup.t, (o.setup.loc && o.setup.loc.tz) || 'UTC'))}`;
+// (with the marks it brings back: the stopwatch is empty until "Go back there" is pressed)
+export const resumeText = (o) => { const L = labById(o.id), n = (o.marks || []).length;
+  return `${L ? stepName(L, o.step).replace(/ of \d+$/, '').replace(/^Step/, 'step') : 'step ' + (o.step + 1)}, ${fmtDate(wallParts(o.setup.t, (o.setup.loc && o.setup.loc.tz) || 'UTC'))}${n ? `, with your ${n} stopwatch mark${n > 1 ? 's' : ''}` : ''}`; };
 export function initResume() {
   window.addEventListener('pagehide', () => rememberLab());
   document.addEventListener('visibilitychange', () => { if (document.hidden) rememberLab(); });

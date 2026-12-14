@@ -120,7 +120,7 @@ function redraw(force = false) {
   // the ruler
   if (ruler) {
     const [ax, ay] = toPx(ruler.a[0], ruler.a[1]), [bx, by] = toPx(ruler.b[0], ruler.b[1]), L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L * 5, ny = (bx - ax) / L * 5;
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    ctx.strokeStyle = stale() ? 'rgba(255,255,255,0.4)' : '#ffffff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
     ctx.moveTo(ax - nx, ay - ny); ctx.lineTo(ax + nx, ay + ny); ctx.moveTo(bx - nx, by - ny); ctx.lineTo(bx + nx, by + ny); ctx.stroke();
   }
   // scale bar
@@ -129,7 +129,8 @@ function redraw(force = false) {
   ctx.strokeStyle = '#dbe5f0'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(10, y0 - 4); ctx.lineTo(10, y0); ctx.lineTo(10 + bl, y0); ctx.lineTo(10 + bl, y0 - 4); ctx.stroke();
   ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = '#dbe5f0'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(fmtKm(bar), 14 + bl, y0 + 2);
   const out = card.body.querySelector('.sq-read');
-  const txt = ruler ? `Ruler: ${fmtKm(Math.hypot(ruler.b[0] - ruler.a[0], ruler.b[1] - ruler.a[1]))}` : 'Drag on the picture to measure.';
+  // the ruler does not follow the places: once the clock has moved, it says so (it read the old baseline while the cities moved on)
+  const txt = ruler ? `Ruler: ${fmtKm(Math.hypot(ruler.b[0] - ruler.a[0], ruler.b[1] - ruler.a[1]))}` + (stale() ? ' (the clock has moved since: drag again)' : '') : 'Drag on the picture to measure.';
   if (out && out.textContent !== txt) out.textContent = txt;
 }
 
@@ -142,7 +143,7 @@ function build() {
     `<p class="hint">The Earth as ${esc(from)} sees it at this instant, north up. Lengths on this picture are the square-on part: the part of a baseline that makes a shift. Drag to measure; the scroll wheel zooms.` +
     (cmp.obs2 ? '' : ' Add a second place under <b>Two observers</b> to see both.') + `</p>`;
   cv = card.body.querySelector('canvas');
-  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); const k = toKm(e.offsetX, e.offsetY); drag = true; ruler = { a: k, b: k }; redraw(); });
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); const k = toKm(e.offsetX, e.offsetY); drag = true; ruler = { a: k, b: k, t: state.timeMs }; redraw(); });
   cv.addEventListener('pointermove', (e) => { if (!drag) return; ruler = { ...ruler, b: toKm(e.offsetX, e.offsetY) }; redraw(); });
   cv.addEventListener('pointerup', () => { drag = false; if (ruler && ruler.a[0] === ruler.b[0] && ruler.a[1] === ruler.b[1]) ruler = null; redraw(); });
   cv.addEventListener('wheel', (e) => {
@@ -154,6 +155,7 @@ function build() {
   lastKey = ''; redraw();
 }
 
+const stale = () => !!ruler && ruler.t != null && Math.abs(state.timeMs - ruler.t) > 500;
 export function setSquareFrom(id) { if (NAMES[id]) { sq.from = id; ruler = null; view.fit = view.fit || 'earth'; if (card && card.isOpen()) build(); } }
 
 export function initSquareOn() {

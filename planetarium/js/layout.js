@@ -61,7 +61,7 @@ function chipState() {
   chip.querySelector('.tc-off').textContent = away ? ' is off screen: click to bring it back' : '';
 }
 function measure(atOnce) {
-  if (canvas && chip) { strip(); chipState(); }
+  if (canvas && chip) strip();
   if (!canvas || !canvas.clientWidth) return;
   if (document.documentElement.classList.contains('kb')) return;      // the keyboard is up: the sky waits where it is
   // the sky reaches under the notch and the home indicator; the bars do not
@@ -121,5 +121,8 @@ export function initLayout(el) {
   document.addEventListener('app-notice', strip);
   window.addEventListener('resize', () => setTimeout(() => measure(true), 0));
   setInterval(() => measure(), 200);
+  // "is off screen" is judged against the picture just drawn: a timer could judge a camera that has not yet turned to what a lab or a jump
+  // put in the middle (it said "off screen" with the Moon filling the view)
+  let nFrame = 0; on('frame', () => { if (chip && ++nFrame % 6 === 0) chipState(); });
   measure(true);
 }

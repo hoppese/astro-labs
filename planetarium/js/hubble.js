@@ -349,6 +349,7 @@ function bind() {
   let qTimer = 0;
   body.addEventListener('input', (e) => {
     const t = e.target;
+    syncTable();          // the table of the lab now running (a stale one took typed velocities and lost them)
     if (t.dataset.f === 'q') {
       f.q = t.value; clearTimeout(qTimer);
       qTimer = setTimeout(() => { const pos = t.selectionStart; render(); const n = body.querySelector('[data-f="q"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) { /* fine */ } } }, 220);
@@ -371,8 +372,10 @@ function bind() {
   });
   // Enter in a distance box moves to the next one, like a spreadsheet
   body.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || !e.target.classList.contains('hb-d')) return;
-    const all = [...body.querySelectorAll('.hb-d')], i = all.indexOf(e.target);
+    // (velocities too: Enter there went on to the sky's keys)
+    if (e.key !== 'Enter' || !(e.target.classList.contains('hb-d') || e.target.classList.contains('hb-v'))) return;
+    e.preventDefault(); e.stopPropagation();
+    const cls = e.target.classList.contains('hb-d') ? '.hb-d' : '.hb-v', all = [...body.querySelectorAll(cls)], i = all.indexOf(e.target);
     if (all[i + 1]) { all[i + 1].focus(); all[i + 1].select(); } else e.target.blur();
   });
   // hover on the plot

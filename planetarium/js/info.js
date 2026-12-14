@@ -341,10 +341,10 @@ function render(force) {
   // the standard-candle labs: what the photometer collects from it in one exposure (js/photometer.js)
   if (running.photometer && ref.kind !== 'con' && ref.kind !== 'dso') {
     const n = photoCounts(ref, getBodies(getFrame())), f = phot.filter;
-    const fb = ['clear', 'B', 'G', 'R'].map((x) => `<button class="btn phot-f${x === f ? ' on' : ''}" data-act="filter" data-f="${x}" aria-pressed="${x === f}" title="${x === 'clear' ? 'No filter' : { B: 'Blue', G: 'Green', R: 'Red' }[x] + ' filter'}">${x === 'clear' ? 'Clear' : x}</button>`).join('');
+    const fb = ['clear', 'B', 'G', 'R'].map((x) => `<button class="btn phot-f${x === f ? ' on' : ''}" data-act="filter" data-f="${x}" aria-pressed="${x === f}" title="${x === 'clear' ? 'Clear: no filter, all the light (one exposure)' : { B: 'B: a blue filter (about 440 nm) in front of the detector', G: 'G: a green filter (about 550 nm)', R: 'R: a red filter (about 640 nm)' }[x]}">${x === 'clear' ? 'Clear' : x}</button>`).join('');
     const wait = f !== 'clear' && filterWaiting(ref);
     if (wait) loadTypes().then(() => render(true), () => {});      // the catalogue of types, once (js/spectro.js)
-    row('Photometer', (wait ? '<span class="nodata">measuring…</span>' : n != null ? n.toLocaleString('en-US') + ' counts (one exposure' + (f === 'clear' ? '' : `, ${f} filter`) + ')' : '<span class="nodata">nothing in the catalog to model its color from</span>') + `<div class="phot-fs">${fb}</div>`);
+    row('Photometer', (wait ? '<span class="nodata">measuring…</span>' : n != null ? n.toLocaleString('en-US') + ' counts (one exposure' + (f === 'clear' ? '' : `, ${f} filter`) + ')' : '<span class="nodata">nothing in the catalog to model its color from</span>') + `<div class="phot-fs">${fb}</div><div class="phot-why">Filters: Clear = none, B blue, G green, R red.</div>`);
   }
 
   // --- where it is ---
@@ -356,7 +356,8 @@ function render(force) {
   const fine = perfFov() < 0.5 && !(see.enabled && see.noise > 0), raDp = fine ? 3 : 1, decDp = fine ? 2 : 0;
   row('<span title="J2000 axes, as seen now: proper motion, aberration and parallax are included when switched on (Labs, Corrections), so it can differ from a catalog by up to about 20 arcseconds">RA / Dec (J2000)</span>', fmtRA(j.lon, raDp) + '&ensp;' + fmtDMS(j.lat, { dp: decDp }));
   row('RA / Dec (of date)', fmtRA(d.lon, raDp) + '&ensp;' + fmtDMS(d.lat, { dp: decDp }));
-  { const ecl = toSph(mulMV(frame.Mjt, eqj)); row('Ecliptic lon / lat', ecl.lon.toFixed(fine ? 4 : 2) + '°&ensp;' + (ecl.lat >= 0 ? '+' : '−') + Math.abs(ecl.lat).toFixed(fine ? 4 : 2) + '° (of date)'); }
+  // (the precession lab reads a change of a degree or two over centuries: three decimals there)
+  { const ecl = toSph(mulMV(frame.Mjt, eqj)), dp = fine ? 4 : running.id === 'precession-equinox' ? 3 : 2; row('Ecliptic lon / lat', ecl.lon.toFixed(dp) + '°&ensp;' + (ecl.lat >= 0 ? '+' : '−') + Math.abs(ecl.lat).toFixed(dp) + '° (of date)'); }
   if (!eff.space) {      // (in space there is no horizon to measure from; standing on another body there is, but no Earth sidereal time)
     row('Az / Alt', fmtDMS(aa.az, { sign: false }) + '&ensp;' + fmtDMS(aa.alt) + (eff.refraction || state.vantage ? '' : ' (no refraction)'));
   }

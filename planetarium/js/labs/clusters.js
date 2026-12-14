@@ -18,6 +18,7 @@ import { projEqj } from '../render/proj.js';
 import { cam, projectHor, centerHor } from '../camera.js';
 import { flyTo, select, isAnimating } from '../nav.js';
 import { allPicks } from '../picks.js';
+import { toast } from '../xui.js';
 import { phot, lastExp } from '../photometer.js';
 import { starTemp } from '../spectro.js';
 import { running } from './hidden.js';
@@ -154,8 +155,10 @@ function nextRing(cl) {
   const c = CL.data.clusters.find((x) => x.id === cl); if (!c) return;
   const cur = state.selected ? memberOf(state.selected) : null;
   let i = cur && cur.cl === c ? c.members.indexOf(cur) + 1 : (nextIx[cl] || 0);
-  i %= c.members.length; nextIx[cl] = i + 1;
+  const wrapped = i >= c.members.length && i > 0; i %= c.members.length; nextIx[cl] = i + 1;
   selectMember(c.members[i]);
+  const nm = cl.charAt(0).toUpperCase() + cl.slice(1);
+  toast(wrapped ? `Back at the first ${nm} star: that cluster is done.` : `${nm} star ${i + 1} of ${c.members.length}.`, { ms: wrapped ? 4000 : 1800 });
 }
 
 export function initClusters() {

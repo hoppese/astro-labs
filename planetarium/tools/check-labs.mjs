@@ -24,6 +24,19 @@ export async function checkLabs({ line }) {
   for (const L of LABS) if (L.setup.fov <= 2.5 && L.setup.track) need(L.setup.mount === 'eq', L.id + ' turns with the zenith');
   for (const id of Object.keys(H.HIDDEN)) need(LABS.some((L) => L.id === id), 'hidden.js names no lab: ' + id);
   line(`  ${LABS.length} labs, ${n} steps (longest ${longest} characters): no unfilled text, no key value, angle tool off and the same clock rate at the start`);
+  // ---- the card's step names follow the written guides (presets.js `nums`); a hint never runs into the sentence before it
+  { const { stepName, labById } = await import('../js/labs/presets.js');
+    for (const L of LABS) {
+      if (L.nums) need(L.nums.length === L.steps.length, L.id + ': nums and steps differ in number');
+      for (const s of L.steps) need(!/[.?!:)]<span class="help">/.test(s), L.id + ': a hint runs into the sentence before it');
+    }
+    const nm = (id, k) => stepName(labById(id), k);
+    need(nm('venus-transit-1769', 0) === 'Before you start' && nm('venus-transit-1769', 6) === 'Step 6 of 6' && nm('binaries', 5) === 'Part B (Spica), step 1 of 6' && nm('rr-lyrae', 1) === 'Step 1b of 5' && nm('eratosthenes', 3) === 'Step 4 of 4' && nm('kepler-mars', 3) === 'The drawing', 'step names ' + nm('binaries', 5));
+    const Ev = await import('../js/labs/events.js'), ph = Ev.CATEGORIES.find((c) => c.id === 'phases').list(Date.UTC(2026, 10, 20), 6, null, 2);
+    need(ph.length === 6 && ph.every((e) => e.text === 'Full Moon') && ph[5].t - ph[0].t > 140 * 86400000, 'Events: full Moons only');
+    { const was = M.measure.list.splice(0); M.measure.list.push({ a: { ref: { kind: 'body', id: 'Jupiter' } }, b: { ref: { kind: 'body', id: 'Io' }, follow: 8 }, n: 1 }, { a: { vec: [1, 0, 0] }, b: { vec: [0, 1, 0], byEye: true }, n: 2 });
+      M.clearMeasures(); need(M.measure.list.length === 1 && M.measure.list[0].b.follow, 'Record keeps a pair that follows its moon'); M.clearMeasures(true); need(!M.measure.list.length, 'Clear all'); M.measure.list.push(...was); }
+    line('  step names as the guides number them (intro, parts, 1a–1d); hints spaced; Events finder: full Moons only'); }
 
   // ---- answers not given away beside the prompt
   for (const [lab, row] of [['moonrise', 'Hour angle'], ['months', 'Hour angle'], ['months', 'Transit'], ['proper-motion', 'Distance'], ['romer', 'Spot crosses centre'], ['romer', 'Spot crosses center'], ['eclipse-timing', 'Magnitude']]) { H.running.id = lab; need(H.rowHidden(row), lab + ' shows ' + row); }
@@ -168,7 +181,7 @@ export async function checkLabs({ line }) {
         const xs = Tx.map((T) => 1 / T), ys = Tx.map((T) => Math.log(Ph.ratioBR(T))), mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
         const sl = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0), A = my - sl * mx;
         const HL = (await import('../js/labs/presets.js')).labById('hr-diagram'), all = HL.steps.join(' ');
-        need(all.includes('9410 / (0.98 - ln(B / D))') && Math.abs(A - 0.98) < 0.005 && Math.abs(-sl / 9410 - 1) < 0.002, `hr-diagram formula vs the fit: A ${A.toFixed(4)}, C ${(-sl).toFixed(0)}`);
+        need(all.includes('9410 / (0.98 - ln([B counts] / [R counts]))') && Math.abs(A - 0.98) < 0.005 && Math.abs(-sl / 9410 - 1) < 0.002, `hr-diagram formula vs the fit: A ${A.toFixed(4)}, C ${(-sl).toFixed(0)}`);
         const Tf = (x) => 9410 / (0.98 - Math.log(x)), t0 = Date.parse('2027-02-10T02:30:00Z');
         const R = (hip) => { const ref = byHip.get(hip), st = C.starRecord(ref.k, ref.i), T = Tf(Ph.ratioBR(Ph.tempOf(ref))), M = Ph.trueMag(ref, null, t0) - 5 * Math.log10(st.dist / 10);
           return { T, Ttype: Ph.tempOf(ref), Rr: Math.sqrt(Math.pow(10, (4.83 - M) / 2.5)) / (T / 5772) ** 2 }; };

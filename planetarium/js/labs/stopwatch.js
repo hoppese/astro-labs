@@ -50,7 +50,7 @@ export function restoreMarks(list) { if (Array.isArray(list)) marks.push(...list
 export function clearMarks() { marks.length = 0; picked = []; render(); }
 
 const utcStr = (t) => { const p = wallParts(t, 'UTC'); return fmtDate(p) + ' ' + fmtTime(p); };
-const KEYS = '<p class="sw-keys"><kbd>Shift</kbd> + <kbd>&larr;</kbd> <kbd>&rarr;</kbd> 1 s &ensp;<kbd>Shift</kbd> + <kbd>&darr;</kbd> <kbd>&uarr;</kbd> 1 min<br><kbd>L</kbd> faster <kbd>J</kbd> slower <kbd>7</kbd> run / stop</p>';
+const KEYS = '<p class="sw-keys"><kbd>Shift</kbd> + <kbd>&larr;</kbd> <kbd>&rarr;</kbd> 1 s &ensp;<kbd>Shift</kbd> + <kbd>&darr;</kbd> <kbd>&uarr;</kbd> 1 min<br><kbd>L</kbd> faster <kbd>J</kbd> slower <kbd>7</kbd> run / stop<br>(an arrow without <kbd>Shift</kbd> moves the view, not the clock)</p>';
 function render() {
   if (!card || !card.isOpen()) return;
   picked = picked.filter((m) => marks.includes(m));
@@ -87,7 +87,7 @@ export function initStopwatch() {
     if (b.dataset.act === 'mark') mark();
     else if (b.dataset.act === 'clear') clearMarks();
     else if (b.dataset.act === 'copy') { const t = copyText(); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copied'; }, () => {}); }
-    else if (b.dataset.go != null) setTime(marks[+b.dataset.go].t);
+    else if (b.dataset.go != null) { state.playing = false; emit('rate'); setTime(marks[+b.dataset.go].t); emit('progress', 'clock'); }      // the clock stops at the mark: it is there to be looked at
     else if (b.dataset.pick != null) { const m = marks[+b.dataset.pick]; picked = picked.includes(m) ? picked.filter((x) => x !== m) : [...picked.slice(-1), m].sort((p, q) => marks.indexOf(p) - marks.indexOf(q)); render(); }
     else if (b.dataset.del != null) { marks.splice(+b.dataset.del, 1); render(); }
   });

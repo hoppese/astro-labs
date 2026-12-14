@@ -406,9 +406,9 @@ first filter click ("measuring…" until then). Key, no noise (each exposure ~0.
 - Alnitak O9.5 Ib 31,650 K, B/R 1.76 · Bellatrix B2 III 20,600 K, 1.56 · Rigel B8 Ia 12,500 K, 1.22 · Sirius A0 9,700 K, 1.00
 - Castor A2 V 8,840 K, 0.92 · Procyon F5 IV-V 6,510 K, 0.63 · Polaris F7 Ib 6,280 K, 0.60 · Capella G8 III 4,800 K, 0.38
 - Pollux K0 III 4,660 K, 0.35 · Aldebaran K5 III 4,050 K, 0.26 · Betelgeuse M2 Ib 3,690 K, 0.21
-- Step 5: 3,000 → 4,000 K moves the ratio 0.12 → 0.25; 15,000 → 30,000 K only 1.36 → 1.74. A 1% ratio error is about ±13 K near
+- Step 6: 3,000 → 4,000 K moves the ratio 0.12 → 0.25; 15,000 → 30,000 K only 1.36 → 1.74. A 1% ratio error is about ±13 K near
   3,500 K and about ±1,300 K near 30,000 K: color temperatures of the hottest stars are uncertain.
-- Notebook columns as step 2 names them: A star, B B counts, C R counts; the ratio is the formula `B / C`.
+- Notebook columns as step 3 names them: A star, B B counts, C R counts; the ratio is the formula `[B counts] / [R counts]` (the card names columns in brackets since 2026-12-13; `B / C` gives the same).
 
 ### `star-spectra` Spectra: sorting the stars, and their temperatures (Cannon, Wien)
 Preset: 2027-02-10 02:30 UTC (21:30 local), Richmond, Rigel selected, the Spectrograph card open. Draft: not yet run by student agents.
@@ -449,8 +449,8 @@ Preset: 2027-02-10 02:30 UTC (21:30 local), Richmond, Alhena (the comparison, V 
 and air off (any star at any hour). Twenty stars: ten main sequence (σ Ori O9.5 V to Lalande 21185 M2 V), five giants (Mirzam, Bellatrix,
 Capella, Pollux, Aldebaran), four supergiants (Rigel, Polaris, Wezen, Betelgeuse) and the catalogue's only white dwarf, Van Maanen's
 Star (V 12.4; Sirius B and Procyon B are not in it). Saiph was left out: a hot supergiant whose V-band radius comes out dwarf-sized
-(T too low from its color, L too low without a bolometric correction) would muddle step 6. Draft: not yet run by student agents.
-Chain, all notebook formula columns, typed as the card gives them (A star, B B, C G, D R counts, E distance (Record's "Distance of a
+(T too low from its color, L too low without a bolometric correction) would muddle step 7 (the sizes). Draft: not yet run by student agents.
+Chain, all notebook formula columns (the card now types them by column name, e.g. `9410 / (0.98 - ln([B counts] / [R counts]))`, `[app mag] - 5 * log10(distance / 10)`; by letter as follows gives the same) (A star, B B, C G, D R counts, E distance (Record's "Distance of a
 star, from its parallax", pc), F "T in K" (no unit: the parser has no kelvin, and a K unit would leave K⁻² on R), G m `1.93 - 2.5 *
 log(C / <Alhena's G>)`, H "abs M" `[G] - 5 * log(E / 10)` (bare G is the gravitational constant), I L `10^((4.83 - H) / 2.5)`, J R
 `sqrt(I) / (F / 5772)^2`). The card names the stars as Record writes them (Tabit = π³ Ori, Ran = ε Eri); all twenty are found by
@@ -468,7 +468,7 @@ Key, no noise (T from the formula, the type's T in parentheses where they differ
 - Supergiants: Rigel 12,040 (12,500), −6.93, 50,700, 52 · Polaris 6,300, −3.62, 2,390, 41 · Wezen 6,190, −6.63, 38,500, 171 ·
   Betelgeuse 3,680, −5.47, 13,200, 282 (about 282 Suns across)
 - White dwarf: Van Maanen's Star 6,170, 14.22, 0.00018, 0.0116 (about 1.3 Earths across)
-- Step 6: stars the Sun's size lie on a diagonal through the Sun (L ∝ T⁴ at fixed R): bigger stars up and to the right.
+- Step 7: stars the Sun's size lie on a diagonal through the Sun (L ∝ T⁴ at fixed R): bigger stars up and to the right.
 
 ### `canopus` A star you cannot see from Greece (Aristotle, Posidonius)
 Preset: 100 BC, Rhodes, second observer Alexandria, refraction off.
@@ -494,7 +494,7 @@ Key, no noise (m = 25 − 2.5 log G counts):
   in Gaia DR2 BP−RP (tools/build_clusters.py --turnoff), turned into this photometer's R/B. Pleiades 0.83 → ~160 Myr (Gaia Collaboration
   2018: 98 Myr; lithium depletion 112–125 Myr); Hyades 1.05 → ~0.8 Gyr (790 Myr); Praesepe 1.05 → ~0.8 Gyr (710 Myr), its 0.92 star a blue
   straggler. Chamukuy (R/B 1.32, m 3.3) is well above the band: an evolved star, not the turnoff.
-- Notebook columns as step 2 names them: A star, B cluster, C B counts, D R counts, E/F/G Hyades/Pleiades/Praesepe G; then H = D / C,
+- Notebook columns as step 1 names them: A star, B cluster, C B counts, D R counts, E/F/G Hyades/Pleiades/Praesepe G; then H = D / C (the card: `[R counts] / [B counts]`),
   I/J/K = 25 − 2.5 log10(E/F/G).
 
 ## Standard candles

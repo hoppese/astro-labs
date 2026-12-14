@@ -78,11 +78,12 @@
 .lab-card .lab-tab th, .lab-card .lab-tab td { padding: 1px 10px 1px 0; text-align: right; }
 .lab-card .lab-tab th { font-weight: 600; }
 .lab-card .lab-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; color: var(--muted); font-size: 11.5px; }
-.lab-card .lab-nav .btn { min-width: 40px; min-height: 26px; padding: 3px 10px; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; }      /* (notebook.css's .lab-nav .btn has padding 0)
+.lab-card .lab-nav .btn { min-width: 40px; min-height: 26px; padding: 3px 10px; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; }      /* (notebook.css's .lab-nav .btn has padding 0) */
 .lab-card.stepwise h3, .lab-card.stepwise .who { display: none; }
 .lab-card.stepwise .lcard-head .ttl { white-space: normal; line-height: 1.25; }
 .lab-card .lab-step .btn { padding: 2px 8px; margin: 1px 0; white-space: nowrap; }
 .lab-card .lab-step .help { display: block; margin-top: 6px; padding: 5px 8px; border-left: 2px solid rgba(159, 194, 255, 0.6); background: rgba(159, 194, 255, 0.07); color: #bfd0e4; font-size: 12px; }
+.lab-card .lab-all p { margin: 6px 0 0; }
 .lab-fig { display: block; width: 100%; max-width: 280px; margin: 7px auto 2px; }
 .cmp-other { margin-top: 6px; } .cmp-other summary { cursor: pointer; color: #9fc2ff; font-size: 12px; }
 .measurepanel .mp-warn { grid-column: 1 / -1; color: #ffc27a; font-size: 12px; } .measurepanel .mp-row.old { opacity: 0.75; }
@@ -118,7 +119,8 @@ html.nb-slim .bottombar .place { display: none; }
 .labs-grid small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.35; margin-top: 2px; }
 
 /* tools menu */
-.labsmenu { min-width: 248px; }
+.labsmenu { min-width: 248px; } .labsmenu button[hidden] { display: none; }
+.labsmenu [data-id="reopen"] { color: var(--accent); }
 .labsmenu .sep { height: 1px; background: rgba(255,255,255,0.1); margin: 5px 4px; }
 .labsmenu button[aria-pressed=true] .ico { color: var(--accent); }
 .labsmenu button .k { margin-left: auto; color: var(--muted); font: 400 10.5px var(--mono); }
@@ -171,6 +173,7 @@ html.nb-slim .bottombar .place { display: none; }
 /* ---- Back to this step (js/labs/stepback.js) ---- */
 .lab-card .lab-back { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 7px; }
 .lab-card .lab-back .btn { min-height: 30px; padding: 4px 10px; }
+.lab-card .lab-back .lab-restart { margin-left: auto; color: var(--muted); }      /* far from Back to this step: not pressed by mistake */
 .lab-card .lab-back [data-act="back"].wander { border-color: var(--accent); color: var(--accent); }
 .lab-card .lab-back .btn[hidden] { display: none; }
 .lab-card .lab-back .linkish { background: none; border-color: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; padding: 4px 6px; }

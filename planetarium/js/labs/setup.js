@@ -82,7 +82,7 @@ export async function applySetup(s, { ephemeral = true } = {}) {
     for (const id of ['stopwatch', 'events', 'compare', 'squareon', 'trails', 'corrections', 'spectro']) { const c = getCard(id); if (!c) continue; if (s.tools.includes(id)) c.open(); else if (s.closeOthers) c.close(); }
     if (s.tools.includes('measure') !== measure.active) toggleMeasure(s.tools.includes('measure'));
   }
-  if (s.clearMeasures) clearMeasures();
+  if (s.clearMeasures) clearMeasures(true);
   // --- view ---
   const frame = getFrame(); update(frame);
   if (s.fov) cam.fov = +s.fov;
