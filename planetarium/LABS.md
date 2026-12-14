@@ -452,7 +452,7 @@ Star (V 12.4; Sirius B and Procyon B are not in it). Saiph was left out: a hot s
 (T too low from its color, L too low without a bolometric correction) would muddle step 7 (the sizes). Draft: not yet run by student agents.
 Chain, all notebook formula columns (the card now types them by column name, e.g. `9410 / (0.98 - ln([B counts] / [R counts]))`, `[app mag] - 5 * log10(distance / 10)`; by letter as follows gives the same) (A star, B B, C G, D R counts, E distance (Record's "Distance of a
 star, from its parallax", pc), F "T in K" (no unit: the parser has no kelvin, and a K unit would leave K⁻² on R), G m `1.93 - 2.5 *
-log(C / <Alhena's G>)`, H "abs M" `[G] - 5 * log(E / 10)` (bare G is the gravitational constant), I L `10^((4.83 - H) / 2.5)`, J R
+log(C / <Alhena's G>)`, H "abs M" `[G] - 5 * log(E / 10)` (a bare G is column G when there is one; the constant is then G_newton), I L `10^((4.83 - H) / 2.5)`, J R
 `sqrt(I) / (F / 5772)^2`). The card names the stars as Record writes them (Tabit = π³ Ori, Ran = ε Eri); all twenty are found by
 search (Groombridge 1618 added to the faint-name list, with Gmb 1618 / GJ 380). The Sun is measured too: B, G, R, Record, and its
 distance typed (1 AU = 0.000004848 pc): T 5,780 K, M 4.83, L 1.

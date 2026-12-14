@@ -3,6 +3,9 @@
 // ([B counts]; a one-word name may also be written bare: distance), so that it does not depend on the order of the
 // columns. It uses + − × / ^ ( ), the functions sqrt sin cos tan asin acos atan log (= log10) ln abs, and the constants
 // pi, c, Gconst, AUkm (units.js CONSTANTS). A name made of one or two capital letters is read as a column letter.
+// A bare G is the gravitational constant only while the table has no column G: a column's own letter wins, and the constant is
+// then G_newton (also Gconst). serialize() always writes the constant as G_newton, so a formula never changes meaning when a
+// seventh column arrives (store.js pinConstants) or columns move.
 // next( … ) and prev( … ): the same expression worked out on the row below / above (blank on the last / first row), for data recorded
 // in pairs of rows (the Kepler labs: a date, then the same point of Mars's orbit a Mars year later) or for differences between rows.
 // A typed number can carry a unit: 100 km, 300 min, 30°, or in braces for any unit symbol, 2.5 {light-min}.
@@ -102,8 +105,9 @@ export function parse(src, isColumn = () => true, byName = () => null) {
         const L = byName(k.v); if (L) return { t: 'col', id: L, name: k.v };
         throw new FormulaError(/^[A-Za-z]{1,2}$/.test(k.v) ? `There is no column ${k.v.toUpperCase()}.` : `There is no column called “${k.v}”. Check its name in the table’s heading.`);
       }
-      // G and AU written bare are the constants; a column that happens to have that letter is written [G]
-      if (k.v === 'G') return { t: 'const', id: 'Gconst' };
+      // a bare G is column G when there is one (else the constant: G_newton always is); AU bare is the constant, column AU is [AU]
+      if (k.v === 'G') return isColumn('G') ? { t: 'col', id: 'G' } : { t: 'const', id: 'Gconst' };
+      if (k.v === 'G_newton') return { t: 'const', id: 'Gconst' };
       if (k.v === 'AU') return { t: 'const', id: 'AUkm' };
       if (low === 'next' || low === 'prev') { expect('('); const e = expr(); expect(')'); return { t: 'shift', name: low, d: low === 'next' ? 1 : -1, a: e }; }
       if (low === 'log10') { expect('('); const e = expr(); expect(')'); return { t: 'fn', name: 'log', a: e }; }      // what the log₁₀ button looks like
@@ -269,7 +273,7 @@ export function evaluate(n, valueOfCol) {
 export function pretty(n) {
   switch (n.t) {
     case 'num': { const t = String(n.v).replace(/e\+?(-?\d+)/, (m, e) => ' × 10' + sup(e)).replace('-', '−'); return n.parts ? withUnit(t, partsLabel(n.parts) || n.u) : t; }
-    case 'col': return n.name != null ? '[' + n.name + ']' : n.id === 'G' || n.id === 'AU' ? '[' + n.id + ']' : n.id;
+    case 'col': return n.name != null ? '[' + n.name + ']' : n.id === 'G' || n.id === 'AU' ? '[' + n.id + ']' : n.id;      // shown [G], so that it never reads as the constant G
     case 'const': return CONSTANTS[n.id].sym;
     case 'neg': return '−' + pretty(n.a);
     case 'par': return '(' + pretty(n.a) + ')';
@@ -295,7 +299,7 @@ export function serialize(n, map = (l) => l, rename = (nm) => nm) {
   switch (n.t) {
     case 'num': return n.parts ? `${n.v} {${n.u}}` : String(n.v);
     case 'col': { if (n.name != null) return '[' + rename(n.name) + ']'; const l = map(n.id); return l === 'G' || l === 'AU' ? '[' + l + ']' : l; }
-    case 'const': return n.id === 'Gconst' ? 'G' : n.id === 'AUkm' ? 'AU' : n.id === 'c' ? 'c_light' : n.id;
+    case 'const': return n.id === 'Gconst' ? 'G_newton' : n.id === 'AUkm' ? 'AU' : n.id === 'c' ? 'c_light' : n.id;
     case 'neg': return '-' + ser(n.a);
     case 'par': return '(' + ser(n.a) + ')';
     case 'fn': case 'shift': return n.name + '(' + ser(n.a) + ')';
@@ -307,6 +311,14 @@ export function serialize(n, map = (l) => l, rename = (nm) => nm) {
 export function letterTrap(src, isColumn) {
   const ids = tokenize(src).filter((k) => k.t === 'id' && !k.col).map((k) => k.v);
   if (ids.includes('c') && isColumn('C')) return '“c” could be column C or the speed of light. For the column write a capital C; for the speed of light press its button (it writes c_light).';
-  if (ids.includes('G') && isColumn('G')) return 'A bare G is the gravitational constant. For column G press its button (it writes [G]).';
   return '';
+}
+/** A one-line notice (not a refusal) when a bare G was read as the student's column G rather than the constant. */
+export function letterNote(src, isColumn) {
+  const ids = tokenize(src).filter((k) => k.t === 'id' && !k.col).map((k) => k.v);
+  return ids.includes('G') && isColumn('G') ? 'G here is your column G. For the gravitational constant type G_newton (or press its button).' : '';
+}
+/** The formula text with every bare G (outside square brackets) written as G_newton: what an old formula meant. */
+export function pinBareG(src) {
+  return String(src).split(/(\[[^[\]]*\]|\{[^{}]*\})/).map((part, i) => (i % 2 ? part : part.replace(/(^|[^A-Za-z_0-9.])G(?![A-Za-z_0-9])/g, '$1G_newton'))).join('');
 }

@@ -25,5 +25,9 @@ export async function checkStudent({ line }) {
   let n = 0;
   for (const e of CATEGORIES.find((c) => c.id === 'jovian').list(Date.UTC(2026, 10, 25), 8)) { if (!e.end) continue; n++; need(Math.abs(2 * e.t - e.clock - e.end) < 2 && e.t > e.clock, 'middle of ' + e.text); const [m, rest] = e.text.split(/ in front| behind|’s shadow on | in /); const k = / in front/.test(e.text) ? 'transit' : / behind/.test(e.text) ? 'occultation' : /shadow on/.test(e.text) ? 'shadow' : 'eclipse'; need(J.KINDS[k](J.geometry(e.t), J.MOONS.findIndex((x) => x[0] === m)), `${e.text} at its middle`); }
   need(n > 2, 'no Jupiter events');
+  // the hour angle on the meridian: a plain 00h 00m 00s for every value that rounds to 0 s, signed otherwise
+  const { fmtHA } = await import('../js/astro.js');
+  for (const [h, want] of [[-0.4 / 3600, '00h 00m 00s'], [0, '00h 00m 00s'], [0.49 / 3600, '00h 00m 00s'], [-0.6 / 3600, '−00h 00m 01s'], [0.6 / 3600, '+00h 00m 01s'], [-(6 + 3 / 60 + 6 / 3600), '−06h 03m 06s'], [11.99999, '+12h 00m 00s']]) need(fmtHA(h) === want, `fmtHA(${h}) = ${fmtHA(h)}, not ${want}`);
+  for (let k = 0; k < 4000; k++) { const h = (k - 2000) * 1.0027379 / 3600 + 0.13 / 3600; const t = fmtHA(h); need(!t.startsWith('−00h 00m 00s') && !t.startsWith('+00h 00m 00s'), 'signed zero ' + t); }
   line(`  numbers, dates, names, cities, zoom right; ${flagged} galaxies flagged doubtful; ${n} Jupiter events set to their middle`);
 }

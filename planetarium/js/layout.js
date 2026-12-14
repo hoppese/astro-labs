@@ -50,8 +50,25 @@ function strip() {
   if (b.width - l - r < 200) l = 12;
   for (const [k, v] of [['--free-l', l + 'px'], ['--free-r', r + 'px']]) if (document.documentElement.style.getPropertyValue(k) !== v) document.documentElement.style.setProperty(k, v);
 }
+/** The read-out (FOV, stars to mag …) over the disc of the selected or followed body (the Moon at an eclipse's edge of the screen):
+ *  it fades to a ghost so that the disc shows through. */
+function readoutClear() {
+  const ro = document.getElementById('readout'); if (!ro || !shown(ro)) return;
+  const ref = state.tracking && state.trackRef ? state.trackRef : state.selected;
+  let over = false;
+  if (ref && ref.kind === 'body') {
+    const frame = getFrame(), bodies = getBodies(frame), b = bodies.byId[ref.id], h = b && refHorApparent(ref, frame, bodies), p = [0, 0];
+    if (h && projectHor(h, p)) {
+      const r = Math.max(6, b.angRadius * cam.pxPerDeg), q = ro.getBoundingClientRect(), c = canvas.getBoundingClientRect(), x = p[0] + c.left, y = p[1] + c.top;
+      const nx = Math.max(q.left, Math.min(x, q.right)), ny = Math.max(q.top, Math.min(y, q.bottom));
+      over = Math.hypot(nx - x, ny - y) < r;
+    }
+  }
+  if (ro.classList.contains('over-disc') !== over) ro.classList.toggle('over-disc', over);
+}
 /** Is the followed object outside the window? The chip then says so. */
 function chipState() {
+  readoutClear();
   if (chip.hidden) return;
   const frame = getFrame(), ref = state.trackRef, h = ref && refHorApparent(ref, frame, getBodies(frame)), p = [0, 0];
   const b = ref && ref.kind === 'body' ? getBodies(frame).byId[ref.id] : null;

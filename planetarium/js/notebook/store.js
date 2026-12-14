@@ -14,10 +14,11 @@
 //   { id, kind: 'calc', name, formula, sig }                a formula of other columns, by their letters or [names]
 // Columns are lettered A, B, C ... in order; computed columns may only use columns that exist (no cycles).
 // A recorded row also carries `$o`: the name of the object that was selected when it was recorded (not a column).
+// A row with `$x: 1` is left out of the graph and the fit (the student unticked it); it stays in the table and in CSV (flagged).
 
 import { fmtNum, fmtColumn, parseNum, plainNum, colLetter } from './format.js';
 import { UNIT, convertRule, RELATION, unitSym } from './units.js';
-import { parse, analyse, evaluate, pretty, columnsUsed, serialize, partsLabel, partsUnitId, unitParts, FormulaError } from './formula.js';
+import { parse, analyse, evaluate, pretty, columnsUsed, serialize, partsLabel, partsUnitId, unitParts, pinBareG, FormulaError } from './formula.js';
 import { MODEL, variant } from './models.js';
 
 const KEY = 'astro-labs.planetarium.notebook.v1:';
@@ -25,7 +26,7 @@ export const blankGraph = () => ({ x: null, y: null, y2: null, err: null, t: nul
 export const blankModel = () => ({ type: null, p: {}, r: {}, phase: 'angle' });
 
 export function newNotebook(slot = 'free') {
-  return { v: 1, slot, title: '', student: '', practice: false, cols: [], rows: [], graph: blankGraph(), model: blankModel(), model2: blankModel(), seed: 0, obs: null, predict: true, recordMap: [], nextId: 1 };
+  return { v: 1, gcol: 1, slot, title: '', student: '', practice: false, cols: [], rows: [], graph: blankGraph(), model: blankModel(), model2: blankModel(), seed: 0, obs: null, predict: true, recordMap: [], nextId: 1 };
 }
 let rev = 0;
 /** Call after any change: drops the cached column values. */
@@ -36,9 +37,15 @@ export const letterOf = (nb, id) => { const i = nb.cols.findIndex((c) => c.id ==
 export const colByLetter = (nb, L) => nb.cols.find((c, i) => colLetter(i) === L) || null;
 export const colById = (nb, id) => nb.cols.find((c) => c.id === id) || null;
 export function addColumn(nb, def, at = nb.cols.length) {
-  const col = { sig: 4, name: '', ...def, id: 'c' + nb.nextId++ };
-  nb.cols.splice(at, 0, col); touch(nb);
+  const col = { sig: 4, name: '', ...def, id: 'c' + nb.nextId++ }, hadG = !!colByLetter(nb, 'G');
+  nb.cols.splice(at, 0, col);
+  if (!hadG && colByLetter(nb, 'G')) pinConstants(nb);      // a column G has just appeared: every bare G so far meant the constant
+  touch(nb);
   return col;
+}
+/** Write each formula's bare G (the gravitational constant while there was no column G) as G_newton, which it stays. */
+export function pinConstants(nb) {
+  for (const c of nb.cols) if (c.kind === 'calc' && typeof c.formula === 'string') c.formula = pinBareG(c.formula);
 }
 const nameKey = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** The letter of the column with this name (any case, spaces tidied), or null. `except`: a column id left out. */
@@ -205,6 +212,9 @@ export function flow(nb) {
 // ---- rows -------------------------------------------------------------------------------------------------------------
 export function addRow(nb, cells = {}) { nb.rows.push({ ...cells }); touch(nb); return nb.rows.length - 1; }
 export function removeRow(nb, i) { nb.rows.splice(i, 1); touch(nb); }
+/** Leave row i out of the graph and the fit (out = true), or put it back. The row stays in the table. */
+export function setLeftOut(nb, i, out) { const r = nb.rows[i]; if (!r) return; if (out) r.$x = 1; else delete r.$x; touch(nb); }
+export const leftOut = (nb) => nb.rows.reduce((n, r) => n + (r.$x ? 1 : 0), 0);
 export function setCell(nb, i, id, text) { while (nb.rows.length <= i) nb.rows.push({}); nb.rows[i][id] = text; touch(nb); }
 /** Text shown in a cell. */
 export function cellText(nb, col, i) {
@@ -224,7 +234,7 @@ export function points(nb, which = 'y') {
   const g = nb.graph; if (!g.x || !g[which]) return [];
   const X = values(nb, g.x), Y = values(nb, g[which]), T = g.t ? values(nb, g.t) : null, E = g.err && which === 'y' ? values(nb, g.err) : null;
   const out = [];
-  for (let i = 0; i < nb.rows.length; i++) if (Number.isFinite(X[i]) && Number.isFinite(Y[i])) out.push({ x: X[i], y: Y[i], t: T ? T[i] : NaN, e: E ? E[i] : NaN, i });
+  for (let i = 0; i < nb.rows.length; i++) if (!nb.rows[i].$x && Number.isFinite(X[i]) && Number.isFinite(Y[i])) out.push({ x: X[i], y: Y[i], t: T ? T[i] : NaN, e: E ? E[i] : NaN, i });
   return out;
 }
 
@@ -245,6 +255,7 @@ function repair(o, slot) {
   for (const [m, was] of [[nb.model, o.model], [nb.model2, o.model2]]) if (was && was.type && !was.phase) m.phase = 'moment';       // saved before phases could be angles
   nb.rows = Array.isArray(o.rows) ? o.rows : []; nb.recordMap = Array.isArray(o.recordMap) ? o.recordMap : [];
   nb.nextId = Math.max(nb.nextId || 1, 1 + Math.max(0, ...nb.cols.map((c) => +String(c.id).slice(1) || 0)));
+  if (o.gcol !== 1) { if (colByLetter(nb, 'G')) pinConstants(nb); nb.gcol = 1; }      // saved when a bare G was always the constant: it still is
   return nb;
 }
 
@@ -265,12 +276,13 @@ export function toCSV(nb, { when = new Date() } = {}) {
   if (g.x && g.y) L.push('# graph,' + q(`horizontal: ${nm(g.x)}; vertical: ${nm(g.y)}${g.y2 ? '; second series: ' + nm(g.y2) : ''}${g.t ? '; time of each point: ' + nm(g.t) : ''}; title: ${g.title}; axis labels: ${g.xLabel} | ${g.yLabel}`));
   for (const [m, tag] of [[nb.model, 'model'], [nb.model2, 'second curve']]) if (m.type && MODEL[m.type]) L.push(`# ${tag} (fitted by hand),` + q(MODEL[m.type].name + ': ' + variant(MODEL[m.type], m).params.map((p) => `${p.sym.replace(/<[^>]+>/g, '')} = ${plainNum(m.p[p.key])}`).join('; ')));
   L.push('# notebook-json,' + q(JSON.stringify(strip(nb))));
-  L.push(['column', ...nb.cols.map((c, i) => colLetter(i))].join(','));
-  L.push(['name', ...nb.cols.map((c) => q(c.name))].join(','));
-  L.push(['unit', ...nb.cols.map((c) => q(unitInfo(nb, c).label))].join(','));
-  L.push(['rule', ...nb.cols.map((c) => q(ruleOf(nb, c).text))].join(','));
+  const flag = leftOut(nb) > 0;      // a last column "left out" (yes) when the student unticked any row
+  L.push(['column', ...nb.cols.map((c, i) => colLetter(i)), ...(flag ? [''] : [])].join(','));
+  L.push(['name', ...nb.cols.map((c) => q(c.name)), ...(flag ? ['left out of the graph and fit'] : [])].join(','));
+  L.push(['unit', ...nb.cols.map((c) => q(unitInfo(nb, c).label)), ...(flag ? [''] : [])].join(','));
+  L.push(['rule', ...nb.cols.map((c) => q(ruleOf(nb, c).text)), ...(flag ? [''] : [])].join(','));
   const vals = nb.cols.map((c) => (c.kind === 'text' ? null : values(nb, c.id)));
-  nb.rows.forEach((r, i) => L.push([i + 1, ...nb.cols.map((c, k) => (vals[k] ? plainNum(vals[k][i]) : q(r[c.id])))].join(',')));
+  nb.rows.forEach((r, i) => L.push([i + 1, ...nb.cols.map((c, k) => (vals[k] ? plainNum(vals[k][i]) : q(r[c.id]))), ...(flag ? [r.$x ? 'yes' : ''] : [])].join(',')));
   return L.join('\n') + '\n';
 }
 /** Tab-separated table as shown (formatted numbers, one header row "name (unit)"): for pasting into a report. */

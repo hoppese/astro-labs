@@ -52,6 +52,7 @@ export class LabelLayer {
       let x0, yc = it.y;
       if (it.anchor === 'center') x0 = it.x - tw / 2;
       else if (it.anchor === 'below') { x0 = it.x - tw / 2; yc = it.y + it.gap + st.h / 2; }
+      else if (it.anchor === 'above') { x0 = it.x - tw / 2; yc = it.y - it.gap - st.h / 2; }
       else if (it.anchor === 'left') x0 = it.x - it.gap - tw;
       else x0 = it.x + it.gap;
       // a moon's name that would lie over its planet goes to the moon's other side

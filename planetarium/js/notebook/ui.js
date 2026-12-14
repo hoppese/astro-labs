@@ -5,8 +5,8 @@
 // conditions) and on its own page (notebook.html, host = null). Nothing here knows about any particular lab.
 
 import { fmtNum, parseNum, colLetter, whyNotNumber } from './format.js';
-import { UNIT, unitGroups, compatible, convertRule, predictReason, RELATIONS, RELATION, CONSTANTS, unitSym, withUnit, UNITS, DIM_LABEL } from './units.js';
-import { parse, analyse, pretty, letterTrap, unitParts, partsUnitId, FormulaError } from './formula.js';
+import { UNIT, unitGroups, compatible, convertRule, convert, predictReason, RELATIONS, RELATION, CONSTANTS, unitSym, withUnit, UNITS, DIM_LABEL } from './units.js';
+import { parse, analyse, pretty, letterTrap, letterNote, unitParts, partsUnitId, FormulaError } from './formula.js';
 import { MODELS, MODEL, variant, switchPhase, extent, anchors, residuals, bestFit } from './models.js';
 import * as S from './store.js';
 import { drawChart } from './chart.js';
@@ -191,9 +191,9 @@ export function createNotebook(root, opts = {}) {
         <p class="nb-hint">Later you can add columns that convert units (arcseconds → degrees → radians) or calculate from other columns; the notebook shows the rule it uses.</p></div>`;
       return;
     }
-    let html = '<table class="nb-table"><thead><tr><th class="rn"></th>' + nb.cols.map(headHtml).join('') + '<th class="rx"></th></tr></thead><tbody>';
+    let html = '<table class="nb-table"><thead><tr><th class="rn" title="Untick a row to leave it out of the graph and the fit (it stays in the table)">✓</th>' + nb.cols.map(headHtml).join('') + '<th class="rx"></th></tr></thead><tbody>';
     nb.rows.forEach((row, i) => {
-      html += `<tr data-r="${i}"><td class="rn">${i + 1}</td>` + nb.cols.map((c) => (c.kind === 'data' || c.kind === 'text'
+      html += `<tr data-r="${i}"${row.$x ? ' class="out"' : ''}><td class="rn"><label class="nb-use" title="${row.$x ? `Row ${i + 1} is left out of the graph and the fit: tick to put it back` : `Untick to leave row ${i + 1} out of the graph and the fit (it stays in the table)`}"><input type="checkbox" data-inplot="${i}"${row.$x ? '' : ' checked'} aria-label="Row ${i + 1} in the graph and fit">${i + 1}</label></td>` + nb.cols.map((c) => (c.kind === 'data' || c.kind === 'text'
         ? `<td class="in"><input type="text" ${c.kind === 'data' ? 'inputmode="decimal"' : ''} data-r="${i}" data-c="${c.id}" value="${esc(cellShown(c, i))}" aria-label="${esc(c.name || 'column')} row ${i + 1}"></td>`
         : `<td class="calc" data-c="${c.id}">${esc(S.cellText(nb, c, i))}</td>`)).join('') +
         `<td class="rx"><button data-delrow="${i}" tabindex="-1" title="Delete row ${i + 1}" aria-label="Delete row ${i + 1}">&times;</button></td></tr>`;
@@ -247,7 +247,12 @@ export function createNotebook(root, opts = {}) {
     e.preventDefault(); inp.focus({ preventScroll: true }); inp.select();
   });
   tableWrap.addEventListener('change', (e) => {
-    const inp = e.target; if (!inp.matches('td.in input')) return;
+    const inp = e.target;
+    if (inp.matches('input[data-inplot]')) {      // the tick by the row number: in the graph and the fit, or left out
+      const i = +inp.dataset.inplot; S.setLeftOut(nb, i, !inp.checked); inp.closest('tr').classList.toggle('out', !inp.checked); inp.parentElement.title = inp.checked ? `Untick to leave row ${i + 1} out of the graph and the fit (it stays in the table)` : `Row ${i + 1} is left out of the graph and the fit: tick to put it back`; changed();
+      status(inp.checked ? `Row ${i + 1} is back in the graph and the fit.` : `Row ${i + 1} left out of the graph and the fit. It stays in the table; tick it to put it back.`, '', true); return;
+    }
+    if (!inp.matches('td.in input')) return;
     S.setCell(nb, +inp.dataset.r, inp.dataset.c, inp.value.trim() === '' ? undefined : inp.value.trim());
     inp.defaultValue = inp.value;
     changed();
@@ -423,7 +428,7 @@ export function createNotebook(root, opts = {}) {
       <input class="nb-ftext" name="formula" type="text" spellcheck="false" autocomplete="off" placeholder="press the buttons, or type letters, names, numbers and + − × /" value="${esc(col ? col.formula : '')}" aria-label="Formula">
       <div class="nb-fgroup"><span>Columns</span>${cols.map((c) => { const u = S.unitInfo(nb, c).label, L = S.letterOf(nb, c.id), nm = (c.name || '').trim(), byName = nm && !/^[A-Za-z]{1,2}$/.test(nm) && !/[[\]]/.test(nm) && S.letterByName(nb, nm) === L && nb.cols.filter((x) => x.name.trim().toLowerCase() === nm.toLowerCase()).length === 1; return `<button class="nb-chip col" data-ins="${esc(byName ? '[' + nm + ']' : L === 'G' || L === 'AU' ? '[' + L + ']' : L)}"><b>${L}</b> ${esc(c.name)}${u ? ` <i>(${esc(u)})</i>` : ''}</button>`; }).join('')}</div>
       <div class="nb-fgroup"><span>Operations</span>${[['+', ' + '], ['−', ' - '], ['×', ' * '], ['/', ' / '], ['x²', '^2'], ['x³', '^3'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['√', 'sqrt('], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['log₁₀', 'log10('], ['ln', 'ln('], ['next row', 'next('], ['row above', 'prev(']].map(([t, v]) => `<button class="nb-chip" data-ins="${v}">${t}</button>`).join('')}</div>
-      <div class="nb-fgroup"><span>Constants</span>${[['π', 'pi'], ['G', 'G'], ['c (light)', 'c_light'], ['AU in km', 'AU']].map(([t, v]) => `<button class="nb-chip" data-ins="${v}" title="${esc(CONSTANTS[v === 'G' ? 'Gconst' : v === 'AU' ? 'AUkm' : v === 'c_light' ? 'c' : v].def)}">${t}</button>`).join('')}
+      <div class="nb-fgroup"><span>Constants</span>${[['π', 'pi'], ['G', S.colByLetter(nb, 'G') ? 'G_newton' : 'G'], ['c (light)', 'c_light'], ['AU in km', 'AU']].map(([t, v]) => `<button class="nb-chip" data-ins="${v}" title="${esc(CONSTANTS[v === 'G' || v === 'G_newton' ? 'Gconst' : v === 'AU' ? 'AUkm' : v === 'c_light' ? 'c' : v].def)}">${t}</button>`).join('')}
         <input class="nb-fnum" type="text" inputmode="decimal" placeholder="a number" aria-label="A number to insert"><select class="nb-funit" aria-label="Its unit">${unitOptions('', { blank: 'no unit' })}</select><button class="nb-chip" data-num>insert number</button>
         <button class="nb-chip warn" data-back title="Remove the last piece">⌫</button><button class="nb-chip warn" data-clear>clear</button></div>
       <div class="nb-fresult" data-res></div>
@@ -438,7 +443,8 @@ export function createNotebook(root, opts = {}) {
         const a = analyse(tree, (L) => { const c = S.colByLetter(nb, L), ui = S.unitInfo(nb, c); if (ui.text) throw new FormulaError(`Column ${L} holds words, not numbers.`); if (ui.error) throw new FormulaError(`Column ${L} has a problem of its own: ${ui.error}`); return ui.id || ui.parts; });
         pre.textContent = '= ' + pretty(tree);
         res.className = 'nb-fresult ok' + (a.warn || a.hint ? ' warn' : '');
-        res.innerHTML = `Unit of the answer: <b>${a.label ? esc(a.label) : 'none (a pure number)'}</b>` + (a.hint ? `<br>${esc(a.hint)}` : a.warn ? `<br>${esc(a.warn)}` : '') + (a.note && !a.hint ? `<br>${esc(a.note)}` : '');
+        const gNote = letterNote(text.value, (L) => !!S.colByLetter(nb, L));      // a bare G read as the student's column G
+        res.innerHTML = `Unit of the answer: <b>${a.label ? esc(a.label) : 'none (a pure number)'}</b>` + (a.hint ? `<br>${esc(a.hint)}` : a.warn ? `<br>${esc(a.warn)}` : '') + (a.note && !a.hint ? `<br>${esc(a.note)}` : '') + (gNote ? `<br>${esc(gNote)}` : '');
         ok.disabled = false; return tree;
       } catch (e) {
         pre.textContent = '= ' + text.value; res.className = 'nb-fresult bad'; res.textContent = e instanceof FormulaError ? e.message : 'That formula cannot be read.'; ok.disabled = true; return null;
@@ -783,9 +789,15 @@ export function createNotebook(root, opts = {}) {
     const ux = u(g.x), uy = u(g.y), ut = u(g.t), per = (a, b2) => (a || b2 ? `${a || '1'}/${b2 || '1'}`.replace(/\/1$/, '') : '');
     return kind === 'x' ? ux : kind === 'y' ? uy : kind === 't' ? ut : kind === 'y/x' ? per(uy, ux) : kind === 'y/x2' ? per(uy, ux ? ux + '²' : '') : kind === 'y/t' ? per(uy, ut) : kind === 'x/t' ? per(ux, ut) : kind === 'deg' ? '°' : '';
   }
+  /** One year in the unit of the "time of each point" column, or null when that column is not a time. */
+  function yearInT() { const c = nb.graph.t && S.colById(nb, nb.graph.t), id = c && S.unitInfo(nb, c).id; return id && UNIT[id] && UNIT[id].dim === 'time' ? convert(1, 'yr', id) : null; }
+  /** The ellipse's period held at one year (the parallax labs): on unless the student unticks it, and only with a time column. */
+  const heldP = (m) => m.type === 'ellipse' && m.holdP !== false && yearInT() != null;
+  const rangesOf = (md) => md.M.ranges(md.d, { year: md.M.id === 'ellipse' ? yearInT() : null, pts: md.pts });
+  const holdNow = (m) => { if (heldP(m)) { const Y = yearInT(); m.p.P = Y; if (m.r.P) { m.r.P[0] = Math.min(m.r.P[0], Y); m.r.P[1] = Math.max(m.r.P[1], Y); } } };
   function setRanges(m, keepValues) {
     const md = modelData(m); if (!md) return;
-    const r = md.M.ranges(md.d);
+    const r = rangesOf(md);
     for (const p of md.M.params) {
       const [lo, hi, start] = r[p.key];
       m.r[p.key] = [lo, hi];
@@ -793,6 +805,7 @@ export function createNotebook(root, opts = {}) {
       else { if (m.p[p.key] < lo) m.r[p.key][0] = m.p[p.key]; if (m.p[p.key] > hi) m.r[p.key][1] = m.p[p.key]; }
     }
     m.ext = extKey(md.d); if (!keepValues) { m.moved = {}; m.zoom = {}; }
+    holdNow(m);
   }
   const extKey = (d) => [d.xmin, d.xmax, d.ymin, d.ymax, d.tmin, d.tmax].map((v) => +v.toPrecision(6)).join();
   /** New or other data under a model: every slider the student has not narrowed or widened covers it again, and one not touched
@@ -800,7 +813,7 @@ export function createNotebook(root, opts = {}) {
   function followData() {
     for (const m of [nb.model, nb.model2]) {
       const md = m.type && modelData(m); if (!md || !md.pts.length || m.ext === extKey(md.d)) continue;
-      const r = md.M.ranges(md.d), moved = m.moved || {}, zoom = m.zoom || {};
+      const r = rangesOf(md), moved = m.moved || {}, zoom = m.zoom || {};
       for (const p of md.M.params) {
         const [lo, hi, start] = r[p.key], v = m.p[p.key];
         if (zoom[p.key] && m.r[p.key]) continue;
@@ -808,7 +821,7 @@ export function createNotebook(root, opts = {}) {
         if (!keep) m.p[p.key] = start;
         m.r[p.key] = [Math.min(lo, m.p[p.key]), Math.max(hi, m.p[p.key])];
       }
-      m.ext = extKey(md.d); snap = copy();
+      holdNow(m); m.ext = extKey(md.d); snap = copy();
     }
   }
   const heads = ['', ''], bodies = ['', ''];
@@ -837,11 +850,14 @@ export function createNotebook(root, opts = {}) {
     if (!M.params.every((p) => Number.isFinite(m.p[p.key]) && m.r[p.key])) setRanges(m, true);
     const tools = [];
     if (M.needsT || M.closed) tools.push(`<label class="nb-check"><input type="checkbox" data-eq="1"${g.equal ? ' checked' : ''}> Same scale on both axes</label>`);
+    if (M.id === 'ellipse' && yearInT() != null) tools.push(`<label class="nb-check" title="A parallax ellipse goes round once a year, as the Earth does. Untick to set the period yourself."><input type="checkbox" data-holdp="${k}"${heldP(m) ? ' checked' : ''}> Hold the period P at 1 year</label>`);
     if (M.wave) tools.push(`<label class="nb-ax">Phase given as <select data-phase="${k}"><option value="angle"${m.phase === 'angle' ? ' selected' : ''}>an angle</option><option value="moment"${m.phase === 'angle' ? '' : ' selected'}>a moment</option></select></label>`);
     if (opts.instructor) tools.push(`<button class="nb-btn sm" data-best="${k}" title="Instructor only: least-squares fit from the current sliders">Best fit (instructor)</button>`);
     if (tools.length) html += `<div class="nb-mtools">${tools.join(' ')}</div>`;
     html += `<div class="nb-pars${M.params.length > 5 ? ' many' : ''}">` + M.params.map((p) => {
-      const [lo, hi] = m.r[p.key], v = m.p[p.key], u = parUnit(p.unit);
+      const [lo, hi] = m.r[p.key], v = m.p[p.key], u = parUnit(p.unit), held = p.key === 'P' && heldP(m), off = held ? ' disabled' : '';
+      if (held) return `<div class="nb-par held"><span class="desc" title="${esc(p.label)}"><b class="sym">${p.sym}</b> ${esc(p.label)}: held at 1 year (untick “Hold the period” to change it)</span>
+        <input type="text" data-n="${k}:${p.key}" value="${parText(v, m.r[p.key])}" aria-label="${esc(p.label)}, held"${off}><span class="un">${esc(u)}</span></div>`;
       return `<div class="nb-par"><span class="desc" title="${esc(p.label)}"><b class="sym">${p.sym}</b> ${esc(p.label)}</span>
         <span class="nb-sl"><button data-nudge="${k}:${p.key}:-1" title="A little less (hold to keep going; Shift: ten times finer)" aria-label="Less ${esc(p.label)}">&minus;</button><input type="range" data-p="${k}:${p.key}" min="${lo}" max="${hi}" step="${(hi - lo) / 2000 || 1e-9}" value="${v}" aria-label="${esc(p.label)}"><button data-nudge="${k}:${p.key}:1" title="A little more (hold to keep going; Shift: ten times finer)" aria-label="More ${esc(p.label)}">+</button><small data-ends="${k}:${p.key}">${endsHtml(m, p.key)}</small></span>
         <input type="text" inputmode="decimal" autocomplete="off" data-n="${k}:${p.key}" value="${parText(v, m.r[p.key])}" aria-label="${esc(p.label)}, number"><span class="un">${esc(u)}</span><span class="zoom"><button data-z="${k}:${p.key}:in" title="Narrow this slider to a third, around its value, for a finer setting. The value stays." aria-label="Narrow the slider for ${esc(p.label)}">narrow</button><button data-z="${k}:${p.key}:out" title="Make this slider reach three times as far, around its value. The value stays." aria-label="Widen the slider for ${esc(p.label)}">widen</button><button data-use="${k}:${p.key}" title="Use this value: put it in the table as a column of its own, to calculate or convert with" aria-label="Use the value of ${esc(p.label)} in the table">use</button></span></div>`;
@@ -859,6 +875,7 @@ export function createNotebook(root, opts = {}) {
       out.push(`<span data-rms="${k}">${what} ${r.n < md.pts.length ? `<b>none</b>: the curve does not exist at ${md.pts.length - r.n} of your ${md.pts.length} points` : `<span class="ss" title="Square every ${each} and add them up. The smaller this is, the closer the curve lies to your points. (R² is 1 minus this, divided by the same sum for a flat line at the mean: it is largest when this is smallest.)">Sum of squared ${md.M.closed ? 'distances<span class="long"> from the circle</span>' : 'residuals'} <b>${esc(withUnit(fmtNum(r.ss, 4), u2))}</b></span> <span class="rms" title="The root of the mean square: a typical ${each}">rms ${esc(withUnit(fmtNum(r.rms, 3), u))}</span><span class="long"> · largest ${esc(withUnit(fmtNum(r.max, 3), u))}</span> · ${r.n} point${r.n === 1 ? '' : 's'}`}${md.pts.length < all ? ` (${all - md.pts.length} without a time left out)` : ''}</span><button class="nb-btn sm" data-reset="${k}" title="Put the sliders back to a neutral start that covers your data (not a fit)">Reset sliders</button>`);
     });
     const pts = S.points(nb, 'y').concat(g.y2 ? S.points(nb, 'y2') : []), lost = pts.filter((p) => (g.logX && p.x <= 0) || (g.logY && p.y <= 0)).length;
+    { const lo = S.leftOut(nb); if (lo && g.x && g.y) out.push(`<span class="dim">${lo} row${lo > 1 ? 's' : ''} left out (unticked in the table)</span>`); }
     if (lost) out.push(`<span class="warn">${lost} point${lost > 1 ? 's are' : ' is'} not shown: zero and negative values have no place on a log scale.</span>`);
     if (layout && layout.residLeftOut) out.push('<span class="dim">Residual plot left out: make the notebook taller or wider to see it.</span>');
     if (host && host.big && !wide && root.classList.contains('nb-short')) out.push('<button class="nb-btn sm" data-big title="The whole window for the notebook: graph and sliders side by side">Big notebook</button>');
@@ -924,6 +941,7 @@ export function createNotebook(root, opts = {}) {
     }
     if (t.dataset.p) { remember(); S.save(nb); return; }
     if (t.dataset.eq) { nb.graph.equal = t.checked; changed(); }
+    else if (t.dataset.holdp != null) { const m = mOf(t.dataset.holdp); m.holdP = t.checked; holdNow(m); changed(); }
     else if (t.dataset.phase != null) { const m = mOf(t.dataset.phase), md = modelData(m); switchPhase(MODEL[m.type], m, md.c, t.value); setRanges(m, true); changed(); }
     else if (t.dataset.m != null) {
       // each shape keeps its own sliders: looking at another shape (or typing past it in the list) loses nothing

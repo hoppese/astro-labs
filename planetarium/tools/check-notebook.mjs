@@ -179,6 +179,54 @@ export function checkNotebookUnits({ line }) {
     // an old saved formula with a bracketed letter is still a letter
     ok(S.parseFormula(nb, '[A] + 1').a.id === 'A' && !S.parseFormula(nb, '[A] + 1').a.name, '[A] stays the column letter A');
   }
+  { // the parallax ellipse by hand: P starts at (and is held at) one year, the center on the first point, the drift along first -> last;
+    // a careful student moving one slider at a time to its best place reaches the least-squares ellipse (Barnard-like data, 10 dates)
+    const E = MODEL.ellipse, pts = Array.from({ length: 10 }, (_, i) => { const t = 2026.16 + 1.6 * i / 9, ph = 2 * Math.PI * (t - 2026.2), w = ((i * 7919) % 13) / 13 - 0.5; return { t, x: 3 - 0.8 * (t - 2026.16) + 0.547 * Math.cos(ph) * 0.866 - 0.33 * Math.sin(ph) * 0.5 + 0.03 * w, y: -5 + 10.3 * (t - 2026.16) + 0.547 * Math.cos(ph) * 0.5 + 0.33 * Math.sin(ph) * 0.866 - 0.02 * w }; });
+    const d = extent(pts), c = anchors(d), R = E.ranges(d, { year: 1, pts }), p = {}, r = {};
+    for (const k of Object.keys(R)) { p[k] = R[k][2]; r[k] = R[k].slice(0, 2); }
+    ok(p.P === 1 && R.t0[1] - R.t0[0] === 1 && p.x0 === pts[0].x && p.y0 === pts[0].y && close(p.vy, (pts[9].y - pts[0].y) / (pts[9].t - pts[0].t)), 'ellipse start: P = 1 yr, t0 over one year, center on the first point, drift from the ends');
+    const ss = (q) => residuals(E, q, pts, c).ss, start = ss(p);
+    for (let it = 0; it < 12; it++) for (const k of ['x0', 'y0', 'vx', 'vy', 'a', 'b', 'th', 't0']) { let best = p[k], bs = ss(p); for (let j = 0; j <= 400; j++) { const v = r[k][0] + (r[k][1] - r[k][0]) * j / 400, f = ss({ ...p, [k]: v }); if (f < bs) { bs = f; best = v; } } if (best === p[k] && it > 1) { const w = (r[k][1] - r[k][0]) / 3; r[k] = [best - w / 2, best + w / 2]; } p[k] = best; }
+    const lsq = bestFit(E, bestFit(E, p, pts, c).p, pts, c).p, big = (q) => Math.max(Math.abs(q.a), Math.abs(q.b));
+    ok(p.P === 1 && Math.abs(big(p) / big(lsq) - 1) < 0.05 && ss(p) < start / 100, `ellipse by hand settles: half long axis ${big(p).toFixed(3)} vs least squares ${big(lsq).toFixed(3)}`);
+    const R0 = E.ranges(d); ok(close(R0.P[2], (d.tmax - d.tmin) / 2) && R0.x0[2] === (d.xmin + d.xmax) / 2, 'without a time unit and points: the old neutral start');
+  }
+  { // a row left out of the graph and the fit: it stays in the table and in the CSV, flagged; a notebook without one exports as before
+    const nb = S.newNotebook('x'), X = S.addColumn(nb, { kind: 'data', name: 'x' }), Y = S.addColumn(nb, { kind: 'data', name: 'y' });
+    [[0, 0], [1, 2], [2, 4], [3, 6]].forEach(([x, y]) => S.addRow(nb, { [X.id]: x, [Y.id]: y }));
+    nb.graph.x = X.id; nb.graph.y = Y.id;
+    const before = S.toCSV(nb, { when: new Date(0) });
+    ok(!/left out/.test(before) && S.points(nb).length === 4, 'no row left out: four points, no flag column');
+    S.setLeftOut(nb, 0, true);
+    ok(S.points(nb).length === 3 && S.points(nb)[0].i === 1 && S.leftOut(nb) === 1 && nb.rows.length === 4 && S.values(nb, X.id).length === 4, 'row 1 left out: three points, still four rows');
+    const csv = S.toCSV(nb, { when: new Date(0) });
+    ok(/name,x,y,left out of the graph and fit/.test(csv) && /\n1,0,0,yes\n2,1,2,\n/.test(csv), 'the CSV flags the row');
+    const back = S.fromCSV(csv, 'x'); ok(back.rows[0].$x === 1 && S.points(back).length === 3 && S.toCSV(back, { when: new Date(0) }) === csv, 'and reads it back exactly');
+    S.setLeftOut(nb, 0, false); ok(S.points(nb).length === 4 && S.toCSV(nb, { when: new Date(0) }) === before, 'ticked again: as before');
+    const old = { v: 1, slot: 'o', cols: [{ id: 'c1', kind: 'data', name: 'x' }, { id: 'c2', kind: 'data', name: 'y' }], rows: [{ c1: 1, c2: 2 }, { c1: 2, c2: 3 }], graph: { x: 'c1', y: 'c2' } };
+    ok(S.points(S.fromCSV('# notebook-json,"' + JSON.stringify(old).replace(/"/g, '""') + '"\n')).length === 2, 'an old saved notebook plots every row');
+  }
+  { // a bare G: the student's column G when there is one, else the constant (G_newton always); old saved formulas keep their meaning
+    const nb = S.newNotebook('g'), cols = 'ABCDEF'.split('').map((L, i) => S.addColumn(nb, { kind: 'data', name: 'x' + i }));
+    S.addRow(nb, Object.fromEntries(cols.map((c, i) => [c.id, i + 1])));
+    const k = S.addColumn(nb, { kind: 'calc', name: 'kep', formula: 'A * G' });      // typed with six columns: G is the constant, and this column is G
+    ok(k.formula === 'A * G_newton' && close(S.values(nb, k.id)[0], 6.6743e-11, 1e-6), 'a seventh column arriving pins the constant G as G_newton');
+    const h = S.addColumn(nb, { kind: 'calc', name: 'twice', formula: '2 * G' });
+    ok(close(S.values(nb, h.id)[0], 2 * 6.6743e-11, 1e-6) && S.parseFormula(nb, 'G').t === 'col' && S.parseFormula(nb, 'G_newton').t === 'const' && S.parseFormula(nb, 'Gconst').t === 'const' && S.parseFormula(nb, '[G]').t === 'col', 'with a column G, a bare G is that column; G_newton and Gconst are the constant');
+    ok(Fm.letterNote('2 * G', (L) => L === 'G') === 'G here is your column G. For the gravitational constant type G_newton (or press its button).' && !Fm.letterNote('2 * G', () => false) && !Fm.letterNote('[G] * 2', () => true) && !letterTrap('2 * G', () => true), 'the one-line notice, and no refusal');
+    ok(Fm.pinBareG('4 * pi^2 * [A]^3 / (G * B^2) + [G] + 3 {G}') === '4 * pi^2 * [A]^3 / (G_newton * B^2) + [G] + 3 {G}' && Fm.pretty(Fm.parse('G * 2', () => true)) === '[G] × 2', 'pinBareG leaves brackets and braces alone; column G is shown [G]');
+    // a notebook saved before this rule (no gcol): its bare G meant the constant and still does; with no column G, nothing is rewritten
+    const old = JSON.parse(JSON.stringify(nb)); delete old.gcol; old.cols.find((c) => c.id === h.id).formula = '2 * G';
+    const back = S.fromCSV('# notebook-json,"' + JSON.stringify(old).replace(/"/g, '""') + '"\n');
+    ok(back.cols.find((c) => c.id === h.id).formula === '2 * G_newton' && back.gcol === 1, 'an old notebook with a column G: bare G rewritten as the constant');
+    const old2 = { v: 1, slot: 'g2', cols: [{ id: 'c1', kind: 'data', name: 'M' }, { id: 'c2', kind: 'calc', name: 'GM', formula: 'G * A' }], rows: [{ c1: 2 }] };
+    const back2 = S.fromCSV('# notebook-json,"' + JSON.stringify(old2).replace(/"/g, '""') + '"\n');
+    ok(back2.cols[1].formula === 'G * A' && close(S.values(back2, 'c2')[0], 2 * 6.6743e-11, 1e-6), 'an old notebook without a column G opens unchanged');
+    // deleting a column so that H becomes G: the constant stays the constant and the column is written [G]
+    const nb3 = S.newNotebook('g3'); 'ABCDEFGH'.split('').forEach((L, i) => S.addColumn(nb3, { kind: 'data', name: 'y' + i })); S.addRow(nb3, Object.fromEntries(nb3.cols.map((c, i) => [c.id, i + 1])));
+    const f3 = S.addColumn(nb3, { kind: 'calc', name: 'f', formula: 'H * G_newton' }); S.removeColumn(nb3, nb3.cols[0].id);
+    ok(f3.formula === '[G] * G_newton' && close(S.values(nb3, f3.id)[0], 8 * 6.6743e-11, 1e-6), 'a column removed: H becomes [G], the constant stays G_newton');
+  }
   { // what to type when a number took a unit in one place only (the binaries Doppler formula)
     const t = Fm.parse('c_light * (C - 587.56) / 587.56', (L) => L === 'C'), a = Fm.analyse(t, () => 'nm');
     ok(/Type “587.56 nm” in every place/.test(a.hint) && a.label === 'km·nm/s', 'a units mismatch says what to type');

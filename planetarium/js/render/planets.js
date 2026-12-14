@@ -289,7 +289,15 @@ export function drawBodies(ctx) {
     // no star or deep-sky label on the face of the Sun or Moon (the stars behind are hidden; their names were not)
     if ((b.kind === 'sun' || b.kind === 'moon') && drawnR >= 10) labels.blockDisc(pl.x, pl.y, drawnR, ['star', 'starDim', 'dso']);
     else if (b.moons.length && rpx >= 6) labels.blockDisc(pl.x, pl.y, rpx, ['moon']);      // nor a moon's name on its planet
-    if (state.show.planetNames) labels.add(pl.x, pl.y, b.name, 'planet', state.selected && state.selected.kind === 'body' && state.selected.id === b.id ? 200 : 120 - b.mag * 0.5, { gap: Math.min(drawnR, 600) + 6 });
+    if (state.show.planetNames) {
+      // a planet at the Sun's edge (a transit's contacts): its name goes on the side away from that edge, never over the thread of light
+      let anchor = 'right';
+      const sun = bodies.sun, ps = b.kind !== 'sun' && b.kind !== 'moon' && b.dist < sun.dist && place(sun.hor);
+      if (ps) { const dx = ps.x - pl.x, dy = ps.y - pl.y, d = Math.hypot(dx, dy), sr = sun.angRadius * ps.scale;
+        if (d > 0 && Math.abs(d - sr) < Math.max(3 * rpx, 12) + 40) { const s = d < sr ? 1 : -1, ux = s * dx / d, uy = s * dy / d;      // toward the Sun's middle when on it, away when outside
+          anchor = Math.abs(ux) > Math.abs(uy) ? (ux > 0 ? 'right' : 'left') : uy > 0 ? 'below' : 'above'; } }
+      labels.add(pl.x, pl.y, b.name, 'planet', state.selected && state.selected.kind === 'body' && state.selected.id === b.id ? 200 : 120 - b.mag * 0.5, { gap: Math.min(drawnR, 600) + 6, anchor });
+    }
   }
   if (glareLast) glareLast();
 }

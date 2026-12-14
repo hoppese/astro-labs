@@ -95,6 +95,8 @@ function pointAt(x, y, ref) {
   const onLimb = solid.some((c) => Math.abs(Math.hypot(c.x - x, c.y - y) - c.r) <= Math.max(6, Math.min(14, 0.1 * c.r)));      // at an edge the edge is meant, never a star that shines beside it
   for (const c of cands) {
     const d = Math.hypot(c.x - x, c.y - y);
+    // a tick of a drawn path (the analemma) wins over the disc it lies on: the Sun sits on one of its own ticks
+    if (c.custom && c.p.custom.type === 'trail' && d <= 8) { const s = -10 + d / 8; if (s < bestScore) { bestScore = s; best = { c, limb: false }; } continue; }
     if (!c.disc && !c.custom && solid.some((s) => Math.hypot(c.x - s.x, c.y - s.y) < s.r - 0.5)) continue;
     const big = c.disc && c.r >= LIMB_MIN;
     if (big) {

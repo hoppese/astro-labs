@@ -1,7 +1,7 @@
 // labs/labs.js: the Labs list (a dialog with every preset, grouped) and the lab card that stays on
 // screen with the prompt: what to measure, never the answer.
 
-import { state, emit, set, homeLand } from '../state.js';
+import { state, emit, on, set, homeLand } from '../state.js';
 import { LABS, GROUPS, labById, truthFor, stepName } from './presets.js';
 export { stepName };
 import { GUIDES } from './guides.js';
@@ -26,6 +26,10 @@ import { jump } from '../undo.js';
 import { stepEntered, backToStep, sync as syncBack, setMemo } from './stepback.js';
 import { restore } from './snapshot.js';
 import { measure } from '../measure.js';
+import { getFrame } from '../skyframe.js';
+import { getBodies } from '../ephem.js';
+import { refHorApparent } from '../objects.js';
+import { flyTo } from '../nav.js';
 
 export const lab = { current: null };
 // (each lab also puts back the viewer's own landscape, `land: homeLand()`, unless its setup forces one: the horizon labs want it flat)
@@ -122,20 +126,41 @@ async function endLab() {
 }
 function closeBoxes() { const p = document.getElementById('timePop'); if (p) p.hidden = true; }
 /** Buttons inside a step: <button data-do="swap"> and so on. They press a tool's own control; they never measure. */
+// the Two observers panel's "Earth seen square-on…" opens it the same way as a step's button (under the prompt, which stays in view)
+on('lab-square', () => DO.square({ keepFrom: true, dataset: {} }));
 const DO = {
   swap: swapObservers,
   light: () => { set('lightTime', !state.lightTime); toast('Light-travel time is now ' + (state.lightTime ? 'on: you see things as they were.' : 'off: you see things as they are.'), { ms: 3200 }); },
   shadow: () => setFx('earthShadow', !state.fx.earthShadow),
   // the picture opens right under the prompt, the other cards folded, so that the prompt stays in view (it was scrolled off the top)
   square: (b) => {
-    setSquareFrom(b.dataset.from || 'Moon'); const c = getCard('squareon'); if (!c) return;
+    if (!b.keepFrom) setSquareFrom(b.dataset.from || 'Moon');
+    const c = getCard('squareon'); if (!c) return;
+    if (!card || card.root.hidden) { c.open(); return; }
     card.root.after(c.root);
     for (const id of ['stopwatch', 'compare', 'events', 'corrections']) { const o = getCard(id); if (o && o.isOpen()) o.root.classList.add('min'); }
     c.open(); const d = getDock(); d.scrollTop = Math.min(d.scrollTop, card.root.offsetTop);
   },
   goto: (b) => { state.playing = false; emit('rate'); setTime(Date.parse(b.dataset.t)); },
   nextring: (b) => emit('nextring', b.dataset.cl),      // js/labs/clusters.js: the next ringed star of a cluster
+  frame: (b) => jump(`Showed the ${b.dataset.a} and the ${b.dataset.b}`, () => frameTwo(b.dataset.a, b.dataset.b), { kind: 'view' }),
 };
+/** Turn and zoom so that two bodies are both in the free sky, clear of the panels (data-do="frame" data-a="Moon" data-b="Sun"). */
+function frameTwo(a, b) {
+  const frame = getFrame(), bodies = getBodies(frame), ha = refHorApparent({ kind: 'body', id: a }, frame, bodies), hb = refHorApparent({ kind: 'body', id: b }, frame, bodies);
+  if (!ha || !hb) return;
+  const sep = Math.acos(Math.max(-1, Math.min(1, ha[0] * hb[0] + ha[1] * hb[1] + ha[2] * hb[2]))), mid = [ha[0] + hb[0], ha[1] + hb[1], ha[2] + hb[2]], n = Math.hypot(...mid) || 1;
+  // the free sky: between the panels on the left and on the right, under the top bar and over the bottom bar
+  const W = window.innerWidth, H = window.innerHeight, sh = (q) => q && !q.hidden && q.offsetWidth > 0 ? q.getBoundingClientRect() : null;
+  const bar = document.querySelector('.bottombar');
+  let l = 0, r = W, top = 56, bot = H - (bar ? bar.offsetHeight : 0);
+  for (const q of document.querySelectorAll('.infopanel, .labsdock, .nbpanel')) { const k = sh(q); if (!k) continue;
+    if (k.width > W * 0.7) { if (k.top > H / 2) bot = Math.min(bot, k.top); else top = Math.max(top, Math.min(k.bottom, H / 2)); continue; }      // a phone's sheets: above or below
+    if (k.left + k.width / 2 < W / 2) l = Math.max(l, k.right); else r = Math.min(r, k.left); }
+  const half = 0.8 * Math.min((r - l) / 2, (bot - top) / 2);      // each body this far from the middle, at most
+  const s = half / (2 * Math.tan(sep / 4)), fov = Math.min(150, 4 * Math.atan(H / 2 / (2 * s)) * 180 / Math.PI);
+  flyTo(mid.map((v) => v / n), { fov });
+}
 export function openLabsList() {
   if (!modal) {
     modal = el('div', { class: 'modal-backdrop labsmodal', id: 'labsModal' });
@@ -162,6 +187,11 @@ export function initLabs() {
   card = makeCard('lab', 'Lab', { cls: 'lab-card', onClose(byUser) { if (lab.current && byUser) { closed = { id: lab.current.id, step }; toast('Lab panel closed. To bring it back: Labs (top bar) → Reopen the lab.', { ms: 5000 }); } forgetLab(); lab.current = null; measure.followByEye = false; running.id = null; running.photometer = false; running.lonErr = 0; emit('lab', null); emit('selection'); } });
   { const hb = el('button', { class: 'lc-back', type: 'button', title: BACK_TIP }, '&#8630; Back to this step'), head = card.root.querySelector('.lcard-head');
     head.insertBefore(hb, head.querySelector('button.mini')); hb.addEventListener('click', (e) => { e.stopPropagation(); backToStep('here'); }); }
+  // the cards scroll together: once the lab's card is scrolled out of the column, a "Back to this step" stays at the top of it
+  { const d = getDock(), fb = el('button', { class: 'lc-backfloat', type: 'button', title: BACK_TIP, hidden: true }, '&#8630; Back to this step');
+    d.prepend(fb); fb.addEventListener('click', () => { backToStep('here'); d.scrollTop = 0; });
+    const sync = () => { const r = card.root.getBoundingClientRect(), q = d.getBoundingClientRect(), off = !card.root.hidden && d.scrollTop > 0 && r.bottom < q.top + 70; if (fb.hidden === off) fb.hidden = !off; };
+    d.addEventListener('scroll', sync, { passive: true }); document.addEventListener('labs-cards', () => setTimeout(sync, 0)); }
   card.body.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.do) { const d = b.dataset.do; if (d === 'goto' || d === 'swap') jump(d === 'goto' ? 'Went to the date in this step' : 'Swapped the two observers', () => DO[d](b), { kind: 'progress' }); else DO[d](b); }

@@ -173,7 +173,7 @@ function buildTimeBar() {
   on('clock-end', () => dateMsg(`The clock runs from the year −3000 to the year 3000: it stopped at the ${state.timeMs <= T_MIN ? 'first' : 'last'} moment of that span.`));
   on('rate', syncRate); on('selection', syncRate); on('time', () => { updateClock(true); }); on('tick', () => updateClock(false)); on('loc', () => updateClock(true));
   setInterval(() => updateClock(false), 500);
-  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('clockBtn').contains(e.target) && !(e.target.closest && e.target.closest('.nbpanel, .measurepanel'))) openPop(false); });      // (open across the notebook's Record: step, Record, step…)
+  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('clockBtn').contains(e.target) && !(e.target.closest && e.target.closest('.nbpanel, .measurepanel, .labsdock, .infopanel, .nb-dialog'))) openPop(false); });      // open across the notebook's Record, the lab cards (Corrections, Stopwatch, the step card) and the object panel: step, Record, step… (only the sky, the bar, × or Escape close it)
 }
 let draft = false;               // the date box holds something typed that is not a date
 function dateMsg(text) { const m = $('dtMsg'); m.textContent = text; m.hidden = !text; }
@@ -664,7 +664,12 @@ function buildShortcuts(search) {
     if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1 && FACE[e.key.toUpperCase()] != null) { e.preventDefault(); faceDirection(e.key.toUpperCase()); return; }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const t = byKey[k];
-    if (t) { e.preventDefault(); runTool(t); return; }
+    if (t) {
+      e.preventDefault(); runTool(t);
+      // a key switches something with no other sign than the sky itself: say what it did (F has its own words in runTool; R opens a panel)
+      if (t.key !== 'refraction' && !t.act) { const onNow = t.mount ? state.mount === 'eq' : !!state.show[t.key]; toast(t.mount ? `Mount: ${onNow ? 'equatorial' : 'alt-azimuth'} (${t.k} switches it).` : `${t.label} ${onNow ? 'on' : 'off'} (${t.k} switches ${onNow ? 'it off' : 'it on'}).`, { ms: 1800 }); }
+      return;
+    }
     switch (k) {
       case ' ': e.preventDefault(); { const ref = state.selected || (state.tracking && state.trackRef); if (ref) centerOn(ref); } return;
       case 't': toggleTracking(); return;

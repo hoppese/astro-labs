@@ -1696,3 +1696,34 @@ Overrides the Record and formula paragraphs above where they disagree.
   there are labelled as seen from there. Labs menu: "Reopen the lab: …" after × (sky not reset). Events finder: UTC times for phases,
   apsides, oppositions, seasons; "Full Moons only"; a new planet goes back to the first page. Square-on: opens on the Sun in the transit labs,
   under the prompt; its ruler says when the clock has moved. Meridian drawn over the bodies. Supernova names are clickable.
+
+## 2026-12-14: the seventh tester's "For the app" list, and four from the guide helpers
+- Date box (`ui.js`): stays open across the notebook, the angle tool, every lab card (Corrections, Stopwatch, the step card) and the object panel;
+  only the sky, the bar, × or Escape close it (ticking Annual aberration closed it).
+- Notebook, a row left out (`store.js setLeftOut/leftOut`, row flag `$x: 1`): the tick by each row number (`input[data-inplot]`); unticked, the
+  row greys, stays in the table, is not in `points()` (graph, fit, residuals); the fit strip says "N rows left out"; CSV gets a last column
+  "left out of the graph and fit" = yes only when some row is out (otherwise byte-for-byte as before). Old notebooks: no flag, every row in.
+- Notebook, bare G (`formula.js`): column G when the table has one, else the constant; `G_newton` (and `Gconst`) is always the constant,
+  `serialize` writes the constant as G_newton. A seventh column arriving (`store.addColumn` → `pinConstants`) and notebooks saved before
+  this rule (no `gcol: 1`, opened by `repair`) have each bare G rewritten as G_newton (`pinBareG`, outside [ ] and { }), so no formula
+  changes meaning. The formula box says "G here is your column G. For the gravitational constant type G_newton (or press its button)."; the
+  G button inserts G_newton when there is a column G. No refusal any more.
+- "Ellipse with a steady drift" (`models.js ranges(d, {year, pts})`, `ui.js yearInT/heldP`): with a time column in a time unit the period is
+  held at 1 year (tick "Hold the period P at 1 year", on by default; the P row is a greyed number), t0 covers one year, the center starts
+  on the first point, the drift along first → last point (the data's own ends, not a fit), a = R/10. A one-slider-at-a-time hand fit
+  (check-notebook) reaches the least-squares half long axis within 5 %; the tester's 9 Barnard dates: 0.518″ by hand vs 0.517″.
+- Hour angle (`astro.js fmtHA`): a plain 00h 00m 00s when it rounds to 0 s, never −00h 00m 00s (check-student).
+- Planet names at the Sun's edge (`render/planets.js`, `labels.js` anchor 'above'): the name goes to the side away from the nearest limb
+  (on the Sun: toward its middle); the second observer's dashed planet's name goes square to the edge (`labs/compare.js`).
+- Lab column (`labs/labs.js`): once the lab's card is scrolled out of the column, a sticky "↶ Back to this step" stands at its top
+  (`.lc-backfloat`, also scrolls back). Two observers' "Earth seen square-on…" opens like a step's button (under the prompt, other cards
+  folded, prompt kept in view: event `lab-square`).
+- `data-do="frame" data-a data-b` (labs.js `frameTwo`): turns and zooms so both bodies are inside the free sky; half-moon step 2 has
+  "Show the Moon and the Sun" (an undoable view jump). On a 390-wide phone 90° does not fit beside the sheets (FOV 150° cap).
+- Read-out over the selected/followed body's disc (`layout.js readoutClear`, `.readout.over-disc`): fades to a ghost.
+- Angle tool: a tick of a drawn path (the analemma) within 8 px wins over a disc (`measure.js`): "Sun 2026-01-01 → Sun 2026-06-20".
+- Toggle keys (`ui.js`): every switch key says what it did ("Meridian on (; switches it off).", "Ground off (G …)", the mount).
+- Not reproduced in the current app (browser, fresh profile, 1440×900, 1024×640, 390×844): "Tracking X is off screen" at load
+  (kepler-orbit, venus-transit-2012/1769, barnard/proxima-parallax, sidereal-day, mercury-transit, 14 `>` steps on the Sun); Record closing the
+  date box; an empty Hyades G (all 23 Hyades stars via Next, B G R clicked: the G exposure is there for the Gaia ones, 3313259… too; a blank
+  optional reading is explained beside Record); Ganymede under the panels (jupiter-mass at 1440×900 and 1280×720).

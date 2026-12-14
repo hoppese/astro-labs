@@ -76,7 +76,10 @@ export function drawCompare(ctx) {
     if (r > 12 && id !== 'Sun') { ctx.beginPath(); ctx.moveTo(pl.x - 4, pl.y); ctx.lineTo(pl.x + 4, pl.y); ctx.moveTo(pl.x, pl.y - 4); ctx.lineTo(pl.x, pl.y + 4); ctx.stroke(); }      // its center, to click on
     if (r < 3) { ctx.beginPath(); ctx.arc(pl.x, pl.y, 1.2, 0, 2 * Math.PI); ctx.fill(); }
     const gap = Math.min(Math.max(r, 3), 400) * 0.72 + 5;
-    R.labels.add(pl.x, id === 'Sun' ? pl.y + gap : pl.y, `${id} · ${cmp.obs2.name}`, 'grid', 80, { gap, color: id === 'Sun' ? '#ffd27a' : '#7fe3e8' });
+    // at the Sun's edge (a transit's contacts) the name stands off to the side, square to the edge, not over the thread of light
+    let anchor = 'right';
+    if (id !== 'Sun') { const ps = placeEqj(bodies.sun.u, frame); if (ps) { const dx = ps.x - pl.x, dy = ps.y - pl.y, d = Math.hypot(dx, dy), sr = bodies.sun.angRadius * ps.scale; if (d > 0 && Math.abs(d - sr) < Math.max(3 * r, 12) + 40) anchor = Math.abs(dx) > Math.abs(dy) ? (dy > 0 ? 'above' : 'below') : (dx > 0 ? 'left' : 'right'); } }
+    R.labels.add(pl.x, id === 'Sun' ? pl.y + gap : pl.y, `${id} · ${cmp.obs2.name}`, 'grid', 80, { gap, color: id === 'Sun' ? '#ffd27a' : '#7fe3e8', anchor });
     targets.push({ x: pl.x, y: pl.y, r: Math.max(r, 3), type: 'ghost', id, limbOnly: id === 'Sun' });      // (its center is the real Sun's: a click there means the real body)
   }
   ctx.restore();
@@ -156,7 +159,7 @@ export function initCompare() {
     } else if (b.dataset.act === 'stars' || b.dataset.act === 'sun') setAlign(b.dataset.act);
     else if (b.dataset.act === 'swap') swapObservers();
     else if (b.dataset.act === 'off') setObserver2(null);
-    else if (b.dataset.act === 'square') { const c = getCard('squareon'); if (c) c.open(); }
+    else if (b.dataset.act === 'square') emit('lab-square');      // js/labs/labs.js: under the lab's prompt, the prompt kept in view
   });
   on('frame', () => { lastFrame = R.frame; updateAlt(); });
   on('loc', render);

@@ -5,7 +5,7 @@
 // A model: { id, name, blurb, params: [{key, sym, label, unit}], eq(v) -> HTML of the formula in the student's own
 // variable names, f(x, p, c) -> y   or, for a curve traced in time, xy(t, p, c) -> [x, y] with needsT = true,
 // closed: path(p) -> the outline, gap(x, y, p) -> signed distance from it (the circle); wave: variant() can give its phase as an angle;
-// ranges(d) -> {key: [min, max, start]} from the extent of the data (so the sliders cover the plot; never a fit) }.
+// ranges(d, ctx) -> {key: [min, max, start]} from the extent of the data (so the sliders cover the plot; never a fit) }.
 // c = {x1, t1}: the smallest x (or t) in the table, used as the zero of "time since the first point".
 // param.unit: how the parameter's unit follows from the axes: 'y', 'x', 't', 'y/x', 'y/x2', 'y/t', 'x/t', 'deg', ''.
 
@@ -73,9 +73,16 @@ export const MODELS = [
       const ph = TAU * (t - p.t0) / p.P, cp = Math.cos(ph), sp = Math.sin(ph), ct = Math.cos(p.th * DEG), st = Math.sin(p.th * DEG), dt = t - c.t1;
       return [p.x0 + p.vx * dt + p.a * cp * ct - p.b * sp * st, p.y0 + p.vy * dt + p.a * cp * st + p.b * sp * ct];
     },
-    ranges: (d) => { const xr = span(d.xmin, d.xmax), yr = span(d.ymin, d.ymax), tr = span(d.tmin, d.tmax), R = Math.max(xr, yr);
-      return { a: [0, R / 2, R / 10], b: [-R / 2, R / 2, R / 20], th: [-90, 90, 0], P: [tr / 40, 2 * tr, tr / 2], t0: [d.tmin - tr / 2, d.tmax, d.tmin], vx: [-2 * xr / tr, 2 * xr / tr, 0], vy: [-2 * yr / tr, 2 * yr / tr, 0],
-        x0: [d.xmin - xr / 2, d.xmax + xr / 2, (d.xmin + d.xmax) / 2], y0: [d.ymin - yr / 2, d.ymax + yr / 2, (d.ymin + d.ymax) / 2] }; } },
+    // ctx.year: one year in the time column's unit (a parallax ellipse goes round once a year: P starts there and is usually held);
+    // ctx.pts: the points. The start puts the center on the first point and the drift along the line from the first point to the
+    // last (the data's own ends, not a fit), the ellipse small; t0 covers one period.
+    ranges: (d, ctx = {}) => { const xr = span(d.xmin, d.xmax), yr = span(d.ymin, d.ymax), tr = span(d.tmin, d.tmax), R = Math.max(xr, yr), Y = ctx.year;
+      const ps = (ctx.pts || []).filter((q) => Number.isFinite(q.t)), first = ps.length > 1 ? ps.reduce((u, q) => (q.t < u.t ? q : u)) : null, last = first && ps.reduce((u, q) => (q.t > u.t ? q : u));
+      const dt = first && last.t - first.t, vx = dt ? (last.x - first.x) / dt : 0, vy = dt ? (last.y - first.y) / dt : 0;
+      const P = Y ? [Y / 2, 2 * Y, Y] : [tr / 40, 2 * tr, tr / 2], per = Y || tr;
+      return { a: [0, R / 2, R / 10], b: [-R / 2, R / 2, R / 20], th: [-90, 90, 0], P, t0: Y ? [d.tmin, d.tmin + per, d.tmin] : [d.tmin - tr / 2, d.tmax, d.tmin],
+        vx: [Math.min(-2 * xr / tr, vx), Math.max(2 * xr / tr, vx), vx], vy: [Math.min(-2 * yr / tr, vy), Math.max(2 * yr / tr, vy), vy],
+        x0: [d.xmin - xr / 2, d.xmax + xr / 2, first ? first.x : (d.xmin + d.xmax) / 2], y0: [d.ymin - yr / 2, d.ymax + yr / 2, first ? first.y : (d.ymin + d.ymax) / 2] }; } },
 ];
 export const MODEL = Object.fromEntries(MODELS.map((m) => [m.id, m]));
 
@@ -89,7 +96,7 @@ export function variant(M, m) {
     eq: (v) => M.eq(v).replace(/2π \((.*?) − x₀\) \/ P/, (s, x) => `2π (${x} − x₁) / P + φ`) + (/class="nb-eqnote"/.test(M.eq(v)) ? '' : `<span class="nb-eqnote">x₁ = your smallest ${it(v.x)}</span>`),
     f: (x, p, c) => M.f(x, at(p, c), c),
     knots: M.knots && ((p, c, lo, hi) => M.knots(at(p, c), c, lo, hi)),
-    ranges: (d) => { const r = { ...M.ranges(d) }; delete r.x0; r.phi = [0, 360, 0]; return r; } };
+    ranges: (d, ctx) => { const r = { ...M.ranges(d, ctx) }; delete r.x0; r.phi = [0, 360, 0]; return r; } };
 }
 /** Change a wave between moment and angle without moving the curve. */
 export function switchPhase(M, m, c, to) {

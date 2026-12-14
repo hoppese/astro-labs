@@ -14,7 +14,7 @@ export async function checkLabs({ line }) {
     for (const s of L.steps) {
       const text = s.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]*>/g, '');
       need(!/\$\{|undefined|\[object/.test(s), L.id + ': unfilled text'); need(!KEYS.test(text), `${L.id}: a key value in the prompt: ${(KEYS.exec(text) || [])[0]}`);
-      for (const m of s.matchAll(/data-do="(\w+)"/g)) need(['swap', 'shadow', 'goto', 'light', 'square', 'nextring'].includes(m[1]), L.id + ' button ' + m[1]);
+      for (const m of s.matchAll(/data-do="(\w+)"/g)) need(['swap', 'shadow', 'goto', 'light', 'square', 'nextring', 'frame'].includes(m[1]), L.id + ' button ' + m[1]);
       for (const m of s.matchAll(/data-t="([^"]+)"/g)) need(Number.isFinite(Date.parse(m[1])), L.id + ' date ' + m[1]);
       longest = Math.max(longest, text.length); n++;
     }

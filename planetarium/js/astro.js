@@ -126,11 +126,11 @@ export function fmtDMS(deg, { sign = true, dp = 0 } = {}) {
   const sg = neg ? '−' : (sign ? '+' : '');
   return `${sg}${d}° ${pad(m)}′ ${s.toFixed(dp).padStart(dp ? dp + 3 : 2, '0')}″`;
 }
-/** Hour angle in hours (-12..12) -> "+02h 13m". */
+/** Hour angle in hours (-12..12) -> "+02h 13m 05s"; on the meridian (rounds to 0 s) a plain "00h 00m 00s", never "−00h 00m 00s". */
 export function fmtHA(hours) {
   const neg = hours < 0; const t = Math.round(Math.abs(hours) * 3600);
   const h = Math.floor(t / 3600), m = Math.floor((t - h * 3600) / 60), s = t - h * 3600 - m * 60;
-  return `${neg ? '−' : '+'}${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+  return `${t === 0 ? '' : neg ? '−' : '+'}${pad(h)}h ${pad(m)}m ${pad(s)}s`;
 }
 /** An angular size or separation with a sensible unit. */
 export function fmtAngle(deg) {

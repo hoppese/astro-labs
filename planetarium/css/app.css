@@ -340,3 +340,5 @@ label.vantage { display: flex; align-items: center; gap: 8px; font-size: 13px; m
 .scope-table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 12.5px; color: #dbe4ee; } .scope-table th { font: 600 11.5px var(--font); color: var(--muted); text-align: left; position: sticky; top: 0; background: rgba(17, 26, 38, 0.98); }
 .scope-table th, .scope-table td { padding: 3px 8px 3px 0; border-bottom: 1px dotted rgba(255, 255, 255, 0.08); white-space: nowrap; } .scope-table td:last-child, .scope-table th:last-child { text-align: right; }
 .scope-angle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .scope-angle input[type=range] { flex: 1; min-width: 120px; width: auto; margin: 0; } .scope-angle input.field { width: 4.5em; text-align: right; }
+/* the read-out over the selected body's disc: a ghost, the disc shows through (js/layout.js readoutClear) */
+.readout.over-disc { opacity: 0.22; transition: opacity 0.25s; }
