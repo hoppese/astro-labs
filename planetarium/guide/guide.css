@@ -401,3 +401,28 @@ details.instr ul { padding-left: 20px; margin: 8px 0 4px; }
 mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 ul.knowlist > li { min-width: 0; }
 main li { min-width: 0; }
+
+/* ---------------------------------------------------------------- the book's chapters (tools/guide/book/BOOK.md)
+   Shared and frozen for the chapter writers: what a chapter's text, folds and interactives need is here. A chapter's
+   folds are the lab guides' "dig deeper" blocks (above); its figures and interactives are those of the guides. */
+.bk-q { max-width: 68ch; margin: 6px 0 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--paper); border-radius: 0 8px 8px 0; font: 600 17.5px/1.4 var(--serif); }
+.bk-q b { display: block; font: 700 11.5px/1.6 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+main a.os::after { content: " ↗"; font-size: .85em; }
+/* Check yourself: prompts to explain or predict, no answers */
+#check ol { max-width: 72ch; margin: 0; padding: 12px 18px 12px 40px; background: var(--note); border: 1px solid var(--note-line); border-radius: 10px; display: grid; gap: 8px; }
+#check h2::after { content: "not graded"; margin-left: 10px; vertical-align: 3px; font: 600 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 1px 6px; }
+.wrap main > section#memorize { margin-top: 30px; padding-top: 14px; }
+/* a slider's steppers (guide/book/ix/kit.js): − value + on the label's line, the track below; held, they keep stepping */
+.ix-slider.ix-stepped { grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "lab dn out up" "rng rng rng rng"; column-gap: 6px; align-items: center; }
+.ix-slider.ix-stepped output { min-width: 3.2em; text-align: center; }
+.ix-step { grid-area: dn; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--rule)); background: var(--paper); color: var(--ink); font: 600 17px/1 var(--sans); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ix-step.ix-step-up { grid-area: up; }
+.ix-step:hover { background: var(--accent-soft); }
+.ix-step:active { background: var(--accent-soft); border-color: var(--accent); }
+.ix-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) { .ix-step { width: 36px; height: 36px; font-size: 19px; } }
+/* a figure in a chapter: a caption that names what to look at; an interactive's prompt above it */
+main figure > svg.fig + figcaption { margin-top: 10px; }
+@media print { .ix-step { display: none; } }
+/* a table in a Dig deeper fold scrolls inside the fold (the side column is narrow), never the page */
+details.dig .dig-body table { display: block; max-width: 100%; overflow-x: auto; }
