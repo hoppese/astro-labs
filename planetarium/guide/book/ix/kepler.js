@@ -6,12 +6,12 @@ import { define, kk, handle, grab, f, clamp, sig, D2R, R2D } from './kit.js';
 // An orbit of any eccentricity (slider, 0 to 0.8) with the Sun at the right-hand focus. Twelve dots mark where the planet is at
 // equal steps of time (twelve equal steps of the mean anomaly, solved with Kepler's equation), and the wedges between them, all of
 // equal area, are shaded in turn; the planet's own wedge is darker. Drag the planet. A generic planet: no real orbit is shown.
-const C = [272, 168], A = 196;
+const C = [280, 194], A = 168;
 function solveE(M, e) { let E = M; for (let i = 0; i < 30; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); return E; }
 const pos = (M, e) => { const E = solveE(M, e), b = A * Math.sqrt(1 - e * e); return [C[0] + A * Math.cos(E), C[1] - b * Math.sin(E)]; };
 
 define('kepler-ellipse', {
-  title: 'Kepler’s second law: drag the planet round an orbit and change how oval it is', w: 560, h: 340,
+  title: 'Kepler’s second law: drag the planet round an orbit and change how oval it is', w: 560, h: 404,
   state: { e: 0.5, M: 20 },
   sliders: [{ key: 'e', label: 'Eccentricity: how oval the orbit is', min: 0, max: 0.8, step: 0.05, fmt: (v) => v.toFixed(2) }],
   drag(h, p, s) {
@@ -39,7 +39,7 @@ define('kepler-ellipse', {
     o += k.ray(...S, ...P, 'line', { head: 'none' });
     o += handle('planet', 'the planet: arrow keys move it along its orbit', `<circle cx="${f(P[0])}" cy="${f(P[1])}" r="8" fill="#5b8fd0" stroke="#fff" stroke-width="1.5"/>` + grab(...P, 24));
     o += k.label(P[0], P[1] + (P[1] > C[1] ? 26 : -14), 'planet', { size: 'md', anchor: 'middle' });
-    o += k.label(10, 330, 'dots: the planet’s place at 12 equal steps of time · every wedge has the same area', { size: 'sm' });
+    o += k.label(10, 396, 'dots: the planet’s place at 12 equal steps of time · every wedge has the same area', { size: 'sm' });
     return o;
   },
   readout(s) {
