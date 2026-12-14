@@ -18,7 +18,7 @@ const DMIN = 1 - RATIO, ELMAX = Math.asin(RATIO) * R2D;
 define('copernicus-venus', {
   title: 'Venus round the Sun: drag Venus and watch its phase and size through a telescope', w: 760, h: 340,
   panes: [[0, 0, 400, 340], [400, 0, 360, 340]], stackBelow: 620,
-  state: { a: 60 },
+  state: { a: 165 },                     // starts beside the Sun, part lit (at 60 the size read-out would say 1.0 times)
   drag(h, p, s) { s.a = Math.round((Math.atan2(-(p.y - S[1]), p.x - S[0]) * R2D + 360) % 360); },
   key(h, d, s) { s.a = (s.a + d + 360) % 360; },
   render(s) {

@@ -30,7 +30,7 @@ define('earth-moon-proportion', {
     o += k.ray(...At, At[0] + 70, At[1], 'guide');
     o += k.arc(...C, 40, 0, s.th, { kind: 'key' }) + k.label(...at(C[0], C[1] + 5, 56, s.th / 2), 'θ', { size: 'md', color: 'dark', halo: '#efe3cc', anchor: 'middle', italic: true });
     o += k.arc(...Bt, 34, 0, s.th, { kind: 'key' }) + k.label(...at(Bt[0], Bt[1] + 5, 50, s.th / 2), 'θ', { size: 'md', color: 'key', anchor: 'middle', italic: true });
-    o += k.marker(...A, 5.5) + k.label(A[0] + 10, A[1] + 22, 'city A: Sun overhead', { size: 'sm' });
+    o += k.marker(...A, 5.5) + k.label(A[0] + 10, A[1] + 34, 'city A: Sun overhead', { size: 'sm' });
     o += handle('b', 'city B: arrow keys move it north or south', k.marker(...Bp, 6) + grab(...Bp, 22));
     const bl = at(...C, R - 22, s.th + 6);
     o += k.label(bl[0], bl[1] + 5, 'B', { size: 'md', color: 'dark', halo: '#efe3cc', anchor: 'middle' });

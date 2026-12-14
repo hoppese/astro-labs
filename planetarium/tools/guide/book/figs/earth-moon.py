@@ -23,7 +23,8 @@ for i, x in enumerate(xs):
     s.append(k.label(x, C[1] + 6, str(i + 1), size=16, anchor='middle', color='white', halo='dark', weight=700))
 s.append(k.arrow(C[0] - 60, C[1] + RP + 20, C[0] + 60, C[1] + RP + 20, 'ink') + k.label(C[0], C[1] + RP + 40, 'the Moon moves steadily through the shadow', size='sm', anchor='middle'))
 # the two time spans
-s.append(k.bracket(xs[0] - RM, C[1] - RM - 8, xs[1] - RM, C[1] - RM - 8, off=0, label='1 to 2: one Moon width', lo=-16, size='sm', kind='key', color='key'))
+s.append(k.bracket(xs[0] - RM, C[1] - RM - 10, xs[1] - RM, C[1] - RM - 10, off=0, kind='key'))      # label to its left, clear of the Moons
+s.append(k.label(xs[0] - RM - 8, C[1] - RM - 20, '1 to 2:', size='sm', anchor='end', color='key') + k.label(xs[0] - RM - 8, C[1] - RM - 3, 'one Moon width', size='sm', anchor='end', color='key'))
 s.append(k.label(28, 34, 'Mark the times of the four contacts.', size='sm') + k.label(28, 52, 'From 1 to 3 the Moon crosses the whole shadow.', size='sm'))
 s.append(k.note(W, H, 'symbols: the sizes are made up, not the real ratio'))
 F.save('contacts', k, W, H, 'The Moon crossing the Earth\'s shadow',

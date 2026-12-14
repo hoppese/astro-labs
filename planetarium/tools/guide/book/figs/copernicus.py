@@ -90,4 +90,4 @@ F.save('two-models', k, W, H, 'Venus in the two pictures',
        'Two drawings from above. Left, Copernicus: Venus goes round the Sun, with the Earth below. At place 1, on the far side of the Sun, '
        'Venus looks small and nearly full; at places 2 and 3 it is larger and about half lit, then gibbous to crescent; at place 4, near us, it is a big crescent. '
        'Right, Ptolemy: Venus rides an epicycle whose center lies on the line between the Earth and the Sun, always nearer than the Sun. '
-       'At every place on the epicycle it looks like a crescent, of about the same size. Symbols, not to scale.', s)
+       'At every place on the epicycle we see mostly its dark side: a crescent, or almost nothing lit, larger when it is nearer to us. Symbols, not to scale.', s)

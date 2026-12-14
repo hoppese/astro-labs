@@ -15,7 +15,7 @@ const lat = (dir) => Math.sin((dir - NODE) * Math.PI / 180);   // the Moon's hei
 define('eclipses-nodes', {
   title: 'Eclipse seasons: drag the Earth round the Sun and watch where the new and full Moons fall', w: 760, h: 320,
   panes: [[0, 0, 316, 320], [322, 0, 438, 320]], stackBelow: 640,
-  state: { th: 250 },
+  state: { th: 60 },                      // starts out of season, with the Earth clear of the notes at the bottom left
   sliders: [{ key: 'th', label: 'Time of year (model)', min: 0, max: 360, step: 2, fmt: (v) => `month ${Math.floor(((v + 360 - 250) % 360) / 30) + 1}` }],
   drag(h, p, s) { s.th = Math.round(((Math.atan2(-(p.y - S[1]), p.x - S[0]) * 180 / Math.PI + 360) % 360) / 2) * 2; },
   key(h, d, s) { s.th = ((s.th + 2 * d) % 360 + 360) % 360; },
