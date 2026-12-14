@@ -49,7 +49,7 @@
 
 <section id="table">
   <h2>From the ratio to the temperature</h2>
-  <p>The lab panel (its step 4) gives a table of the ratio a blackbody gives at temperatures from 3,000 to 40,000 K. Your star’s ratio will usually fall between two rows. Go between them <b>in proportion</b>: if the ratio is a third of the way from one row to the next, so is the temperature.</p>
+  <p>The lab panel (its step 6) gives a table of the ratio a blackbody gives at temperatures from 3,000 to 40,000 K. Your star’s ratio will usually fall between two rows. Go between them <b>in proportion</b>: if the ratio is a third of the way from one row to the next, so is the temperature.</p>
   <div class="eq"><div class="row"><i>T</i> = <span><i>T</i><sub>below</sub></span> + (<span><i>T</i><sub>above</sub></span> − <span><i>T</i><sub>below</sub></span>) × <span class="frac"><span>ratio − <span>ratio<sub>below</sub></span></span><span>ratio<sub>above</sub> − <span>ratio<sub>below</sub></span></span></span></div></div>
   <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Where the in-proportion formula comes from</span></summary><div class="dig-body">
     <div class="eq"><div class="row"><span class="frac"><span><i>T</i> − <span><i>T</i><sub>below</sub></span></span><span><i>T</i><sub>above</sub> − <span><i>T</i><sub>below</sub></span></span></span> = <span class="frac"><span>ratio − <span>ratio<sub>below</sub></span></span><span>ratio<sub>above</sub> − <span>ratio<sub>below</sub></span></span></span></div></div>
@@ -64,7 +64,7 @@
     <ul>
       <li><b>Comparing a filter with Clear.</b> G reads the same as Clear; B and R carry the colour. Always compare B with R.</li>
       <li><b>Recording before both filters.</b> Record copies the <i>last</i> exposure through each filter, so a row can carry the previous star’s count.</li>
-      <li><b>Closing the notebook.</b> <b>Labs</b> (top bar) ▸ <b>Lab notebook</b> opens it again, with your rows.</li>
+      <li><b>Closing the notebook.</b> The tab <b>Open the notebook</b> (right edge) brings it back, with your rows.</li>
       <li><b>Reading the table in a straight line where it bends.</b> Go between neighbouring rows only.</li>
       <li><b>Trusting the hottest temperatures as much as the coolest.</b> Near 30,000 K the ratio barely changes with temperature.</li>
       <li><b>Expecting a perfect blackbody.</b> Real stars’ absorption lines take light out of the blue, so a colour temperature is an estimate. The counts here are a model built that way, with a little noise in each exposure (step the clock a second for a fresh one).</li>
@@ -72,10 +72,10 @@
   </div></details><ol class="steps">
     <li><b>The photometer.</b> The lab opens at Richmond on a February evening with Rigel selected and the notebook open. Rigel’s panel (top left) has a <b>Photometer</b> row: the counts one exposure collects, and buttons <b>Clear</b>, <b>B</b>, <b>G</b> and <b>R</b>. (If the panel shrinks to a name at the top left, click the name. The first click may say “measuring…” for a moment.)</li>
     <li><b>Look first.</b> Click B, then R. Which lets through more of Rigel’s light? Do the same for Betelgeuse (upper left of Orion).</li>
-    <li><b>Set up the notebook.</b> In the notebook (right), click <b>Choose what Record copies</b> and tick <b>Name</b> and, under Photometer, <b>Last exposure through the B (blue) filter</b> and <b>… R (red) filter</b>. Click <b>Next: name the columns</b>, name them <i>star</i>, <i>B counts</i> and <i>R counts</i>, and <b>Save</b>. You should see columns A, B and C.</li>
-    <li><b>Eleven stars.</b> For each (the search box finds them): select it, click <b>B</b>, then <b>R</b>, then <b>Record</b> (top of the notebook). Check that a new row appeared.</li>
-    <li><b>The ratio.</b> <b>Add Column</b> ▸ <b>Calculate from other columns…</b>, type the formula <code>B / C</code> (columns by their letters), give the column a name and click <b>Add column</b>. Put the stars in order of their ratio in your own list (the notebook does not sort).</li>
-    <li><b>The temperatures.</b> Read each from the table in the lab panel (top middle; press its <b>›</b> to step 4 of 5), in proportion. Then the lab’s last question: your ratios are good to about 1%; how many kelvin is that near 3,500 K, and near 30,000 K?</li>
+    <li><b>Set up the notebook.</b> In the notebook (right), click <b>Choose what Record copies</b> and tick <b>Name</b> and, under Photometer, <b>Last exposure through the B (blue) filter</b> and <b>… R (red) filter</b>. Then <b>Next: name the columns</b>: <i>star</i>, <i>B counts</i>, <i>R counts</i>, and <b>Save</b>.</li>
+    <li><b>Eleven stars.</b> For each (the search box finds them): select it, click <b>B</b>, then <b>R</b>, then <b>Record</b> (top of the notebook). If Record asks about another object, click <b>Record</b> again.</li>
+    <li><b>The ratio.</b> <b>Add Column</b> ▸ <b>Calculate from other columns…</b>, type <code>[B counts] / [R counts]</code>, name the column and click <b>Add column</b>. To put the stars in order of their ratio, click the column’s heading, then <b>largest first</b>.</li>
+    <li><b>The temperatures.</b> Read each from the table in the lab panel (its step 6), in proportion. Then the lab’s last question: your ratios are good to about 1%; how many kelvin is that near 3,500 K, and near 30,000 K?</li>
   </ol></div>
   <table class="rec" aria-label="A table to fill in for Part 1">
     <tr><th>Star</th><th>B counts</th><th>R counts</th><th><span class="frac"><span>B</span><span>R</span></span></th><th>Temperature (K)</th></tr>
@@ -219,7 +219,7 @@
     </ul>
   </div></details><ol class="steps">
     <li><b>The Spectrograph card</b> (lower right) shows the selected star’s spectrum, and under it the colours with their dark lines. Rigel is selected. Find Sirius, then Betelgeuse, with the search box (top), and watch the lines change. Point at the plot to read a wavelength; click to pin one.</li>
-    <li><b>The lines.</b> Tick <b>Divide by the continuum</b> (under the plot; scroll the card if it is hidden). For each of the ten stars (Alnitak, Bellatrix, Rigel, Sirius, Castor, Procyon, Polaris, Capella, Aldebaran, Betelgeuse) note which lines it shows and how deep (point at the bottom of each dip).</li>
+    <li><b>The lines.</b> Tick <b>Divide by the continuum</b> (under the plot). For each of the ten stars (Alnitak, Bellatrix, Rigel, Sirius, Castor, Procyon, Polaris, Capella, Aldebaran, Betelgeuse) note which lines it shows and how deep (point at the bottom of each dip).</li>
     <li><b>Sort them.</b> Put the ten in one sequence in which the lines change gradually, and give each a letter (two can share one). Use the two depth rules for the cool end.</li>
     <li><b>The peaks.</b> <b>Untick Divide by the continuum</b> and choose <b>Wide</b> (under the plot). Find where each spectrum is brightest, over the dips, not into them. Wien’s law gives the temperature; where the curve still rises at 300 nm, write “more than …”, and rank those by brightness at 300 nm compared with 700 nm.</li>
     <li><b>Compare.</b> List the stars in your letter order with their peaks and temperatures. Is the order of the lines the order of temperature? Which way does it run? How do these compare with your colour temperatures from Part 1?</li>
@@ -252,4 +252,4 @@
     <li>Part 2: the table, your sequence, and your answers in the Compare step.</li>
   </ul></div>
 </section>
-</main></div><script type="importmap">{"imports": {"./bodies.js": "./bodies.js?v=32432558"}}</script><script type="module" src="guide.js?v=7d99b9cb"></script></body></html>
+</main></div><script type="importmap">{"imports": {"./bodies.js": "./bodies.js?v=c308b09f"}}</script><script type="module" src="guide.js?v=7d99b9cb"></script></body></html>

@@ -81,18 +81,18 @@
   <h2>In the planetarium, step by step</h2>
   <p><a class="go" href="../?lab=hr-diagram" target="_blank" rel="noopener">Open “Build the H–R diagram” ↗</a></p>
   <ol class="steps">
-    <li><b>Set up the notebook.</b> <b>Choose what Record copies</b> (in the notebook): the <b>Name</b> into <i>star</i>, the last B, G and R exposures into <i>B counts</i>, <i>G counts</i> and <i>R counts</i>, and the <b>Distance of a star, from its parallax</b> into <i>distance</i>: columns A to E, in that order. If <i>distance</i> lands in B, click its name and press <b>Move →</b> until it is E.</li>
-    <li><b>The comparison.</b> Alhena is selected (click its name to open its panel). Click <b>G</b>, then press <kbd>Shift</kbd> + <kbd>→</kbd> several times: each press moves the clock a second and gives a new count. Every magnitude depends on it: write down the average.</li>
-    <li><b>Twenty stars and the Sun.</b> For each star in the lab’s list (the search box finds them; type “sigma Ori” for σ Ori): select it, click <b>B</b>, <b>G</b> and <b>R</b>, and <b>Record</b>. Last, search “Sun”, do the same, and type its distance in its <i>distance</i> cell: 1 AU is 0.000004848 pc. If Record says “Nothing recorded”, use <b>Add Row</b> and type its name, counts and distance.</li>
-    <li><b>Temperature</b> (<b>Add Column</b> ▸ <b>Calculate from other columns…</b>, column F, <i>T in K</i>): <code>9410 / (0.98 - ln(B / D))</code>. Mark the stars above 10,000 K.</li>
-    <li><b>Magnitudes and luminosity</b> (columns G, H, I): <code>1.93 - 2.5 * log(C / ...)</code> with your Alhena average in place of the dots; then <i>abs M</i> as <code>[G] - 5 * log(E / 10)</code> (a bare <code>G</code> is the gravitational constant, so column G is written <code>[G]</code>); then <code>10^((4.83 - H) / 2.5)</code>. Check the Sun’s row: about 5,800 K and a luminosity of about 1.</li>
-    <li><b>The diagram.</b> Graph luminosity (up) against temperature (across). Pick them under <b>Horizontal axis</b> and <b>Vertical axis</b> (Big notebook). In <b>Graph options</b> put both axes on a log scale and flip the horizontal one, so hot is on the left. Where do most stars lie? Where is the Sun? Which stars are off the band, and where? (Point at a dot for its name.)</li>
-    <li><b>The sizes</b> (column J): <code>sqrt(I) / (F / 5772)^2</code>. Which are the biggest stars, and where are they on the diagram? How many Suns across is Betelgeuse? How many Earths across is Van Maanen’s Star (the Sun is 109 Earths across)? Where are the stars the Sun’s size?</li>
+    <li><b>Set up the notebook.</b> <b>Choose what Record copies</b>: the <b>Name</b> into <i>star</i>, the last B, G and R exposures into <i>B counts</i>, <i>G counts</i> and <i>R counts</i>, and the <b>Distance of a star, from its parallax</b> into <i>distance</i>.</li>
+    <li><b>The comparison.</b> Alhena is selected (click its name to open its panel). Click <b>G</b>, then press <kbd>Shift</kbd> + <kbd>→</kbd> several times (a new count each second). Every magnitude depends on it: write down the average.</li>
+    <li><b>Twenty stars and the Sun.</b> For each star in the lab’s list (the search box finds them; type “sigma Ori” for σ Ori): select it, click <b>B</b>, <b>G</b> and <b>R</b>, and <b>Record</b>. If Record asks about another object, click <b>Record</b> again. Last, search “Sun” and do the same.</li>
+    <li><b>Temperature.</b> <b>Add Column</b> ▸ <b>Calculate from other columns…</b>, named <i>T in K</i>: <code>9410 / (0.98 - ln([B counts] / [R counts]))</code>. Mark the stars above 10,000 K.</li>
+    <li><b>Magnitudes and luminosity.</b> <i>app mag</i> as <code>1.93 - 2.5 * log10([G counts] / …)</code> with your Alhena average in place of the dots; <i>abs mag</i> as <code>[app mag] - 5 * log10(distance / 10)</code>; <i>L in Suns</i> as <code>10^((4.83 - [abs mag]) / 2.5)</code>. Check the Sun’s row: about 5,800 K and a luminosity of about 1.</li>
+    <li><b>The diagram.</b> Graph luminosity (up) against temperature (across). In <b>Graph options</b> put both axes on a log scale and flip the horizontal one, so hot is on the left. Where do most stars lie? Where is the Sun? Which stars are off the band, and where? (Point at a dot for its name.)</li>
+    <li><b>The sizes.</b> <i>R in Suns</i> as <code>sqrt([L in Suns]) / ([T in K] / 5772)^2</code>. Which are the biggest stars, and where are they on the diagram? How many Suns across is Betelgeuse? How many Earths across is Van Maanen’s Star (the Sun is 109 Earths across)? Where are the stars the Sun’s size?</li>
   </ol>
   <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">What can go wrong</span></summary><div class="dig-body">
     <ul>
-      <li><b>log and ln mixed up.</b> Temperature uses <code>ln</code>; magnitudes use <code>log</code>.</li>
-      <li><b>Column letters.</b> If your columns have other letters, use yours. Two column names cannot differ only by a capital letter (hence <i>abs M</i>).</li>
+      <li><b>log10 and ln mixed up.</b> Temperature uses <code>ln</code>; magnitudes use <code>log10</code>.</li>
+      <li><b>Column names.</b> If yours differ, use yours, in square brackets.</li>
       <li><b>The hottest stars.</b> Above 10,000 K they land too far right, and their sizes come out wrong too.</li>
       <li><b>Light we do not count.</b> This luminosity is the green band only. The hottest stars give out most of their light in the ultraviolet and the coolest in the infrared, so their true luminosities, and sizes, are bigger. Astronomers add a <b>bolometric correction</b>.</li>
       <li><b>Stars that vary.</b> Betelgeuse and Polaris change in brightness; one reading is one moment.</li>
@@ -138,4 +138,4 @@
     <li>Your answers on the sizes: the biggest stars, Betelgeuse in Suns, Van Maanen’s Star in Earths, the stars the Sun’s size.</li>
   </ul></div>
 </section>
-</main></div><script type="importmap">{"imports": {"./bodies.js": "./bodies.js?v=32432558"}}</script><script type="module" src="guide.js?v=7d99b9cb"></script></body></html>
+</main></div><script type="importmap">{"imports": {"./bodies.js": "./bodies.js?v=c308b09f"}}</script><script type="module" src="guide.js?v=7d99b9cb"></script></body></html>
