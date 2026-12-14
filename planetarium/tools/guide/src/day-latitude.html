@@ -1,0 +1,88 @@
+<!--
+title: Your latitude two ways: Polaris by night, the Sun at noon
+lede: How far north is Richmond? Measure it twice, by two different routes: the height of the pole star at night, with a phone or a home-made quadrant, and the height of the noon Sun on the equinox. Do they agree?
+-->
+<section id="goal">
+  <h2>What you will find out</h2>
+  <p>Your <b>latitude</b>, from the altitude of Polaris, and again from the noon Sun near the March equinox. Two methods, one place: how well do they agree, and which do you trust?</p>
+  <p>You need a clear evening, a phone with a level app (or a quadrant, below), a drinking straw and tape, and your noon altitude from the <a href="day-noon.html#latitude">noon guide</a>. The planetarium’s <a href="polaris-latitude.html">Polaris lab</a> does the same measurement in a simulated sky: do it first.</p>
+</section>
+
+<section id="idea">
+  <h2>The idea</h2>
+  <p>The sky turns about a point near Polaris, the north celestial pole. Seen from latitude φ, the pole stands φ above the northern horizon: at the North Pole it is overhead, at the equator on the horizon. So <b>the altitude of the pole is your latitude</b>.</p>
+  <p>By day, the Sun gives it too: at noon on the equinox the Sun is on the celestial equator, and its altitude is 90° − φ.</p>
+  <div class="eq">
+    <div class="row">φ = <i>altitude of the pole</i> &nbsp;&nbsp; <span class="so">and</span> φ = 90° − <i>a</i> + δ</div>
+  </div>
+</section>
+
+<section id="polaris">
+  <h2>Polaris by night</h2>
+  <figure>
+    <!--FIG:dl_polaris-->
+    <figcaption><b>Two ways to measure an altitude by hand.</b> A phone’s level app reads its tilt; a quadrant’s hanging string reads it on the scale.</figcaption>
+  </figure>
+  <p><b>With a phone.</b> Tape a drinking straw along one long edge of the phone. Open a level (inclinometer) app that shows the tilt of the phone’s edge in degrees.</p>
+  <p><b>With a quadrant.</b> Tape a straw along the straight edge of a protractor. Tie a thread with a small weight to the hole at the middle of the straight edge, so it hangs across the scale. Held level, the thread hangs across the 90° mark; the altitude is how many degrees it has swung away from that mark.</p>
+  <ol class="steps">
+    <li><b>Find Polaris.</b> Follow the two end stars of the Big Dipper’s bowl. Polaris is the only fairly bright star in that part of the sky. Get away from lights and let your eyes adjust for a few minutes.</li>
+    <li><b>Check the zero.</b> Lay the phone on a flat table, straw edge down: note the reading. Turn it end for end and read again. If the two differ, your phone has an offset: half the difference.</li>
+    <li><b>Sight.</b> Hold the phone (or quadrant) steady, leaning on something if you can. Look through the straw until Polaris is in the middle. Read the angle, or have a partner read it.</li>
+    <li><b>Repeat</b> five times, putting it down between readings. Then swap: your partner measures. Write the time.</li>
+  </ol>
+  <table class="rec" aria-label="A table to fill in">
+    <tr><th>Reading</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Average</th></tr>
+    <tr><td>You</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Partner</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td colspan="3">Zero offset; date and time</td><td colspan="4" class="blank"></td></tr>
+  </table>
+  <aside class="dig" data-title="Polaris is not exactly at the pole">
+    <p>Polaris is a little less than a degree from the true pole, so it circles it once a day. Depending on the time, it stands up to that much above or below the pole. Is that bigger or smaller than the scatter of your readings? The <a href="polaris-latitude.html#offset">Polaris lab</a> shows how to allow for it.</p>
+  </aside>
+  <aside class="dig" data-title="Why not the planetarium’s phone mode?">
+    <p>The planetarium can show the sky behind your phone as you hold it up. It is made for finding things, not measuring: by its own account it can be 10° or more off. A level app reads the phone’s tilt directly from its sensors, and a quadrant reads gravity with a thread.</p>
+  </aside>
+</section>
+
+<section id="sun">
+  <h2>The Sun at noon</h2>
+  <p>On the class days nearest the March equinox (Saturday 20 March), the class measures the noon altitude <i>a</i> with the pinhole board (<a href="day-noon.html#latitude">noon guide</a>). With the Sun’s declination δ for that day from the planetarium, φ = 90° − <i>a</i> + δ.</p>
+</section>
+
+<section id="compare">
+  <h2>Compare</h2>
+  <ol>
+    <li>Your two latitudes, each with its spread. Do they agree within the spreads?</li>
+    <li>Which method has the bigger scatter? Where does it come from: your hand, the phone, the sighting, the board?</li>
+    <li>Compare both with the latitude on a map. How many kilometres north or south of Richmond would each of your values put you? (One degree of latitude is about 111 km.)</li>
+  </ol>
+</section>
+
+<section id="handin">
+  <h2>What to hand in</h2>
+  <ul>
+    <li>Your table of Polaris readings, the zero offset, the time, and your latitude from them.</li>
+    <li>Your latitude from the noon Sun, with the δ you used.</li>
+    <li>Your answers to the three questions.</li>
+  </ul>
+  <aside class="dig" data-title="What can go wrong">
+    <ul>
+      <li><b>The wrong star.</b> Check with the Big Dipper, or the planetarium set to tonight.</li>
+      <li><b>Hand shake.</b> Rest your elbows on a car roof or a fence; take the reading only when the star is steady in the straw.</li>
+      <li><b>A phone case</b> with a raised edge tilts the reading. Check the zero with the case on, as you measure.</li>
+      <li><b>The air</b> lifts every star a little; at Polaris’s height the lift is far smaller than your scatter.</li>
+    </ul>
+  </aside>
+  <details class="instr">
+    <summary>Instructor: plan and set-up <span class="sketch">to check</span></summary>
+    <p><b>Polaris’s altitude on sample evenings and the precision to expect are in <code>planetarium/DAYLIGHT.md</code></b>.</p>
+    <ul>
+      <li><b>Materials:</b> students’ phones (free level apps exist for both systems; iPhones have one in the built-in Measure app: check what it reads on the edge); straws and tape. Quadrants: a protractor, a straw, thread and a washer, about $2 each.</li>
+      <li><b>When:</b> Polaris is homework on any clear evening from late January, or an evening observing session. The noon half comes from the equinox measurement of the noon guide (the Friday before or Monday after 20 March), so the comparison is a 15-minute discussion soon after.</li>
+      <li><b>In class (15 minutes, after both):</b> each pair writes both latitudes on the board; the class looks at the spread of each method, and at the map’s value last.</li>
+      <li><b>Weather:</b> Polaris needs one clear evening in about six weeks; the noon half needs sun on one of the days near the equinox.</li>
+      <li><b>Test first:</b> a few phone apps against a known slope (a door frame with a level), and the end-for-end check; whether students can see Polaris from campus lights.</li>
+    </ul>
+  </details>
+</section>

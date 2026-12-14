@@ -53,6 +53,17 @@ TELESCOPE = [dict(id='skynet-first-images', title='Your first telescope images: 
              dict(id='skynet-galaxy-mass', title='Weighing Andromeda, and the Milky Way, with radio spectra')]
 GROUPS.append('Your own telescope images')
 LABS += [dict(t, group='Your own telescope images', who='With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)', scope=True) for t in TELESCOPE]
+# Daylight astronomy: outdoor work with the Sun (a pinhole gnomon, a window, the solar telescope). Not planetarium labs either;
+# not in the schedule (course_data.py) until Seth places them. Figures: daylight_figs.py. Instructor key: planetarium/DAYLIGHT.md.
+DAYLIGHT = [dict(id='day-noon', title='Local noon and true north from a pinhole gnomon'),
+            dict(id='day-sun-climb', title='The Sun’s climb through the semester: the tilt of the Earth'),
+            dict(id='day-analemma', title='A window analemma: the Sun at the same clock time every week', who='Indoors, at a south-facing window'),
+            dict(id='day-shadow-speed', title='A sundial hour: the shadow does not keep steady time'),
+            dict(id='day-latitude', title='Your latitude two ways: Polaris by night, the Sun at noon', who='Outdoors: a phone or a quadrant by night, the noon board by day'),
+            dict(id='day-eratosthenes', title='Eratosthenes for real: the size of the Earth with a partner far away'),
+            dict(id='day-solar-telescope', title='The Sun in the solar telescope: its turning, and the Earth’s oval orbit', who='With the class’s solar telescope')]
+GROUPS.append('Daylight astronomy')
+LABS += [dict({'who': 'Outdoors, with the Sun, a stick and a card'}, **t, group='Daylight astronomy', scope=True) for t in DAYLIGHT]
 BY = {l['id']: l for l in LABS}
 ready = sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.html'))
 # lab id -> (the guide that covers it, the section id there)
