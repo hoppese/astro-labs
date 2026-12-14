@@ -27,9 +27,12 @@ function logTicks(lo, hi) {
   for (let e = a; e <= b; e++) for (const m of narrow ? [1, 1.5, 2, 3, 4, 5, 7] : few ? [1, 2, 5] : [1]) { const v = m * Math.pow(10, e); if (v >= lo * (1 - 1e-9) && v <= hi * (1 + 1e-9)) out.push(v); }
   return { ticks: out, step: 0 };
 }
-function tickText(v, step) {
-  const a = Math.abs(v);
-  if (a !== 0 && (a >= 1e6 || a < 1e-3) && !(step && a < 1e9 && step >= 1)) return fmtNum(v, 3).replace(/\.?0+ ×/, ' ×').replace(/^(−?)1 × /, '$1');
+/** A tick's label. Powers of ten for big or tiny numbers, except where the ticks are close together compared with their size
+ *  (Julian Dates a day apart, 2,460,100.2, 2,460,100.4 …): there every tick is written out in full, or they would all read 2.46 × 10⁶. */
+export function tickText(v, step) {
+  const a = Math.abs(v), close = step && a < 1e12 && step >= a * 1e-12 && (step >= 1 ? a < 1e9 : step < a * 1e-3);
+  const sig = step ? Math.max(3, Math.min(8, Math.floor(Math.log10(a || 1) + 1e-9) - Math.floor(Math.log10(step) + 1e-9) + 1)) : 3;      // enough figures that two ticks differ
+  if (a !== 0 && (a >= 1e6 || a < 1e-3) && !close) return fmtNum(v, sig).replace(/\.?0+ ×/, ' ×').replace(/^(−?)1 × /, '$1');
   if (!step) return fmtNum(v, 0);
   const dec = Math.max(0, Math.min(10, -Math.floor(Math.log10(step) + 1e-9)));
   const s = Math.abs(v).toFixed(dec), [i, f] = s.split('.');

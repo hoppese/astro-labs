@@ -61,9 +61,9 @@ export const UNITS = [
   U('c', 'c', 'speeds of light', 'speed', C_M_S, 'c = 299,792.458 km/s exactly'),
 
   U('kg', 'kg', 'kilograms', 'mass', 1, 'the SI kilogram'),
-  U('Mearth', 'M⊕', 'Earth masses', 'mass', 3.986004e14 / G_SI, '1 M⊕ = 5.9722 × 10²⁴ kg (IAU 2015 nominal GM⊕ ÷ CODATA 2018 G)', { sig: 5 }),
-  U('Mjup', 'M_J', 'Jupiter masses', 'mass', 1.2668653e17 / G_SI, '1 M_J = 1.8981 × 10²⁷ kg (IAU 2015 nominal GM_J ÷ CODATA 2018 G)', { sig: 5 }),
-  U('Msun', 'M☉', 'solar masses', 'mass', 1.3271244e20 / G_SI, '1 M☉ = 1.9884 × 10³⁰ kg (IAU 2015 nominal GM☉ ÷ CODATA 2018 G)', { sig: 5 }),
+  U('Mearth', 'M⊕', 'Earth masses', 'mass', 3.986004e14 / G_SI, '1 M⊕ = 5.9722 × 10²⁴ kg (IAU 2015 nominal GM⊕ / CODATA 2018 G)', { sig: 5 }),
+  U('Mjup', 'M_J', 'Jupiter masses', 'mass', 1.2668653e17 / G_SI, '1 M_J = 1.8981 × 10²⁷ kg (IAU 2015 nominal GM_J / CODATA 2018 G)', { sig: 5 }),
+  U('Msun', 'M☉', 'solar masses', 'mass', 1.3271244e20 / G_SI, '1 M☉ = 1.9884 × 10³⁰ kg (IAU 2015 nominal GM☉ / CODATA 2018 G)', { sig: 5 }),
 
   // counted things: listed so a column can carry them, but there is nothing to convert them to
   U('%', '%', 'percent', 'ratio', 0.01, '1% = 1/100'),
@@ -92,7 +92,7 @@ export function compatible(id) {
 
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
 /** The rule that turns a number in unit `from` into unit `to`:
- *    { factor, op: '×' | '÷', by: text of the number, text: '÷ 3600', why: '1° = 3600″', bigger: bool }
+ *    { factor, op: '×' | '/', by: text of the number, text: '/ 3600', why: '1° = 3600″', bigger: bool }
  *  value_to = value_from × factor. Throws for unlike kinds. */
 export function convertRule(from, to) {
   const a = UNIT[from], b = UNIT[to];
@@ -109,8 +109,8 @@ export function convertRule(from, to) {
     // both are fractions of pi: the ratio is an exact rational number
     const g = gcd(a.piFrac, b.piFrac), num = b.piFrac / g, den = a.piFrac / g;
     factor = num / den;
-    if (den === 1) { op = '×'; by = fmtNum(num, 0); } else if (num === 1) { op = '÷'; by = fmtNum(den, 0); } else { op = '×'; by = `${fmtNum(num, 0)}/${fmtNum(den, 0)}`; }
-  } else if (factor >= 1) { op = '×'; by = fmtNum(factor, niceSig(factor, a, b)); } else { op = '÷'; by = fmtNum(1 / factor, niceSig(1 / factor, a, b)); }
+    if (den === 1) { op = '×'; by = fmtNum(num, 0); } else if (num === 1) { op = '/'; by = fmtNum(den, 0); } else { op = '×'; by = `${fmtNum(num, 0)}/${fmtNum(den, 0)}`; }
+  } else if (factor >= 1) { op = '×'; by = fmtNum(factor, niceSig(factor, a, b)); } else { op = '/'; by = fmtNum(1 / factor, niceSig(1 / factor, a, b)); }
   const n = big.si / small.si;
   const why = big.id === small.id ? '' : (a.dim === 'angle' && (big.id === 'rad' || small.id === 'rad')) ? 'π rad = 180°' + (small.id !== 'deg' && big.id !== 'deg' ? `, ${(big.id === 'rad' ? small : big).def}` : '') : `1${gap(big)}${big.sym} = ${fmtNum(n, niceSig(n, a, b))}${gap(small)}${small.sym}`;
   return { factor, op, by, text: `${op} ${by}`, why, bigger: factor > 1, from: a, to: b, ratio: n };
@@ -144,20 +144,20 @@ function singular(name) {
 // ---- relation columns: physics, not unit conversion --------------------------------------------------------------
 // Each takes named input columns (with a required kind of unit) and gives a result in a stated unit.
 export const RELATIONS = [
-  { id: 'parallax-distance', name: 'Distance from parallax', uses: 'd = 1 / p', words: 'distance in parsecs = 1 ÷ (parallax in arcseconds)',
+  { id: 'parallax-distance', name: 'Distance from parallax', uses: 'd = 1 / p', words: 'distance in parsecs = 1 / (parallax in arcseconds)',
     caution: 'The parallax p is the size of the star’s own yearly swing (half of its full width), found from a fit. A separation between two stars is not a parallax.',
     inputs: [{ key: 'p', label: 'parallax p', dim: 'angle' }], out: () => 'pc',
     f: (v, u) => 1 / convert(v.p, u.p, 'arcsec'), note: (u) => (u.p === 'arcsec' ? '' : `p is first converted from ${unitSym(u.p)} to ″`) },
-  { id: 'distance-parallax', name: 'Parallax from distance', uses: 'p = 1 / d', words: 'parallax in arcseconds = 1 ÷ (distance in parsecs)',
+  { id: 'distance-parallax', name: 'Parallax from distance', uses: 'p = 1 / d', words: 'parallax in arcseconds = 1 / (distance in parsecs)',
     inputs: [{ key: 'd', label: 'distance d', dim: 'length' }], out: () => 'arcsec',
     f: (v, u) => 1 / convert(v.d, u.d, 'pc'), note: (u) => (u.d === 'pc' ? '' : `d is first converted from ${unitSym(u.d)} to pc`) },
   { id: 'small-angle-size', name: 'Size from distance and angle', uses: 's = d · θ', words: 'true size = distance × (angle in radians); the size comes out in the distance’s unit',
     inputs: [{ key: 'd', label: 'distance d', dim: 'length' }, { key: 'th', label: 'angle θ', dim: 'angle' }], out: (u) => u.d,
     f: (v, u) => v.d * convert(v.th, u.th, 'rad'), note: (u) => (u.th === 'rad' ? '' : `θ is first converted from ${unitSym(u.th)} to rad`) },
-  { id: 'small-angle-distance', name: 'Distance from size and angle', uses: 'd = s / θ', words: 'distance = true size ÷ (angle in radians); the distance comes out in the size’s unit',
+  { id: 'small-angle-distance', name: 'Distance from size and angle', uses: 'd = s / θ', words: 'distance = true size / (angle in radians); the distance comes out in the size’s unit',
     inputs: [{ key: 's', label: 'true size s', dim: 'length' }, { key: 'th', label: 'angle θ', dim: 'angle' }], out: (u) => u.s,
     f: (v, u) => v.s / convert(v.th, u.th, 'rad'), note: (u) => (u.th === 'rad' ? '' : `θ is first converted from ${unitSym(u.th)} to rad`) },
-  { id: 'small-angle-angle', name: 'Angle from size and distance', uses: 'θ = s / d', words: 'angle in radians = true size ÷ distance (both in the same unit)',
+  { id: 'small-angle-angle', name: 'Angle from size and distance', uses: 'θ = s / d', words: 'angle in radians = true size / distance (both in the same unit)',
     inputs: [{ key: 's', label: 'true size s', dim: 'length' }, { key: 'd', label: 'distance d', dim: 'length' }], out: () => 'rad',
     f: (v, u) => convert(v.s, u.s, 'm') / convert(v.d, u.d, 'm'), note: (u) => (u.s === u.d ? '' : `s and d are first put in the same unit`) },
 ];

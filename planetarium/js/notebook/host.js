@@ -25,6 +25,7 @@ import { counts as photoCounts, phot, lastExp, filterWaiting } from '../photomet
 import { spectroPins } from '../labs/spectrograph.js';
 import { setModelSeed } from '../variables.js';
 import { starRecord } from '../catalog.js';
+import { notebookKey } from './keys.js';
 
 const q = new URLSearchParams(location.search);
 const num = (k) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? v : null; };
@@ -60,7 +61,8 @@ function readings() {
   out.push({ key: 'obj', group: 'Selected object (its panel)', label: 'Name', kind: 'text', value: ref ? refName(ref) : null, why: why3 });
   out.push({ key: 'dist', group: 'Selected object (its panel)', label: 'Distance from the observer', unit: 'AU', kind: 'data', value: b ? +b.dist.toPrecision(7) : null, sig: 5, why: ref ? why4 : why3 });
   { const st = ref && ref.kind === 'star' ? starRecord(ref.k, ref.i) : null;      // a catalogue star's distance (from its parallax), as its panel shows it
-    out.push({ key: 'pc', group: 'Selected object (its panel)', label: 'Distance of a star, from its parallax', unit: 'pc', kind: 'data', value: st && st.dist ? +st.dist.toPrecision(5) : null, sig: 4, why: ref ? 'the selected object is not a catalogue star with a parallax' : why3 }); }
+    const sun = b && ref.id === 'Sun' ? b.dist / 206264.80624709636 : null;        // the Sun: its distance today, in the same unit (the H-R lab puts the Sun among the stars)
+    out.push({ key: 'pc', group: 'Selected object (its panel)', label: 'Distance of a star, from its parallax', unit: 'pc', kind: 'data', value: st && st.dist ? +st.dist.toPrecision(5) : sun ? +sun.toPrecision(5) : null, sig: 4, why: ref ? 'the selected object is not a star with a known distance (a planet, the Moon or a galaxy)' : why3 }); }
   out.push({ key: 'diam', group: 'Selected object (its panel)', label: 'Angular diameter', unit: 'arcsec', kind: 'data', value: b ? +(2 * b.angRadius * 3600).toPrecision(5) : null, sig: 4, why: ref ? why4 : why3 });
   out.push({ key: 'lit', group: 'Selected object (its panel)', label: 'Illuminated fraction', unit: '%', kind: 'data', value: b && b.phaseFrac != null ? r3(b.phaseFrac * 100, 2) : null, sig: 0, why: ref ? why4 : why3 });
   out.push({ key: 'alt', group: 'Selected object (its panel)', label: 'Altitude', unit: 'deg', kind: 'data', value: aa ? r3(aa.alt, 3) : null, sig: 0, why: why3 });
@@ -94,6 +96,12 @@ function readings() {
   return out.filter((r) => !(r.key === 'pc' && rowHidden('distance')));      // (a star's parallax distance is not even offered when the lab hides distance: the clusters lab)
 }
 
+/** The name of the selected object, for the Record button ("Record δ Cep") and the rows it records. */
+const subject = () => (state.selected && state.selected.kind !== 'con' ? refName(state.selected) || null : null);
+/** Readings that do not belong to the selected object: the clock, the angle tool, the stopwatch, the Sun's longitude, the pins. */
+const NOT_SEL = new Set(['year', 'jd', 'hrs', 'utc', 'sep', 'sepdeg', 'pa', 'from', 'to', 'lap', 'total', 'sunlon', 'pin1', 'pin2']);
+const bySelection = (key) => !NOT_SEL.has(key);
+
 // ---- observing conditions -------------------------------------------------------------------------------------------------
 function applyObs(obs) {
   const nb = api.nb;
@@ -120,10 +128,13 @@ function conditionsDialog() {
   b.querySelector('[data-ok]').addEventListener('click', () => { applyObs({ seeing: +b.querySelector('[name=seeing]').value, noise: +b.querySelector('[name=noise]').value }); api.closeDialog(); api.changed(); subtitle(); });
 }
 
+// Keys and the notebook. Typing in a cell, a box or a list, and keys in a dialog or a menu of the notebook, stay in the notebook.
+// Everything else goes to the sky: after Record or a click on a notebook button the sky's keys (] [ > < Shift + →, letters) work
+// at once, without a click on the sky first. Ctrl/Cmd + Z after a click in the notebook undoes in the notebook.
 // Registered when this module loads, so that it runs before every other key listener of the app.
 let mine = false;
 document.addEventListener('pointerdown', (e) => { mine = !!panel && panel.contains(e.target); }, true);
-window.addEventListener('keydown', (e) => { if (mine && panel && !panel.hidden && e.target === document.body && e.key !== 'Escape') { if (api.undoKey(e)) { e.stopImmediatePropagation(); return; } panel.focus({ preventScroll: true }); e.stopImmediatePropagation(); } }, true);
+window.addEventListener('keydown', (e) => { if (mine && panel && !panel.hidden && e.target === document.body && e.key !== 'Escape' && api.undoKey(e)) e.stopImmediatePropagation(); }, true);
 
 // ---- the panel ---------------------------------------------------------------------------------------------------------------
 const mode = () => (window.innerWidth >= 1180 ? 'split' : 'over');
@@ -141,7 +152,9 @@ function layout() {
   root.classList.toggle('nb-big', shown && big);
   const bb = panel.querySelector('[data-a=big]'); bb.textContent = big ? 'Back to the sky' : 'Big notebook'; bb.title = big ? 'Put the notebook back beside the sky' : 'The whole window for the notebook: a large graph, with the table and the sliders beside it. The sky keeps everything.';
   showLab();
-  panel.hidden = !shown; tabBtn.hidden = !(active && collapsed);
+  const closedInLab = !active && labNow && labNow.notebook;          // closed with × during a notebook lab: the tab brings it back in one click
+  panel.hidden = !shown; tabBtn.hidden = !((active && collapsed) || closedInLab);
+  if (closedInLab) tabBtn.innerHTML = 'Open the <b>notebook</b>';
   window.dispatchEvent(new Event('resize'));          // the sky canvas re-measures itself
   emit('render');
 }
@@ -169,9 +182,9 @@ function build() {
   panel.querySelector('.nbp-head').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'big') { big = !big; layout(); } else if (b.dataset.a === 'collapse') { collapsed = true; big = false; layout(); } else closeNotebook(); });
   panel.querySelector('.nbp-lab').addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) { e.preventDefault(); setLabStep(labStep() + +b.dataset.step); panel.querySelector('.nbp-lab').open = true; } });
   on('labstep', showLab);
-  tabBtn.addEventListener('click', () => { collapsed = false; layout(); });
-  // typing in the notebook must not drive the sky; Escape is left to the notebook's own dialogs
-  panel.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+  tabBtn.addEventListener('click', () => { if (!active) { openNotebook({ slot: labNow ? 'lab:' + labNow.id : slotNow, lab: labNow }); return; } collapsed = false; layout(); });
+  // typing in the notebook must not drive the sky; Escape is left to the notebook's own dialogs; the sky's keys go through (notebookKey)
+  panel.addEventListener('keydown', (e) => { if (e.key !== 'Escape' && notebookKey(e)) e.stopPropagation(); });
   // choosing from a menu redraws it and the focus falls back to the page: until the student clicks the sky again, letters typed then are not sky shortcuts
   panel.tabIndex = -1;
   const drag = panel.querySelector('.nbp-drag');
@@ -185,7 +198,7 @@ function build() {
   window.addEventListener('resize', () => { if (mode() !== lastMode) { lastMode = mode(); layout(); } });
   const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('../../css/notebook.css', import.meta.url).href; document.head.appendChild(link);
   api = createNotebook(body, { slot: 'free', instructor: URLOPT.instructor, onChange: subtitle,
-    host: { readings, big: () => { big = !big; layout(); }, conditions: conditionsDialog, afterRecord: ({ clear }) => { emit('progress', 'measure'); if (clear && measure.byEye) clearMeasures();
+    host: { readings, subject, bySelection, labTitle: () => (labNow ? labNow.title : ''), big: () => { big = !big; layout(); }, conditions: conditionsDialog, afterRecord: ({ clear }) => { emit('progress', 'measure'); if (clear && measure.byEye) clearMeasures();
       // the next thing is to step the clock or measure again: the sky's keys work at once
       toSky(); }, afterMiss: () => toSky() } });
 }
@@ -231,9 +244,10 @@ export function initNotebookHost() {
     info.classList.remove('gone'); info.classList.toggle('fold', nl);
     state.keepTracked = nl && state.tracking; shown = state.selected;
     if (L && L.notebook) openNotebook({ slot: 'lab:' + L.id, obs: L.obs || null, lab: L, template: L.template || null, folded: mode() === 'over' });
-    else { labNow = null; if (active) { see.enabled = false; emit('render'); } }
+    else { labNow = null; if (active) { see.enabled = false; emit('render'); } else if (panel) tabBtn.hidden = true; }
   });
   on('measure', () => { see.noMarker = active && measure.byEye && measure.active; if (active && panel) subtitle(); });
+  on('selection', () => { if (active && api) api.selectionChanged(); });
   if (q.get('notebook') === '1' && !q.get('lab')) openNotebook({ slot: 'free' });
   if (window.planetarium) window.planetarium.notebook = { open: openNotebook, close: closeNotebook, toggle: toggleNotebook, see, get api() { return api; }, readings, cam };
 }

@@ -9,11 +9,11 @@ const TAU = 2 * Math.PI, DEG = Math.PI / 180;
 const INK = '#e4ebf3', MUTED = '#94a3b5', GRID = 'rgba(255,255,255,0.14)', BLUE = '#3987e5', ORANGE = '#d95926', GOLD = '#e8b86a';
 
 const TEXT = {
-  line0: (v) => `<p>The simplest relation there is: double ${v.x} and ${v.y} doubles. The slope <i>m</i> is how much ${v.y} you get per unit of ${v.x}, so <b>its unit is (unit of ${v.y}) ÷ (unit of ${v.x})</b>. The line is pinned to the origin: if a straight line fits your points but misses zero, use the plain straight line.</p>
+  line0: (v) => `<p>The simplest relation there is: double ${v.x} and ${v.y} doubles. The slope <i>m</i> is how much ${v.y} you get per unit of ${v.x}, so <b>its unit is (unit of ${v.y}) / (unit of ${v.x})</b>. The line is pinned to the origin: if a straight line fits your points but misses zero, use the plain straight line.</p>
     <p>Where it turns up: speed against distance for galaxies (the slope is the Hubble constant), distance against time at steady speed, size against distance at a fixed angle.</p>`,
-  line: (v) => `<p>Slope <i>m</i>: the change in ${v.y} for each unit of ${v.x} (unit of ${v.y} ÷ unit of ${v.x}). Intercept <i>b</i>: the value of ${v.y} where ${v.x} is zero, which may be far outside your data.</p>
+  line: (v) => `<p>Slope <i>m</i>: the change in ${v.y} for each unit of ${v.x} (unit of ${v.y} / unit of ${v.x}). Intercept <i>b</i>: the value of ${v.y} where ${v.x} is zero, which may be far outside your data.</p>
     <p>Reading a slope off a graph: pick two well-separated points <b>on the line</b> (not data points) and divide the rise by the run.</p>`,
-  quad: (v) => `<p>Three parts added together: a constant <i>a</i>, a part <i>b</i> · ${v.x} that grows steadily, and a part <i>c</i> · ${v.x}² that grows faster and faster. <i>c</i> sets how sharply the curve bends (and which way: negative <i>c</i> bends downward); its unit is (unit of ${v.y}) ÷ (unit of ${v.x})².</p>
+  quad: (v) => `<p>Three parts added together: a constant <i>a</i>, a part <i>b</i> · ${v.x} that grows steadily, and a part <i>c</i> · ${v.x}² that grows faster and faster. <i>c</i> sets how sharply the curve bends (and which way: negative <i>c</i> bends downward); its unit is (unit of ${v.y}) / (unit of ${v.x})².</p>
     <p>Where it turns up: position against time under a steady acceleration, x = x₀ + v₀ t + ½ a t². Fitted to that, <i>b</i> is the starting velocity and <i>c</i> is <b>half</b> the acceleration.</p>`,
   power: (v) => `<p>${v.y} = A · ${v.x}<sup>n</sup>. The question a power law answers is “what is the exponent?”: does ${v.y} go as ${v.x}, as ${v.x}², as 1/${v.x}² …? With <b>both axes on a log scale</b> (Graph options) a power law is a straight line whose slope is <i>n</i>, so the exponent can be read straight off the graph: slide <i>n</i> until the line is parallel to your points, then <i>A</i> to lay it on them. <i>A</i> is the value of ${v.y} where ${v.x} = 1.</p>
     <p>The offsets x₀ and y₀ are for data whose zero is shifted (a clock started late, a ruler not at zero). Leave them at 0 for a pure power law; with an offset the log–log graph is no longer straight.</p>
@@ -36,7 +36,7 @@ const TEXT = {
     <p>That is an ellipse with half-axes <b>p</b> (along the ecliptic) and <b>p · sin β</b> (toward the pole). The reason is in the picture below: from the star’s direction the Earth’s orbit is a circle seen at a slant. Its width across the line of sight is the full 2 AU, but its depth is foreshortened by sin β. Only a star exactly in the plane of the Earth’s orbit (β = 0) swings back and forth along a line, which is the usual textbook sketch; a star at the ecliptic pole (β = 90°) traces a circle.</p>
     <p>On top of that the star itself moves through space: a steady drift across the sky, its <b>proper motion</b> μ. Ellipse plus drift gives the looping, wavy track.</p>
     <h4>Reading the sliders as physics</h4>
-    <p><i>a</i> is the parallax <i>p</i>; <i>b</i> is p · sin β (so b ÷ a tells you β: check it against the star’s ecliptic latitude); <i>P</i> is one year; θ is the direction of the ecliptic at the star on your graph; (v<sub>x</sub>, v<sub>y</sub>) is the proper motion, of size μ = √(v<sub>x</sub>² + v<sub>y</sub>²). Then distance in parsecs = 1 ÷ (p in arcseconds). Points a whole year apart sit at the same place on the ellipse, so the line between them is pure drift.</p>
+    <p><i>a</i> is the parallax <i>p</i>; <i>b</i> is p · sin β (so b / a tells you β: check it against the star’s ecliptic latitude); <i>P</i> is one year; θ is the direction of the ecliptic at the star on your graph; (v<sub>x</sub>, v<sub>y</sub>) is the proper motion, of size μ = √(v<sub>x</sub>² + v<sub>y</sub>²). Then distance in parsecs = 1 / (p in arcseconds). Points a whole year apart sit at the same place on the ellipse, so the line between them is pure drift.</p>
     <p>See the <a href="../stellar-parallax/" target="_blank" rel="noopener">Stellar Parallax sim</a> for the geometry of p and d.</p>`,
 };
 
@@ -156,7 +156,7 @@ function diagram(id, canvas, ctl) {
         c.stroke(); c.restore();
         if (ttl) text(ttl, x0 + w / 2, 12, INK, 'center', 12);
       }
-      if (id !== 'power') text(id === 'quad' ? `c = ${m.toFixed(2)}: ${m > 0.02 ? 'bends upward' : m < -0.02 ? 'bends downward' : 'no bend: a straight line'}` : id === 'line' ? `slope ${m.toFixed(2)}: rise ÷ run` : `slope ${m.toFixed(2)}: through the origin`, W / 2, 12, INK, 'center', 12);
+      if (id !== 'power') text(id === 'quad' ? `c = ${m.toFixed(2)}: ${m > 0.02 ? 'bends upward' : m < -0.02 ? 'bends downward' : 'no bend: a straight line'}` : id === 'line' ? `slope ${m.toFixed(2)}: rise / run` : `slope ${m.toFixed(2)}: through the origin`, W / 2, 12, INK, 'center', 12);
       else text(`n = ${m.toFixed(2)}`, W / 2, H - 8, GOLD, 'center', 12);
     };
   }

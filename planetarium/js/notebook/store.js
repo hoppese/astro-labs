@@ -11,8 +11,9 @@
 //   { id, kind: 'convert', name, src, unit, sig, guess?, shown }   the source column in another unit (units.js rule)
 //   { id, kind: 'relation', name, rel, in: {key: colId}, sig }     physics: d = 1/p, s = d·θ ... (units.js RELATIONS)
 //   { id, kind: 'const', name, unit | parts, value, from }  one number in every row: a fitted value the student chose to use
-//   { id, kind: 'calc', name, formula, sig }                a formula of other columns, written with their letters
+//   { id, kind: 'calc', name, formula, sig }                a formula of other columns, by their letters or [names]
 // Columns are lettered A, B, C ... in order; computed columns may only use columns that exist (no cycles).
+// A recorded row also carries `$o`: the name of the object that was selected when it was recorded (not a column).
 
 import { fmtNum, fmtColumn, parseNum, plainNum, colLetter } from './format.js';
 import { UNIT, convertRule, RELATION, unitSym } from './units.js';
@@ -39,18 +40,57 @@ export function addColumn(nb, def, at = nb.cols.length) {
   nb.cols.splice(at, 0, col); touch(nb);
   return col;
 }
+const nameKey = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+/** The letter of the column with this name (any case, spaces tidied), or null. `except`: a column id left out. */
+export function letterByName(nb, name, except = null) {
+  const k = nameKey(name); if (!k) return null;
+  const i = nb.cols.findIndex((c) => c.id !== except && nameKey(c.name) === k);
+  return i < 0 ? null : colLetter(i);
+}
+/** A formula of this notebook as a tree: columns by letter or by name. `except`: a column the formula may not use (itself). */
+export function parseFormula(nb, text, except = null) {
+  const byName = (nm) => {
+    const k = nameKey(nm), hits = nb.cols.map((c, i) => [c, colLetter(i)]).filter(([c]) => c.id !== except && nameKey(c.name) === k);
+    if (hits.length > 1) throw new FormulaError(`${hits.map((h) => h[1]).join(' and ')} are both called “${nm}”: use the letter, or rename one of them.`);
+    return hits.length ? hits[0][1] : null;
+  };
+  return parse(text, (L) => { const c = colByLetter(nb, L); return !!c && c.id !== except; }, byName);
+}
 /** Columns this one is computed from (ids). */
 export function depsOf(nb, col) {
   if (col.kind === 'convert') return [col.src];
   if (col.kind === 'relation') return Object.values(col.in || {});
-  if (col.kind === 'calc') { try { return [...columnsUsed(parse(col.formula, (L) => !!colByLetter(nb, L)))].map((L) => colByLetter(nb, L).id); } catch (e) { return []; } }
+  if (col.kind === 'calc') { try { return [...columnsUsed(parseFormula(nb, col.formula))].map((L) => colByLetter(nb, L).id); } catch (e) { return []; } }
   return [];
 }
+/** Rename a column; formulas that name it by its old name follow. */
+export function renameColumn(nb, id, name) {
+  const col = colById(nb, id); if (!col || col.name === name) return;
+  const old = nameKey(col.name);
+  const trees = nb.cols.filter((c) => c.kind === 'calc').map((c) => { try { return [c, parseFormula(nb, c.formula)]; } catch (e) { return [c, null]; } });
+  col.name = name;
+  for (const [c, t] of trees) if (t && old) { let hit = false; const txt = serialize(t, (L) => L, (nm) => (nameKey(nm) === old ? (hit = true, name) : nm)); if (hit) c.formula = txt; }
+  touch(nb);
+}
+/** Put the rows in order of one column (dir 1: smallest first). Blank cells go last. Returns false when there is nothing to sort. */
+export function sortRows(nb, id, dir = 1) {
+  const col = colById(nb, id); if (!col || nb.rows.length < 2) return false;
+  const v = col.kind === 'text' ? nb.rows.map((r) => (r[id] == null ? '' : String(r[id]))) : values(nb, id);
+  const order = nb.rows.map((r, i) => i).sort((a, b) => {
+    const x = v[a], y = v[b], bx = x === '' || (typeof x === 'number' && !Number.isFinite(x)), by = y === '' || (typeof y === 'number' && !Number.isFinite(y));
+    if (bx || by) return bx === by ? a - b : bx ? 1 : -1;
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir || a - b;
+  });
+  nb.rows = order.map((i) => nb.rows[i]); touch(nb);
+  return true;
+}
+/** Does any formula use next( ) or prev( ) (rows read in pairs: sorting would change what they mean)? */
+export const usesRowOrder = (nb) => nb.cols.some((c) => c.kind === 'calc' && /\b(next|prev)\s*\(/i.test(c.formula));
 /** Move a column one place left (-1) or right (+1). Formulas keep meaning the same columns: their letters are rewritten. */
 export function moveColumn(nb, id, dir) {
   const i = nb.cols.findIndex((c) => c.id === id), k = i + dir;
   if (i < 0 || k < 0 || k >= nb.cols.length) return false;
-  const trees = new Map(nb.cols.filter((c) => c.kind === 'calc').map((c) => { try { return [c, parse(c.formula, (L) => !!colByLetter(nb, L))]; } catch (e) { return [c, null]; } }));
+  const trees = new Map(nb.cols.filter((c) => c.kind === 'calc').map((c) => { try { return [c, parseFormula(nb, c.formula)]; } catch (e) { return [c, null]; } }));
   const was = nb.cols.map((c) => c.id);
   [nb.cols[i], nb.cols[k]] = [nb.cols[k], nb.cols[i]];
   const map = Object.fromEntries(was.map((cid, j) => [colLetter(j), colLetter(nb.cols.findIndex((c) => c.id === cid))]));
@@ -64,7 +104,7 @@ export function removeColumn(nb, id) {
   if (users.length) return `Column ${letterOf(nb, id)} is used by column ${users.map((c) => letterOf(nb, c.id)).join(' and ')}. Delete ${users.length > 1 ? 'those' : 'that one'} first.`;
   // formulas name columns by letter, and the letters after this one are about to shift
   const before = nb.cols.map((c, i) => [c.id, colLetter(i)]);
-  const trees = nb.cols.map((c) => { if (c.kind !== 'calc') return null; try { return parse(c.formula, (L) => !!colByLetter(nb, L)); } catch (e) { return null; } });
+  const trees = nb.cols.map((c) => { if (c.kind !== 'calc') return null; try { return parseFormula(nb, c.formula); } catch (e) { return null; } });
   const idx = nb.cols.findIndex((c) => c.id === id);
   nb.cols.splice(idx, 1); trees.splice(idx, 1);
   const now = Object.fromEntries(nb.cols.map((c, i) => [c.id, colLetter(i)]));
@@ -92,7 +132,7 @@ export function unitInfo(nb, col, seen = new Set()) {
     return { id, label: unitSym(id), parts: unitParts(id), inUnits: u };
   }
   try {
-    const tree = parse(col.formula, (L) => !!colByLetter(nb, L));
+    const tree = parseFormula(nb, col.formula);
     const a = analyse(tree, (L) => { const c = colByLetter(nb, L); const ui = unitInfo(nb, c, seen); if (ui.error) throw new FormulaError(`Column ${L}: ${ui.error}`); if (ui.text) throw new FormulaError(`Column ${L} holds words, not numbers.`); return ui.id || ui.parts; });
     return { id: a.unitId, label: a.label, parts: a.parts, warn: a.warn, tree };
   } catch (e) { return { id: null, label: '', parts: {}, error: e instanceof FormulaError ? e.message : String(e.message || e) }; }
@@ -123,7 +163,7 @@ export function values(nb, id, seen = new Set()) {
 }
 
 /** How a column came to be, for its header and for the export:
- *    {head: 'A → °', rule: '÷ 3600', why: '1° = 3600″', kind: 'convert' | 'physics' | 'formula' | 'recorded' | 'typed', text: one line} */
+ *    {head: 'A → °', rule: '/ 3600', why: '1° = 3600″', kind: 'convert' | 'physics' | 'formula' | 'recorded' | 'typed', text: one line} */
 export function ruleOf(nb, col) {
   const L = (id) => letterOf(nb, id);
   if (col.kind === 'convert') {

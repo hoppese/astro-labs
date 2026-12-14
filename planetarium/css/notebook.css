@@ -380,3 +380,31 @@ html.nb-lab .measurepanel .mp-hint { font-size: 11.5px; line-height: 1.3; }
 @media (max-width: 560px) { html.nb-lab .readout { display: none; } html.nb-lab .infopanel.fold { padding-bottom: 10px; min-height: 52px; } html.nb-lab .infopanel.fold .close { top: 5px; width: 38px; height: 38px; } }
 
 @media (pointer: coarse) { .nb-table td.in input, .nb-f input, .nb-f select, .nb-title, .nb-ftext { font-size: 16px !important; } .nb-btn, .nbp-head button { min-height: 40px; min-width: 40px; } }
+
+/* ---- Record line (2026-12-13): what Record copies, always with "Change", and Record's last word (refusal, question, done) ---- */
+.nb-recline { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 5px 10px 6px; border-bottom: 1px solid var(--line); font-size: 12.5px; line-height: 1.35; color: #c7d2de; }
+.nb-reccopies { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.nb-reccopies .lead { color: var(--muted); }
+.nb-rc { white-space: nowrap; }
+.nb-rc b { font: 600 11px var(--mono); color: var(--accent); }
+.nb-rchint { flex-basis: 100%; color: var(--muted); font-size: 11.5px; }
+.nb-rchint kbd { font: 600 10.5px var(--mono); padding: 0 4px; border: 1px solid var(--line-strong); border-radius: 4px; }
+.nb-recmsg { padding: 4px 8px; border-radius: 6px; background: rgba(120, 170, 230, 0.10); color: #cfe2fb; }
+.nb-recmsg[hidden] { display: none; }
+.nb-recmsg.warn { background: rgba(243, 217, 164, 0.12); color: #f3d9a4; border-left: 3px solid #e8b86a; }
+.nb-recmsg.ask { background: rgba(243, 217, 164, 0.14); color: #f6e3bc; border-left: 3px solid #e8b86a; }
+.nb-recmsg .nb-btn { margin: 3px 4px 0 0; }
+.nb-btn[data-act=record] { max-width: 15em; overflow: hidden; text-overflow: ellipsis; }
+.nb-btn[data-act=record] .who { font-weight: 700; }
+.nb.nb-short .nb-recline { padding: 2px 8px 3px; }
+.nb.nb-short .nb-rchint { display: none; }
+/* naming page: the letter each reading lands in, and its place */
+.nb-rname b { display: flex; align-items: center; gap: 6px; }
+.nb-rl { flex: none; min-width: 22px; padding: 1px 5px; border-radius: 5px; background: rgba(120, 170, 230, 0.16); color: var(--accent); font: 700 11.5px var(--mono); text-align: center; }
+.nb-rmv { margin-left: auto; display: inline-flex; gap: 4px; }
+.nb-rmv .nb-chip { min-width: 30px; height: 26px; padding: 0 6px; }
+.nb-rmv .nb-chip:disabled { opacity: 0.35; cursor: default; }
+/* the second series sits beside the two axes */
+.nb:not(.nb-wide) .nb-axes { grid-template-columns: 1fr 1fr; }
+.nb:not(.nb-wide) .nb-axes > .nb-gopt { align-self: end; }
+.nb:not(.nb-wide) .nb-gopt summary { font-size: 12.5px; } .nb:not(.nb-wide) .nb-gopt summary::after { content: none; }

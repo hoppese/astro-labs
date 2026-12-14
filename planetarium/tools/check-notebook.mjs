@@ -12,6 +12,8 @@ import { parse, analyse, evaluate, pretty, letterTrap, FormulaError } from '../j
 import { MODELS, MODEL, variant, switchPhase, extent, anchors, residuals, bestFit } from '../js/notebook/models.js';
 import * as S from '../js/notebook/store.js';
 import { PRACTICE, practiceData } from '../js/notebook/practice.js';
+import { tickText } from '../js/notebook/chart.js';
+import { notebookKey } from '../js/notebook/keys.js';
 
 let n = 0;
 function ok(cond, what) { n++; if (!cond) throw new Error('notebook check failed: ' + what); }
@@ -48,7 +50,7 @@ export function checkNotebookUnits({ line }) {
   ok(close(convert(convert(convert(1.5, 'arcsec', 'deg'), 'deg', 'rad'), 'rad', 'arcsec'), 1.5, 1e-13), 'chain arcsec -> deg -> rad -> arcsec');
   ok(close(convert(convert(2, 'pc', 'AU'), 'AU', 'km'), convert(2, 'pc', 'km'), 1e-14), 'chain pc -> AU -> km');
   // ---- the wording of rules ----
-  ok(convertRule('arcsec', 'deg').text === '÷ 3600' && convertRule('arcsec', 'deg').why === '1° = 3600″', 'rule text arcsec -> deg');
+  ok(convertRule('arcsec', 'deg').text === '/ 3600' && convertRule('arcsec', 'deg').why === '1° = 3600″', 'rule text arcsec -> deg');
   ok(convertRule('deg', 'rad').text === '× π/180' && convertRule('rad', 'deg').text === '× 180/π', 'rule text deg <-> rad');
   ok(convertRule('pc', 'AU').text === '× 206,264.806' && convertRule('AU', 'km').text === '× 149,597,870.7', 'rule text pc -> AU -> km');
   ok(convertRule('ly', 'km').text === '× 9.4607 × 10¹²', 'rule text ly -> km');
@@ -114,14 +116,14 @@ export function checkNotebookUnits({ line }) {
   S.addRow(nb, { [a.id]: '3600', [dd.id]: 1 }); S.addRow(nb, { [a.id]: '1.5 × 10⁸', [dd.id]: '2' });
   ok(S.values(nb, cc.id)[0] === Math.PI / 180 && close(S.values(nb, f.id)[1], 2 * 3.0856775814913673e13, 1e-14), 'chains three deep compute');
   ok(close(S.values(nb, g.id)[0], S.values(nb, h.id)[0], 1e-13) && S.unitInfo(nb, g).id === 'km', 'formula and relation agree; unit km');
-  ok(S.ruleOf(nb, b).head === 'A → °' && S.ruleOf(nb, b).rule === '÷ 3600' && S.chains(nb).length === 2, 'header rule and the chain tree');
+  ok(S.ruleOf(nb, b).head === 'A → °' && S.ruleOf(nb, b).rule === '/ 3600' && S.chains(nb).length === 2, 'header rule and the chain tree');
   ok(/used by column B/.test(S.removeColumn(nb, a.id)), 'a column that feeds others cannot be deleted');
   const bad = S.addColumn(nb, { kind: 'calc', name: 'bad', formula: 'A + D' });
   ok(/angle/.test(S.unitInfo(nb, bad).error || ''), 'adding arcsec to pc is refused'); S.removeColumn(nb, bad.id);
   nb.graph.x = dd.id; nb.graph.y = f.id; nb.model.type = 'line0'; nb.model.p = { m: 3 }; nb.seed = 4242; nb.obs = { seeing: 0.8, noise: 0.02 };
   const csv = S.toCSV(nb, { when: new Date(0) }), back = S.fromCSV(csv, 'check');
   ok(S.toCSV(back, { when: new Date(0) }) === csv, 'CSV export -> import -> export is identical');
-  ok(/unit,″,°,rad,pc,AU,km,km,km/.test(csv) && /convert A from ″ to °: ÷ 3600 \(1° = 3600″\)/.test(csv) && /seed 4242/.test(csv), 'the CSV carries units, rules and the seed');
+  ok(/unit,″,°,rad,pc,AU,km,km,km/.test(csv) && /convert A from ″ to °: \/ 3600 \(1° = 3600″\)/.test(csv) && /seed 4242/.test(csv), 'the CSV carries units, rules and the seed');
   const plain = S.fromCSV('d (Mpc),v (km/s),galaxy\n1.2,90,NGC 1\n3.4,250,NGC 2\n');
   ok(plain.cols[0].unit === 'Mpc' && plain.cols[1].unit === 'km/s' && plain.cols[2].kind === 'text' && plain.rows.length === 2, 'a plain CSV becomes typed columns with units');
   // ---- fixes from the student tester (2026-11-24) ----
@@ -151,6 +153,59 @@ export function checkNotebookUnits({ line }) {
     ok(S.values(m2, D1.id)[1] === 2 && S.unitInfo(m2, D1).id === 'pc', 'a fitted value used as a column feeds a relation');
     ok(S.unitInfo(m2, S.addColumn(m2, { kind: 'const', name: 'm', parts: { arcsec: 1, yr: -1 }, value: 2 })).label === '″/yr' && S.toCSV(S.fromCSV(S.toCSV(m2, { when: new Date(0) }), 'move'), { when: new Date(0) }) === S.toCSV(m2, { when: new Date(0) }), 'compound units, and the CSV round trip'); }
   for (const P of PRACTICE) { const a1 = practiceData(P.id, 5), b1 = practiceData(P.id, 6); ok(/^PRACTICE DATA/.test(a1.title) && a1.rows.length > 8 && a1.rows.flat().every(Number.isFinite) && JSON.stringify(a1) !== JSON.stringify(b1) && JSON.stringify(a1) === JSON.stringify(practiceData(P.id, 5)) && a1.cols.every(([, u]) => UNIT[u]), 'practice data ' + P.id); }
+  // ---- fixes after the notebook-lab testers (2026-12-13) ----
+  { // formulas by column NAME: the order of the columns no longer matters (hr-diagram, clusters, star-colors)
+    const nb = S.newNotebook('names');
+    const star = S.addColumn(nb, { kind: 'text', name: 'star' }), dist = S.addColumn(nb, { kind: 'data', name: 'distance', unit: 'pc' });
+    const B = S.addColumn(nb, { kind: 'data', name: 'B counts', unit: 'counts' }), R = S.addColumn(nb, { kind: 'data', name: 'R counts', unit: 'counts' });
+    S.addRow(nb, { [star.id]: 'Sun', [dist.id]: 4.85e-6, [B.id]: 3.35e20, [R.id]: 6.32e20 });
+    const T = S.addColumn(nb, { kind: 'calc', name: 'T in K', formula: '9410 / (0.98 - ln([B counts] / [r COUNTS]))' });
+    const want = 9410 / (0.98 - Math.log(3.35e20 / 6.32e20));
+    ok(close(S.values(nb, T.id)[0], want, 1e-12) && S.ruleOf(nb, T).head === '= 9410 / (0.98 − ln([B counts] / [r COUNTS]))', 'a formula by names, any case; shown with a slash, never ÷');
+    const M = S.addColumn(nb, { kind: 'calc', name: 'abs mag', formula: '5 - 5 * log10(distance / 10)' });
+    ok(close(S.values(nb, M.id)[0], 5 - 5 * Math.log10(4.85e-7), 1e-12), 'a one-word name may be written bare; log10 is a function');
+    S.moveColumn(nb, dist.id, 1); S.moveColumn(nb, dist.id, 1);           // distance from B to D: names keep their meaning
+    ok(close(S.values(nb, T.id)[0], want, 1e-12) && /\[B counts\]/.test(T.formula), 'columns moved: a named formula is unchanged and still right');
+    S.renameColumn(nb, R.id, 'red counts');
+    ok(T.formula === '9410 / (0.98 - ln([B counts] / [red counts]))' && close(S.values(nb, T.id)[0], want, 1e-12), 'renaming a column rewrites the formulas that name it');
+    const L = S.addColumn(nb, { kind: 'calc', name: 'ratio', formula: 'B / C' });          // letters still work, and still follow moves
+    const r0 = S.values(nb, L.id)[0]; S.moveColumn(nb, B.id, -1);
+    ok(close(r0, 3.35e20 / 6.32e20) && S.values(nb, L.id)[0] === r0 && L.formula === 'A / C', 'letter formulas are rewritten when columns move');
+    const twin = S.addColumn(nb, { kind: 'convert', name: 'distance', src: dist.id, unit: 'ly' }), amb = S.addColumn(nb, { kind: 'calc', name: 'x', formula: '[distance] * 2' });
+    ok(/both called “distance”/.test(S.unitInfo(nb, amb).error || ''), 'a name two columns share is refused, with the letters to use');
+    S.removeColumn(nb, amb.id); S.removeColumn(nb, twin.id);
+    let e1 = ''; try { S.parseFormula(nb, '[nothing here]'); } catch (e) { e1 = e.message; }
+    ok(/no column called “nothing here”/.test(e1), 'an unknown name says so');
+    // an old saved formula with a bracketed letter is still a letter
+    ok(S.parseFormula(nb, '[A] + 1').a.id === 'A' && !S.parseFormula(nb, '[A] + 1').a.name, '[A] stays the column letter A');
+  }
+  { // what to type when a number took a unit in one place only (the binaries Doppler formula)
+    const t = Fm.parse('c_light * (C - 587.56) / 587.56', (L) => L === 'C'), a = Fm.analyse(t, () => 'nm');
+    ok(/Type “587.56 nm” in every place/.test(a.hint) && a.label === 'km·nm/s', 'a units mismatch says what to type');
+    const t2 = Fm.parse('c_light * (C - 587.56 nm) / (587.56 nm)', (L) => L === 'C'), a2 = Fm.analyse(t2, () => 'nm');
+    ok(a2.label === 'km/s' && !a2.hint && !a2.warn, 'the typed units give km/s');
+  }
+  { // sorting rows; refusing when next()/prev() pair rows
+    const nb = S.newNotebook('sort'), x = S.addColumn(nb, { kind: 'data', name: 'x' }), w = S.addColumn(nb, { kind: 'text', name: 'w' });
+    [['3', 'c'], ['1', 'a'], ['', 'z'], ['2', 'b']].forEach(([v, t]) => S.addRow(nb, { [x.id]: v || undefined, [w.id]: t }));
+    S.sortRows(nb, x.id, 1); ok(nb.rows.map((r) => r[w.id]).join('') === 'abcz', 'rows sorted smallest first, blanks last');
+    S.sortRows(nb, x.id, -1); ok(nb.rows.map((r) => r[w.id]).join('') === 'cbaz', 'largest first');
+    ok(!S.usesRowOrder(nb) && (S.addColumn(nb, { kind: 'calc', name: 'd', formula: 'next(A) - A' }), S.usesRowOrder(nb)), 'next()/prev() are noticed');
+  }
+  { // graph ticks: Julian Dates a day apart are written in full; close counts get enough figures
+    ok(tickText(2460100.2, 0.2) === '2,460,100.2' && tickText(2460100.25, 0.05) === '2,460,100.25', 'JD ticks are not all 2.46 × 10⁶');
+    ok(tickText(1.701e9, 1e6) === '1.701 × 10⁹' && tickText(1.69e9, 2e8) === '1.69 × 10⁹' && tickText(3e20, 1e20) === '3 × 10²⁰', 'powers of ten with enough figures to differ');
+  }
+  { // keys: typing stays in the notebook; the sky's keys go through from buttons, tabs and the panel itself
+    const el = (tag, { type = '', cls = '', inDialog = false, attrs = {} } = {}) => ({ tagName: tag, type, isContentEditable: false,
+      closest: (sel) => (inDialog && /\[role=dialog\]|nb-modal/.test(sel) ? {} : null),
+      matches: (sel) => sel.split(',').map((x) => x.trim()).some((x) => x === tag.toLowerCase() || (x[0] === '.' && cls.split(' ').includes(x.slice(1))) || (x === '[role=tab]' && attrs.role === 'tab') || (x === 'input' && tag === 'INPUT') || (x === 'select' && tag === 'SELECT')) });
+    const k = (key, o = {}) => ({ key, shiftKey: !!o.shift, metaKey: false, ctrlKey: !!o.ctrl, altKey: false });
+    const cell = el('INPUT', { type: 'text' }), btn = el('BUTTON'), tab = el('BUTTON', { attrs: { role: 'tab' } }), panel = el('SECTION', { cls: 'nbpanel' }), wrap = el('DIV', { cls: 'nb-tablewrap' });
+    ok(notebookKey(k(']'), cell) && notebookKey(k('ArrowRight', { shift: true }), cell) && notebookKey(k('n'), el('BUTTON', { inDialog: true })), 'typing in a cell or a dialog stays in the notebook');
+    ok(!notebookKey(k(']'), btn) && !notebookKey(k('>'), panel) && !notebookKey(k('ArrowRight', { shift: true }), wrap) && !notebookKey(k(']'), tab) && !notebookKey(k('r'), wrap), 'after Record or a tab: ] > Shift+→ and letters go to the sky');
+    ok(notebookKey(k('z', { ctrl: true }), panel) && notebookKey(k('Enter'), btn) && notebookKey(k('ArrowDown'), wrap), 'undo, Enter on a button and scrolling the table stay');
+  }
   line(`  ${n} assertions passed: ${UNITS.length} units, ${pairs} conversion pairs (worst round-trip error ${worst.toExponential(1)}), 9 model shapes, formulas with units, CSV round trip`);
   line(`  1 pc = ${fmtNum(convert(1, 'pc', 'AU'), 9)} AU; 1 AU = ${fmtNum(convert(1, 'AU', 'km'), 0)} km; 1 ly = ${fmtNum(convert(1, 'ly', 'km'), 5)} km; 1 AU/yr = ${fmtNum(convert(1, 'AU/yr', 'km/s'), 7)} km/s; 1 M_J = ${fmtNum(convert(1, 'Mjup', 'kg'), 5)} kg`);
 }

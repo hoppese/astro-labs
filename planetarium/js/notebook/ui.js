@@ -20,7 +20,7 @@ function h(tag, attrs = {}, html = '') {
   if (html) e.innerHTML = html;
   return e;
 }
-const SIGS = [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [8, '8'], [0, 'all']];
+const SIGS = [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [8, '8'], [0, 'all (as typed or recorded)']];
 const unitOptions = (sel, { blank = 'no unit', only = null } = {}) =>
   (blank ? `<option value="">${blank}</option>` : '') +
   unitGroups().map(([g, us]) => { const l = us.filter((u) => !only || only.includes(u.id)); return l.length ? `<optgroup label="${g}">${l.map((u) => `<option value="${u.id}"${u.id === sel ? ' selected' : ''}>${esc(u.name)} (${esc(u.sym)})</option>`).join('')}</optgroup>` : ''; }).join('');
@@ -50,6 +50,7 @@ export function createNotebook(root, opts = {}) {
         <button class="nb-btn" data-act="more" aria-haspopup="true" aria-label="More: export, import, settings" title="Export, import, settings">&#8943;</button>
       </div>
     </div>
+    ${host ? '<div class="nb-recline"><div class="nb-reccopies"></div><div class="nb-recmsg" role="status" aria-live="polite" hidden></div></div>' : ''}
     <div class="nb-tabs" role="tablist"><button role="tab" data-tab="table">Table</button><button role="tab" data-tab="graph">Graph and model</button></div>
     <div class="nb-main">
       <div class="nb-left"><div class="nb-pbar"><h4>Table</h4><div class="nb-btns" data-slot="t"></div></div><div class="nb-tablewrap" tabindex="-1"></div><div class="nb-bad" role="status" hidden></div></div>
@@ -68,7 +69,7 @@ export function createNotebook(root, opts = {}) {
   const $ = (sel) => root.querySelector(sel);
   const modelBox = h('div', { class: 'nb-model' }, '<div class="nb-part" data-part="0"><div class="nb-mhead"></div><div class="nb-mbody"></div></div><div class="nb-part nb-m2" data-part="1"><div class="nb-mhead"></div><div class="nb-mbody"></div></div>');
   const titleIn = $('.nb-title'), tableWrap = $('.nb-tablewrap'), axesBox = $('.nb-axes'), fitBox = $('.nb-fit'), badBox = $('.nb-bad'), canvas = $('.nb-chart'), tip = $('.nb-tip');
-  const modal = $('.nb-modal'), dialog = $('.nb-dialog'), pop = $('.nb-pop'), statusBox = $('.nb-status');
+  const modal = $('.nb-modal'), dialog = $('.nb-dialog'), pop = $('.nb-pop'), statusBox = $('.nb-status'), recCopies = $('.nb-reccopies'), recMsg = $('.nb-recmsg');
 
   // ---- small services ---------------------------------------------------------------------------------------------------
   // Undo: every step is a copy of what the student made (not the seed or the observing conditions). Moving one slider is one step.
@@ -85,7 +86,7 @@ export function createNotebook(root, opts = {}) {
     to.push(snap); snap = from.pop();
     Object.assign(nb, JSON.parse(snap)); S.touch(nb); closePop();
     clearTimeout(saveT); saveT = 0; S.save(nb); titleIn.value = titleIn.defaultValue = nb.title || '';
-    renderTable(); renderAxes(); renderModel(); drawGraph(); footState();
+    renderTable(); renderAxes(); renderModel(); drawGraph(); footState(); recLine();
     if (!root.contains(document.activeElement)) tableWrap.focus({ preventScroll: true });
     if (opts.onChange) opts.onChange(nb);
     status(word === 'undo' ? 'Undone.' : 'Done again.');
@@ -106,7 +107,7 @@ export function createNotebook(root, opts = {}) {
     clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; S.save(nb); }, 250);
     followData();
     if (structure) renderTable(); else refreshComputed();
-    renderAxes(); renderModel(); drawGraph();
+    renderAxes(); renderModel(); drawGraph(); recLine();
     if (opts.onChange) opts.onChange(nb);
   }
   /** One line at the foot of the notebook, over nothing. `undoable` adds an Undo button. */
@@ -184,8 +185,8 @@ export function createNotebook(root, opts = {}) {
   function renderTable() {
     if (!nb.cols.length) {
       shownCols = [];
-      tableWrap.innerHTML = `<div class="nb-empty"><p><b>This table is empty.</b> Set it up yourself: add a column for each thing you will measure or type in, give it a name and a unit.</p>
-        <p><button class="nb-btn primary" data-act="addcol" aria-haspopup="true">Add Column</button>${host ? ' <button class="nb-btn" data-act="recsetup">Choose what Record copies</button>' : ''} <button class="nb-btn" data-act="import">Open a CSV file</button></p>
+      tableWrap.innerHTML = `<div class="nb-empty"><p><b>This table is empty.</b> Set it up yourself: add a column for each thing you will measure or type in, give it a name and a unit${host ? ', or choose what Record copies (above): it makes the columns' : ''}.</p>
+        <p><button class="nb-btn primary" data-act="addcol" aria-haspopup="true">Add Column</button> <button class="nb-btn" data-act="import">Open a CSV file</button></p>
         <p class="nb-hint">You can also paste a block of cells here. To try the graph and the sliders first: <button class="nb-link" data-act="practice" aria-haspopup="true">practice data</button> (made up).</p>
         <p class="nb-hint">Later you can add columns that convert units (arcseconds → degrees → radians) or calculate from other columns; the notebook shows the rule it uses.</p></div>`;
       return;
@@ -240,6 +241,11 @@ export function createNotebook(root, opts = {}) {
   const overTh = (e) => showLinks(e.target.closest && e.target.closest('th[data-col]'));
   tableWrap.addEventListener('pointerover', overTh); tableWrap.addEventListener('focusin', overTh);
   tableWrap.addEventListener('pointerleave', () => showLinks(null)); tableWrap.addEventListener('focusout', () => showLinks(null));
+  // the first click into a cell selects what is in it (typing replaces it, as in a spreadsheet); a second click places the caret
+  tableWrap.addEventListener('mousedown', (e) => {
+    const inp = e.target.closest && e.target.closest('td.in input'); if (!inp || inp === document.activeElement || e.button || e.shiftKey) return;
+    e.preventDefault(); inp.focus({ preventScroll: true }); inp.select();
+  });
   tableWrap.addEventListener('change', (e) => {
     const inp = e.target; if (!inp.matches('td.in input')) return;
     S.setCell(nb, +inp.dataset.r, inp.dataset.c, inp.value.trim() === '' ? undefined : inp.value.trim());
@@ -329,7 +335,7 @@ export function createNotebook(root, opts = {}) {
       <label class="nb-f">Unit <select name="unit">${unitOptions('', { blank: 'no unit (a pure number)' })}<option value="__other">another unit (type it)…</option></select></label>
       <label class="nb-f" hidden data-other>Unit, as you write it <input name="other" type="text" maxlength="16" placeholder="e.g. counts"></label>
       <p class="nb-def" data-def></p>
-      ${sigSelect(4)}
+      ${sigSelect(0)}
       <div class="nb-row"><button class="nb-btn primary" data-ok>Add column</button><button class="nb-btn" data-close>Cancel</button></div>`);
     const unit = b.querySelector('[name=unit]');
     unit.addEventListener('change', () => { b.querySelector('[data-other]').hidden = unit.value !== '__other'; b.querySelector('[data-def]').textContent = UNIT[unit.value] ? UNIT[unit.value].def : ''; });
@@ -412,11 +418,11 @@ export function createNotebook(root, opts = {}) {
   function calcDialog(col) {
     const cols = numericCols().filter((c) => !col || c.id !== col.id);
     const b = openDialog(col ? `Column ${S.letterOf(nb, col.id)}: formula` : 'Calculate a new column', `
-      <p class="nb-lead">Build the formula from the buttons (or type it). Columns go in by their letter. A number can carry a unit: choose it beside the number, or type it, as in <b>100 km</b> or <b>300 min</b>. The notebook works out the unit of the answer and refuses a formula that mixes unlike things.</p>
+      <p class="nb-lead">Build the formula from the buttons (or type it). A column goes in by its <b>name in square brackets</b>, as in <b>[B counts]</b>, or by its letter; a name keeps meaning the same column if the columns move. A number can carry a unit: choose it beside the number, or type it, as in <b>100 km</b> or <b>300 min</b>. The notebook works out the unit of the answer and refuses a formula that mixes unlike things.</p>
       <div class="nb-fpretty" data-pretty aria-live="polite"></div>
-      <input class="nb-ftext" name="formula" type="text" spellcheck="false" autocomplete="off" placeholder="press the buttons, or type letters, numbers and + − × ÷" value="${esc(col ? col.formula : '')}" aria-label="Formula">
-      <div class="nb-fgroup"><span>Columns</span>${cols.map((c) => { const u = S.unitInfo(nb, c).label, L = S.letterOf(nb, c.id); return `<button class="nb-chip col" data-ins="${L === 'G' || L === 'AU' ? '[' + L + ']' : L}"><b>${L}</b> ${esc(c.name)}${u ? ` <i>(${esc(u)})</i>` : ''}</button>`; }).join('')}</div>
-      <div class="nb-fgroup"><span>Operations</span>${[['+', ' + '], ['−', ' - '], ['×', ' * '], ['÷', ' / '], ['x²', '^2'], ['x³', '^3'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['√', 'sqrt('], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['log₁₀', 'log('], ['next row', 'next('], ['row above', 'prev(']].map(([t, v]) => `<button class="nb-chip" data-ins="${v}">${t}</button>`).join('')}</div>
+      <input class="nb-ftext" name="formula" type="text" spellcheck="false" autocomplete="off" placeholder="press the buttons, or type letters, names, numbers and + − × /" value="${esc(col ? col.formula : '')}" aria-label="Formula">
+      <div class="nb-fgroup"><span>Columns</span>${cols.map((c) => { const u = S.unitInfo(nb, c).label, L = S.letterOf(nb, c.id), nm = (c.name || '').trim(), byName = nm && !/^[A-Za-z]{1,2}$/.test(nm) && !/[[\]]/.test(nm) && S.letterByName(nb, nm) === L && nb.cols.filter((x) => x.name.trim().toLowerCase() === nm.toLowerCase()).length === 1; return `<button class="nb-chip col" data-ins="${esc(byName ? '[' + nm + ']' : L === 'G' || L === 'AU' ? '[' + L + ']' : L)}"><b>${L}</b> ${esc(c.name)}${u ? ` <i>(${esc(u)})</i>` : ''}</button>`; }).join('')}</div>
+      <div class="nb-fgroup"><span>Operations</span>${[['+', ' + '], ['−', ' - '], ['×', ' * '], ['/', ' / '], ['x²', '^2'], ['x³', '^3'], ['xⁿ', '^'], ['(', '('], [')', ')'], ['√', 'sqrt('], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['log₁₀', 'log10('], ['ln', 'ln('], ['next row', 'next('], ['row above', 'prev(']].map(([t, v]) => `<button class="nb-chip" data-ins="${v}">${t}</button>`).join('')}</div>
       <div class="nb-fgroup"><span>Constants</span>${[['π', 'pi'], ['G', 'G'], ['c (light)', 'c_light'], ['AU in km', 'AU']].map(([t, v]) => `<button class="nb-chip" data-ins="${v}" title="${esc(CONSTANTS[v === 'G' ? 'Gconst' : v === 'AU' ? 'AUkm' : v === 'c_light' ? 'c' : v].def)}">${t}</button>`).join('')}
         <input class="nb-fnum" type="text" inputmode="decimal" placeholder="a number" aria-label="A number to insert"><select class="nb-funit" aria-label="Its unit">${unitOptions('', { blank: 'no unit' })}</select><button class="nb-chip" data-num>insert number</button>
         <button class="nb-chip warn" data-back title="Remove the last piece">⌫</button><button class="nb-chip warn" data-clear>clear</button></div>
@@ -427,33 +433,41 @@ export function createNotebook(root, opts = {}) {
     const check = () => {
       if (!text.value.trim()) { pre.innerHTML = '<i>the formula will appear here</i>'; res.className = 'nb-fresult'; res.textContent = 'Nothing yet.'; ok.disabled = true; return null; }
       try {
-        const tree = parse(text.value, (L) => { const c = S.colByLetter(nb, L); return !!c && (!col || c.id !== col.id); });
+        const tree = S.parseFormula(nb, text.value, col ? col.id : null);
         const trap = letterTrap(text.value, (L) => !!S.colByLetter(nb, L)); if (trap) throw new FormulaError(trap);
         const a = analyse(tree, (L) => { const c = S.colByLetter(nb, L), ui = S.unitInfo(nb, c); if (ui.text) throw new FormulaError(`Column ${L} holds words, not numbers.`); if (ui.error) throw new FormulaError(`Column ${L} has a problem of its own: ${ui.error}`); return ui.id || ui.parts; });
         pre.textContent = '= ' + pretty(tree);
-        res.className = 'nb-fresult ok' + (a.warn ? ' warn' : '');
-        res.innerHTML = `Unit of the answer: <b>${a.label ? esc(a.label) : 'none (a pure number)'}</b>` + (a.warn ? `<br>${esc(a.warn)}` : '') + (a.note ? `<br>${esc(a.note)}` : '');
+        res.className = 'nb-fresult ok' + (a.warn || a.hint ? ' warn' : '');
+        res.innerHTML = `Unit of the answer: <b>${a.label ? esc(a.label) : 'none (a pure number)'}</b>` + (a.hint ? `<br>${esc(a.hint)}` : a.warn ? `<br>${esc(a.warn)}` : '') + (a.note && !a.hint ? `<br>${esc(a.note)}` : '');
         ok.disabled = false; return tree;
       } catch (e) {
-        pre.textContent = '= ' + text.value; res.className = 'nb-fresult bad'; res.textContent = (e instanceof FormulaError ? e.message : 'That formula cannot be read.') + (/is not a column letter/.test(e.message) ? ' Columns go in by their letter (A, B, …).' : ''); ok.disabled = true; return null;
+        pre.textContent = '= ' + text.value; res.className = 'nb-fresult bad'; res.textContent = e instanceof FormulaError ? e.message : 'That formula cannot be read.'; ok.disabled = true; return null;
       }
     };
     b.addEventListener('click', (e) => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.ins != null) { const v = t.dataset.ins; text.value = (text.value + (/^[A-Za-z[(]/.test(v) && /[A-Za-z0-9)\]]$/.test(text.value.trim()) && !/^[(^]/.test(v) ? ' ' : '') + v); check(); }
       else if (t.dataset.num != null) { const n = parseNum(b.querySelector('.nb-fnum').value); if (!Number.isNaN(n)) { const un = b.querySelector('.nb-funit').value; text.value += (/[A-Za-z0-9)\]}]$/.test(text.value.trim()) ? ' ' : '') + String(n) + (un ? ` {${un}}` : ''); b.querySelector('.nb-fnum').value = ''; check(); } }
-      else if (t.dataset.back != null) { text.value = text.value.replace(/\s*(\d+\.?\d*(e[-+]?\d+)?\s*\{[^{}]*\}|sqrt\(|sin\(|cos\(|tan\(|log\(|ln\(|abs\(|\[[A-Z]+\]|[A-Za-z_]+|\d+\.?\d*(e[-+]?\d+)?|\^\d?|.)\s*$/i, ''); check(); }
+      else if (t.dataset.back != null) { text.value = text.value.replace(/\s*(\d+\.?\d*(e[-+]?\d+)?\s*\{[^{}]*\}|sqrt\(|sin\(|cos\(|tan\(|log10\(|log\(|ln\(|abs\(|\[[^[\]]*\]|[A-Za-z_]+|\d+\.?\d*(e[-+]?\d+)?|\^\d?|.)\s*$/i, ''); check(); }
       else if (t.dataset.clear != null) { text.value = ''; check(); }
       else if (t.dataset.ok != null) {
         if (!check()) return;
         const name = b.querySelector('[name=name]').value.trim(); if (complain(b, nameTrouble(name, null, col))) return;
-        if (col) { col.formula = text.value.trim(); col.name = name; }
-        else S.addColumn(nb, { kind: 'calc', name, formula: text.value.trim(), sig: 4 });
+        if (col) { col.formula = text.value.trim(); S.renameColumn(nb, col.id, name); }
+        else { const nc = S.addColumn(nb, { kind: 'calc', name, formula: text.value.trim(), sig: 4 }); nc.sig = autoSig(S.values(nb, nc.id)); }
         closeDialog(); changed({ structure: true });
       }
     });
     b.querySelector('.nb-fnum').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); b.querySelector('[data-num]').click(); } });
     text.addEventListener('input', check); check();
+    setTimeout(() => { if (document.activeElement === text) { const n = text.value.length; text.setSelectionRange(n, n); } }, 140);      // editing a formula starts at its end
+  }
+  /** Figures for a new calculated column: 4, or all of them when the numbers are large and close together (a Julian Date,
+   *  a decimal year), where 4 figures would make every row read the same. */
+  function autoSig(vals) {
+    const f = vals.filter(Number.isFinite); if (!f.length) return 4;
+    const hi = Math.max(...f.map(Math.abs)), spread = Math.max(...f) - Math.min(...f);
+    return hi >= 1e4 && spread < hi * 1e-3 ? 0 : 4;
   }
   /** The columns a conversion may start from: those with a unit, except itself and anything made from it. */
   function convertSources(col) {
@@ -471,6 +485,7 @@ export function createNotebook(root, opts = {}) {
       <label class="nb-f">Into which unit? <select name="cto"></select></label><p class="nb-def" data-cdef></p>` : ''}
       ${chainHtml(col.id)}
       <p class="nb-def" data-rule>${esc(r.text)}${r.error ? ` — <span class="nb-err">${esc(r.error)}</span>` : ''}</p>
+      ${nb.rows.length > 1 ? '<div class="nb-f">Sort the rows by this column: &ensp;<button class="nb-btn sm" data-sort="1">smallest first</button> <button class="nb-btn sm" data-sort="-1">largest first</button></div>' : ''}
       <div class="nb-row"><button class="nb-btn primary" data-ok>Save</button>${col.kind === 'calc' ? '<button class="nb-btn" data-formula>Edit formula…</button>' : ''}<button class="nb-btn" data-move="-1" title="Move this column one place left"${nb.cols[0] === col ? ' disabled' : ''}>&#8592; Move</button><button class="nb-btn" data-move="1" title="Move this column one place right"${nb.cols[nb.cols.length - 1] === col ? ' disabled' : ''}>Move &#8594;</button><button class="nb-btn danger" data-del>Delete column</button><button class="nb-btn" data-close>Cancel</button></div>
       <p class="nb-err" data-err hidden></p>`);
     const cs = b.querySelector('[name=csrc]'), ct = b.querySelector('[name=cto]');
@@ -483,7 +498,7 @@ export function createNotebook(root, opts = {}) {
       const u = b.querySelector('[name=unit]') || ct, name = b.querySelector('[name=name]').value.trim();
       if (complain(b, nameTrouble(name, u ? u.value : S.unitInfo(nb, col).label, col))) return;
       const redo = cs && (cs.value !== col.src || ct.value !== col.unit);
-      col.name = name; if (u) col.unit = u.value; if (redo) { col.src = cs.value; col.shown = !nb.predict; delete col.guess; }
+      S.renameColumn(nb, col.id, name); if (u) col.unit = u.value; if (redo) { col.src = cs.value; col.shown = !nb.predict; delete col.guess; }
       const mean = b.querySelector('[name=mean]'); if (mean) col.foot = { mean: mean.checked, count: b.querySelector('[name=count]').checked };
       const s = b.querySelector('[name=sig]'); if (s) col.sig = +s.value;
       closeDialog(); changed({ structure: true });
@@ -491,6 +506,10 @@ export function createNotebook(root, opts = {}) {
     });
     b.addEventListener('click', (e) => { const m = e.target.closest('[data-move]'); const n = e.target.closest('.nb-node[data-col]'); if (n && n.dataset.col !== col.id) { columnDialog(S.colById(nb, n.dataset.col)); return; } if (m && S.moveColumn(nb, col.id, +m.dataset.move)) { changed({ structure: true }); columnDialog(col); } });
     const f = b.querySelector('[data-formula]'); if (f) f.addEventListener('click', () => calcDialog(col));
+    b.querySelectorAll('[data-sort]').forEach((x) => x.addEventListener('click', () => {
+      if (S.usesRowOrder(nb)) { const e = b.querySelector('[data-err]'); e.textContent = 'A formula here uses next( ) or prev( ), which pair each row with its neighbour: sorting would pair the wrong rows. Sort a copy of the table in a spreadsheet instead (⋯ → Export CSV).'; e.hidden = false; return; }
+      S.sortRows(nb, col.id, +x.dataset.sort); closeDialog(); changed({ structure: true }); status(`Rows sorted by column ${S.letterOf(nb, col.id)}, ${+x.dataset.sort > 0 ? 'smallest' : 'largest'} first.`, '', true);
+    }));
     b.querySelector('[data-del]').addEventListener('click', () => {
       const why = S.removeColumn(nb, col.id);
       if (why) { const e = b.querySelector('[data-err]'); e.textContent = why; e.hidden = false; return; }
@@ -499,32 +518,83 @@ export function createNotebook(root, opts = {}) {
   }
 
   // ---- Record (inside the planetarium only) ----------------------------------------------------------------------------------------
+  // host.subject(): the name of the selected object (or null); host.bySelection(rawKey): does that reading belong to the selected
+  // object (its name, counts, distance…) rather than to the clock or the angle tool?
+  const bySel = (key) => !!(host && host.bySelection && host.bySelection(key));
+  const mapUsesSel = () => nb.recordMap.some((m) => bySel(m.raw));
+  let recAsk = null;              // a Record that waits for "yes, this other object": {subject}
+  /** The line under the bar: what Record copies (column letters and names), always with a way to change it, and the last
+   *  word from Record (a refusal, a question, or what was recorded). */
+  function recLine() {
+    if (!host || !recCopies) return;
+    const map = nb.recordMap.filter((m) => S.colById(nb, m.col));
+    const cols = map.map((m) => S.colById(nb, m.col)).sort((x, y) => nb.cols.indexOf(x) - nb.cols.indexOf(y));
+    const photo = map.some((m) => /^counts/.test(m.raw));
+    recCopies.innerHTML = (map.length
+      ? `<span class="lead">Record copies</span> ${cols.map((c) => `<span class="nb-rc"><b>${S.letterOf(nb, c.id)}</b> ${esc(c.name || 'unnamed')}</span>`).join(' ')} <button class="nb-link" data-act="recsetup">Change</button>`
+      : '<span class="lead">Record copies nothing yet.</span> <button class="nb-btn sm" data-act="recsetup">Choose what Record copies</button>') +
+      (photo ? '<span class="nb-rchint">One exposure per clock second: <kbd>Shift</kbd> + <kbd>→</kbd> moves a second, for a new one.</span>' : '');
+    const b = root.querySelector('[data-act=record]'), who = mapUsesSel() && host.subject ? host.subject() : null;
+    if (b) { const t = who ? `Record <span class="who">${esc(who)}</span>` : 'Record'; if (b.innerHTML !== t) b.innerHTML = t; b.title = who ? `Copy the readings of ${who} now on screen into a new row` : 'Copy the readings now on screen into a new row'; }
+  }
+  /** Say something beside Record. kind: '' (done), 'warn' (refused), 'ask' (html with buttons). Stays until the next Record. */
+  function recSay(html, kind = '') { if (!recMsg) return; recMsg.innerHTML = html; recMsg.className = 'nb-recmsg' + (kind ? ' ' + kind : ''); recMsg.hidden = !html; }
+  if (recMsg) recMsg.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rec]'); if (!b) return;
+    const yes = b.dataset.rec === 'yes', ask = recAsk; recAsk = null; recSay('');
+    if (yes && ask) record({ sure: ask.subject }); else if (!yes) status('Nothing recorded.');
+  });
   function recordSetup() {
     const R = host.readings();
     const map = Object.fromEntries(nb.recordMap.map((m) => [m.raw, m.col]));
     const groups = [...new Set(R.map((r) => r.group))];
+    const who = host.subject ? host.subject() : null;
     const b = openDialog('What should Record copy?', `
-      <p class="nb-lead">Record copies <b>raw readings only</b>: what the clock, the angle tool, the stopwatch and the object panel show at that moment. Tick the readings you want. Anything worked out from them is yours to add as a column.</p>
+      <p class="nb-lead">Record copies <b>raw readings only</b>: what the clock, the angle tool, the stopwatch and the object panel show at that moment. Tick the readings you want, in the order you want the columns. Anything worked out from them is yours to add as a column.</p>
       ${groups.map((g) => `<div class="nb-rgroup">${esc(g)}</div>` + R.filter((r) => r.group === g).map((r) => {
+        const now = r.value == null ? 'nothing to read now' : 'now: ' + esc(typeof r.value === 'string' ? r.value : fmtNum(r.value, r.sig || 0)) + (who && bySel(r.key) && r.key !== 'obj' ? ` (${esc(who)})` : '');
         return `<div class="nb-rrow"><label><input type="checkbox" data-raw="${r.key}"${map[r.key] ? ' checked' : ''}> ${esc(r.label)}${r.unit ? ` <i>(${esc(unitSym(r.unit))})</i>` : ''}</label>
-          <span class="now">${r.value == null ? 'nothing to read now' : 'now: ' + esc(typeof r.value === 'string' ? r.value : fmtNum(r.value, r.sig || 0))}</span></div>`;
+          <span class="now">${now}</span></div>`;
       }).join('')).join('')}
       <label class="nb-check"><input type="checkbox" name="clear"${nb.recordClear !== false ? ' checked' : ''}> Clear the angle tool after each Record, ready for the next measurement</label>
       <div class="nb-row"><button class="nb-btn primary" data-ok>Next: name the columns</button><button class="nb-btn" data-close>Cancel</button></div>`, { wideDlg: true });
+    // the order of ticking is the order of the columns (what was already set up keeps its place)
+    const order = nb.recordMap.map((m) => m.raw).filter((k) => R.some((r) => r.key === k));
+    b.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.raw; if (!k) return; const i = order.indexOf(k); if (e.target.checked && i < 0) order.push(k); else if (!e.target.checked && i >= 0) order.splice(i, 1); });
     b.querySelector('[data-ok]').addEventListener('click', () => {
-      const picked = R.filter((r) => b.querySelector(`[data-raw="${r.key}"]`).checked), clear = b.querySelector('[name=clear]') ? b.querySelector('[name=clear]').checked : nb.recordClear;
-      if (!picked.length) { complain(b, 'Nothing is ticked: tick at least one reading.', null); return; }
+      const ticked = R.filter((r) => b.querySelector(`[data-raw="${r.key}"]`).checked), clear = b.querySelector('[name=clear]') ? b.querySelector('[name=clear]').checked : nb.recordClear;
+      if (!ticked.length) { complain(b, 'Nothing is ticked: tick at least one reading.', null); return; }
+      const picked = order.map((k) => ticked.find((r) => r.key === k)).filter(Boolean).concat(ticked.filter((r) => !order.includes(r.key)));
       recordNames(picked, map, clear);
     });
   }
-  /** Second page: which column each ticked reading goes into, and the student's name for a new one. */
+  /** Second page: which column each ticked reading goes into, and the student's name for a new one. The letter each reading will
+   *  land in is shown beside it, and ↑ ↓ change the order of the new columns. */
   function recordNames(R, map, clear) {
-    const b = openDialog('Where does each reading go?', '<p class="nb-lead">A new column needs a name of your own.</p>' + R.map((r) => {
+    R = R.slice();
+    const rowHtml = (r) => {
       const fits = nb.cols.filter((c) => (r.kind === 'text' ? c.kind === 'text' : c.kind === 'data' && (c.unit || '') === (r.unit || '')));
-      return `<div class="nb-rname"><b>${esc(r.label)}${r.unit ? ` (${esc(unitSym(r.unit))})` : ''}</b><select data-col="${r.key}" aria-label="Column for ${esc(r.label)}"><option value="">a new column</option>${fits.map((c) => `<option value="${c.id}"${map[r.key] === c.id ? ' selected' : ''}>${esc(colName(c))}</option>`).join('')}</select><input type="text" data-name="${r.key}" maxlength="60" placeholder="name for the new column" aria-label="Name of the new column for ${esc(r.label)}"></div>`;
-    }).join('') + '<div class="nb-row"><button class="nb-btn primary" data-ok>Save</button><button class="nb-btn" data-close>Cancel</button></div>', { wideDlg: true });
-    const sync = () => b.querySelectorAll('.nb-rname').forEach((row) => { const nm = row.querySelector('input'); nm.style.visibility = row.querySelector('select').value ? 'hidden' : ''; nm.disabled = !!row.querySelector('select').value; });
+      return `<div class="nb-rname" data-row="${r.key}"><b><span class="nb-rl" data-letter></span>${esc(r.label)}${r.unit ? ` (${esc(unitSym(r.unit))})` : ''}<span class="nb-rmv"><button type="button" class="nb-chip" data-up title="Earlier column" aria-label="Move ${esc(r.label)} up">↑</button><button type="button" class="nb-chip" data-down title="Later column" aria-label="Move ${esc(r.label)} down">↓</button></span></b><select data-col="${r.key}" aria-label="Column for ${esc(r.label)}"><option value="">a new column</option>${fits.map((c) => `<option value="${c.id}"${map[r.key] === c.id ? ' selected' : ''}>${esc(colName(c))}</option>`).join('')}</select><input type="text" data-name="${r.key}" maxlength="60" placeholder="name for the new column" aria-label="Name of the new column for ${esc(r.label)}"></div>`;
+    };
+    const b = openDialog('Where does each reading go?', '<p class="nb-lead">A new column needs a name of your own. The letter beside each reading is the column it will fill: formulas can use that letter or the name in square brackets, like [B counts].</p><div data-rows>' + R.map(rowHtml).join('') + '</div><div class="nb-row"><button class="nb-btn primary" data-ok>Save</button><button class="nb-btn" data-close>Cancel</button></div>', { wideDlg: true });
+    const box = b.querySelector('[data-rows]');
+    const sync = () => {
+      let next = nb.cols.length;
+      box.querySelectorAll('.nb-rname').forEach((row) => {
+        const sel = row.querySelector('select'), nm = row.querySelector('input');
+        nm.style.visibility = sel.value ? 'hidden' : ''; nm.disabled = !!sel.value;
+        row.querySelector('[data-letter]').textContent = sel.value ? S.letterOf(nb, sel.value) : colLetter(next++);
+      });
+      const rows = [...box.querySelectorAll('.nb-rname')]; rows.forEach((row, i) => { row.querySelector('[data-up]').disabled = !i; row.querySelector('[data-down]').disabled = i === rows.length - 1; });
+    };
     b.addEventListener('change', sync); sync();
+    box.addEventListener('click', (e) => {
+      const up = e.target.closest('[data-up]'), dn = e.target.closest('[data-down]'); if (!up && !dn) return;
+      const row = e.target.closest('.nb-rname'), sib = up ? row.previousElementSibling : row.nextElementSibling; if (!sib) return;
+      if (up) sib.before(row); else sib.after(row);
+      const k = row.dataset.row, i = R.findIndex((r) => r.key === k), j = R.findIndex((r) => r.key === sib.dataset.row); [R[i], R[j]] = [R[j], R[i]];
+      sync(); (up ? row.querySelector('[data-up]') : row.querySelector('[data-down]')).focus();
+    });
     const f = b.querySelector('input:not(:disabled)'); if (f) { f.focus(); setTimeout(() => f.isConnected && f.focus(), 130); }
     b.querySelector('[data-ok]').addEventListener('click', () => {
       const out = [], seen = new Set();
@@ -540,39 +610,66 @@ export function createNotebook(root, opts = {}) {
         out.push({ raw: r.key, col: id });
       }
       nb.recordMap = out; nb.recordClear = clear;
-      closeDialog(); changed({ structure: true });
+      closeDialog(); changed({ structure: true }); recSay('');
       status(`Record will fill ${out.length} column${out.length > 1 ? 's' : ''}. Measure, then press Record.`);
     });
   }
-  /** Append one row of raw readings. Returns true when a row was added. */
-  function record() {
+  /** A row with nothing typed or recorded in it (made by Add Column or Add Row): Record fills it instead of adding one below. */
+  const emptyRow = (i) => i >= 0 && nb.rows[i] && nb.cols.every((c) => (c.kind !== 'data' && c.kind !== 'text') || nb.rows[i][c.id] == null || nb.rows[i][c.id] === '');
+  /** Append one row of raw readings. Returns true when a row was added. Every refusal is said beside the Record button.
+   *  When the table so far holds one object's readings and another object is selected now, Record asks first. */
+  function record({ sure = null } = {}) {
     if (!host) return false;
+    recAsk = null;
     nb.recordMap = nb.recordMap.filter((m) => S.colById(nb, m.col));
-    if (!nb.recordMap.length) { recordSetup(); return false; }
+    if (!nb.recordMap.length) { recSay(''); recordSetup(); return false; }
     const R = Object.fromEntries(host.readings().map((r) => [r.key, r]));
     const missing = nb.recordMap.filter((m) => !R[m.raw] || (R[m.raw].value == null && !R[m.raw].optional));      // (an optional reading may stay blank: the clusters lab's per-cluster columns)
-    if (missing.length) { status(`Nothing recorded: ${[...new Set(missing.map((m) => (R[m.raw] ? R[m.raw].why || R[m.raw].label + ' has no reading' : m.raw)))].join('; ')}.`, 'warn'); if (host.afterMiss) host.afterMiss(); return false; }
+    if (missing.length) {
+      const why = [...new Set(missing.map((m) => { const c = S.colById(nb, m.col), r = R[m.raw]; return `${S.letterOf(nb, m.col)} (${c.name || 'unnamed'}): ${r ? r.why || 'no reading' : 'this reading is not offered now'}`; }))];
+      recSay(`<b>Nothing recorded.</b> ${esc(why.join('; '))}.`, 'warn'); status('Nothing recorded: see the line under Record.', 'warn');
+      if (host.afterMiss) host.afterMiss(); return false;
+    }
+    const who = mapUsesSel() && host.subject ? host.subject() : null;
+    if (who && sure !== who) {
+      const was = [...new Set(nb.rows.map((r) => r.$o).filter(Boolean))];
+      if (was.length === 1 && was[0] !== who) {
+        const n = nb.rows.filter((r) => r.$o === was[0]).length;
+        recAsk = { subject: who };
+        recSay(`<b>Another object is selected:</b> ${esc(who)}. ${n === 1 ? 'Your row so far is' : `All ${n} rows so far are`} ${esc(was[0])}. <button class="nb-btn sm primary" data-rec="yes">Record ${esc(who)}</button> <button class="nb-btn sm" data-rec="no">Cancel</button>`, 'ask');
+        if (host.afterMiss) host.afterMiss(); return false;
+      }
+    }
     const cells = {}; for (const m of nb.recordMap) if (R[m.raw].value != null) cells[m.col] = R[m.raw].value;
-    const i = S.addRow(nb, cells);
+    if (who) cells.$o = who;
+    let i = nb.rows.length - 1;
+    if (emptyRow(i)) Object.assign(nb.rows[i], cells); else i = S.addRow(nb, cells);
     changed({ structure: true });
     const tr = tableWrap.querySelector(`tr[data-r="${i}"]`); if (tr) { tr.classList.add('flash'); tr.scrollIntoView({ block: 'nearest' }); setTimeout(() => tr.classList.remove('flash'), 1200); }
+    // optional readings (one per cluster): when every one of them is blank, say so; the row is kept
+    const opt = nb.recordMap.filter((m) => R[m.raw].optional), blank = opt.filter((m) => R[m.raw].value == null);
+    if (opt.length && blank.length === opt.length) recSay(`<b>Row ${i + 1} recorded${who ? ' (' + esc(who) + ')' : ''}, but ${blank.map((m) => S.letterOf(nb, m.col)).join(', ')} ${blank.length > 1 ? 'are' : 'is'} blank:</b> ${esc(R[blank[0].raw].why || 'nothing to read')}.`, 'warn');
+    else if (i > 0 && nb.recordMap.every((m) => String(nb.rows[i][m.col] ?? '') === String(nb.rows[i - 1][m.col] ?? ''))) recSay(`<b>Row ${i + 1} is the same as row ${i}:</b> the clock has not moved, so this is the same exposure. Step the clock (<kbd>Shift</kbd> + <kbd>→</kbd> is one second) before the next Record; Undo removes the copy.`, 'warn');
+    else recSay(`Row ${i + 1} recorded${who ? ': ' + esc(who) : ''}.`);
     status(`Row ${i + 1} recorded.`);
     if (host.afterRecord) host.afterRecord({ clear: nb.recordClear !== false });
     return true;
   }
+  /** The selected object changed (host.js): the Record button says whose readings it will copy; a pending question goes. */
+  function selectionChanged() { if (recAsk) { recAsk = null; recSay(''); } recLine(); }
 
   // ---- graph ------------------------------------------------------------------------------------------------------------------------
   let axesHtml = '';
   function renderAxes() {
     const g = nb.graph, nums = numericCols();
-    const sel = (key, none) => `<select data-g="${key}" aria-label="${{ x: 'Horizontal axis', y: 'Vertical axis', y2: 'Second series', err: 'Error bars' }[key]}"><option value="">${none}</option>${nums.map((c) => `<option value="${c.id}">${esc(colFull(c))}</option>`).join('')}</select>`;
+    const sel = (key, none) => `<select data-g="${key}" aria-label="${{ x: 'Horizontal axis', y: 'Vertical axis', y2: 'Second series (same vertical axis)', err: 'Error bars' }[key]}"><option value="">${none}</option>${nums.map((c) => `<option value="${c.id}">${esc(colFull(c))}</option>`).join('')}</select>`;
     const chk = (key, label) => `<label class="nb-check"><input type="checkbox" data-g="${key}"> ${label}</label>`;
     const html = `<label class="nb-ax"><span>Horizontal axis</span> ${sel('x', 'choose a column')}</label><label class="nb-ax"><span>Vertical axis</span> ${sel('y', 'choose a column')}</label>
-      <details class="nb-gopt"><summary>Graph options</summary><div class="nb-goptbody">
+      <label class="nb-ax nb-ax2"><span>Second series</span> ${sel('y2', 'none')}</label>
+      <details class="nb-gopt"><summary>Graph options: log, flip, error bars</summary><div class="nb-goptbody">
         ${chk('logX', 'Log scale, horizontal')}${chk('logY', 'Log scale, vertical')}${chk('flipX', 'Flip horizontal axis')}${chk('flipY', 'Flip vertical axis')}
         ${chk('connect', 'Connect the points')}${chk('equal', 'Same scale on both axes')}${chk('resid', 'Show residuals under the graph')}${chk('mark', 'Mark the origin (0, 0)')}
         <label class="nb-ax">What is at the origin? <input type="text" data-g="markLabel" maxlength="30" placeholder="your own words"></label>
-        <label class="nb-ax">Second series (same vertical axis) ${sel('y2', 'none')}</label>
         <label class="nb-ax">Error bars from ${sel('err', 'none')}</label>
       </div></details>`;
     // redrawn only when the columns changed: a list being used from the keyboard is never replaced under the student's fingers
@@ -639,7 +736,7 @@ export function createNotebook(root, opts = {}) {
     if (!best) { tip.hidden = true; return; }
     const g = nb.graph, cx = S.colById(nb, g.x), cy = S.colById(nb, best.s ? g.y2 : g.y);
     const row = nb.rows[best.i], tc = row && nb.cols.find((c) => c.kind === 'text' && row[c.id] != null && String(row[c.id]).trim());      // the row's words (a star's name), if it has any
-    tip.innerHTML = (tc ? `<b>${esc(String(row[tc.id]))}</b> (row ${best.i + 1})` : `<b>row ${best.i + 1}</b>`) + `<br>${esc(cx.name || S.letterOf(nb, cx.id))}: ${esc(withUnit(fmtNum(best.x, cx.sig || 5), S.unitInfo(nb, cx).label))}<br>${esc(cy.name || S.letterOf(nb, cy.id))}: ${esc(withUnit(fmtNum(best.y, cy.sig || 5), S.unitInfo(nb, cy).label))}`;
+    tip.innerHTML = (tc ? `<b>${esc(String(row[tc.id]))}</b> (row ${best.i + 1})` : `<b>row ${best.i + 1}</b>`) + `<br>${esc(cx.name || S.letterOf(nb, cx.id))}: ${esc(withUnit(fmtNum(best.x, cx.sig === 0 ? 0 : cx.sig || 5), S.unitInfo(nb, cx).label))}<br>${esc(cy.name || S.letterOf(nb, cy.id))}: ${esc(withUnit(fmtNum(best.y, cy.sig === 0 ? 0 : cy.sig || 5), S.unitInfo(nb, cy).label))}`;
     tip.hidden = false;
     tip.style.left = Math.min(r.width - tip.offsetWidth - 4, Math.max(4, best.px + 12)) + 'px'; tip.style.top = Math.max(4, best.py - tip.offsetHeight - 8) + 'px';
   });
@@ -668,7 +765,7 @@ export function createNotebook(root, opts = {}) {
     const c = document.createElement('canvas');
     spec.foot = pngFoot();
     drawChart(c, spec, { theme: 'light', w: 1000, h: 640 + spec.foot.length * 18, dpr: 2 });
-    c.toBlob((blob) => download((nb.title || 'graph').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.png', blob));
+    c.toBlob((blob) => download(fileBase() + '.png', blob));
     if (!nb.graph.xLabel || !nb.graph.yLabel || !nb.graph.title) status('Graph saved, but it has ' + [!nb.graph.title && 'no title', !nb.graph.xLabel && 'no horizontal label', !nb.graph.yLabel && 'no vertical label'].filter(Boolean).join(', ') + '.', 'warn');
     else status('Graph saved as a PNG.');
   }
@@ -892,7 +989,7 @@ export function createNotebook(root, opts = {}) {
       { label: nb.predict ? 'Turn off “bigger or smaller?”' : 'Turn on “bigger or smaller?”', sub: 'the one-tap prediction before a conversion column fills in', run: () => { nb.predict = !nb.predict; changed(); } },
       { label: 'Units and constants', sub: 'every unit the notebook knows, with its definition', run: unitsDialog },
       null,
-      { label: 'Clear this notebook…', sub: 'removes every column, row and the graph', run: clearDialog },
+      { label: 'Clear this notebook…', sub: 'the rows only (for the next object), or everything; Export CSV first to keep them', run: clearDialog },
     ].filter((x, i, a) => x !== null || (i > 0 && a[i - 1] !== null)));
   }
   function copyTable() {
@@ -903,11 +1000,19 @@ export function createNotebook(root, opts = {}) {
   function unitsDialog() {
     openDialog('Units and constants', unitGroups().filter(([, us]) => us.length).map(([g, us]) => `<div class="nb-rgroup">${esc(g)}</div><table class="nb-units">${us.map((u) => `<tr><td><b>${esc(u.sym)}</b></td><td>${esc(u.name)}</td><td>${esc(u.def)}</td></tr>`).join('')}</table>`).join('') +
       `<div class="nb-rgroup">Constants (for calculated columns)</div><table class="nb-units">${Object.values(CONSTANTS).map((c) => `<tr><td><b>${esc(c.sym)}</b></td><td>${esc(c.name)}</td><td>${esc(c.def)}</td></tr>`).join('')}</table>` +
-      '<p class="nb-hint">Exact by definition: AU, parsec, light-year, c, day, Julian year. Nominal values (IAU 2015): R⊕, R☉ and the GM of the Earth, Jupiter and the Sun; the masses are GM ÷ G with G from CODATA 2018.</p>', { wideDlg: true });
+      '<p class="nb-hint">Exact by definition: AU, parsec, light-year, c, day, Julian year. Nominal values (IAU 2015): R⊕, R☉ and the GM of the Earth, Jupiter and the Sun; the masses are GM / G with G from CODATA 2018.</p>', { wideDlg: true });
   }
+  /** Clear: the rows only (the same columns, formulas, graph and Record set-up, ready for the next star or supernova), or
+   *  everything. The notebook holds one table: Export CSV keeps this one first. */
   function clearDialog() {
-    const b = openDialog('Clear this notebook?', '<p class="nb-lead">Every column, every row, the graph and the model will be removed. Undo brings them back until you leave this page; export a CSV to keep them.</p><div class="nb-row"><button class="nb-btn danger" data-ok>Clear everything</button><button class="nb-btn" data-close>Cancel</button></div>');
-    b.querySelector('[data-ok]').addEventListener('click', () => { const keep = { seed: nb.seed, obs: nb.obs, predict: nb.predict, slot: nb.slot }; nb = Object.assign(S.newNotebook(nb.slot), keep); titleIn.value = ''; closeDialog(); changed({ structure: true }); status('Notebook cleared.', '', true); });
+    const n = nb.rows.length;
+    const b = openDialog('Clear this notebook?', `<p class="nb-lead">The notebook holds <b>one table</b>. To keep this one (${n} row${n === 1 ? '' : 's'}), export it first: the file is named after the lab and the object.</p>
+      <div class="nb-row"><button class="nb-btn" data-exp>Export CSV first</button></div>
+      <div class="nb-row"><button class="nb-btn primary" data-rows${n ? '' : ' disabled'}>Clear the rows only</button><button class="nb-btn danger" data-all>Clear everything</button><button class="nb-btn" data-close>Cancel</button></div>
+      <p class="nb-def"><b>Clear the rows only</b> keeps the columns, the formulas, the graph’s axes and what Record copies, ready for the next object. <b>Clear everything</b> also removes the columns and the graph. Undo brings either back until you leave this page.</p>`);
+    b.querySelector('[data-exp]').addEventListener('click', (e) => { exportCsv(); e.target.textContent = 'Exported ✓'; });
+    b.querySelector('[data-rows]').addEventListener('click', () => { nb.rows = []; for (const m of [nb.model, nb.model2]) { m.ext = null; } closeDialog(); changed({ structure: true }); recSay(''); status(`${n} row${n === 1 ? '' : 's'} cleared; the columns stay.`, '', true); });
+    b.querySelector('[data-all]').addEventListener('click', () => { const keep = { seed: nb.seed, obs: nb.obs, predict: nb.predict, slot: nb.slot }; nb = Object.assign(S.newNotebook(nb.slot), keep); titleIn.value = ''; closeDialog(); changed({ structure: true }); recSay(''); status('Notebook cleared.', '', true); });
   }
   $('.nb-file').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -921,7 +1026,14 @@ export function createNotebook(root, opts = {}) {
     b.querySelector('[data-ok]').addEventListener('click', () => { closeDialog(); go(); });
     b.querySelector('[data-exp]').addEventListener('click', exportCsv);
   }
-  function exportCsv() { download((nb.title || 'notebook').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.csv', S.toCSV(nb), 'text/csv'); status('Table saved as a CSV file.'); }
+  /** A file name that says what is in it: the notebook's title or the lab, the object recorded (when there is one), the date. */
+  function fileBase() {
+    const objs = [...new Set(nb.rows.map((r) => r.$o).filter(Boolean))], lab = (host && host.labTitle ? host.labTitle() : '').split(/[?:,;.]/)[0].split(/\s+/).slice(0, 5).join(' ');
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const parts = [nb.title || lab || 'notebook', objs.length === 1 ? objs[0] : objs.length > 1 && objs.length <= 3 ? objs.join(' ') : '', day].filter(Boolean);
+    return parts.join(' ').replace(/[^\p{L}\p{N}\- ]+/gu, '').trim().replace(/\s+/g, '-') || 'notebook';
+  }
+  function exportCsv() { const name = fileBase() + '.csv'; download(name, S.toCSV(nb), 'text/csv'); status(`Table saved as ${name}.`); }
   function importText(text, delim = null) {
     const got = S.fromCSV(text, nb.slot, delim), keep = { seed: nb.seed, obs: nb.obs };
     nb = got; if (!nb.seed) nb.seed = keep.seed; if (!nb.obs) nb.obs = keep.obs;
@@ -951,7 +1063,7 @@ export function createNotebook(root, opts = {}) {
     else if (name === 'redo') redo();
     else if (name === 'practice') practiceMenu(anchor);
   }
-  root.querySelectorAll('.nb-bar, .nb-pbar').forEach((bar) => bar.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b); }));
+  root.querySelectorAll('.nb-bar, .nb-pbar, .nb-reccopies').forEach((bar) => bar.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b); }));
   $('.nb-foot').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b); });
   titleIn.addEventListener('change', () => { nb.title = titleIn.value.trim(); titleIn.defaultValue = titleIn.value; changed(); });
   $('.nb-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
@@ -988,9 +1100,9 @@ export function createNotebook(root, opts = {}) {
   new ResizeObserver(place).observe(root);
   new ResizeObserver(drawGraph).observe(canvas.parentElement);
 
-  function renderAll() { closeAbout(root); resetHistory(); titleIn.value = titleIn.defaultValue = nb.title || ''; renderTable(); renderAxes(); place(); renderModel(); drawGraph(); if (opts.onChange) opts.onChange(nb); }
+  function renderAll() { closeAbout(root); resetHistory(); titleIn.value = titleIn.defaultValue = nb.title || ''; renderTable(); renderAxes(); place(); renderModel(); drawGraph(); recLine(); if (host) recSay(''); if (opts.onChange) opts.onChange(nb); }
   const api = {
-    el: root, get nb() { return nb; }, record, recordSetup, status, undo, redo, undoKey, get wide() { return wide; }, changed, setTab, importText, csv: () => S.toCSV(nb), dialog: openDialog, closeDialog,
+    el: root, get nb() { return nb; }, record, recordSetup, selectionChanged, status, undo, redo, undoKey, get wide() { return wide; }, changed, setTab, importText, csv: () => S.toCSV(nb), dialog: openDialog, closeDialog,
     /** Switch to another saved notebook (one per lab). */
     open(slot) { clearTimeout(saveT); saveT = 0; S.save(nb); nb = S.load(slot) || S.touch(S.newNotebook(slot)); if (!nb.seed) nb.seed = 1 + Math.floor(Math.random() * 999998); renderAll(); return nb; },
     /** Columns and Record mapping from a template (the instructor URL switch): only into an empty notebook. */

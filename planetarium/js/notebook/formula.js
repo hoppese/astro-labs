@@ -1,6 +1,8 @@
 // notebook/formula.js: the small formula language of "calculated columns", with units carried through.
-// Pure (no DOM). A formula refers to other columns by their letter (A, B, ...), uses + − × ÷ ^ ( ), the functions
-// sqrt sin cos tan asin acos atan log ln abs, and the constants pi, c, Gconst, AUkm (units.js CONSTANTS).
+// Pure (no DOM). A formula refers to other columns by their letter (A, B, ...) or by their NAME in square brackets
+// ([B counts]; a one-word name may also be written bare: distance), so that it does not depend on the order of the
+// columns. It uses + − × / ^ ( ), the functions sqrt sin cos tan asin acos atan log (= log10) ln abs, and the constants
+// pi, c, Gconst, AUkm (units.js CONSTANTS). A name made of one or two capital letters is read as a column letter.
 // next( … ) and prev( … ): the same expression worked out on the row below / above (blank on the last / first row), for data recorded
 // in pairs of rows (the Kepler labs: a date, then the same point of Mars's orbit a Mars year later) or for differences between rows.
 // A typed number can carry a unit: 100 km, 300 min, 30°, or in braces for any unit symbol, 2.5 {light-min}.
@@ -69,7 +71,7 @@ function tokenize(src) {
     }
     if (/[A-Za-z_]/.test(ch)) { const m = /^[A-Za-z_][A-Za-z_0-9]*/.exec(s.slice(i)); out.push({ t: 'id', v: m[0] }); i += m[0].length; continue; }
     if ('+-*/^(),'.includes(ch)) { out.push({ t: ch }); i++; continue; }
-    if (ch === '[') { const m = /^\[\s*([A-Za-z]{1,2})\s*\]/.exec(s.slice(i)); if (!m) throw new FormulaError('Square brackets hold one column letter, like [A].'); out.push({ t: 'id', v: m[1].toUpperCase(), col: true }); i += m[0].length; continue; }
+    if (ch === '[') { const m = /^\[([^[\]]*)\]/.exec(s.slice(i)); if (!m || !m[1].trim()) throw new FormulaError('Square brackets hold a column’s letter or its name, like [A] or [B counts].'); out.push({ t: 'id', v: m[1].trim().replace(/\s+/g, ' '), col: true }); i += m[0].length; continue; }
     throw new FormulaError(`The character “${ch}” is not something a formula can use.`);
   }
   return out;
@@ -77,8 +79,9 @@ function tokenize(src) {
 
 // ---- parser: expr := term (('+'|'-') term)* ; term := unary (('*'|'/') unary)* ; unary := '-' unary | power ;
 //              power := atom ('^' unary)? ; atom := number | column | constant | func '(' expr ')' | '(' expr ')'
-/** Parse to a tree. `isColumn(letter)` says whether a column with that letter exists. */
-export function parse(src, isColumn = () => true) {
+/** Parse to a tree. `isColumn(letter)` says whether a column with that letter exists; `byName(name)` gives the letter of the
+ *  column with that name (any case), or null. A column named in the formula is {t: 'col', id: letter, name}. */
+export function parse(src, isColumn = () => true, byName = () => null) {
   const tk = tokenize(src); let p = 0;
   if (!tk.length) throw new FormulaError('The formula is empty.');
   const peek = () => tk[p], next = () => tk[p++];
@@ -94,7 +97,11 @@ export function parse(src, isColumn = () => true) {
     if (k.t === '(') { const e = expr(); expect(')'); return { t: 'par', a: e }; }
     if (k.t === 'id') {
       const low = k.v.toLowerCase();
-      if (k.col) { if (!isColumn(k.v)) throw new FormulaError(`There is no column ${k.v}.`); return { t: 'col', id: k.v }; }
+      if (k.col) {
+        if (/^[A-Za-z]{1,2}$/.test(k.v) && isColumn(k.v.toUpperCase())) return { t: 'col', id: k.v.toUpperCase() };
+        const L = byName(k.v); if (L) return { t: 'col', id: L, name: k.v };
+        throw new FormulaError(/^[A-Za-z]{1,2}$/.test(k.v) ? `There is no column ${k.v.toUpperCase()}.` : `There is no column called “${k.v}”. Check its name in the table’s heading.`);
+      }
       // G and AU written bare are the constants; a column that happens to have that letter is written [G]
       if (k.v === 'G') return { t: 'const', id: 'Gconst' };
       if (k.v === 'AU') return { t: 'const', id: 'AUkm' };
@@ -106,8 +113,9 @@ export function parse(src, isColumn = () => true) {
       if (/^[a-z]$/.test(k.v) && !CONSTANTS[k.v] && isColumn(k.v.toUpperCase())) return { t: 'col', id: k.v.toUpperCase() };          // a small letter means the column
       if (CONSTANTS[k.v]) return { t: 'const', id: k.v };
       if (low === 'pi') return { t: 'const', id: 'pi' };
+      { const L = byName(k.v); if (L) return { t: 'col', id: L, name: k.v }; }          // a one-word column name, written bare
       if (/^[A-Z]{1,2}$/.test(k.v)) throw new FormulaError(`There is no column ${k.v}.`);
-      throw new FormulaError(`“${k.v}” is not a column letter, a function or a constant.`);
+      throw new FormulaError(`“${k.v}” is not a column letter, a column name, a function or a constant. A name with spaces goes in square brackets: [B counts].`);
     }
     throw new FormulaError(`“${k.t}” is in the wrong place.`);
   }
@@ -167,6 +175,8 @@ const kindOf = (p) => {
  *  Returns {parts, label, unitId, warn}. Throws FormulaError with a plain explanation. Annotates trig nodes. */
 export function analyse(tree, unitOfCol) {
   let note = '';
+  const gave = [];                                              // bare numbers that took the unit of what they were added to
+  const took = (num, parts) => { if (num.t === 'num') { num.as = partsLabel(parts); gave.push(num); } else if (num.a) took(num.a, parts); if (num.t === 'bin') took(num.b, parts); };
   function go(n) {
     switch (n.t) {
       case 'num': return n.parts ? { ...n.parts } : {};
@@ -200,7 +210,7 @@ export function analyse(tree, unitOfCol) {
         if (n.op === '/') return mulParts(a, b, -1);
         // + and −: like with like. A bare number takes the unit of what it is added to (A − 2451545).
         if (sameParts(a, b)) return a;
-        for (const [num, other] of [[n.a, b], [n.b, a]]) if (isPureNumber(num)) { if (partsLabel(other)) note = `The bare number ${pretty(num)} is taken to be in ${partsLabel(other)}.`; return other; }
+        for (const [num, other] of [[n.a, b], [n.b, a]]) if (isPureNumber(num)) { if (partsLabel(other)) { note = `The bare number ${pretty(num)} is taken to be in ${partsLabel(other)}.`; took(num, other); } return other; }
         const verb = n.op === '+' ? ['add', 'to'] : ['subtract', 'from'];
         const [x, y] = n.op === '+' ? [a, b] : [b, a];
         const da = dimsOf(a), db = dimsOf(b);
@@ -211,7 +221,16 @@ export function analyse(tree, unitOfCol) {
     return {};
   }
   const parts = go(tree);
-  return { parts, label: partsLabel(parts), unitId: partsUnitId(parts), warn: mixedWarning(parts), note };
+  // what to type when a number took a unit in one place and stayed a pure number in another (the Doppler formula:
+  // (C − 587.56) / 587.56 is nm / (pure number), not a ratio)
+  let hint = '';
+  if (gave.length) {
+    const pure = []; const walk = (x) => { if (!x) return; if (x.t === 'num' && !x.parts && !x.as) pure.push(x); walk(x.a); walk(x.b); }; walk(tree);
+    const g = gave.find((x) => pure.some((y) => y.v === x.v)) || null, warn = mixedWarning(parts);
+    if (g) hint = `${pretty(g)} is taken to be in ${g.as} where it is added or subtracted, but it is a pure number where it multiplies or divides. Type “${pretty(g)} ${g.as}” in every place it appears.`;
+    else if (warn) hint = `Write the unit after each number, as in “${pretty(gave[0])} ${gave[0].as}”: a number with no unit stays a pure number when it multiplies or divides.`;
+  }
+  return { parts, label: partsLabel(parts), unitId: partsUnitId(parts), warn: mixedWarning(parts), note, hint };
 }
 
 /** Numeric value for one row. valueOfCol(letter) -> number (NaN when blank). Run analyse() first (trig needs it). */
@@ -246,18 +265,18 @@ export function evaluate(n, valueOfCol) {
   }
   return NaN;
 }
-/** The formula as a person would write it: B × sin(C), 4π²A³ ÷ (G·T²) style with real signs and superscripts. */
+/** The formula as a person would write it: B × sin(C), 4π²A³ / (G·T²) style with real signs and superscripts (a slash, never ÷). */
 export function pretty(n) {
   switch (n.t) {
     case 'num': { const t = String(n.v).replace(/e\+?(-?\d+)/, (m, e) => ' × 10' + sup(e)).replace('-', '−'); return n.parts ? withUnit(t, partsLabel(n.parts) || n.u) : t; }
-    case 'col': return n.id === 'G' || n.id === 'AU' ? '[' + n.id + ']' : n.id;
+    case 'col': return n.name != null ? '[' + n.name + ']' : n.id === 'G' || n.id === 'AU' ? '[' + n.id + ']' : n.id;
     case 'const': return CONSTANTS[n.id].sym;
     case 'neg': return '−' + pretty(n.a);
     case 'par': return '(' + pretty(n.a) + ')';
-    case 'fn': case 'shift': return n.name + '(' + pretty(n.a) + ')';
+    case 'fn': case 'shift': return (n.name === 'log' ? 'log₁₀' : n.name) + '(' + pretty(n.a) + ')';
     case 'bin':
       if (n.op === '^') return pretty(n.a) + (n.b.t === 'num' && Number.isInteger(n.b.v) && n.b.v >= 0 ? sup(n.b.v) : '^' + pretty(n.b));
-      return pretty(n.a) + ({ '+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ ' })[n.op] + pretty(n.b);
+      return pretty(n.a) + ({ '+': ' + ', '-': ' − ', '*': ' × ', '/': ' / ' })[n.op] + pretty(n.b);
   }
   return '';
 }
@@ -269,16 +288,18 @@ export function columnsUsed(n, out = new Set()) {
   if (n.b) columnsUsed(n.b, out);
   return out;
 }
-/** The formula back as text that parse() reads, with column letters passed through `map` (used when columns are removed). */
-export function serialize(n, map = (l) => l) {
+/** The formula back as text that parse() reads, with column letters passed through `map` (used when columns move or are
+ *  removed) and column names through `rename` (used when a column is renamed). A column named in the formula stays named. */
+export function serialize(n, map = (l) => l, rename = (nm) => nm) {
+  const ser = (x) => serialize(x, map, rename);
   switch (n.t) {
     case 'num': return n.parts ? `${n.v} {${n.u}}` : String(n.v);
-    case 'col': { const l = map(n.id); return l === 'G' || l === 'AU' ? '[' + l + ']' : l; }
+    case 'col': { if (n.name != null) return '[' + rename(n.name) + ']'; const l = map(n.id); return l === 'G' || l === 'AU' ? '[' + l + ']' : l; }
     case 'const': return n.id === 'Gconst' ? 'G' : n.id === 'AUkm' ? 'AU' : n.id === 'c' ? 'c_light' : n.id;
-    case 'neg': return '-' + serialize(n.a, map);
-    case 'par': return '(' + serialize(n.a, map) + ')';
-    case 'fn': case 'shift': return n.name + '(' + serialize(n.a, map) + ')';
-    case 'bin': return serialize(n.a, map) + (n.op === '^' ? '^' : ' ' + n.op + ' ') + serialize(n.b, map);
+    case 'neg': return '-' + ser(n.a);
+    case 'par': return '(' + ser(n.a) + ')';
+    case 'fn': case 'shift': return n.name + '(' + ser(n.a) + ')';
+    case 'bin': return ser(n.a) + (n.op === '^' ? '^' : ' ' + n.op + ' ') + ser(n.b);
   }
   return '';
 }
