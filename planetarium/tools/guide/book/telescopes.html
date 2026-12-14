@@ -1,0 +1,77 @@
+<!--
+chapter: telescopes
+question: What can light tell us about things we can never visit?
+sources: written for PHYS 115 from standard astronomy, following the lesson plan s2-08 (its telescope half) and the Skynet first-images guide. OpenStax is linked, not read. Kept short, as the lesson plan cuts most of the old telescopes lecture. Nothing here is a lab result.
+-->
+<section id="bucket">
+  <h2>A bucket for light</h2>
+  <p>A telescope’s most important job is not to magnify. It is to <b>collect light</b>. Stars are points, and a faint one stays a point however much you magnify it. What makes it visible is gathering more of its light.</p>
+  <p>A telescope collects light over the area of its main lens or mirror, its <b>aperture</b>. Area grows as the diameter squared:</p>
+  <p>\[ \dfrac{\text{light collected by telescope A}}{\text{light collected by telescope B}} = \left( \dfrac{D_A}{D_B} \right)^2 \]</p>
+  <p>A telescope twice as wide collects four times the light, not twice. Your eye’s pupil opens to about 7 mm in the dark. A 1-meter telescope is about 140 times wider, so it collects about 20,000 times as much light. With a camera that can add up light for minutes, it reaches much fainter still.</p>
+</section>
+
+<section id="kinds">
+  <h2>Lenses and mirrors</h2>
+  <p>There are two ways to bring light to a focus:</p>
+  <figure>
+    <!--FIG:telescopes-paths-->
+    <figcaption><b>Refractor and reflector.</b> A lens bends starlight to a focus. A curved mirror reflects it back to a focus; in this design a small second mirror sends it out through a hole in the main mirror to the camera.</figcaption>
+  </figure>
+  <ul>
+    <li>A <b>refractor</b> uses a lens. Galileo’s telescopes were refractors.</li>
+    <li>A <b>reflector</b> uses a curved mirror. Isaac Newton built the first useful one, around 1668.</li>
+  </ul>
+  <p>Every large research telescope is a reflector. A big lens sags under its own weight, because it can be held only by its edge; it absorbs some light, and it bends each color by a different amount, so a star gets colored fringes. A mirror reflects all colors alike, can be supported from behind, and can be made in pieces. The two Keck telescopes in Hawai‘i each have a 10-meter mirror made of 36 hexagonal segments working as one.</p>
+  <aside class="dig" data-title="The biggest refractor">
+    <p>The largest refractor built for night-time astronomy, at Yerkes Observatory in Wisconsin, has a lens about 1 meter (40 inches) across, finished in 1897. No bigger one was ever built: the lens would sag and absorb too much light. Mirrors took over.</p>
+  </aside>
+</section>
+
+<section id="detail">
+  <h2>Seeing detail</h2>
+  <p>A bigger aperture also shows finer detail: its <b>resolution</b> is better. Two stars very close together blur into one in a small telescope but are seen as two in a big one. Light of shorter wavelength also gives finer detail than longer wavelength, which is why a radio telescope has to be enormous to see as sharply as a small optical one.</p>
+  <p>On the ground there is a catch. The air above the telescope is always moving, and its pockets of warm and cool air bend starlight this way and that. Stars twinkle, and in a telescope every star smears into a blob, often about 1″ across. This blurring is called <b>seeing</b>. So observatories go to high, dry mountains with steady air, such as Mauna Kea in Hawai‘i and the Atacama Desert in Chile. Some telescopes now correct the blur as it happens, with a thin mirror that changes shape hundreds of times a second: <b>adaptive optics</b>.</p>
+  <aside class="dig" data-title="How fine, in numbers">
+    <p>Without the air, the finest detail a telescope can show, in arcseconds, is about</p>
+    <p>\[ \theta \approx 0.25 \times \dfrac{\lambda \text{ (in micrometers)}}{D \text{ (in meters)}} \]</p>
+    <p>For visible light (about 0.5 micrometers) and a 2.4-meter mirror, like the Hubble Space Telescope’s, that is about 0.05″: twenty times sharper than the usual seeing on the ground.</p>
+  </aside>
+</section>
+
+<section id="space">
+  <h2>Above the air</h2>
+  <p>The air also blocks most wavelengths (<a href="light.html#spectrum">Light</a>). Visible light and radio waves get through, so optical and radio telescopes work on the ground; radio dishes can work even in daylight and through clouds. Gamma rays, X-rays, most ultraviolet and much of the infrared never reach the ground, so those telescopes must go to space. Space also removes the seeing. That is why the <b>Hubble Space Telescope</b> (launched 1990) gives such sharp pictures, and why the <b>James Webb Space Telescope</b> (launched 2021, a 6.5-meter mirror) works in the infrared from far beyond the Moon’s orbit, where it is cold and dark.</p>
+</section>
+
+<section id="detectors">
+  <h2>Counting photons</h2>
+  <p>Astronomers stopped looking through telescopes long ago. A modern camera’s sensor, a <b>CCD</b> or a similar chip, is a grid of pixels, each one counting the photons that land on it. It catches most of the photons that reach it, where photographic film caught only a few percent, and its counts are numbers you can measure. The images you request from Skynet’s robotic telescopes are exactly this: a grid of counts, one per pixel (<a href="skynet-first-images.html">Your first telescope images</a>).</p>
+  <p>A camera records only how much light lands on each pixel, not its color. Color comes from filters: take the same field through a blue, a green and a red filter, and compare.</p>
+  <!--SIM:telescopes-->
+  <aside class="dig" data-title="Go further">
+    <p>Telescopes, detectors, and observatories in space and at other wavelengths: <a href="os:6.1">OpenStax §6.1</a> to <a href="os:6.5">§6.5</a>.</p>
+  </aside>
+</section>
+
+<section id="check">
+  <h2>Check yourself</h2>
+  <ol>
+    <li>A friend says a telescope twice as wide collects twice as much light. Draw two circles to show them why it is more, and how much more.</li>
+    <li>Why are all the largest telescopes reflectors? Give two reasons.</li>
+    <li>Explain to a friend why stars twinkle but the Hubble Space Telescope sees no twinkling.</li>
+    <li>Which must go to space, an X-ray telescope or a radio telescope? Why?</li>
+    <li>A camera sees only black and white. How can a telescope make a color picture?</li>
+  </ol>
+</section>
+
+<section id="memorize">
+  <h2>Memorize me</h2>
+  <ul>
+    <li>A telescope’s main job is to collect light. Light collected grows as the diameter squared.</li>
+    <li>Refractors use lenses; reflectors use mirrors. All large telescopes are reflectors.</li>
+    <li>A bigger aperture and a shorter wavelength give finer detail (better resolution).</li>
+    <li>The air blurs starlight (seeing) and blocks most wavelengths; telescopes go to mountains and to space.</li>
+    <li>Cameras count photons in pixels; colors come from filters.</li>
+  </ul>
+</section>

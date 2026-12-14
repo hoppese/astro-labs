@@ -1,0 +1,85 @@
+<!--
+chapter: exoplanets
+question: How big is the solar system, and what is in it?
+sources: written for PHYS 115 from standard astronomy, following the lesson plan s1-39. OpenStax is linked, not read. Deliberately not given: the numbers the class reads from the Exoplanet Transit and Radial Velocity sims (the Sun's wobble speeds for Jupiter and the Earth, the transit odds for the Earth), why the wobble gives only a minimum mass (an explore question, left to Check yourself), and the exit ticket's half-Jupiter dip.
+-->
+<section id="glare">
+  <h2>Why not just look?</h2>
+  <p>A planet going round another star is an <b>exoplanet</b>. The first ones round Sun-like stars were found only in 1995. Why so late?</p>
+  <p>A planet gives off no visible light of its own; it only reflects its star’s. Seen from far away, the Sun outshines the Earth about ten billion times, and the two are far less than an arcsecond apart. Spotting the Earth would be like seeing a firefly beside a searchlight, from very far away.</p>
+  <p>So almost every exoplanet has been found by watching the <i>star</i>, not the planet. The planet gives itself away in two ways: it blocks some of the starlight, or it tugs the star back and forth.</p>
+  <aside class="dig" data-title="A few have been photographed">
+    <p>A handful of planets have been imaged directly. They are young, still hot and glowing in infrared, and far out from their stars, and the starlight is blocked inside the telescope. The drawings of exoplanets you see in the news are artists’ ideas, not photos.</p>
+  </aside>
+</section>
+
+<section id="transit">
+  <h2>The dip: transits</h2>
+  <p>If we see a planet’s orbit nearly edge-on, the planet passes in front of its star once each orbit. During this <b>transit</b> the star dims a little. A graph of the star’s brightness against time, its <b>light curve</b>, shows a flat-bottomed dip.</p>
+  <figure class="ix" data-ix="exoplanets-transit">
+    <p class="ix-ask"><b>Try it.</b> Drag the planet across the star and watch the light curve. Then make the planet twice as wide. Does the dip get twice as deep?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: as the planet crosses the star, the star’s light dips by the fraction of its disc that the planet covers, which is the square of the planet’s width over the star’s. A planet twice as wide covers four times the area.</div>
+  </figure>
+  <p>The planet blocks the share of the star’s disc that it covers. Discs go as the square of their widths, so</p>
+  <p>\[ \text{depth of the dip} = \left( \dfrac{\text{planet’s radius}}{\text{star’s radius}} \right)^2 \]</p>
+  <p>A Jupiter in front of a Sun-like star dims it by about 1%; an Earth by less than 0.01%. Measure the depth and you have the planet’s size. The time between dips is its year, and Kepler’s third law turns that into the size of its orbit.</p>
+  <p>Only orbits lined up almost exactly with our line of sight show transits, so we miss most planets this way. To make up for it, space telescopes watch huge numbers of stars at once: <b>Kepler</b> (2009 to 2018) stared at about 150,000 stars in one patch of sky and found thousands of planets; <b>TESS</b> (since 2018) scans almost the whole sky.</p>
+  <!--SIM:exoplanet-transit-->
+</section>
+
+<section id="wobble">
+  <h2>The wobble: radial velocity</h2>
+  <p>A planet does not simply go round its star. Both go round their shared center of mass, the <b>barycenter</b>. The heavy star swings in a small circle while the light planet swings in a big one.</p>
+  <figure>
+    <!--FIG:exoplanets-wobble-->
+    <figcaption><b>The star’s wobble.</b> As the star swings toward us its light is blueshifted; as it swings away, redshifted. The shift repeats once every orbit of the planet.</figcaption>
+  </figure>
+  <p>We cannot see so small a swing, but we can measure it in the star’s spectrum. When the star moves toward us, its dark spectral lines shift slightly to shorter wavelengths (<b>blueshift</b>); when it moves away, to longer ones (<b>redshift</b>). This is the <b>Doppler effect</b> (<a href="spectra.html">Spectra and the Doppler effect</a>). Plot the star’s speed toward and away from us against time, and a planet shows up as a regular rise and fall.</p>
+  <ul>
+    <li>The <b>time</b> for one rise and fall is the planet’s year.</li>
+    <li>The <b>size</b> of the wobble grows with the planet’s mass, and is bigger the closer the planet is to its star.</li>
+  </ul>
+  <p>In 1995 Michel Mayor and Didier Queloz found a wobble in the star 51 Pegasi that repeats every 4.2 days. The planet, 51 Pegasi b, has at least about half Jupiter’s mass but orbits far closer to its star than Mercury does to the Sun. They won the 2019 Nobel Prize in Physics for it.</p>
+  <!--SIM:radial-velocity-->
+</section>
+
+<section id="others">
+  <h2>What we have found</h2>
+  <p>More than 6,000 exoplanets are now known, and they are not like our solar system:</p>
+  <ul>
+    <li><b>Hot Jupiters:</b> giant planets in orbits of a few days, scorched by their stars. Nobody expected them.</li>
+    <li><b>Super-Earths</b> and <b>mini-Neptunes</b>, between the Earth and Neptune in size, are the most common planets found, though our solar system has none.</li>
+    <li>Many systems pack several planets inside what would be Mercury’s orbit.</li>
+  </ul>
+  <p>Some of this is a <b>selection effect</b>: both methods find big planets close to their stars most easily, so those were found first. An Earth going round a Sun-like star once a year is at the edge of what either method can do.</p>
+  <p>The <b>habitable zone</b> is the range of distances from a star where a planet’s surface could be warm enough, and not too warm, for liquid water. It says nothing about whether life is there; no sign of life has been found on any exoplanet.</p>
+  <aside class="dig" data-title="How giants got so close">
+    <p>A giant planet needs plenty of ice to form, and ice exists only far from the star, beyond the snow line. So hot Jupiters probably formed far out and then moved in, dragged by the disc of gas they formed in. Our own Jupiter may have wandered too, before settling where it is.</p>
+  </aside>
+  <aside class="dig" data-title="Reading a planet’s air">
+    <p>During a transit, a little starlight passes through the planet’s atmosphere on its way to us. Gases there absorb their own wavelengths, so the dip is slightly deeper at those wavelengths. The James Webb Space Telescope has found water vapor and carbon dioxide this way in the air of giant exoplanets. More in <a href="os:21.4">OpenStax §21.4</a> to <a href="os:21.6">§21.6</a>.</p>
+  </aside>
+</section>
+
+<section id="check">
+  <h2>Check yourself</h2>
+  <ol>
+    <li>Explain to a friend, with a coin and a lamp, why a transit dip depends on the planet’s area, not its width.</li>
+    <li>Draw a star and its planet going round their barycenter. Mark where the star is when its lines are most redshifted, as seen by you at the bottom of the page.</li>
+    <li>If we see a planet’s orbit face-on, what does each method see? Use your answer to explain why the wobble method gives only a smallest possible mass for most planets.</li>
+    <li>Why were hot Jupiters the first planets found, even though they turned out not to be the most common kind?</li>
+    <li>An alien astronomer watches the Sun. Which of our planets would they find first, and with which method? Say why.</li>
+  </ol>
+</section>
+
+<section id="memorize">
+  <h2>Memorize me</h2>
+  <ul>
+    <li>Exoplanets are found mostly from their star’s light: the transit dip and the Doppler wobble.</li>
+    <li>Transit depth = \(\left(\dfrac{\text{planet’s radius}}{\text{star’s radius}}\right)^2\); the time between dips is the planet’s year.</li>
+    <li>The wobble is bigger for heavier planets and for planets closer to their star.</li>
+    <li>1995: 51 Pegasi b, the first planet found round a Sun-like star: a hot Jupiter.</li>
+    <li>Both methods find big, close-in planets most easily (a selection effect).</li>
+    <li>The habitable zone is where liquid water could exist on a planet’s surface.</li>
+  </ul>
+</section>
