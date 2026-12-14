@@ -1,0 +1,77 @@
+<!--
+chapter: hr
+question: How big and how heavy are the stars?
+sources: written for PHYS 115 from standard astronomy, following the lesson plans s2-17 to s2-19. OpenStax is linked, not read. Not given: any star's place, size or temperature from the H-R lab or class 17's star cards, nor the sizes of Sirius and Betelgeuse that class 18 works out. The figures are schematic, with no catalogue stars; the worked examples use made-up stars.
+-->
+<section id="plot">
+  <h2>Two numbers for every star</h2>
+  <p>By now you can measure two things about a star. Its <b>temperature</b> comes from its color or its spectrum (<a href="blackbodies.html">Color and temperature</a>, <a href="spectra.html">Spectra</a>). Its <b>luminosity</b> comes from its brightness and its distance (<a href="brightness.html">Brightness and luminosity</a>).</p>
+  <p>Around 1910, Ejnar Hertzsprung in Denmark and Henry Norris Russell in the United States each plotted one against the other. The graph is now called the <b>Hertzsprung–Russell diagram</b>, or <b>H–R diagram</b>. Two habits of drawing it surprise everyone at first:</p>
+  <ul>
+    <li><b>Hot stars are on the left.</b> Temperature runs backward, from tradition: the spectral classes O B A F G K M read left to right.</li>
+    <li><b>Both axes are logarithmic.</b> Each step up is ten (or a hundred) times more luminous, because stars range from a ten-thousandth of the Sun’s luminosity to a million times it.</li>
+  </ul>
+  <p>If stars could have any temperature and any luminosity, the diagram would be a random cloud. It is not.</p>
+</section>
+
+<section id="groups">
+  <h2>The groups</h2>
+  <figure>
+    <!--FIG:hr-regions-->
+    <figcaption><b>The H–R diagram, sketched.</b> Most stars lie on the main sequence. The rest sit in a few distinct groups.</figcaption>
+  </figure>
+  <ul>
+    <li><b>The main sequence</b> runs from hot, luminous stars at the upper left to cool, faint stars at the lower right. About nine stars in ten are on it, including the Sun.</li>
+    <li><b>Giants</b>, upper right: cool, reddish, yet tens to a thousand times as luminous as the Sun.</li>
+    <li><b>Supergiants</b>, across the top: the most luminous stars of all, at every temperature.</li>
+    <li><b>White dwarfs</b>, lower left: hot, white, and yet very faint.</li>
+  </ul>
+  <p>The main sequence is not just a line of stars that happen to look alike. Stars on it are all doing the same thing, fusing hydrogen into helium in their cores, as the Sun does. Where a star sits on it is set by one number: its <b>mass</b>. The heaviest main-sequence stars, dozens of times the Sun’s mass, are at the top left; the lightest, about a tenth of the Sun’s, are at the bottom right. Masses come from <a href="binaries.html">binary stars</a>, two chapters on.</p>
+  <p>The other groups are later stages in a star’s life. Giants and supergiants are stars that have used up the hydrogen in their cores and swollen up; white dwarfs are the bare, cooling cores that stars like the Sun leave behind (<a href="star-death.html">How stars die</a>). Stars spend much less time in these stages, which is why there are fewer of them.</p>
+  <aside class="dig" data-title="Luminosity classes">
+    <p>A star’s spectrum can tell a giant from a main-sequence star of the same temperature: the giant’s thin, puffed-up outer layers make some lines sharper. Astronomers add a Roman numeral to the spectral class: V for main sequence, III for giants, I for supergiants. The Sun is a G2 V star.</p>
+  </aside>
+  <aside class="dig" data-title="Most stars are faint">
+    <p>The stars you see at night are a biased sample: the luminous ones show up from far away. Count every star within about 30 light-years of the Sun instead, and roughly three in four are faint <b>red dwarfs</b> at the bottom of the main sequence. Not one of them is bright enough to see easily with the eye. More in <a href="os:18.1">OpenStax §18.1</a>.</p>
+  </aside>
+</section>
+
+<section id="sizes">
+  <h2>Sizes from the diagram</h2>
+  <p>Almost every star is too far away to see as a disc, even in the largest telescopes, so its size cannot simply be measured with a ruler. The diagram gives it anyway.</p>
+  <p>A star’s luminosity is its area times the light given off by each square meter, and each square meter gives off light in proportion to \(T^4\) (Stefan–Boltzmann). In units of the Sun:</p>
+  <p>\[ \dfrac{L}{L_\odot} = \left(\dfrac{R}{R_\odot}\right)^2 \times \left(\dfrac{T}{T_\odot}\right)^4 \]</p>
+  <p>Turned round, this gives a star’s radius from two numbers you can read off the diagram:</p>
+  <p>\[ \dfrac{R}{R_\odot} = \dfrac{\sqrt{L / L_\odot}}{\left(T / T_\odot\right)^2} \]</p>
+  <p>For example, a star with the Sun’s temperature but 100 times its luminosity must have 100 times the Sun’s area: \(\sqrt{100} = 10\) times its radius. A star twice as hot as the Sun with the same luminosity is a quarter of the Sun’s radius.</p>
+  <figure class="ix" data-ix="hr-radius">
+    <p class="ix-ask"><b>Try it.</b> Drag the star around the diagram. Which direction makes it bigger? Find the places where it stays the Sun’s size.</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: on the H–R diagram, stars of one size lie along a diagonal line from upper left to lower right. Up and to the right, stars are bigger: giants and supergiants are tens to hundreds of times the Sun’s radius. Down and to the left, they are smaller: white dwarfs are about the size of the Earth.</div>
+  </figure>
+  <p>So the groups are also groups of size. Giants are about ten to a hundred times the Sun’s radius; supergiants can reach about a thousand. White dwarfs are about the size of the Earth, a hundredth of the Sun’s radius: they glow white-hot but have so little surface that they are faint. You will work out real stars’ sizes this way in class and in the <a href="hr-diagram.html">H–R diagram lab</a>.</p>
+  <aside class="dig" data-title="Why the lines of equal size are straight">
+    <p>Take logarithms of the size rule: log L = 2 log R + 4 log T, in solar units. On a diagram with both axes logarithmic, stars of one radius lie on a straight line with a slope of 4: ten times hotter, ten thousand times more luminous. That is why the dashed lines in the interactive figure are straight and parallel.</p>
+  </aside>
+</section>
+
+<section id="check">
+  <h2>Check yourself</h2>
+  <ol>
+    <li>Two stars have the same temperature, but one is 400 times as luminous. Explain, without numbers first, which is bigger, and then by how much.</li>
+    <li>A white dwarf is hotter than the Sun but far fainter. Explain how that can be, using the figure.</li>
+    <li>Predict, then check with the figure: where on the diagram would a star twice the Sun’s radius and the Sun’s temperature sit?</li>
+    <li>Why are the most common stars near the Sun not among the stars you can see at night?</li>
+    <li>Draw an empty H–R diagram from memory: label the axes (which way is hot?), the main sequence, the giants, the supergiants and the white dwarfs, and mark the Sun.</li>
+  </ol>
+</section>
+
+<section id="memorize">
+  <h2>Memorize me</h2>
+  <ul>
+    <li>H–R diagram: luminosity up, temperature across, hot on the left; both axes logarithmic.</li>
+    <li>About nine stars in ten are on the main sequence, fusing hydrogen in their cores; position on it is set by mass.</li>
+    <li>Giants (upper right) and supergiants (top) are big; white dwarfs (lower left) are Earth-sized.</li>
+    <li>\(\dfrac{L}{L_\odot} = \left(\dfrac{R}{R_\odot}\right)^2 \left(\dfrac{T}{T_\odot}\right)^4\): same temperature but more luminous means bigger.</li>
+    <li>Most stars are faint red dwarfs.</li>
+  </ul>
+</section>

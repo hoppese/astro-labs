@@ -1,0 +1,83 @@
+<!--
+chapter: binaries
+question: How big and how heavy are the stars?
+sources: written for PHYS 115 from standard astronomy, following the lesson plans s2-22 and s2-23. OpenStax is linked, not read. Not given: Algol's period and eclipse depth and Spica's velocities and masses (the binaries lab measures them), nor the Sirius and Alpha Centauri masses worked out in class 22. The worked example and the figures use made-up stars.
+-->
+<section id="pairs">
+  <h2>Stars in pairs</h2>
+  <p>In semester 1 you weighed the Sun with the Earth’s orbit, and Jupiter with its moons. Every mass in astronomy comes the same way: from something orbiting it. A star on its own has nothing going round it that we can see, so there is no direct way to weigh it.</p>
+  <p>Luckily, many stars are not on their own. About half of the stars like the Sun have at least one companion. Two stars that orbit each other are a <b>binary star</b>. (Two stars that only happen to lie in the same direction, one far behind the other, are an <b>optical double</b>: a coincidence, not a pair.)</p>
+  <aside class="dig" data-title="Mizar, Alcor and more">
+    <p>In the handle of the Big Dipper, sharp eyes see Mizar with faint Alcor beside it. A small telescope splits Mizar itself into two stars, Mizar A and B, that really do orbit each other, over thousands of years. In 1889 the spectrum of Mizar A showed its lines splitting and merging in a cycle of about three weeks: Mizar A was the first <b>spectroscopic binary</b> ever found. Mizar B turned out to be one too, so the “star” is at least four.</p>
+  </aside>
+</section>
+
+<section id="balance">
+  <h2>The balance point</h2>
+  <p>Two stars do not orbit one another the way the Earth orbits the Sun. Both move, round a point between them called the <b>center of mass</b>: the point where the pair would balance on a stick. The heavier star sits closer to it, on a smaller orbit, and moves more slowly. Both take the same time to go round.</p>
+  <figure class="ix" data-ix="binaries-com">
+    <p class="ix-ask"><b>Try it.</b> Press Run. Then make star B lighter. Which star moves on the bigger orbit, and which moves faster?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: two stars go round a balance point between them. If star A has four times the mass of star B, A’s orbit is a quarter the size of B’s and A moves a quarter as fast.</div>
+  </figure>
+  <p>The rule is a ratio, like a seesaw:</p>
+  <p>\[ \dfrac{M_1}{M_2} = \dfrac{a_2}{a_1} = \dfrac{v_2}{v_1} \]</p>
+  <p>where \(a_1\) and \(a_2\) are the sizes of the two stars’ orbits and \(v_1\) and \(v_2\) their speeds. Measure which star moves more, and you know which is heavier, and by how much.</p>
+</section>
+
+<section id="kepler">
+  <h2>Weighing a pair with Kepler’s third law</h2>
+  <p>The ratio splits the mass between the two stars. The total comes from Newton’s version of Kepler’s third law. With masses in Suns, the period \(P\) in years and the separation \(a\) between the stars in au:</p>
+  <p>\[ M_1 + M_2 = \dfrac{a^3}{P^2} \]</p>
+  <p>For the Earth and the Sun, \(a = 1\) and \(P = 1\): one Sun. For a made-up pair 5 au apart that go round every 5 years, \(M_1 + M_2 = \dfrac{125}{25} = 5\) Suns. If the first star moves 4 times as fast as the second, it has a quarter of the second’s mass: 1 Sun and 4 Suns.</p>
+  <p>Almost every star mass we know comes, in the end, from binary stars like this.</p>
+  <aside class="dig" data-title="Why the total, not each mass?">
+    <p>Both stars pull on each other, and both move. A heavier pair pulls harder, so at the same separation it must go round faster. Kepler’s law in this form only sees the total. For the Sun and a planet, the planet’s mass is so small that the total is just the Sun’s mass, which is why the simple form worked in semester 1.</p>
+  </aside>
+</section>
+
+<section id="kinds">
+  <h2>Three ways to find them</h2>
+  <ul>
+    <li><b>Visual binaries.</b> Both stars are seen through a telescope. Watched for years or centuries, they trace out their orbits. This gives the period and, with the distance, the separation in au.</li>
+    <li><b>Spectroscopic binaries.</b> The two stars are too close to see apart, but their spectral lines shift back and forth with the <a href="spectra.html">Doppler effect</a> as each star moves toward us and then away. Often you see two sets of lines that split and merge. The shifts give the speeds, and so the mass ratio.</li>
+    <li><b>Eclipsing binaries.</b> The orbit is edge-on to us, so the stars take turns passing in front of each other, and the total light dips.</li>
+  </ul>
+  <figure>
+    <!--FIG:binaries-eclipse-->
+    <figcaption><b>An eclipsing binary.</b> The light drops twice each orbit: a deep dip when the hotter star is hidden, a shallow one when it passes in front.</figcaption>
+  </figure>
+  <p>The Doppler shift only shows motion along our line of sight, so a tilted orbit hides part of the speed. An eclipse settles that: it can only happen if we see the orbit nearly edge-on. A pair that is both eclipsing and spectroscopic gives true speeds, true masses and, from how long the eclipses last, even the stars’ sizes. In the <a href="../?lab=binaries">binaries lab</a> you time a real eclipsing binary and weigh a real spectroscopic one.</p>
+  <aside class="dig" data-title="Reading a light curve">
+    <p>A dip with a flat bottom means one star is completely in front of or completely behind the other for a while: the small star fits inside the big one’s disc. The deeper dip is the one where the star with the brighter surface (the hotter one) is covered. The time from the first dimming to full eclipse, compared with the orbit’s speed, gives the small star’s diameter.</p>
+  </aside>
+</section>
+
+<section id="ml">
+  <h2>What the masses show</h2>
+  <p>Put the measured masses on the <a href="hr.html">H–R diagram</a> and the main sequence turns out to be a sequence of mass. Its stars range from about 0.08 Suns at the faint, red end to over 100 Suns at the hot, blue end. Luminosity rises much faster than mass: very roughly, a main-sequence star with twice the Sun’s mass is about ten times as luminous. This <b>mass–luminosity relation</b> holds only for main-sequence stars, and it decides how long they live (<a href="star-birth.html">How stars are born and live</a>).</p>
+  <aside class="dig" data-title="The relation as a power">
+    <p>For stars not too different from the Sun, luminosity grows roughly as mass to the power 3.5: \(L \propto M^{3.5}\). Twice the mass gives about \(2^{3.5} \approx 11\) times the luminosity. The power is smaller for the lightest and the heaviest stars.</p>
+  </aside>
+</section>
+
+<section id="check">
+  <h2>Check yourself</h2>
+  <ol>
+    <li>Balance a ruler with a heavy coin near one end and a light one near the other. Find the balance point, then explain how it is like a binary star.</li>
+    <li>In a binary, one star’s lines swing back and forth three times as far as the other’s. Which star is heavier, and by how much?</li>
+    <li>Why can’t we weigh a star that has no companion? What would we need to see?</li>
+    <li>Sketch the light curve of an eclipsing pair of two identical stars. How is it different from the figure’s?</li>
+    <li>Explain why an eclipsing binary tells us the tilt of its orbit, and why that matters for the masses.</li>
+  </ol>
+</section>
+
+<section id="memorize">
+  <h2>Memorize me</h2>
+  <ul>
+    <li>Binary stars are the only direct way to measure a star’s mass.</li>
+    <li>Both stars orbit the center of mass; the heavier one has the smaller orbit and the lower speed: \(\dfrac{M_1}{M_2} = \dfrac{v_2}{v_1}\).</li>
+    <li>Kepler’s third law with masses: \(M_1 + M_2 = \dfrac{a^3}{P^2}\) (Suns, au, years).</li>
+    <li>Visual, spectroscopic and eclipsing binaries; an eclipse means we see the orbit edge-on.</li>
+    <li>The main sequence is a sequence of mass, about 0.08 to over 100 Suns; luminosity rises much faster than mass.</li>
+  </ul>
+</section>

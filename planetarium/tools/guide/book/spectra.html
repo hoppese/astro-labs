@@ -1,0 +1,89 @@
+<!--
+chapter: spectra
+question: What can light tell us about things we can never visit?
+sources: written for PHYS 115 from standard astronomy, following the lesson plans s2-07 to s2-09. OpenStax is linked, not read. Not given: the spectral types and temperatures of the star-spectra lab's stars (the lab sorts and measures them), and the order of the classes in temperature is stated only in general (O hottest, M coolest), as every textbook does.
+-->
+<section id="three">
+  <h2>Three kinds of spectrum</h2>
+  <p>Spread light out by wavelength with a prism or a grating and you get its <b>spectrum</b>. A glowing lamp filament gives a smooth rainbow. A neon sign or a streetlight gives a few bright colored lines on black. Sunlight gives a rainbow crossed by thin dark lines.</p>
+  <p>In the 1850s Gustav Kirchhoff sorted out when each one appears. His three rules:</p>
+  <ol>
+    <li>A hot, <b>dense</b> object (a solid, a liquid, or a thick gas) glows with a <b>continuous spectrum</b>: every color, with the blackbody shape you met in <a href="blackbodies.html">the last chapter</a>.</li>
+    <li>A hot, <b>thin</b> gas glows only at a few wavelengths: an <b>emission spectrum</b> of bright lines.</li>
+    <li>A cooler, thin gas in front of a hot, dense source takes light out at those same wavelengths: an <b>absorption spectrum</b> of dark lines.</li>
+  </ol>
+  <figure>
+    <!--FIG:spectra-kirchhoff-->
+    <figcaption><b>Kirchhoff’s set-up.</b> One source and one cloud, seen three ways. Whether the lines are bright or dark depends on what is behind the gas.</figcaption>
+  </figure>
+  <p>A star is case 3. Its deep layers are hot and dense; its thinner outer layers sit in front of them. So almost every star shows dark <b>absorption lines</b>.</p>
+  <aside class="dig" data-title="Where does the absorbed light go?">
+    <p>The atoms in the cloud do give the light back out, but in every direction. Only a little of it carries on toward you, so that wavelength is dimmer than its neighbors. Seen from the side, against dark sky, the same cloud glows with that light: case 2.</p>
+  </aside>
+</section>
+
+<section id="atoms">
+  <h2>Atoms and their lines</h2>
+  <p>Why only certain wavelengths? An atom is a tiny, heavy nucleus with electrons around it. An electron cannot have just any energy. It sits on one of a set of <b>energy levels</b>, like the rungs of a ladder, and it can jump from rung to rung but never stop in between.</p>
+  <p>When an electron drops to a lower level, the atom gives off one photon carrying exactly the energy of the drop. A photon’s energy sets its wavelength (\(E = hf\), from the light chapter): a big drop gives a short, blue wavelength, a small drop a long, red one. To jump <i>up</i>, the electron must absorb a photon with exactly the energy of that jump. Emission and absorption are the same jumps, run in opposite directions.</p>
+  <figure>
+    <!--FIG:spectra-levels-->
+    <figcaption><b>Hydrogen’s visible lines.</b> Each line is one jump down to level 2. The bigger the drop, the bluer the light.</figcaption>
+  </figure>
+  <p>Every element has its own set of levels, so its own pattern of lines: a <b>fingerprint</b>. Hydrogen’s four visible lines are at 656, 486, 434 and 410 nm. Sodium has a close pair of yellow lines near 589 nm. Match the lines in a spectrum to the fingerprints and you know what the gas contains, from any distance.</p>
+  <aside class="dig" data-title="An element found in the Sun first">
+    <p>During a solar eclipse in 1868, astronomers saw a bright yellow line in the light from the edge of the Sun that matched no element known on Earth. Norman Lockyer named the new element after the Greek word for the Sun: <b>helium</b>. It was found on Earth in 1895.</p>
+  </aside>
+  <aside class="dig" data-title="Why the levels are fixed">
+    <p>In 1913 Niels Bohr pictured the electron on fixed orbits and got hydrogen’s wavelengths right. The modern picture, quantum mechanics, treats the electron as a wave around the nucleus: only waves that fit neatly are allowed, a little like the notes a guitar string can play. Either way, the energies come in steps, and the steps differ from one element to the next.</p>
+  </aside>
+</section>
+
+<section id="stars">
+  <h2>What a star’s lines tell us</h2>
+  <p>Around 1900, a team of women at Harvard sorted hundreds of thousands of photographed star spectra by the pattern of their lines. <b>Annie Jump Cannon</b> put them in one smooth sequence of <b>spectral classes</b>:</p>
+  <p><b>O &nbsp;B &nbsp;A &nbsp;F &nbsp;G &nbsp;K &nbsp;M</b></p>
+  <p>The letters are left over from an older alphabetical scheme; Cannon reordered them. Each class is split into ten steps, 0 to 9. The Sun is a G2 star.</p>
+  <p>In 1925 <b>Cecilia Payne</b> showed what the sequence means. It is a sequence of <b>temperature</b>, from the hottest stars (O) to the coolest (M), not of make-up. Almost all stars are made of nearly the same stuff, mostly hydrogen and helium. A line is strong when the star’s temperature puts many atoms in the right level to absorb it. Hydrogen’s visible lines, for example, need electrons waiting on level 2: in a cool star almost none are up there, and in the hottest stars the hydrogen has lost its electron altogether. So the lines are a thermometer, as well as a list of ingredients. You will sort real stars this way, and check the order against their colors, in the <a href="../?lab=star-spectra">star-spectra lab</a>.</p>
+  <aside class="dig" data-title="Nobody believed her">
+    <p>Payne found that the stars are mostly hydrogen, by a huge margin. The leading astronomers of the day thought the stars were made of much the same as the Earth, and she was persuaded to call her result “almost certainly not real”. Within a few years others confirmed it. The astronomer Otto Struve later called her thesis the most brilliant ever written in astronomy. More in <a href="os:17.3">OpenStax §17.3</a>.</p>
+  </aside>
+</section>
+
+<section id="doppler">
+  <h2>The Doppler effect</h2>
+  <p>A siren sounds higher as it comes toward you and lower as it goes away. The waves bunch up ahead of a moving source and stretch out behind it. Light does the same. A star moving away from you has every line shifted to longer wavelengths: a <b>redshift</b>. A star moving toward you has a <b>blueshift</b>. The size of the shift gives the speed:</p>
+  <p>\[ \dfrac{\Delta\lambda}{\lambda} = \dfrac{v}{c} \]</p>
+  <p>Here \(\lambda\) is a line’s wavelength in the lab, \(\Delta\lambda\) how far it moved, \(v\) the star’s speed toward or away from you, and \(c\) the speed of light, about 300,000 km/s. Only motion along the line of sight counts. A star moving across the sky, neither nearer nor farther, shows no shift.</p>
+  <figure class="ix" data-ix="spectra-doppler">
+    <p class="ix-ask"><b>Try it.</b> Slide the star’s speed. Watch the lines in the zoomed strip, then in the full one. Does a redshifted star look red?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: a star moving away shifts every line to longer wavelengths, a star moving toward us to shorter ones, by the fraction v/c. At the speeds of stars the shift is a tiny fraction of a nanometer, far too small to change the star’s color.</div>
+  </figure>
+  <p>Stars move at tens of kilometers a second, so their lines shift by only a few hundredths of a nanometer. Measuring such shifts lets astronomers weigh <a href="binaries.html">binary stars</a>, find <a href="exoplanets.html">planets around other stars</a> and, much later, discover that <a href="universe.html">the universe is expanding</a>.</p>
+  <aside class="dig" data-title="Why “red” does not mean red">
+    <p>A shift of a few hundredths of a nanometer moves every line, but it hardly changes the shape of the whole spectrum. A blue star moving away is still a blue star. “Redshift” only names the direction of the shift. You need the sharp lines, measured against a lab’s, to see it.</p>
+  </aside>
+</section>
+
+<section id="check">
+  <h2>Check yourself</h2>
+  <ol>
+    <li>Sketch two spectra: a hot star seen through a cool hydrogen cloud, and the same cloud seen off to the side against dark sky. Label each with Kirchhoff’s rule it shows.</li>
+    <li>Explain, with the ladder picture, why an atom ignores most photons that pass through it.</li>
+    <li>Hydrogen’s red line and its blue-green line both end on level 2. Which comes from the bigger drop? How do you know without the figure?</li>
+    <li>Why do the lines of hydrogen look weak in both the hottest and the coolest stars? Does that mean those stars have little hydrogen?</li>
+    <li>A star moves straight across the sky, neither toward you nor away. Predict its Doppler shift, and explain it with a swinging, ringing phone on a string.</li>
+  </ol>
+</section>
+
+<section id="memorize">
+  <h2>Memorize me</h2>
+  <ul>
+    <li>Hot and dense: continuous spectrum. Hot, thin gas: bright emission lines. Cool gas in front of a hot source: dark absorption lines.</li>
+    <li>An electron jumping between energy levels gives off or absorbs one photon; a bigger jump means a bluer photon.</li>
+    <li>Each element has its own pattern of lines. Hydrogen’s red line is at 656 nm.</li>
+    <li>Spectral classes, hottest to coolest: O B A F G K M. The Sun is G2.</li>
+    <li>Stars are mostly hydrogen and helium; their lines differ mainly because their temperatures differ.</li>
+    <li>Doppler: \(\dfrac{\Delta\lambda}{\lambda} = \dfrac{v}{c}\). Moving away: redshift. Toward us: blueshift. Only motion along the line of sight shows.</li>
+  </ul>
+</section>

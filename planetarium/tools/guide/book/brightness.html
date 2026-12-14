@@ -1,0 +1,92 @@
+<!--
+chapter: brightness
+question: How far away are the stars, and how much light do they really give out?
+sources: written for PHYS 115 from standard astronomy, following the lesson plan s2-16. OpenStax is linked, not read. Not given: the Vega and Deneb comparison that class s2-16 works out, and the Sun's magnitude seen from 10 pc (a question in the class's sim exploration). The worked examples use made-up stars.
+-->
+<section id="two">
+  <h2>Two kinds of bright</h2>
+  <p>A car’s headlights a block away look dimmer than a flashlight in your face. The headlights give out far more light; they are just farther away. Stars are the same. How bright a star <i>looks</i> tells you nothing by itself about how much light it <i>gives out</i>.</p>
+  <p>So astronomers keep two words apart:</p>
+  <ul>
+    <li><b>Luminosity</b> \(L\): the total power a star gives out, in watts, in every direction. It belongs to the star. The Sun’s is about 3.8 × 10<sup>26</sup> watts, and astronomers often use it as the unit: a star of 100 \(L_\odot\) gives out 100 times as much light as the Sun.</li>
+    <li><b>Apparent brightness</b>, or <b>flux</b> \(F\): the power arriving on each square meter of your telescope, in watts per square meter. It depends on the star <i>and</i> on how far away it is.</li>
+  </ul>
+  <aside class="dig" data-title="The Sun’s flux at the Earth">
+    <p>Above the air, sunlight brings about 1,360 watts to each square meter facing the Sun. That is the Sun’s flux at 1 au. Move the Sun out to 10 parsecs, about 2 million au, and its flux drops by (2 million)<sup>2</sup>: about 4 trillion times.</p>
+  </aside>
+</section>
+
+<section id="inverse-square">
+  <h2>The inverse square law</h2>
+  <p>Picture the light leaving a star in one instant as a thin, growing bubble. The same light is spread over the bubble’s whole surface. A sphere’s area grows as the square of its radius: twice as far out, the bubble has four times the area, so each square meter gets a quarter of the light. Three times as far, a ninth.</p>
+  <figure class="ix" data-ix="brightness-inverse-square">
+    <p class="ix-ask"><b>Try it.</b> Drag the screen away from the lamp. How many squares does the light cover at twice the distance? How bright is each one?</p>
+    <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: light through a square hole spreads out as it goes. At twice the distance it covers 4 squares, each a quarter as bright; at three times, 9 squares, each a ninth as bright.</div>
+  </figure>
+  <p>This is the <b>inverse square law</b>. In symbols, a star of luminosity \(L\) seen from a distance \(d\) has a flux</p>
+  <p>\[ F = \dfrac{L}{4\pi d^2} \]</p>
+  <p>where \(4\pi d^2\) is the area of the bubble. You will rarely need the \(4\pi\). Astronomers mostly use the law as a ratio between two stars, where it cancels:</p>
+  <p>\[ \dfrac{L_1}{L_2} = \dfrac{F_1}{F_2} \times \left(\dfrac{d_1}{d_2}\right)^2 \]</p>
+  <p>For example, two stars look equally bright, but one is 10 times farther away. The far one must give out \(10^2 = 100\) times as much light.</p>
+  <aside class="dig" data-title="Why the square?">
+    <p>The light does not fade on the way; space is (nearly) empty. Nothing is lost. The same power is simply shared over a bigger and bigger area, and area goes as length squared. Gravity weakens with distance by the same rule for much the same reason.</p>
+  </aside>
+</section>
+
+<section id="ladder">
+  <h2>Three quantities, two measured</h2>
+  <p>The law ties three things together: luminosity, flux and distance. Flux is the easy one: you measure it with a camera. Then:</p>
+  <ul>
+    <li><b>Know the distance</b> (from parallax, <a href="star-distances.html">the last chapter</a>), and the flux gives you the <b>luminosity</b>. This is how we learn what stars really are, the job of the next few chapters.</li>
+    <li><b>Know the luminosity</b>, and the flux gives you the <b>distance</b>. A star or an explosion whose luminosity we can work out some other way is a <b><a href="candles.html">standard candle</a></b>. Standard candles carry the distance ladder far past the reach of parallax.</li>
+  </ul>
+  <p>An example of the second direction. Suppose a star has the same luminosity as the Sun, but its flux is a trillion (10<sup>12</sup>) times smaller than the Sun’s. The inverse square law says it must be \(\sqrt{10^{12}} = 10^6\) times farther away than the Sun: a million au, or about 5 parsecs.</p>
+  <p>In class you will use both directions on two bright stars, and find that the one that looks brighter is not always the one that gives out more.</p>
+  <aside class="dig" data-title="Dust dims the view">
+    <p>The law assumes nothing absorbs light on the way. In the plane of the Milky Way, dust between the stars dims and reddens distant stars. A star dimmed by dust looks farther away than it is, so astronomers correct for it, using how much the dust has reddened the star’s color (see <a href="star-birth.html">How stars are born</a>).</p>
+  </aside>
+</section>
+
+<section id="magnitudes">
+  <h2>Magnitudes</h2>
+  <p>Astronomers usually give a star’s brightness as a <b>magnitude</b>. The scale goes back more than 2,000 years, to Hipparchus, who called the brightest stars “of the first magnitude” and the faintest he could see “of the sixth”. Each step looks to the eye like the same step in brightness, although it is a bigger and bigger factor in light: our eyes judge brightness by ratios, not differences. The scale also runs backward:</p>
+  <ul>
+    <li><b>Smaller numbers are brighter.</b> Very bright objects have negative magnitudes.</li>
+    <li><b>5 magnitudes is a factor of 100</b> in flux, exactly.</li>
+    <li><b>1 magnitude is a factor of about 2.5.</b> Two magnitudes is about 2.5 × 2.5 ≈ 6.3; three about 16.</li>
+  </ul>
+  <figure>
+    <!--FIG:brightness-magnitudes-->
+    <figcaption><b>The magnitude scale.</b> From the Sun to the faintest galaxies, about 57 magnitudes: a factor of about 10<sup>23</sup> in flux.</figcaption>
+  </figure>
+  <p>A magnitude measured from the Earth is an <b>apparent magnitude</b>, \(m\). Like flux, it mixes up the star and its distance.</p>
+  <aside class="dig" data-title="Absolute magnitude">
+    <p>To compare stars fairly, astronomers imagine each one moved to the same distance, 10 parsecs, and ask what magnitude it would have there. That is its <b>absolute magnitude</b>, \(M\). It is a measure of luminosity in magnitude units: the smaller \(M\), the more luminous the star.</p>
+    <p>A star closer than 10 pc looks brighter than its absolute magnitude (\(m\) smaller than \(M\)); a star farther away looks fainter. Every factor of 10 in distance is a factor of 100 in flux: 5 magnitudes. The H–R diagram lab turns apparent magnitudes into absolute magnitudes this way, with \(M = m - 5\log_{10}\left(\dfrac{d}{10\text{ pc}}\right)\).</p>
+  </aside>
+  <aside class="dig" data-title="Why “about 2.5”?">
+    <p>In 1856 Norman Pogson fixed the scale so that 5 magnitudes is exactly a factor of 100. One magnitude is then the number that, multiplied by itself five times, gives 100: about 2.512.</p>
+  </aside>
+</section>
+
+<section id="check">
+  <h2>Check yourself</h2>
+  <ol>
+    <li>Explain to a friend why “the brightest star in the sky” does not have to be the most luminous one. Use a streetlight and a candle.</li>
+    <li>Predict, then check with the figure: you move a screen three times as far from a lamp. How many squares does the light cover, and how bright is each?</li>
+    <li>Two stars give out the same light, and one is twice as far away. Which looks brighter, and by what factor?</li>
+    <li>A star’s magnitude changes from 3 to 1. Did it get brighter or fainter? By about how much?</li>
+    <li>Why can’t a photograph alone tell you a star’s luminosity? What else do you need?</li>
+  </ol>
+</section>
+
+<section id="memorize">
+  <h2>Memorize me</h2>
+  <ul>
+    <li>Luminosity: the power a star gives out (watts, or Suns). Flux: the power arriving per square meter.</li>
+    <li>Inverse square law: twice as far, a quarter as bright. \(F = \dfrac{L}{4\pi d^2}\).</li>
+    <li>Distance and flux give luminosity; luminosity and flux give distance.</li>
+    <li>Magnitudes: smaller is brighter. 5 magnitudes = 100 times; 1 magnitude ≈ 2.5 times.</li>
+    <li>Absolute magnitude: the magnitude a star would have at 10 parsecs.</li>
+  </ul>
+</section>
