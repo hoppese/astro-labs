@@ -1145,7 +1145,7 @@ W['jupiter-moons'] = {
 
 // --------------------------------------------------------- venus-transit-1769: Halley's chords
 // The Sun's face, north up. The northern observer sees Venus shifted south, the southern one north. The shift is a made-up,
-// hugely exaggerated fraction of the Sun's radius, inversely proportional to the model "size of the solar system".
+// exaggerated (several times, at the default size) fraction of the Sun's radius, inversely proportional to the model "size of the solar system".
 W['transit-chords'] = {
   title: 'Two observers, two chords across the Sun', w: 760, h: 320,
   panes: [[106, 0, 380, 308], [484, 24, 271, 198]],     // the Sun; the key and notes (stacked on a narrow screen)
@@ -1157,7 +1157,7 @@ W['transit-chords'] = {
   C: [300, 160], R: 130, r: 7,
   NC: '#1d3f7a', SC: '#8f2a12',       // the two observers' paths: dark blue (north), dark red (south), to read on the Sun's face
   g(s) {
-    const [cx, cy] = this.C, R = this.R, r = this.r, sh = 0.24 * R / s.au, y0 = cy - s.b * R;
+    const [cx, cy] = this.C, R = this.R, r = this.r, sh = 0.15 * R / s.au, y0 = cy - s.b * R;
     const paths = [['north', y0 + sh / 2, this.NC], ['south', y0 - sh / 2, this.SC]].map(([who, y, col]) => {
       const q = (R - r) ** 2 - (y - cy) ** 2;
       return { who, y, col, half: q > 0 ? Math.sqrt(q) : null };
@@ -1186,7 +1186,7 @@ W['transit-chords'] = {
     o += transitDisc(500, 40, 6, this.NC) + k.label(514, 45, 'Venus seen from the north', { size: 'sm', color: 'ink' });
     o += `<circle cx="500" cy="64" r="6" fill="none" stroke="${this.SC}" stroke-width="1.6" stroke-dasharray="3 2"/>` + k.label(514, 69, 'Venus seen from the south', { size: 'sm', color: 'ink' });
     o += k.label(492, 104, 'The northern observer sees', { size: 'sm' }) + k.label(492, 122, 'Venus a little farther south', { size: 'sm' }) + k.label(492, 140, 'on the Sun, and vice versa.', { size: 'sm' });
-    o += k.label(492, 178, 'face-on, north up · Venus moves', { size: 'sm' }) + k.label(492, 196, 'left to right · the gap hugely', { size: 'sm' }) + k.label(492, 214, 'exaggerated · not to scale', { size: 'sm' });
+    o += k.label(492, 178, 'face-on, north up · Venus moves', { size: 'sm' }) + k.label(492, 196, 'left to right · the gap several', { size: 'sm' }) + k.label(492, 214, 'times too big · not to scale', { size: 'sm' });
     return o;
   },
   readout(s) {

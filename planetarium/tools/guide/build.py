@@ -161,7 +161,7 @@ def page(lab_id):
     out = head(f'{title} · Lab guide', meta.get('lede', '')) + BAND
     out += '<div class="wrap has-dig">' if dig else '<div class="wrap">'
     out += (f'<header class="lab"><div class="eyebrow">{html.escape(lab["group"])} · lab guide</div><h1>{title}</h1>'
-            f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>') +
+            f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p><p class="lost">Lost, or clicked something by mistake? <b>Back to this step</b> in the lab panel puts the date, place and view back; your measurements stay.</p>') +
             f'<p class="lede">{meta.get("lede", "")}</p></header>')
     out += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
     # interactive figures (guide/guide.js); the import map gives the figure kit it imports a version too, so an edit is never hidden by a cache

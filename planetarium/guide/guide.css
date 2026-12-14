@@ -44,6 +44,7 @@ h1 { font: 600 clamp(28px, 4.2vw, 40px)/1.15 var(--serif); margin: 8px 0 10px; t
 .who { color: var(--muted); margin: 0 0 18px; }
 .go { display: inline-flex; gap: 8px; align-items: center; background: var(--accent); color: #1a1408; font-weight: 700; text-decoration: none; padding: 10px 16px; border-radius: 8px; }
 .go:hover { filter: brightness(1.06); }
+.lost { color: var(--muted); font-size: 14.5px; margin: 8px 0 0; }
 .lede { font-size: 19px; max-width: 68ch; }
 
 /* table of contents */

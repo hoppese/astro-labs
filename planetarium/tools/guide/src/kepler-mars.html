@@ -40,9 +40,9 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
   <h2>In the planetarium, step by step</h2>
   <p><a class="go" href="../?lab=kepler-mars" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>
   <ol class="steps">
-    <li><b>Date 1: Sun to Mars.</b> The Sun is the bright one on the yellow line (the ecliptic); Mars is labeled. With the angle tool (<kbd>R</kbd>) click the Sun, then Mars. Write the angle down and which side of the Sun Mars is on: left is east, right is west.</li>
-    <li><b>How far short of two laps.</b> Two pink dots mark the Sun’s place among the stars today and one Mars year later. Drag the sky left to the second one. Measure from the Sun to it.</li>
-    <li><b>Date 2: Sun to Mars again.</b> Click the date and time: <b>+1 Mars yr</b>. The angle tool’s row follows the Sun and Mars: read the angle again. Note the side (drag the sky, or search for Mars with <kbd>/</kbd>).</li>
+    <li><b>Date 1: Sun to Mars.</b> The Sun is the bright one on the yellow line (the ecliptic); Mars is labeled. Press <kbd>R</kbd> for the angle tool (a panel opens lower left), click the Sun, then Mars: a row with the angle appears. Write the angle down and which side of the Sun Mars is on along the yellow line: left is east, right is west (the row also says “toward the …east” or “…west”; the N, E letters on the horizon don’t matter here).</li>
+    <li><b>How far short of two laps.</b> Two pink dots mark the Sun’s place among the stars today and one Mars year later. Drag the sky left until the Sun and the dot with a date are both on screen. The angle tool is still on (don’t press <kbd>R</kbd> again): click the Sun, then that dot. A second row appears.</li>
+    <li><b>Date 2: Sun to Mars again.</b> Click the date and time (bottom right), then <b>+1 Mars yr</b> in the box that opens; close the box with its ×. The first row now shows the new Sun–Mars angle: read it. Note the side (drag the sky, or search for Mars with <kbd>/</kbd>).</li>
   </ol>
   <h3>The drawing</h3>
   <p>Draw large, looking down on the Earth’s North Pole: the Earth goes counterclockwise, and <b>east is counterclockwise</b> from the Sun.</p>
@@ -88,9 +88,9 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
   <p>The circle’s radius <i>R</i> is the Earth’s distance in Sun–Mars units, and the Earth’s orbit is 1 au:</p>
   <div class="eq"><div class="row"><i>R</i> = <span class="frac"><span>1 au</span><span><i>Sun–Mars distance</i></span></span></div><div class="row"><span class="so">so</span><i>Sun–Mars distance</i> = <span class="frac"><span>1 au</span><span><i>R</i></span></span></div></div>
   <ol class="steps">
-    <li><b>The reference row.</b> The lab starts at the opposition of April 2014, the notebook open. Select Mars, open <b>Choose what Record copies</b>, and record the date and the <b>ecliptic longitudes</b> of the Sun and Mars. Mars’s longitude is λ<sub>0</sub>. Leave this row out of the graph.</li>
-    <li><b>Ten Mars years.</b> Step <b>+1 Mars yr</b> (date box at the bottom of the sky) and record again, Mars still selected, for 9 more dates to 2031. Each reading carries about 1′ of simulated error, as Tycho’s did.</li>
-    <li><b>The Earth’s places.</b> Formula columns for <i>r</i> and the Earth’s direction, then <i>x</i> and <i>y</i>.</li>
+    <li><b>The reference row.</b> The lab starts at the opposition of April 2014, the notebook open. Mars is already selected. In the notebook (right) open <b>Choose what Record copies</b>, tick <b>Date as a decimal year</b> and, under <b>Ecliptic longitudes</b>, <b>The Sun</b> and <b>The selected object</b> (Mars); name the columns and save, then press <b>Record</b>. Mars’s longitude is λ<sub>0</sub>. Leave this row out of the graph.</li>
+    <li><b>Ten Mars years.</b> Step <b>+1 Mars yr</b> (date box at the bottom of the sky) and press <b>Record</b> again, Mars still selected, until the table has 10 rows, the last in 2031. Each reading carries about 1′ of simulated error, as Tycho’s did.</li>
+    <li><b>The Earth’s places.</b> Formula columns (<b>Add Column</b> › <b>Calculate from other columns</b>; type λ<sub>0</sub> as a number from row 1) for <i>r</i> and the Earth’s direction, then <i>x</i> and <i>y</i>.</li>
     <li><b>The circle.</b> Graph <i>y</i> against <i>x</i>, tick <b>Same scale on both axes</b>, and lay a <b>Circle</b> over the points. Read its radius and center.</li>
     <li><b>The results.</b> Mars’s distance from the Sun at λ<sub>0</sub> in au; how far off center the Sun is, as a fraction of the radius; and the direction of the center from the Sun (atan of <span class="frac"><span><i>y</i></span><span><i>x</i></span></span>, plus 180° if <i>x</i> is negative). Keep these for Kepler II.</li>
   </ol>
