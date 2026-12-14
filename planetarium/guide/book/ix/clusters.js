@@ -79,7 +79,7 @@ define('clusters-turnoff', {
     }
     if (wds) o += k.label(X(22000), Y(0.06), 'white dwarfs', { size: 'sm', anchor: 'middle' });
     if (gpos) o += k.label(Math.min(gpos[0] + 10, BX.x1 - 40), Math.max(gpos[1] - 10, BX.y0 + 34), 'giant', { size: 'sm', color: 'ink' });
-    o += k.label(BX.x1 - 6, BX.y0 + 16, 'grey band: the main sequence at birth', { size: 'sm', anchor: 'end' });
+    o += k.label(BX.x1 - 6, BX.y0 + 16, 'gray band: the main sequence at birth', { size: 'sm', anchor: 'end' });
     // the side panel: counts
     const px = 506;
     o += k.label(px, 50, 'Age', { size: 'sm' }) + k.label(px, 74, fmtAge(s.la), { size: 'lg', color: 'ink' });

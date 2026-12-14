@@ -1,6 +1,6 @@
 """Still figures of the chapter 'A tour of the solar system, and how it formed' (tools/guide/book/solar-system.html). Run by the build.
 sizes:    the Sun's edge and the eight planets, all to one scale in size (not in distance; said in the note).
-snowline: the young Sun's disc of gas and dust, seen edge-on in a strip: rock and metal grains inside the snow line, ice
+snowline: the young Sun's disk of gas and dust, seen edge-on in a strip: rock and metal grains inside the snow line, ice
           grains too outside it, and what grew from each. Distances not to scale (said). No planet's distance in au is
           given (Mercury's and Venus's are lab results)."""
 import math
@@ -47,12 +47,12 @@ F.save('sizes', k, W, H, 'The planets to scale in size',
 # ---------------------------------------------------------------- the snow line
 W, H = 600, 380
 k = F.kit('snowline')
-yD = 118                                      # the disc's mid-line
-xS, xL, xE = 40, 260, 590                     # the young Sun, the snow line, the disc's outer edge
+yD = 118                                      # the disk's mid-line
+xS, xL, xE = 40, 260, 590                     # the young Sun, the snow line, the disk's outer edge
 warm, cool = k.id('warm'), k.id('cool')
 s = [f'<defs><linearGradient id="{warm}" x1="0" x2="1"><stop offset="0" stop-color="#e9a25a" stop-opacity="0.55"/><stop offset="1" stop-color="#d9b48a" stop-opacity="0.35"/></linearGradient>'
      f'<linearGradient id="{cool}" x1="0" x2="1"><stop offset="0" stop-color="#9cc3e6" stop-opacity="0.45"/><stop offset="1" stop-color="#9cc3e6" stop-opacity="0.15"/></linearGradient></defs>',
-     # the disc, edge-on: thin near the Sun, flaring outward
+     # the disk, edge-on: thin near the Sun, flaring outward
      f'<path d="M{xS},{yD - 8} L{xL},{yD - 22} L{xL},{yD + 22} L{xS},{yD + 8} Z" fill="url(#{warm})"/>',
      f'<path d="M{xL},{yD - 22} L{xE},{yD - 40} L{xE},{yD + 40} L{xL},{yD + 22} Z" fill="url(#{cool})"/>',
      k.sun(xS, yD, 20),
@@ -82,7 +82,7 @@ s += [k.mercury(108, yP, 4), k.venus(132, yP, 7), k.earth(160, yP, 7.5, lat=20),
       k.label(450, yP + 74, 'that pulled in hydrogen and helium gas', size=15, weight=400, anchor='middle', color='ink'),
       k.note(W, 22, 'edge-on · distances not to scale')]
 F.save('snowline', k, W, H, 'The snow line',
-       'Top: the disc of gas and dust round the young Sun, seen edge-on. Close to the Sun it is too warm for ice, and only grains of '
+       'Top: the disk of gas and dust round the young Sun, seen edge-on. Close to the Sun it is too warm for ice, and only grains of '
        'rock and metal are solid. Beyond the snow line, ices freeze as well, so there is far more solid material. Bottom: what grew '
        'from each part. Inside, small rocky planets: Mercury, Venus, the Earth and Mars. Outside, big icy cores that pulled in '
        'hydrogen and helium gas: the giants Jupiter, Saturn, Uranus and Neptune. Distances are not to scale.', s)

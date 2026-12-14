@@ -1,7 +1,7 @@
 """Still figures of the chapter 'The H-R diagram and the sizes of stars' (tools/guide/book/hr.html). Run by the build.
 regions: a schematic H-R diagram (log luminosity up, log temperature with hot on the left): the main-sequence band with rough
          masses along it, the giants, the supergiants and the white dwarfs as shaded regions, the Sun marked, the spectral
-         letters along the top. No catalogue stars (the H-R lab and class 17 place their own)."""
+         letters along the top. No catalog stars (the H-R lab and class 17 place their own)."""
 import math
 from bookfig import Figs, B, C
 

@@ -3,7 +3,7 @@
 import { define, kk, f, sig, starColour, frac } from './kit.js';
 
 // ------------------------------------------------------------------ binaries-com
-// One idea: two stars orbit their balance point (the centre of mass), and the heavier one stays closer to it, on a smaller,
+// One idea: two stars orbit their balance point (the center of mass), and the heavier one stays closer to it, on a smaller,
 // slower orbit: a1 / a2 = M2 / M1. Left, from above; right, the same pair as a balanced stick (the class's meter-stick demo).
 // Star A is fixed at 2 Suns; the slider sets star B. Generic: no real system (the binaries lab weighs Spica).
 const C = [228, 170], SEP = 150, MA = 2;

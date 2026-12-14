@@ -10,7 +10,7 @@ import { define, kk, chart, f, sig } from './kit.js';
 const A = 1.2, CORE = 1.5, R1 = 12, EDGE = 5;                  // bright-middle scale, halo core, plot range, edge of the bright disk
 const vis = (r) => r * r / ((r + A) * (r + A));                // visible mass inside r (total 1)
 const haloShape = (r) => r - CORE * Math.atan(r / CORE);
-const HN = haloShape(R1);                                       // normalise: the slider's value is the halo mass inside the plot
+const HN = haloShape(R1);                                       // normalize: the slider's value is the halo mass inside the plot
 const mass = (r, h) => vis(r) + h * haloShape(r) / HN;
 const speed = (r, h) => Math.sqrt(mass(r, h) / r);
 const OBS = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5].map((r, i) => [r, speed(r, 4.5) * (1 + 0.035 * Math.sin(i * 2.3))]);

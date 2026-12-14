@@ -1,5 +1,5 @@
 """Still figures of the chapter 'How far away is everything?' (tools/guide/book/scale.html). Run by the build.
-ladder: a vertical powers-of-ten ruler of distances in km, from the Earth's size to the Milky Way, each rung labelled.
+ladder: a vertical powers-of-ten ruler of distances in km, from the Earth's size to the Milky Way, each rung labeled.
 squares: the inverse-square law: the same light spread over 1, 4 and 9 squares at distances d, 2d and 3d (symbols)."""
 import math
 from bookfig import Figs, B

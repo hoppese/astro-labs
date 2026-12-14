@@ -91,11 +91,11 @@ s.append(k.arc(*E2, re + 34, a1, a2, kind='key', head=True))
 lp = at(E2, re + 40, a2)
 s.append(k.label(lp[0] - 6, lp[1] + 14, 'a little more turning', size='sm', anchor='end', color='key'))
 s.append(k.label(lp[0] - 6, lp[1] + 30, 'until it is noon again', size='sm', anchor='end', color='key'))
-s.append(k.label(E2[0] + 10, 26, 'grey person: after one turn,', size='sm', anchor='middle'))
+s.append(k.label(E2[0] + 10, 26, 'gray person: after one turn,', size='sm', anchor='middle'))
 s.append(k.label(E2[0] + 10, 42, 'the star is overhead again', size='sm', anchor='middle'))
 s.append(k.note(W, H, 'from above the North Pole · the step along the orbit is about 30 times too big · not to scale'))
 F.save('days', k, W, H, 'Why the solar day is longer than one turn',
        'The Earth seen from above the North Pole on two days, on its orbit round the Sun. On day 1 a person faces the Sun at noon, '
        'and a far-off star lies in the same direction. After one full turn of the Earth the person faces that far-off star again, '
-       'drawn in grey, but the Earth has moved along its orbit, so the Sun is now in a different direction. The Earth has to turn a '
+       'drawn in gray, but the Earth has moved along its orbit, so the Sun is now in a different direction. The Earth has to turn a '
        'little more, shown by an orange arc, before it is noon again. The step along the orbit is drawn about 30 times too big.', s)

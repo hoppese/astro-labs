@@ -2,7 +2,7 @@
 // Loaded on that chapter only; built on ./kit.js (shared: do not edit it).
 import { define, kk, handle, grab, f, clamp, at } from './kit.js';
 
-// A line across a cut through the Earth (centre C, radius R): dark where it lies on the pale cut face, the given kind outside.
+// A line across a cut through the Earth (center C, radius R): dark where it lies on the pale cut face, the given kind outside.
 // (The same idea as guide.js's cutRay, which kit.js does not export.)
 function cutRay(k, p, q, C, R, kind = 'line') {
   const dx = q[0] - p[0], dy = q[1] - p[1], fx = p[0] - C[0], fy = p[1] - C[1], a = dx * dx + dy * dy, b = 2 * (fx * dx + fy * dy), c = fx * fx + fy * fy - R * R;

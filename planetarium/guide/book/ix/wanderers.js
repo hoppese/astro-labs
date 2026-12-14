@@ -3,12 +3,13 @@
 import { define, kk, handle, grab, f, clamp, sig, D2R, R2D, at, skybox, starfield } from './kit.js';
 
 // ------------------------------------------------------------------ wanderers-overtake
-// From above: the Sun, the Earth on a 1 au orbit and a MADE-UP outer planet on a 2 au orbit (period 2.83 years, orbit tilted 4°),
+// From above: the Sun, the Earth on a 1 au orbit and a MADE-UP outer planet on a 2.4 au orbit (period 3.7 years, orbit tilted 4°;
+// not 2 au, where the distance at opposition would be exactly 1 au),
 // the same model as the still figure figs/wanderers.py. Time runs over one year, with opposition in the middle. Right: the sky
 // toward the planet, east on the left, with the planet's trail among the stars (up and down stretched 5 times, said).
 // Not Mars: Mars's loop and periods are the labs' answers.
-const A = 2.0, INC = 4 * D2R, P = A ** 1.5, PH = Math.PI - Math.PI / P;
-const C = [190, 192], RE = 72, RP = 144;
+const A = 2.4, INC = 4 * D2R, P = A ** 1.5, PH = Math.PI - Math.PI / P;
+const C = [190, 188], RE = 62, RP = 62 * A;
 function model(t) {
   const e = 2 * Math.PI * t, p = 2 * Math.PI * t / P + PH;
   const ex = Math.cos(e), ey = Math.sin(e), px = A * Math.cos(p), py = A * Math.sin(p), pz = A * Math.sin(INC) * Math.cos(p - Math.PI + 0.25);

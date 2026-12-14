@@ -37,7 +37,7 @@ k = F.kit('kirchhoff')
 src, gas = (66, 196), (236, 196)
 gid = k.id('gas')
 s = []
-# light travelling: the source alone (up and right, missing the cloud), through the cloud, and from the cloud alone
+# light traveling: the source alone (up and right, missing the cloud), through the cloud, and from the cloud alone
 s.append(k.ray(src[0] + 28, src[1] - 20, 350, 76, 'light'))
 s.append(k.ray(src[0] + 34, src[1], gas[0] - 66, gas[1], 'light', head='none'))
 s.append(k.ray(gas[0] + 64, gas[1], 350, gas[1], 'light'))
@@ -123,6 +123,6 @@ F.save('levels', k, W, H, 'Hydrogen’s energy levels and its visible lines',
        'On the left, the energy levels of the electron in a hydrogen atom, drawn as horizontal lines: level 1 at the bottom, far below '
        'the rest (the axis is broken), then levels 2, 3, 4, 5 and 6, closer and closer together toward the top, where the electron '
        'would be free. Four colored arrows show the electron dropping to level 2: from level 3 (red), 4 (blue-green), 5 (blue) and '
-       '6 (violet). A dashed grey arrow from level 2 to level 1 gives ultraviolet light, which our eyes cannot see. On the right, '
+       '6 (violet). A dashed gray arrow from level 2 to level 1 gives ultraviolet light, which our eyes cannot see. On the right, '
        'the spectrum these jumps make: four bright lines on a dark background at 656, 486, 434 and 410 nanometers. The smallest '
        'drop, from level 3, gives the reddest light; bigger drops give bluer light.', s)

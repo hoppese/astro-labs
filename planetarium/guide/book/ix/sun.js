@@ -3,7 +3,7 @@
 import { define, kk, f, seeded, num } from './kit.js';
 
 // ------------------------------------------------------------------ sun-random-walk
-// Light in the radiative zone: every few millimetres it is absorbed and sent off again in a random direction. After N such
+// Light in the radiative zone: every few millimeters it is absorbed and sent off again in a random direction. After N such
 // steps it is, on average, only about √N steps from where it began. The walk is the same every time (seeded).
 const C = [380, 186], L = 4.4, MAX = 1600;
 const PTS = (() => { const r = seeded(11), p = [C.slice()]; for (let i = 0; i < MAX; i++) { const a = r() * 2 * Math.PI, q = p[i]; p.push([q[0] + L * Math.cos(a), q[1] + L * Math.sin(a)]); } return p; })();

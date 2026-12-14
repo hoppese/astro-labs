@@ -4,7 +4,7 @@ import { define, kk, handle, grab, f, skybox, starfield } from './kit.js';
 
 // ------------------------------------------------------------------ precession-pole-circle
 // A sketch of the northern sky round the ecliptic pole (in Draco), looking up. Each star is placed by its ecliptic longitude and
-// its angle from the ecliptic pole (rounded, from standard catalogues); the celestial pole's circle has the radius of the axis's
+// its angle from the ecliptic pole (rounded, from standard catalogs); the celestial pole's circle has the radius of the axis's
 // tilt. Drag the pole round the circle: the read-out gives the time from now to the nearest 500 years, from the period of about
 // 26,000 years (a textbook value, not the precession lab's measured rate), and the nearest bright star in the sketch.
 const C = [250, 205], SC = 6.0, TILT = 23.4, PERIOD = 26000;

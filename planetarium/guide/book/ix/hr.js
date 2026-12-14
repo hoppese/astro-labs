@@ -5,7 +5,7 @@ import { define, kk, handle, grab, f, clamp, frac, sig, num, starColour } from '
 // ------------------------------------------------------------------ hr-radius
 // One idea: a star's place on the H-R diagram fixes its size, R/R_sun = sqrt(L/L_sun) / (T/T_sun)^2. Drag a (generic) star on
 // a sketched diagram with dashed lines of equal radius; beside it, the star drawn to scale with the Sun (its edge only, when it
-// is too big to fit). Two sliders give the same control by keyboard. No catalogue star.
+// is too big to fit). Two sliders give the same control by keyboard. No catalog star.
 const TS = 5772;
 const BX = { x0: 70, x1: 452, y0: 40, y1: 298 };                   // the plot box
 const LT = [Math.log10(40000), Math.log10(2500)], LL = [-5, 7];    // log T at left and right; log L at bottom and top

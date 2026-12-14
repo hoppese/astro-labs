@@ -398,9 +398,9 @@ class Kit:
             def ann(k0, k1, fill, op):
                 a0, b0 = R(k1); a1, b1 = R(k0)
                 return (f'<path d="M{f(x - a0)},{f(y)}a{f(a0)},{f(b0)} 0 1,0 {f(2 * a0)},0a{f(a0)},{f(b0)} 0 1,0 {f(-2 * a0)},0Z'
-                        f'M{f(x - a1)},{f(y)}a{f(a1)},{f(b1)} 0 1,0 {f(2 * a1)},0a{f(a1)},{f(b1)} 0 1,0 {f(-2 * a1)},0Z" fill="{fill}" fill-opacity="{js(op)}" fill-rule="evenodd"/>')
+                        f'M{f(x - a1)},{f(y)}a{f(a1)},{f(b1)} 0 1,0 {f(2 * a1)},0a{f(a1)},{f(b1)} 0 1,0 {f(-2 * a1)},0Z" fill="{fill}" fill-opacity="{js(op)}" fill-rule="evenodd"' + (f' stroke="#5c4a26" stroke-opacity="0.4" stroke-width="{_rim_w(r)}"' if op == 1 else '') + '/>')
             g = f'<defs><clipPath id="{cid}"><rect x="{f(x - 2.5 * r)}" y="{f(y - 2.5 * r if up else y)}" width="{f(5 * r)}" height="{f(2.5 * r)}"/></clipPath></defs><g clip-path="url(#{cid})">'
-            g += ann(1.3, 2.25, '#d8c89c', 0.9) if r < 6 else ann(1.24, 1.52, '#bfae86', 0.45) + ann(1.52, 1.95, '#e6d6a8', 0.95) + ann(2.03, 2.27, '#cbbb90', 0.85)
+            g += ann(1.3, 2.25, '#d8c89c', 1) if r < 6 else ann(1.24, 1.52, '#bfae86', 0.45) + ann(1.52, 1.95, '#e6d6a8', 1) + ann(2.03, 2.27, '#cbbb90', 1)
             return g + '</g>'
         feats = lambda _: '' if r < 5 else ''.join(
             f'<rect x="{f(x - r)}" y="{f(y - max(a, b) * ry)}" width="{f(2 * r)}" height="{f(abs(b - a) * ry)}" fill="{c}" fill-opacity="0.8"/>'

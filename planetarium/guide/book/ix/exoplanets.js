@@ -7,10 +7,10 @@ import { define, kk, handle, grab, f, clamp, frac, chart, poly, sig } from './ki
 // the light curve: the star's brightness against the planet's position. The dip is the fraction of the star's disc covered
 // (exact overlap of two circles; the star's darker edge, limb darkening, is left out, and the note says so). Planet and star
 // are to one scale. No real system is named.
-const RS = 109, SX = 165, SY = 160, SR = 110, LIM = 1.6;            // the star: Earth radii; centre and radius in the drawing
+const RS = 109, SX = 165, SY = 160, SR = 110, LIM = 1.6;            // the star: Earth radii; center and radius in the drawing
 const C = { x0: 400, x1: 738, y0: 250, y1: 56 };                       // the chart's frame
 
-/** Fraction of a unit disc (the star) covered by a disc of radius r whose centre is d from the star's centre. */
+/** Fraction of a unit disc (the star) covered by a disc of radius r whose center is d from the star's center. */
 function covered(r, d) {
   d = Math.abs(d);
   if (d >= 1 + r) return 0;

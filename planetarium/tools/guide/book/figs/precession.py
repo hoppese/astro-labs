@@ -1,7 +1,7 @@
 """Still figures of the chapter 'The wandering pole' (tools/guide/book/precession.html). Run by the build.
 cone: the tilted, spinning Earth with its equatorial bulge (much exaggerated); the axis sweeps a cone round the line
       perpendicular to the Earth's orbit, once in about 26,000 years, the opposite way to the spin. The tilt is drawn
-      but not labelled (it is the obliquity lab's answer)."""
+      but not labeled (it is the obliquity lab's answer)."""
 import math
 from bookfig import Figs, B
 
@@ -11,11 +11,11 @@ D2R = math.pi / 180
 
 W, H = 600, 440
 k = F.kit('cone')
-C, R, T, L = (230, 280), 66, 28, 210           # the Earth; its radius; the tilt drawn; the length of the axis above the centre
+C, R, T, L = (230, 280), 66, 28, 210           # the Earth; its radius; the tilt drawn; the length of the axis above the center
 top = (C[0] + L * math.sin(T * D2R), C[1] - L * math.cos(T * D2R))
 cy, rx, ry = C[1] - L * math.cos(T * D2R), L * math.sin(T * D2R), 22   # the circle the axis tip sweeps, seen at a slant
 s = []
-# the cone: from the centre to the circle's two sides; the circle (back half dashed, front half solid)
+# the cone: from the center to the circle's two sides; the circle (back half dashed, front half solid)
 s.append(f'<path d="M{C[0]},{C[1]} L{f(C[0] - rx)},{f(cy)} L{f(C[0] + rx)},{f(cy)} Z" fill="#c98a12" fill-opacity="0.08"/>')
 s.append(f'<path d="M{f(C[0] - rx)},{f(cy)} A{f(rx)},{ry} 0 0,1 {f(C[0] + rx)},{f(cy)}" fill="none" stroke="#c98a12" stroke-width="1.4" stroke-dasharray="4 4"/>')
 s.append(f'<path d="M{f(C[0] + rx)},{f(cy)} A{f(rx)},{ry} 0 0,1 {f(C[0] - rx)},{f(cy)}" fill="none" stroke="#c98a12" stroke-width="2"/>')

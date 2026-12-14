@@ -2,7 +2,7 @@
 spin:  a person on a swivel chair seen from above, holding two water bottles, arms out and then arms in (bottles at half
        the distance). The bottles' speed arrows double; the turn arrow shows the spin rate going up four times (the body's own
        share of the spin is ignored, said in the note).
-cloud: a collapsing cloud of gas in three steps: big and slowly turning, smaller and faster, a flat spinning disc with a
+cloud: a collapsing cloud of gas in three steps: big and slowly turning, smaller and faster, a flat spinning disk with a
        young star in the middle. A cartoon, not to scale."""
 import math
 from bookfig import Figs, B
@@ -73,10 +73,10 @@ X3 = 500
 s += [f'<ellipse cx="{X3}" cy="{Y}" rx="90" ry="21" fill="url(#{gid})"/>',
       f'<ellipse cx="{X3}" cy="{Y}" rx="56" ry="13" fill="#b98a6a" fill-opacity="0.35"/>',
       k.sun(X3, Y, 8),
-      k.path(f'M{X3 - 60},{Y + 30} Q{X3},{Y + 46} {X3 + 60},{Y + 30}', 'ink', end=(X3 + 60, Y + 30, 18))] + cap(X3, '3  a flat disc,', 'a young star in the middle')
+      k.path(f'M{X3 - 60},{Y + 30} Q{X3},{Y + 46} {X3 + 60},{Y + 30}', 'ink', end=(X3 + 60, Y + 30, 18))] + cap(X3, '3  a flat disk,', 'a young star in the middle')
 s += [k.arrow(180, Y, 236, Y, 'line'), k.arrow(366, Y, 404, Y, 'line'),
       k.note(W, H, 'a cartoon · not to scale')]
 F.save('cloud', k, W, H, 'A spinning cloud collapses and flattens',
        'Three stages. 1: a big, lumpy cloud of gas and dust, turning slowly. 2: gravity pulls it in; smaller, it spins faster, '
-       'with more turning arrows. 3: it has flattened into a thin spinning disc, seen a little from above, with a young star '
+       'with more turning arrows. 3: it has flattened into a thin spinning disk, seen a little from above, with a young star '
        'glowing in the middle. A cartoon, not to scale.', s)

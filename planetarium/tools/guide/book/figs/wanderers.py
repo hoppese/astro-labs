@@ -1,12 +1,12 @@
 """Still figures of the chapter 'The wanderers: planets in the sky' (tools/guide/book/wanderers.html). Run by the build.
-loop: a retrograde loop among the stars, one dot a week, for a MADE-UP outer planet (2 au, orbit tilted 4 degrees), the same model
+loop: a retrograde loop among the stars, one dot a week, for a MADE-UP outer planet (2.4 au, orbit tilted 4 degrees), the same model
       as the chapter's interactive (ix/wanderers.js). Up and down stretched (said in the note). Not Mars: Mars's loop is a lab's answer."""
 import math
 from bookfig import Figs, B
 
 F = Figs('wanderers')
 f = B.f
-A, INC = 2.0, math.radians(4)
+A, INC = 2.4, math.radians(4)
 P = A ** 1.5
 PH = math.pi - math.pi / P                       # opposition at t = 0.5 yr
 

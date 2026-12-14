@@ -11,7 +11,7 @@ import { define, kk, f, sig, num, frac } from './kit.js';
 const C_KMS = 299792;
 const H = [656.28, 486.13, 434.05, 410.17];
 
-/** The colour of light of wavelength l (nm): the same formula as chartkit.spectrum_rgb (and the planetarium's Spectrograph). */
+/** The color of light of wavelength l (nm): the same formula as chartkit.spectrum_rgb (and the planetarium's Spectrograph). */
 function rgb(l) {
   if (l < 380 || l > 750) return '#3a3440';
   let r, g, b;
@@ -42,7 +42,7 @@ function axis(k, x0, x1, y, lo, hi, ticks) {
     k.label(x1, y + 36, 'wavelength in nm', { size: 'sm', anchor: 'end' });
 }
 
-/** A short arrow in the key colour (the kit's arrows are fixed kinds; this one scales with the speed). */
+/** A short arrow in the key color (the kit's arrows are fixed kinds; this one scales with the speed). */
 function keyArrow(x1, y, x2) {
   const d = Math.sign(x2 - x1), L = 11, h = 5.5;
   if (Math.abs(x2 - x1) < L + 2) return '';

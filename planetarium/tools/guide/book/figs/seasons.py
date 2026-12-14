@@ -1,6 +1,6 @@
 """Still figures of the chapter 'Seasons and the year' (tools/guide/book/seasons.html). Run by the build.
 orbit: the Earth at the two solstices and the two equinoxes round the Sun, its axis pointing the same way in space all year
-       (seen from a little above the orbit; the tilt is drawn but not labelled or measured: it is the obliquity lab's answer).
+       (seen from a little above the orbit; the tilt is drawn but not labeled or measured: it is the obliquity lab's answer).
 paths: the Sun's daily path across the sky at the June solstice, the equinoxes and the December solstice, for a made-up
        northern latitude of 50° (seen from behind and above the observer, looking south)."""
 import math
