@@ -83,6 +83,9 @@ export function stopTracking() {
   emit('selection');
 }
 export const hasOffset = () => !!hold;
+/** The offset kept while following, exactly (js/labs/snapshot.js saves and puts it back); null when the object is in the middle. */
+export const holdState = () => (state.tracking && hold ? { v: hold.v.slice(), Q: hold.Q.slice() } : null);
+export function setHold(h) { hold = h && h.v && h.Q ? { v: h.v.slice(), Q: h.Q.slice() } : null; }
 /** [x, y, roll] in degrees (right, up) of the followed object, or null when it is in the middle. */
 export function getOffset() {
   if (!state.tracking || !hold) return null;

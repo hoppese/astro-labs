@@ -40,7 +40,8 @@ export function setTime(ms, quiet = false) {
   emit(quiet ? 'tick' : 'time');
   if (!quiet && (ms < T_MIN || ms > T_MAX)) emit('clock-end');
 }
-export const stepTime = (deltaMs) => setTime(state.timeMs + deltaMs);
+/** A single step of the clock (keys, step buttons): a deliberate small move, which a lab's "Back to this step" keeps (emit 'progress'). */
+export function stepTime(deltaMs) { setTime(state.timeMs + deltaMs); emit('progress', 'clock'); }
 export function setNow() { state.rate = 1; state.playing = true; setTime(Date.now()); emit('rate'); }
 export function togglePlay() { state.playing = !state.playing; emit('rate'); }
 export function setRate(r) { state.rate = r; state.playing = true; emit('rate'); }

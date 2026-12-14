@@ -11,6 +11,7 @@ import { getBodies, MOON_PARENT, SMALL, SURFACES } from './ephem.js';
 import { landOn } from './ui.js';
 import { starRecord, dso, dsoDoubt, constellations, DSO_TYPES, ASTROMETRY } from './catalog.js';
 import { refEqj, refHorApparent, refKey } from './objects.js';
+import { jump } from './undo.js';
 import { select, centerOn, toggleTracking } from './nav.js';
 import { deepRecord, PROVIDER } from './deepstars.js';
 import { fmtClock, wallParts } from './timeutil.js';
@@ -56,7 +57,7 @@ export function initInfo(el) {
     else if (act === 'track') toggleTracking();
     else if (act === 'land') landOn(b.dataset.id);
     else if (act === 'noground') { toggle('ground', false); centerOn(state.selected); }
-    else if (act === 'whenup') { const u = upNext(state.selected); if (u) { setTime(u.go); centerOn(state.selected); } }
+    else if (act === 'whenup') { const u = upNext(state.selected); if (u) jump('Went to when it is up', () => { setTime(u.go); centerOn(state.selected); }); }
     else if (act === 'sunpanel') openSunPanel();
     else if (act === 'parent') { select({ kind: 'body', id: b.dataset.id }); }
     else if (act === 'filter') { phot.filter = b.dataset.f; render(true); }

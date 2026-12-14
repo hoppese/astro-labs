@@ -7,6 +7,7 @@
 
 import { A, horToAzAlt, refractHor } from '../astro.js';
 import { state, emit, on } from '../state.js';
+import { jump } from '../undo.js';
 import { setTime } from '../clock.js';
 import { makeFrame } from '../skyframe.js';
 import { compute } from '../ephem.js';
@@ -231,7 +232,7 @@ export function initEvents() {
       const span = ev.rows.length ? ev.rows[ev.rows.length - 1].t - ev.anchor + DAY : cat.span * N * DAY;
       ev.anchor -= Math.max(span, 2 * DAY); refresh();
     }
-    else if (b.dataset.i != null) jumpTo(ev.rows[+b.dataset.i]);
+    else if (b.dataset.i != null) { const e = ev.rows[+b.dataset.i]; jump('Went to the event', () => jumpTo(e), { kind: 'progress' }); }
   });
   on('loc', () => refresh());
   return card;

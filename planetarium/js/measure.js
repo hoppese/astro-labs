@@ -211,7 +211,7 @@ function commit(p) {
   p.t = state.timeMs; dropped = false; measure.hover = null;      // (the old end of the rubber band is not the new one)
   dropStale();
   if (!measure.pending) measure.pending = p;
-  else { measure.list.push({ a: measure.pending, b: p, t: p.t, n: ++serial }); measure.pending = null; if (measure.list.length > 12) { const x = measure.list.shift(); if (measure.showPa === x) measure.showPa = null; } }
+  else { measure.list.push({ a: measure.pending, b: p, t: p.t, n: ++serial }); measure.pending = null; emit('progress', 'measure'); if (measure.list.length > 12) { const x = measure.list.shift(); if (measure.showPa === x) measure.showPa = null; } }
   updatePanel(); emit('measure');
 }
 /** Name of the object whose image is under a by-eye point (a label for the record only: the point itself stays free). */

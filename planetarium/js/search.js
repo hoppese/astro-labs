@@ -9,7 +9,8 @@ import { getFrame } from './skyframe.js';
 import { getBodies, BODIES, SMALL, MOON_PARENT } from './ephem.js';
 import { stars, starRecord, constellations, dso, loadAllTiers, loadDeepDso, DSO_TYPES, F, FAINT_NAMES } from './catalog.js';
 import { rowHidden } from './labs/hidden.js';
-import { refHorApparent } from './objects.js';
+import { refHorApparent, refName } from './objects.js';
+import { jump } from './undo.js';
 import { select, centerOn } from './nav.js';
 import { fmtMag } from './astro.js';
 import { nearest } from './fuzzy.js';
@@ -227,7 +228,7 @@ export function initSearch(root) {
   function choose(i) {
     const e = items[i];
     if (!e || e.pending) return;
-    select(e.ref); centerOn(e.ref, 'arrive');
+    jump('Went to ' + refName(e.ref), () => { select(e.ref); centerOn(e.ref, 'arrive'); }, { kind: 'view' });
     input.value = ''; hide(); input.blur();
     document.getElementById('sky').focus({ preventScroll: true });
   }

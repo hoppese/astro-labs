@@ -38,6 +38,7 @@ and Saturn's moons and Saturn's rings.</p>
   ${K('Slower · real time · faster (from a pause: J runs backward, L forward, both at real time)', ['J', 'K', 'L'])}
   ${K('Pause / resume', ['7'])}
   ${K('Now', ['8'])}
+  ${K('Undo the last jump (now, a date, a place, the solar-system view, a search, a lab started)', ['Ctrl/⌘ Z'])}
   ${K('Back / forward one day', ['[', ']'])}
   ${K('Back / forward one sidereal day', ['{', '}'])}
   ${K('Back / forward one hour', ['<', '>'])}

@@ -3,6 +3,7 @@
 
 import { makePanel } from './xui.js';
 import { on, state, emit } from './state.js';
+import { jump } from './undo.js';
 import { setTime, stepTime, setRate } from './clock.js';
 import { sun, initSun, sunspotNumber, cycleFacts, kindAt, yearOf } from './sunspots.js';
 import { rowHidden } from './labs/hidden.js';
@@ -57,7 +58,7 @@ export function openSunPanel() {
       '<p class="sun-facts" style="margin:8px 0;font-size:13px"></p><div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-s="range">Around the date</button><button class="btn" data-s="-1">−1 month</button><button class="btn" data-s="1">+1 month</button><button class="btn" data-s="-12">−1 year</button><button class="btn" data-s="12">+1 year</button><button class="btn" data-s="run">Run 35 days a second</button></div>' +
       '<p style="font-size:12px;color:var(--muted);margin:8px 0 0">New cycles begin at about 30° from the equator and work their way down to about 8°. Click a diagram to go to that year. Recorded groups: Royal Greenwich Observatory 1874–1976, USAF/NOAA since 1977 (compiled by D. Hathaway). Sunspot number: WDC-SILSO, Royal Observatory of Belgium, Brussels (CC BY-NC 4.0).</p>';
     cv = panel.body.querySelector('canvas');
-    cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(), [a, b] = range(), y = a + (e.clientX - r.left - 30) / (r.width - 38) * (b - a); if (y >= a && y <= b) setTime(yearMs(y)); });
+    cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(), [a, b] = range(), y = a + (e.clientX - r.left - 30) / (r.width - 38) * (b - a); if (y >= a && y <= b) jump('Changed the date', () => setTime(yearMs(y))); });
     panel.body.addEventListener('click', (e) => {
       const s = e.target.dataset && e.target.dataset.s; if (!s) return;
       if (s === 'range') { whole = !whole; e.target.textContent = whole ? 'Around the date' : 'Whole record'; draw(); }

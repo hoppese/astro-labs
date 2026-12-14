@@ -1,19 +1,22 @@
 // labs/resume.js: where a student was in a lab (step, date, view), so that a reload brings the sky back as it brings the
 // notebook back. A reload of the same tab goes straight there; opening the lab again later offers it (labs.js).
-// Saved as the same flat list of parameters as "Copy link to this view", with the stopwatch's marks. Nothing else uses it.
+// Saved as the same flat list of parameters as "Copy link to this view", with the stopwatch's marks; also the exact state
+// (js/labs/snapshot.js) and the step's memory for "Back to this step" (js/labs/stepback.js), put back by labs.js resumeAt().
 
 import { describeView, setupFromQuery } from './setup.js';
 import { lab, labStep, offerOpen } from './labs.js';
 import { labById } from './presets.js';
 import { marks } from './stopwatch.js';
 import { fmtDate, wallParts } from '../timeutil.js';
+import { capture, forStorage } from './snapshot.js';
+import { memoForStorage } from './stepback.js';
 
 const KEY = 'astro-labs.planetarium.lab.v1:', TAB = 'astro-labs.planetarium.lab.tab';
 let timer = 0;
 const read = (store, k) => { try { return JSON.parse(store.getItem(k) || 'null'); } catch (e) { return null; } };
 export function rememberLab(id = lab.current && lab.current.id, step = labStep()) {
   if (!id || !lab.current) return;
-  try { const s = JSON.stringify({ id, step, view: describeView().toString(), ...(marks.length ? { marks } : {}) }); sessionStorage.setItem(TAB, s); if (!offerOpen()) localStorage.setItem(KEY + id, s); } catch (e) { /* no storage: nothing to come back to */ }
+  try { const memo = memoForStorage(), s = JSON.stringify({ id, step, view: describeView().toString(), ...(marks.length ? { marks } : {}), snap: forStorage(capture()), ...(memo ? { memo } : {}) }); sessionStorage.setItem(TAB, s); if (!offerOpen()) localStorage.setItem(KEY + id, s); } catch (e) { /* no storage: nothing to come back to */ }
 }
 export function forgetLab() { try { sessionStorage.removeItem(TAB); } catch (e) { /* fine */ } }
 const whole = (o) => { if (!o || !o.id || !o.view) return null; const setup = setupFromQuery(new URLSearchParams(o.view)); const L = labById(o.id);

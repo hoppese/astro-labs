@@ -460,3 +460,26 @@ body:has(.xpanel:not([hidden])) .xtoast, body:has(.xpanel.wide:not([hidden])) .x
 /* a side panel beside the object panel: room for both, or (phone: both are sheets at the bottom) the one that was opened last */
 @media (min-width: 561px) and (max-width: 900px) { body:has(.infopanel:not([hidden])) .xpanel { max-width: calc(var(--ww) - 262px - 34px); } }
 @media (max-width: 560px) { body:has(.xpanel:not(.peek):not([hidden])) .infopanel { display: none; } }
+
+/* ---- undo for a jump (js/undo.js): a small notice at the top of the free sky (as the other notices), clear of the time controls, the object panel and the lab cards ---- */
+.menu button:disabled { opacity: 0.45; cursor: default; }
+.menu button:disabled:hover { background: none; }
+.menu #mUndo .k { margin-left: auto; }
+.jumpnote { position: absolute; z-index: 72; top: 58px; left: calc((var(--free-l, 12px) + 100% - var(--free-r, 12px)) / 2); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; max-width: min(520px, calc(100% - var(--free-l, 12px) - var(--free-r, 12px))); width: max-content;
+  background: #0f1826; border: 1px solid var(--line-strong); border-left: 3px solid var(--on); border-radius: 9px; padding: 4px 4px 4px 12px;
+  font-size: 13px; line-height: 1.35; color: var(--text); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); }
+.jumpnote[hidden] { display: none; }
+.jumpnote .jn-t { flex: 1 1 auto; min-width: 0; padding: 4px 4px 4px 0; overflow-wrap: anywhere; }
+.jumpnote button { font: 600 13px var(--font); border-radius: 7px; cursor: pointer; flex: none; min-height: 32px; }
+.jumpnote .jn-undo { color: var(--accent-ink); background: var(--accent); border: 1px solid var(--accent); padding: 4px 14px; }
+.jumpnote .jn-undo:hover { filter: brightness(1.08); }
+.jumpnote .jn-undo[hidden] { display: none; }
+.jumpnote .jn-x { width: 32px; color: #c8d3e0; background: none; border: 1px solid transparent; font-size: 18px; line-height: 1; }
+.jumpnote .jn-x:hover { background: rgba(255, 255, 255, 0.08); }
+/* a phone: below what hangs from the top bar (layout.js --ro-top) */
+body:has(.labback:not([hidden])) .jumpnote { top: 106px; }      /* under "Back to the lab's view" */
+@media (max-width: 560px) {
+  .jumpnote { top: calc(var(--ro-top, 56px) + var(--ro-h, 0px) + 6px); left: 8px; right: 8px; transform: none; width: auto; max-width: none; }
+  body:has(.labback:not([hidden])) .jumpnote { top: calc(var(--ro-top, 56px) + var(--ro-h, 0px) + 52px); }
+}

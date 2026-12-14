@@ -2,7 +2,7 @@
 // seen from; the card lists the marks place by place, and the student picks any two to see the time between them, so
 // durations (eclipse contacts, a moonrise, a transit) are measured by the student instead of being read from a table.
 
-import { state, on } from '../state.js';
+import { state, on, emit } from '../state.js';
 import { setTime } from '../clock.js';
 import { wallParts, fmtDate, fmtTime } from '../timeutil.js';
 import { toast } from '../xui.js';
@@ -36,6 +36,7 @@ export const gapText = (a, b) => { const d = Math.abs(a.t - b.t); return fmtDura
 export function mark(label = '') {
   const t = wholeSecond(state.timeMs), l = state.loc;
   marks.push({ t, label, loc: { name: l.name, lat: l.lat, lon: l.lon, tz: l.tz } });
+  emit('progress', 'measure');
   if (marks.length > 40) marks.shift();
   if (!card) return;
   card.open(); render();

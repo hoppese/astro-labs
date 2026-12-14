@@ -21,7 +21,10 @@ import { initEvents } from './events.js';
 import { initCompare, drawCompare } from './compare.js';
 import { initSquareOn } from './squareon.js';
 import { initTrails, drawTrail, startTrail, stopTrail, trail, canTrail, trailDefaults } from './trails.js';
-import { initLabs, openLabsList, startLab, lab, labLink } from './labs.js';
+import { initLabs, openLabsList, startLab, lab, labLink, labStep, resumeAt, closeLab } from './labs.js';
+import { capture, restore, same } from './snapshot.js';
+import { initStepBack, stepEntered } from './stepback.js';
+import { setSnapshots, initUndo } from '../undo.js';
 import { applySetup, describeView, setupFromQuery } from './setup.js';
 import { labById } from './presets.js';
 import { allTargets } from './targets.js';
@@ -121,6 +124,19 @@ export function initLabsSuite() {
   document.addEventListener('labs-cards', syncMenu);
   on('fx', syncMenu); on('measure', syncMenu);
   initNotebookHost();             // the lab notebook (js/notebook/): before the URL is read, so a lab link can open it
+  // Undo for a jump (js/undo.js) and Back to this step (stepback.js) share one idea of "the state" (snapshot.js). An undo
+  // also goes back to the lab that was running, at its step, when a lab was started or closed in between.
+  setSnapshots({
+    capture: () => ({ ...capture(), lab: lab.current ? { id: lab.current.id, step: labStep() } : null }),
+    async restore(s) {
+      const now = lab.current ? lab.current.id : null, want = s.lab ? s.lab.id : null;
+      if (want !== now) { if (want) await startLab(want, { at: s.lab.step, fresh: true }); else closeLab(); }
+      restore(s);
+      if (want !== now && want) stepEntered(labStep());
+    },
+    same,
+  });
+  initStepBack(); initUndo();
 
   // ---- URL parameters ----
   const q = new URLSearchParams(location.search);
@@ -128,7 +144,7 @@ export function initLabsSuite() {
   const id = q.get('lab');
   const back = reloadedLab();       // a reload: back to the step, the date and the view (not only to the notebook)
   initResume();
-  if (back && (id ? back.id === id : !extra)) startLab(back.id, back.atStart ? {} : { extra: back.setup, at: back.step, marks: back.marks });
+  if (back && (id ? back.id === id : !extra)) { if (back.atStart) startLab(back.id); else resumeAt(back); }
   else if (id && labById(id)) startLab(id, { extra });
   else if (extra) applySetup(extra);
   else if (id === 'list') openLabsList();

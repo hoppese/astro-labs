@@ -507,6 +507,7 @@ No two modules claim the same key. Core (`ui.js`): `C` lines · `V` constellatio
 `A` atmosphere · `F` refraction · `G` ground · `Q` cardinal points · `M` mount · `R` angle tool · `Space` centre · `T` track ·
 `J` / `K` / `L` slower / ×1 / faster · `7` pause · `8` now · `[` `]` ±1 day · `{` `}` ±1 sidereal day · `<` `>` ±1 hour ·
 `/` or `F3` search · `Esc` close / deselect · arrows pan · `+` `=` `PageUp` zoom in · `−` `_` `PageDown` zoom out.
+Undo (`undo.js`): `Ctrl/⌘ Z` undo the last jump (not in a text box or the notebook, which keep their own).
 Extras (`extras.js`): `W` Milky Way · `N` night mode · `O` deep-sky list · `H` Hubble lab · `Ctrl/⌘ S` screenshot.
 Labs (`labs/index.js`): `X` mark time · `Shift ←/→` ±1 s · `Shift ↓/↑` ±1 min.
 Quiz (only while one runs): `1`–`4` answer · `Enter` / `Space` next; `C V B S D P` are swallowed.
@@ -1602,3 +1603,48 @@ mosaic drawn in the solar-system view is skipped like the frame (not looked at);
 - Panel list: a third button, "Save script as a file", downloads the TheSkyX script as `<target> for TheSkyX.js` (TheSkyX's Run Java Script window can open a file).
 - How a plan gets from the planning laptop (a Mac) to the telescope computer (a Dell PC running TheSkyX Professional): the LINK is the plan. "Copy link" on the laptop, open it in a browser on the telescope computer, and copy or save the script there. Nothing has to be transferred by hand except the link.
 - The observatory's rotator (ZWO) has not been used with TheSkyX yet: the rotator line in the script stays switched off until that is tried.
+
+---
+
+# Undo for a jump; Back to this step (2026-12-13)
+
+Seth, in a lab: "I kept wanting to change my view or my location … then it was hard to get back to the place where I was supposed to be."
+Two pieces, one idea of "the state".
+
+- `js/labs/snapshot.js`: `capture()` / `restore(s)` / `same(a, b)` / `differences(a, b)` / `forStorage(s)`. The ONLY list of what counts:
+  instant (ms), rate, running; `state.loc`; vantage + surface + the solar-system view (`aboveAU/Lat/Lon/Pan/Target`); mount; camera
+  lon/lat/fov/roll; selected; followed object and its offset (`nav.js holdState()/setHold()`, exact); `state.show`, `state.fx`, light
+  time, landscape, Bortle, telescope frame; open lab tool cards, angle tool on/off, second observer + alignment, the path drawn,
+  square-on "from". NOT in it (never undone): angle-tool rows, stopwatch marks, notebook, spectrograph pins, the Events list, the
+  layout (panels, folded cards, drawer). Round trip is exact (camera to 1e-9 degree): check.mjs section 35 (`tools/check-undo.mjs`).
+- `js/undo.js` (core; gets the snapshot functions from `labs/index.js` via `setSnapshots`, which also records and restores which lab
+  and step were on, so undoing "Started the lab X" goes back to the previous lab at its step). `jump(label, fn, {kind, merge})` keeps
+  the state before `fn` (stack of 10; a jump that moves nothing is not kept; `merge` makes a date typed box by box one jump), shows
+  the notice "label · Undo · ×" for 10 s (`.jumpnote`, `role=status aria-live=polite`, stays while hovered or focused; top of the
+  free sky on a wide screen, below the read-out on a phone), and `undo()`. `Ctrl/⌘ Z` and the menu's "Undo last jump" (`#mUndo`).
+  Jumps: the now button / Now in the date box / key 8; a typed date (also the sunspot panel); a new place; Look from (another body,
+  the solar-system view, back to the Earth), standing on a body, the object panel's "Stand on" and "Go to when it is up"; a search;
+  Reset display; a lab started from the list, Restart lab, "Go back there"; an Events-finder event and a step's own date/swap
+  buttons; "Back to this step" itself. Not jumps: drags, zooms, single clock steps, rate changes, switches.
+  Kinds: `far` (takes you away), `progress` (a move a lab asks for: typed date, an event, a step button), `view` (search), `lab`, `back`.
+- `js/labs/stepback.js`: while a lab runs, `begin` (state when the step was entered) and `here` (where the student was last working).
+  `here` moves after every clock step (`clock.stepTime`, the month/year buttons), measurement (angle-tool pair, stopwatch mark,
+  notebook Record: `emit('progress', 'measure')`) and `progress` jump, taken one frame later so that a followed object is back in
+  the middle; it is set to the state just BEFORE a `far` jump, and the student is then "wandered": clock steps no longer move it
+  (a measurement does). Drags, zooms, switches and a running clock never move it, so Back also undoes a drag or a time run that
+  ended far away. Buttons in the lab card: "↶ Back to this step" (→ `here`; gold while wandered), "Start of step" (→ `begin`, shown
+  when different), and one line "Lost? Back to this step puts the date, place and view back." The card's title bar carries the same
+  button when the card is folded, and always on a phone or a low window (the card scrolls there). While the observer is not where
+  `here` is (solar-system view, another body), a gold "Back to the lab's view" button stands at the top of the sky. Undo of a Back
+  restores the memory as it was. `resume.js` now also stores the exact snapshot and the step's memory; `labs.js resumeAt()` puts
+  both back after a reload ("Go back there" too). The jump stack itself is not kept over a reload.
+- Not captured: the notebook's own state (it has its own undo), a half-made angle measurement, the Events finder's list and
+  category, the spectrograph's star, the quiz, a phone being pointed at the sky (restore lets go of it), the layout's centre slide.
+  A faint Gaia star as selection is kept in memory but dropped from the stored copy (its tile is not plain data).
+- Browser checks (headless Chrome, real mouse/touch/keys, 1440×900 and 390×844): elongation step 2, solar-system view and back
+  (read-outs and screenshot identical); now button undone by the notice, by Cmd+Z and Ctrl+Z, not from the search box; a new
+  place and Back; clock steps + angle row + mark, then drag + time run → Back = last step, Undo of Back = end of the run, now + 2
+  steps → Back = before now; three jumps, three undos (notice, menu, key); outside a lab: typed date, now, Undo; reload in the
+  solar-system view mid-lab → same view, memory kept, "Back to the lab's view" works; lunar-parallax, eclipse-timing,
+  jupiter-mass, hr-diagram, venus-transit-1769 at step 2/3: drag + now + new place → Back and Start of step. No console errors.
+

@@ -441,6 +441,8 @@ await (await import('./check-student.mjs')).checkStudent({ line });
   line(); line('== Development modules (js/dev/): they parse =='); }
 line(); line('== 28. Labs: prompts, stopwatch, angle tool, what gives answers away (tools/check-labs.mjs; a failure throws) ==');
 await (await import('./check-labs.mjs')).checkLabs({ line });
+line(); line('== 35. Undo for a jump, Back to this step: what is put back (tools/check-undo.mjs; a failure throws) ==');
+await (await import('./check-undo.mjs')).checkUndo({ line });
 line(); line('== 30. Spectrograph: model spectra (Wien, Balmer at A, Doppler) and the Hipparcos types (tools/check-spectro.mjs; a failure throws) ==');
 await (await import('./check-spectro.mjs')).checkSpectro({ line });
 line(); line('== 34. The Hubble-law lab: model galaxy spectra and the key (tools/check-hubble.mjs; a failure throws) ==');

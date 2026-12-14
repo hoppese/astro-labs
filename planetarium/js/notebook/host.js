@@ -185,7 +185,7 @@ function build() {
   window.addEventListener('resize', () => { if (mode() !== lastMode) { lastMode = mode(); layout(); } });
   const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('../../css/notebook.css', import.meta.url).href; document.head.appendChild(link);
   api = createNotebook(body, { slot: 'free', instructor: URLOPT.instructor, onChange: subtitle,
-    host: { readings, big: () => { big = !big; layout(); }, conditions: conditionsDialog, afterRecord: ({ clear }) => { if (clear && measure.byEye) clearMeasures();
+    host: { readings, big: () => { big = !big; layout(); }, conditions: conditionsDialog, afterRecord: ({ clear }) => { emit('progress', 'measure'); if (clear && measure.byEye) clearMeasures();
       // the next thing is to step the clock or measure again: the sky's keys work at once
       toSky(); }, afterMiss: () => toSky() } });
 }

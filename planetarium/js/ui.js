@@ -25,6 +25,7 @@ import { LAND_IDS, LAND_LABELS, LAND_DEFAULT, landId } from './landscape.js';
 import { TELESCOPES, CAMERAS, MOSAIC_MAX, OVERLAP_MAX, scopeSpec, scopeValid, scopeReadout, mosaicReadout, scopePlan, planText, planScript, raHMS, decDMS, pinOf } from './scope.js';
 import { scopeCentre } from './render/scope.js';
 import { refName } from './objects.js';
+import { jump } from './undo.js';
 
 /** A finger: do not open the keyboard unasked. */
 const touchy = () => window.matchMedia('(pointer: coarse)').matches;
@@ -131,12 +132,12 @@ function buildTimeBar() {
   $('tSlower').addEventListener('click', slower);
   $('tFaster').addEventListener('click', faster);
   $('tPlay').addEventListener('click', togglePlay);
-  $('tNow').addEventListener('click', setNow);
+  $('tNow').addEventListener('click', jumpNow);
   const pop = $('timePop');
   const openPop = (open) => { pop.hidden = !open; draft = false; dateMsg(''); if (open) { fillEditor(true); (touchy() ? $('timeClose') : $('dtYear')).focus({ preventScroll: true }); } };
   $('clockBtn').addEventListener('click', () => openPop(pop.hidden));
   $('timeClose').addEventListener('click', () => openPop(false));
-  $('dtNow').addEventListener('click', setNow);
+  $('dtNow').addEventListener('click', jumpNow);
   const sb = $('stepBtns');
   for (const [label, d] of STEPS) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
@@ -148,6 +149,7 @@ function buildTimeBar() {
         let y = p.year, mo = p.month;
         if (d[0] === 'y') y += n; else { mo += n; if (mo < 1) { mo = 12; y--; } if (mo > 12) { mo = 1; y++; } }
         setTime(wallToMs(y, mo, Math.min(p.day, daysInMonth(y, mo)), p.hour, p.minute, p.second, state.loc.tz));      // a month after 31 January is the last of February
+        emit('progress', 'clock');      // (a step of the clock, as stepTime says for the others: js/labs/stepback.js)
       }
     });
     sb.appendChild(b);
@@ -158,7 +160,7 @@ function buildTimeBar() {
     const bad = dateProblem(y, mo, d) || (t ? '' : 'Type the whole time: hours, minutes and seconds.');
     draft = !!bad; dateMsg(bad ? bad + ' The clock has not been changed.' : '');
     if (bad) return;                      // what was typed stays in the boxes until it is right (fillEditor)
-    setTime(wallToMs(y, mo, d, +t[1], +t[2], +(t[3] || 0), state.loc.tz));
+    jump('Changed the date', () => setTime(wallToMs(y, mo, d, +t[1], +t[2], +(t[3] || 0), state.loc.tz)), { kind: 'progress', merge: 'date' });      // box by box: one undo
   };
   for (const id of ['dtYear', 'dtMonth', 'dtDay', 'dtTime']) { $(id).addEventListener('change', apply); $(id).addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); }
   for (const b of [sb, $('dtNow'), $('tNow')]) b.addEventListener('click', () => { draft = false; if (state.timeMs > T_MIN && state.timeMs < T_MAX) dateMsg(''); fillEditor(true); });
@@ -282,27 +284,30 @@ function buildDrawer() {
     const b = e.currentTarget;
     if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Really reset? Click again'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Reset display to defaults'; }, 3500); return; }
     delete b.dataset.sure; b.textContent = 'Reset display to defaults';
+    jump('Reset the display', resetDisplay);
+  });
+  function resetDisplay() {
     Object.assign(state.show, SHOW_DEFAULTS); state.bortle = 4; state.lightTime = true; state.land = LAND_DEFAULT;
     state.scope.on = false; state.scope.pin = null; state.scope.mc = 1; state.scope.mr = 1; emit('scope');      // (the telescope and camera chosen stay; a mosaic goes back to one frame)
     for (const k of Object.keys(state.fx)) { state.fx[k] = k !== 'earthShadow'; emit('fx', k); }
     if (state.mount !== 'altaz') switchMount();
     save(); emit('show'); emit('bortle'); emit('lightTime', true); emit('land'); emit('display-reset');
-  });
+  }
   // where the observer is: on the Earth (the place below), or floating at the center of another body
   {
     const sel = $('vantageSel'), moons = VANTAGES.filter((id) => MOON_PARENT[id]), rest = VANTAGES.filter((id) => !MOON_PARENT[id] && id !== 'Above');
     sel.innerHTML = '<option value="">the Earth (the place below)</option><option value="Above">high above the Sun (the solar system)</option><optgroup label="Floating in space at">' + rest.map((id) => `<option value="${id}">${id === 'Sun' || id === 'Moon' ? 'the ' + id : id}</option>`).join('') +
       '</optgroup><optgroup label="At a moon">' + moons.map((id) => `<option value="${id}">${id} (${MOON_PARENT[id]})</option>`).join('') + '</optgroup>';
-    sel.addEventListener('change', () => setVantage(sel.value || null));
+    sel.addEventListener('change', () => jumpVantage(sel.value || null));
     $('aboveSel').addEventListener('change', (e) => { state.aboveAU = +e.target.value; emit('loc'); aimAbove(); });
     $('aboveHome').addEventListener('click', () => { select(null); homeAbove(); });
     // standing on the body instead of floating at its center
-    $('surfOn').addEventListener('change', (e) => setSurface(e.target.checked ? defaultSite(state.vantage) : null));
-    $('surfSite').addEventListener('change', (e) => { const s = sitesFor(state.vantage)[+e.target.value]; if (s) setSurface({ lat: s[1], lon: s[2] }); });
+    $('surfOn').addEventListener('change', (e) => jump(e.target.checked ? 'Stood on ' + the(state.vantage) : 'Left the ground of ' + the(state.vantage), () => setSurface(e.target.checked ? defaultSite(state.vantage) : null)));
+    $('surfSite').addEventListener('change', (e) => { const s = sitesFor(state.vantage)[+e.target.value]; if (s) jump('Moved on ' + the(state.vantage), () => setSurface({ lat: s[1], lon: s[2] })); });
     const go = () => {
       const r = readPlace($('surfLat').value, $('surfLon').value), m = $('surfMsg');
       m.hidden = !r.err; m.textContent = r.err || '';
-      if (!r.err) setSurface({ lat: r.lat, lon: r.lon });
+      if (!r.err) jump('Moved on ' + the(state.vantage), () => setSurface({ lat: r.lat, lon: r.lon }));
     };
     $('surfGo').addEventListener('click', go);
     for (const id of ['surfLat', 'surfLon']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
@@ -470,7 +475,8 @@ export function setSurface(surf) {
   else if (state.vantage) { const ref = { kind: 'body', id: lookTarget(state.vantage) }; select(ref); centerOn(ref, true); }
 }
 /** Stand on body `id` at its first named site, as choosing it in the settings and ticking "stand on it" does. */
-export function landOn(id) {
+export function landOn(id) { jump(id === 'Earth' ? 'Went back to the Earth' : 'Stood on ' + the(id), () => landOnNow(id)); }
+function landOnNow(id) {
   if (id === 'Earth') {      // home: your own place (Settings: where you are), facing the southern (northern) horizon
     setVantage(null); select(null); stopTracking(); cam.fov = 90; emit('fov');
     lookAtHor(azAltToHor(state.loc.lat >= 0 ? 180 : 0, 25)); emit('render'); return;
@@ -494,8 +500,16 @@ function lookAround() {
 }
 /** The solar-system view: from above the Sun, looking at it, with a field that holds the orbits out to about the distance (js/orbitcam.js moves about from there). */
 function lookDown() { select(null); stopTracking(); cam.fov = 80; emit('fov'); homeAbove(); }
-/** A new place. What is followed goes on being followed, seen from there. */
-export function setLocation(loc) { locMsg(''); set('loc', loc); }
+/** A new place. What is followed goes on being followed, seen from there. A jump: Undo puts the old place back (js/undo.js). */
+export function setLocation(loc) { locMsg(''); jump('Moved to ' + loc.name, () => set('loc', loc)); }
+/** The "now" buttons and key 8: a jump, so that a press by mistake can be undone. */
+const jumpNow = () => jump('Jumped to the current time', setNow);
+const the = (x) => (x === 'Sun' || x === 'Moon' ? 'the ' + x : x);
+/** Look from another body or the solar-system view (Settings: Look from). A jump. */
+function jumpVantage(id) {
+  const label = id === 'Above' ? 'Switched to the solar-system view' : !id ? 'Went back to the Earth' : 'Moved to ' + the(id);
+  jump(label, () => setVantage(id));
+}
 function fillLocation() {
   const l = state.loc;
   $('locNow').innerHTML = `<b></b><span class="sub"></span>`;
@@ -627,7 +641,7 @@ function buildShortcuts(search) {
       case 'l': faster(); return;
       case 'k': setRate(1); return;
       case '7': togglePlay(); return;
-      case '8': setNow(); return;
+      case '8': jumpNow(); return;
       case ']': stepTime(DAY); return;
       case '[': stepTime(-DAY); return;
       case '}': if (!stepHidden('+1 sid. d')) stepTime(SIDEREAL_DAY_MS); return;
