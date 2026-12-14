@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grading connection test</title>
+<meta name="description" content="Three practice questions that test the connection between this site and Moodle's grade book.">
+<!-- guide/shell-demo.html: a hand-written page (not made by tools/guide/build.py, which never deletes files here).
+     It tests the thin SCORM shell (intro-physics-i/shell/) with grade-bridge.js. Nothing here is real homework. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<style>
+  .demo { max-width: 760px; margin: 0 auto; padding: 8px 16px 48px; }
+  .demo header { padding: 28px 0 4px; }
+  .q { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
+  .q h2 { font-size: 19px; margin: 0 0 10px; }
+  .q label.pick { display: inline-flex; align-items: center; gap: 8px; margin: 0 18px 6px 0; cursor: pointer; }
+  .q input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+  .q .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .q input[type=text] { font: inherit; padding: 6px 10px; width: 9em; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  .q button { font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 6px; border: 0; background: var(--accent); color: #1a1408; cursor: pointer; }
+  .fb { margin: 8px 0 0; min-height: 1.5em; color: var(--muted); }
+  .fb.ok { color: #2f7d3a; } .fb.no { color: #a8452c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fb.ok { color: #7fd08b; } :root:not([data-theme="light"]) .fb.no { color: #f0a58f; } }
+  .score { font-size: 19px; font-weight: 600; margin: 20px 0 4px; }
+  .saved { color: var(--muted); font-size: 15px; margin: 0; min-height: 1.4em; }
+  .notice { background: var(--note); border: 1px solid var(--note-line); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .notice.bad { background: var(--warn); border-color: var(--warn-line); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
+  [hidden] { display: none !important; }
+</style>
+<script src="grade-bridge.js"></script>
+</head><body>
+<div class="band"><div class="in"><span>Planetarium</span><span class="crumb">›</span><span>Grading connection test</span></div></div>
+<div class="demo">
+  <header><h1>Grading connection test</h1><p class="lede">Three quick questions to check that your answers reach the grade book.</p></header>
+  <p id="alone" class="notice" hidden>Open this from Moodle to have it graded. Answers here are not saved.</p>
+  <p id="problem" class="notice bad" role="alert" hidden></p>
+
+  <section class="q" id="q1"><h2>1. Which angle is larger?</h2>
+    <label class="pick"><input type="radio" name="q1" value="40"> 40°</label>
+    <label class="pick"><input type="radio" name="q1" value="130"> 130°</label>
+    <p class="fb" aria-live="polite"></p></section>
+
+  <section class="q" id="q2"><h2>2. Write 2 × 10³ as an ordinary number.</h2>
+    <div class="row"><input type="text" id="q2in" inputmode="decimal" autocomplete="off" aria-label="Your answer"><button type="button" id="q2go">Check</button></div>
+    <p class="fb" aria-live="polite"></p></section>
+
+  <section class="q" id="q3"><h2>3. Which is farther from the Earth?</h2>
+    <label class="pick"><input type="radio" name="q3" value="moon"> The Moon</label>
+    <label class="pick"><input type="radio" name="q3" value="sun"> The Sun</label>
+    <p class="fb" aria-live="polite"></p></section>
+
+  <p class="score" id="score">Score: 0 of 3</p>
+  <p class="saved" id="saved" aria-live="polite"></p>
+</div>
+<script>
+(function () {
+  var RIGHT = { q1: '130', q3: 'sun' };
+  var answers = {};   // q1, q3: the choice; q2: the last number checked
+  var $ = function (s) { return document.querySelector(s); };
+
+  function q2right(v) { var n = Number(String(v || '').replace(/[\s,]/g, '')); return v !== '' && v != null && n === 2000; }
+  function right(k) { return k === 'q2' ? q2right(answers.q2) : answers[k] === RIGHT[k]; }
+  function count() { return ['q1', 'q2', 'q3'].filter(right).length; }
+
+  function show() {
+    ['q1', 'q2', 'q3'].forEach(function (k) {
+      var fb = $('#' + k + ' .fb');
+      if (answers[k] == null) { fb.textContent = ''; fb.className = 'fb'; return; }
+      var ok = right(k);
+      fb.textContent = ok ? 'Right.' : (k === 'q2' ? 'Not quite. 10³ is 1000, so this is 2 times 1000.' : 'Not quite. Try the other one.');
+      fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    });
+    $('#score').textContent = 'Score: ' + count() + ' of 3';
+  }
+  function fill() {
+    document.querySelectorAll('input[type=radio]').forEach(function (r) { r.checked = answers[r.name] === r.value; });
+    if (answers.q2 != null) $('#q2in').value = answers.q2;
+  }
+  function changed() {
+    show();
+    if (!GradeBridge.embedded) return;
+    var sent = GradeBridge.save({ raw: count(), max: 3, state: JSON.stringify(answers), done: count() === 3 });
+    $('#saved').textContent = sent ? 'Saving…' : 'Not connected to Moodle yet, so this answer is not saved.';
+  }
+
+  document.querySelectorAll('input[type=radio]').forEach(function (r) {
+    r.addEventListener('change', function () { answers[r.name] = r.value; changed(); });
+  });
+  // the number box is read only on Check (or Enter); it is never rewritten while you type
+  function check2() { answers.q2 = $('#q2in').value.trim(); changed(); }
+  $('#q2go').addEventListener('click', check2);
+  $('#q2in').addEventListener('keydown', function (e) { if (e.key === 'Enter') check2(); });
+
+  if (!GradeBridge.embedded) { $('#alone').hidden = false; return; }
+  GradeBridge.start({
+    onInit: function (state) {
+      if (state) { try { var a = JSON.parse(state); if (a && typeof a === 'object') answers = a; } catch (e) { /* start fresh */ } }
+      fill(); show();
+      $('#saved').textContent = state ? 'Your earlier answers are back.' : '';
+    },
+    onSaved: function () { $('#problem').hidden = true; $('#saved').textContent = 'Saved.'; },
+    onSaveFailed: function (reason) {
+      var p = $('#problem'); p.hidden = false;
+      p.textContent = reason === 'too-long' ? 'That could not be saved: it is too long for Moodle. Your earlier saved work is kept.'
+        : reason === 'no-moodle' ? 'Not saved: this was not opened from Moodle.'
+        : 'Not saved yet. See the note at the top of the page.';
+      $('#saved').textContent = '';
+    },
+  });
+})();
+</script>
+</body></html>
