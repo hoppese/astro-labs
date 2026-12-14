@@ -5,7 +5,7 @@ import { define, kk, f, num, seeded, starColour } from './kit.js';
 // ------------------------------------------------------------------ clusters-turnoff
 // One idea: all of a cluster's stars are born together, and the heaviest leave the main sequence first, so the top of the main
 // sequence peels away with age and the turnoff slides down. A generic cluster of 140 stars (seeded masses, 0.3 to 30 Suns),
-// main-sequence lifetime 10 Gyr × M^-2.5, a schematic giant phase lasting a tenth of that, then a white dwarf (below 8 Suns) or
+// main-sequence lifetime 10 Gyr × M^-2.5 (flatter above 15 Suns), a schematic giant phase lasting a tenth of that, then a white dwarf (below 8 Suns) or
 // nothing. The temperature axis carries spectral letters only, and no real cluster is named: the lab reads its clusters' ages.
 const MS = [[2700, 1e-4], [3200, 3e-3], [3800, 0.04], [4400, 0.15], [5200, 0.5], [5800, 1], [7000, 4], [8500, 15], [10000, 40],
   [15000, 500], [20000, 3000], [25000, 1e4], [32000, 6e4], [40000, 2e5]];
@@ -13,8 +13,12 @@ const BX = { x0: 40, x1: 470, y0: 30, y1: 300 };
 const LT = [Math.log10(40000), Math.log10(2800)], LL = [-3.5, 6];
 const X = (T) => BX.x0 + (Math.log10(T) - LT[0]) / (LT[1] - LT[0]) * (BX.x1 - BX.x0);
 const Y = (L) => BX.y1 - (Math.log10(L) - LL[0]) / (LL[1] - LL[0]) * (BX.y1 - BX.y0);
-const lumOf = (m) => m < 0.45 ? 0.23 * m ** 2.3 : m < 20 ? m ** 3.5 : 1.4e4 * (m / 20) ** 2.5;
-const life = (m) => 1e10 * m ** -2.5;
+const lumOf = (m) => m < 0.45 ? 0.23 * m ** 2.3 : m < 20 ? m ** 3.5 : 20 ** 3.5 * (m / 20) ** 2.5;   // continuous at 20 Suns
+// main-sequence life: 10 billion years × M^-2.5 (the lab's rule) up to 15 Suns; above that the heaviest stars' lives shorten
+// more slowly (about 6 million years at 30 Suns, as in the star-birth chapter's figure), so nothing leaves in the first few million years
+const M15 = 15, T15 = 1e10 * M15 ** -2.5;
+const life = (m) => m <= M15 ? 1e10 * m ** -2.5 : T15 * (m / M15) ** -0.9;
+const turnMass = (age) => age >= T15 ? (age / 1e10) ** -0.4 : M15 * (age / T15) ** (-1 / 0.9);
 function tempOf(L) {                       // along the main sequence, by luminosity
   const l = Math.log10(L);
   for (let i = 1; i < MS.length; i++) {
@@ -65,12 +69,13 @@ define('clusters-turnoff', {
       o += `<circle cx="${f(X(T))}" cy="${f(Y(L))}" r="${f(r)}" fill="${starColour(T)}" stroke="#1d232b" stroke-opacity="0.5" stroke-width="0.6"/>`;
     }
     o += '</g>';
-    const mto = (age / 1e10) ** (-1 / 2.5);
+    const mto = turnMass(age);
     // the turnoff mark
+    let tlab = null;                                  // where the turnoff's label goes
     if (top && mto < 29) {
-      const L = lumOf(mto), T = tempOf(L), x = X(T), y = Y(L);
-      o += `<path d="M${f(x + 10)},${f(y - 10)}l26,-26" stroke="#d2691e" style="stroke:var(--f-key,#d2691e)" stroke-width="1.6"/>`;
-      o += k.label(x + 40, y - 38, 'turnoff', { size: 'md', color: 'key' });
+      const L = lumOf(mto), T = tempOf(L), x = X(T), y = Y(L); tlab = [x + 54, y - 20];   // to the right and a little up, clear of the giants climbing above the turnoff
+      o += `<path d="M${f(x + 10)},${f(y - 5)}l40,-16" stroke="#d2691e" style="stroke:var(--f-key,#d2691e)" stroke-width="1.6"/>`;
+      o += k.label(...tlab, 'turnoff', { size: 'md', color: 'key' });
     }
     if (wds) o += k.label(X(22000), Y(0.06), 'white dwarfs', { size: 'sm', anchor: 'middle' });
     if (gpos) o += k.label(Math.min(gpos[0] + 10, BX.x1 - 40), Math.max(gpos[1] - 10, BX.y0 + 34), 'giant', { size: 'sm', color: 'ink' });
@@ -87,7 +92,8 @@ define('clusters-turnoff', {
     return o;
   },
   readout(s) {
-    const age = 10 ** s.la, m = (age / 1e10) ** (-1 / 2.5);
+    const age = 10 ** s.la, m = turnMass(age);
+    if (m >= 30) return `<p>At <b>${fmtAge(s.la)}</b>, even this cluster’s heaviest stars, of up to about 30 Suns, are still fusing hydrogen in their cores: none has left the main sequence yet.</p>`;
     return `<p>At <b>${fmtAge(s.la)}</b>, stars heavier than about <b>${num(m, m < 2 ? 1 : 0)} Suns</b> have used up the hydrogen in their cores and left the main sequence. ` +
       'The stars just leaving it now have main-sequence lives exactly as long as the cluster’s age: that is why the turnoff is a clock.</p>';
   },

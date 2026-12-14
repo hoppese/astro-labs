@@ -31,7 +31,7 @@ function strip(k, x0, x1, y, h, lo, hi, ls, name) {
   const n = 40, stops = Array.from({ length: n + 1 }, (_, i) => { const l = lo + (hi - lo) * i / n; return `<stop offset="${f(i / n, 3)}" stop-color="${rgb(l)}"/>`; }).join('');
   let o = `<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0">${stops}</linearGradient></defs>` +
     `<rect x="${f(x0)}" y="${f(y)}" width="${f(x1 - x0)}" height="${f(h)}" fill="url(#${gid})"/>`;
-  for (const l of ls) if (l > lo && l < hi) o += `<rect x="${f(X(l) - 1.7)}" y="${f(y)}" width="3.4" height="${f(h)}" fill="#07090d" fill-opacity="0.92"/>`;
+  for (const l of ls) if (l > lo && l < hi) o += `<rect x="${f(X(l) - 1.7)}" y="${f(y)}" width="3.4" height="${f(h)}" fill="#000" fill-opacity="0.74"/>`;
   return o + `<rect x="${f(x0)}" y="${f(y)}" width="${f(x1 - x0)}" height="${f(h)}" fill="none" stroke="#2a323d" stroke-opacity="0.5" stroke-width="0.8"/>`;
 }
 

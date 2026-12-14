@@ -11,7 +11,7 @@ W, H = 600, 300
 k = F.kit('xray')
 S, BH = (150, 150), (440, 150)
 s = [C.star_disc(k, *S, 78, 20000)]
-# the stream of gas, from the star's near side curving into the disc
+# the stream of gas, from the star's near side curving into the disk
 s.append(f'<path d="M222,132 C292,118 330,114 382,132" fill="none" stroke="#9ab8f0" stroke-opacity="0.85" stroke-width="7" stroke-linecap="round"/>')
 s.append(k.head(392, 136, math.radians(-20), 'ink'))
 # the accretion disc: an ellipse, hotter (whiter) toward the middle
@@ -28,9 +28,9 @@ for a in (60, 90, 120):
 s.append(k.label(BH[0], 52, 'X-rays', size='md', anchor='middle', color='light'))
 s.append(k.label(S[0], 260, 'a massive star', size='md', anchor='middle') + k.label(S[0], 278, 'loses gas to its partner', size='sm', anchor='middle'))
 s.append(k.leader(BH[0], 238, BH[0], 156) + k.label(BH[0], 254, 'black hole', size='md', anchor='middle'))
-s.append(k.label(BH[0] - 14, 198, 'disc of gas, millions of', size='sm', anchor='end') + k.label(BH[0] - 14, 214, 'kelvin near the middle', size='sm', anchor='end'))
+s.append(k.label(BH[0] - 14, 198, 'disk of gas, millions of', size='sm', anchor='end') + k.label(BH[0] - 14, 214, 'kelvin near the middle', size='sm', anchor='end'))
 s.append(k.label(W - 10, 22, 'symbols, not to scale', size='sm', anchor='end'))
 F.save('xray', k, W, H, 'An X-ray binary',
-       'A big, hot star on the left, and on the right a black hole, drawn as a small black disc at the center of a flat disc of '
-       'glowing gas. A stream of gas flows from the star into the disc. The gas spirals in and is heated to millions of kelvin near '
+       'A big, hot star on the left, and on the right a black hole, drawn as a small black disc at the center of a flat disk of '
+       'glowing gas. A stream of gas flows from the star into the disk. The gas spirals in and is heated to millions of kelvin near '
        'the middle, so it gives off X-rays, drawn as wavy arrows. Symbols, not to scale.', s)

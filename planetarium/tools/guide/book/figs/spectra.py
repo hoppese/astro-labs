@@ -26,7 +26,7 @@ def strip(k, x0, x1, y, h, kind, lo=400, hi=700):
         s += C.spectrum_strip(k, x0, x1, y, h, lo, hi)
         if kind == 'absorption':
             for l, _ in H_LINES:
-                s += f'<rect x="{f(X(l) - 1.6)}" y="{f(y)}" width="3.2" height="{f(h)}" fill="#07090d" fill-opacity="0.92"/>'
+                s += f'<rect x="{f(X(l) - 1.6)}" y="{f(y)}" width="3.2" height="{f(h)}" fill="#000" fill-opacity="0.74"/>'
     s += f'<rect x="{f(x0)}" y="{f(y)}" width="{f(x1 - x0)}" height="{f(h)}" fill="none" stroke="#2a323d" stroke-opacity="0.5" stroke-width="0.8"/>'
     return s
 

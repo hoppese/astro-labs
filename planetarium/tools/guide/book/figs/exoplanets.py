@@ -31,7 +31,7 @@ def panel(cx, toward, title):
     o.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="3" fill="url(#{gid})"/>')
     rest, shift = bx + bw / 2, (-18 if toward else 18)
     o.append(f'<line x1="{rest}" y1="{by - 6}" x2="{rest}" y2="{by + bh + 6}" stroke="#66717d" style="stroke:var(--f-muted,#66717d)" stroke-width="1.2" stroke-dasharray="3 3"/>')
-    o.append(f'<rect x="{rest + shift - 2}" y="{by}" width="4" height="{bh}" fill="#0d1118"/>')
+    o.append(f'<rect x="{rest + shift - 2}" y="{by}" width="4" height="{bh}" fill="#000" fill-opacity="0.74"/>')
     o.append(k.arrow(rest, by + bh + 14, rest + shift, by + bh + 14, 'key'))
     o.append(k.label(cx, by + bh + 38, 'moving toward you: blueshift' if toward else 'moving away: redshift', size='md', anchor='middle', color='key'))
     o.append(k.label(cx, by - 12, 'a line in the star’s spectrum', size='sm', anchor='middle'))

@@ -32,7 +32,7 @@ define('universe-raisins', {
       }
       if (i !== s.home) {                                       // how far it moved away from home, as an arrow on the lower row
         const dx = (i - s.home) * SP * (a - 1), from = xOf(i, a) - dx;
-        if (Math.abs(dx) > 4) o += k.ray(from, y1 + 28, xOf(i, a), y1 + 28, 'key');
+        if (Math.abs(dx) > 4) { const ya = y1 + 26 + (i % 2) * 9; o += k.ray(from, ya, xOf(i, a), ya, 'key'); }   // staggered, so neighbours' arrows do not join up
       }
     }
     const hx = xOf(s.home, a);

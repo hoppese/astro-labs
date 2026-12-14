@@ -52,12 +52,14 @@ define('hr-radius', {
       o += `<path d="M${pts.map((q) => `${f(q[0])},${f(q[1])}`).join('L')}" fill="none" stroke="#66717d" style="stroke:var(--f-muted,#66717d)" stroke-width="1" stroke-dasharray="5 4"/>`;
     }
     o += '</g>';
-    for (const R of [0.01, 0.1, 1, 10, 100, 1000]) {        // each line's label where it enters the box from the top or the left
-      const ll = 2 * Math.log10(R) + 4 * (LT[0] - Math.log10(TS));
-      let x, y;
-      if (ll <= LL[1]) { x = BX.x0 + 4; y = Y(ll) - 4; } else { const lt = Math.log10(TS) + (LL[1] - 2 * Math.log10(R)) / 4; x = X(lt) + 4; y = BX.y0 + 16; }
-      o += k.label(x, y, `${num(R, R < 1 ? 2 : 0)} R☉`.replace('0.10', '0.1'), { size: 'sm' });
+    for (const R of [0.01, 0.1, 1, 10, 100, 1000]) {        // each line's label at the right edge, or (the one that leaves through the bottom) at the left
+      const ll = 2 * Math.log10(R) + 4 * (LT[1] - Math.log10(TS));
+      let x, y, a = 'end';
+      if (ll >= LL[0]) { x = BX.x1 - 5; y = Y(ll) + 15; } else { x = BX.x0 + 5; y = Y(2 * Math.log10(R) + 4 * (LT[0] - Math.log10(TS))) - 5; a = 'start'; }   // the white dwarfs' line: at its left end, above it
+      const t = `${R < 1 ? String(R) : num(R)} R<tspan font-size="10" dy="3">⊙</tspan>`;
+      o += k.label(x, y, t, { size: 'sm', anchor: a });   // just below its line, which climbs to the left
     }
+    o += k.label(BX.x1, BX.y0 - 12, 'dashed: equal radius', { size: 'sm', anchor: 'end' });
     o += k.label(X(Math.log10(9000)), Y(-0.6), 'main sequence', { size: 'sm', anchor: 'middle', color: 'ink' });
     // axes
     for (const T of [30000, 10000, 5000, 3000]) { const x = X(Math.log10(T)); o += k.ray(x, BX.y1, x, BX.y1 + 5, 'line', { head: 'none' }) + k.label(x, BX.y1 + 19, num(T), { size: 'sm', anchor: 'middle', halo: false }); }
@@ -80,7 +82,7 @@ define('hr-radius', {
     o += '</g>';
     o += k.label(SUN[0] - 36, SUN[1] + RS + 20, 'Sun', { size: 'sm', anchor: 'middle', color: 'onsky', halo: false });
     const cap = r > px[2] * 0.55 ? 'the star: only its edge fits' : r < 1.5 ? 'the star: a speck at this scale' : 'the star';
-    o += k.label(px[0] + px[2] - 12, px[1] + 22, cap, { size: 'sm', anchor: 'end', color: 'white', halo: 'dark' });
+    o += k.label(px[0] + px[2] / 2, px[1] + px[3] + 20, cap, { size: 'sm', anchor: 'middle', color: 'ink' });
     return o;
   },
   readout(s) {
