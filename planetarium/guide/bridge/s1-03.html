@@ -98,7 +98,7 @@ if ('IntersectionObserver' in window) {
 }
 </script><script>
 (function () {
-  var B = "https://board.sethhopper.com", PLAY = {"scaling": "https://hoppese.github.io/Intro-physics-sims/drills/scaling/", "graphs": "https://hoppese.github.io/Intro-physics-sims/drills/graphs/"};
+  var B = "https://board.sethhopper.com", PLAY = {"scaling": "https://hoppese.github.io/Intro-physics-sims/drills/scaling/?course=astro", "graphs": "https://hoppese.github.io/Intro-physics-sims/drills/graphs/?course=astro", "moonphases": "https://hoppese.github.io/Intro-physics-sims/drills/moonphases/?course=astro", "skymotion": "https://hoppese.github.io/Intro-physics-sims/drills/skymotion/?course=astro", "astroformulas": "https://hoppese.github.io/Intro-physics-sims/drills/astroformulas/?course=astro"}, COURSE = "astro";
   try { var q = new URLSearchParams(location.search).get('board');
     if (q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q)) B = q; } catch (e) {}
   var banner = document.getElementById('sprint-banner'); if (!banner) return;
@@ -110,11 +110,12 @@ if ('IntersectionObserver' in window) {
   }
   var ctl = window.AbortController ? new AbortController() : null;
   setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
-  fetch(B + '/api/now', ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || !d.event || !(d.open || d.practice) || !d.event.title || !PLAY[d.event.drill]) return;   // only an astronomy drill
-    var e = d.event, open = !!d.open, when = open && e.closes ? 'closes ' + closes(e.closes) : '';
-    banner.innerHTML = '<span>This week’s Weekly Sprint: <b>' + esc(e.title) + '</b>' + (open ? (when ? ' · ' + when : '') : ' closed. Practice it any time') + (open && when ? '' : '.') + '</span> ' +
-      '<a href="' + esc(PLAY[e.drill]) + '" target="_blank" rel="noopener">Play</a>';
+  fetch(B + '/api/now?course=' + encodeURIComponent(COURSE), ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.event || !(d.open || d.practice) || !d.event.title) return;
+    if (d.event.course !== COURSE) return;   // (a board from before courses sends no course: its sprint is Physics 1's)
+    var e = d.event, open = !!d.open, when = open && e.closes ? 'closes ' + closes(e.closes) : '', play = PLAY[e.drill];
+    banner.innerHTML = '<span>This week’s Weekly Sprint: <b>' + esc(e.title) + '</b>' + (open ? (when ? ' · ' + when : '') : ' closed. Practice it any time') + (open && when ? '' : '.') + '</span>' +
+      (play ? ' <a href="' + esc(play) + '" target="_blank" rel="noopener">Play</a>' : '');
     banner.hidden = false;
   }).catch(function () {});
 })();

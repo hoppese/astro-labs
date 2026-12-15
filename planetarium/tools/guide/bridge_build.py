@@ -38,11 +38,15 @@ ZONE = {'back': 'Look back: Practice', 'ahead': 'Look ahead: Prepare', 'memorize
 BOOK_OF_DAY = {c_day: c for c in CHAPTERS if c['sem'] == 's1' for c_day in c['days']}   # MWF class number -> chapter
 SIMS_SITE = 'https://hoppese.github.io/Intro-physics-sims/'
 
-# Weekly Sprint. The board (board.sethhopper.com) holds one sprint a week and does not yet say which course it is for, so
-# the banner shows only when the week's drill is one the astronomy pages use; any other week (a Physics 1 drill) it stays
-# hidden. ?board=http://localhost:PORT asks a local board on a local preview.
+# Weekly Sprint. The board (board.sethhopper.com) runs a separate sprint for each course; the banner asks for the
+# astronomy one (?course=astro), so it shows whenever astronomy has a sprint this week (or last week's can be practiced),
+# whatever Physics 1 is doing. Play links to the drill when its address is known here; ?course=astro on it tells the
+# drill which course's sprint to join (scaling is in both courses). ?board=http://localhost:PORT asks a local board on
+# a local preview.
 BOARD = 'https://board.sethhopper.com'
-ASTRO_SPRINTS = {'scaling': SIMS_SITE + 'drills/scaling/', 'graphs': SIMS_SITE + 'drills/graphs/'}
+SPRINT_COURSE = 'astro'
+ASTRO_SPRINTS = {d: SIMS_SITE + 'drills/' + d + '/?course=' + SPRINT_COURSE
+                 for d in ('scaling', 'graphs', 'moonphases', 'skymotion', 'astroformulas')}
 
 def day(d): return f'{WD[d.weekday()]}, {d.strftime("%B")} {d.day}'
 def short(d): return f'{WD[d.weekday()][:3]} {d.strftime("%b")} {d.day}'
@@ -192,7 +196,7 @@ if ('IntersectionObserver' in window) {
 
 SPRINT_JS = r'''<script>
 (function () {
-  var B = %s, PLAY = %s;
+  var B = %s, PLAY = %s, COURSE = %s;
   try { var q = new URLSearchParams(location.search).get('board');
     if (q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q)) B = q; } catch (e) {}
   var banner = document.getElementById('sprint-banner'); if (!banner) return;
@@ -204,15 +208,16 @@ SPRINT_JS = r'''<script>
   }
   var ctl = window.AbortController ? new AbortController() : null;
   setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
-  fetch(B + '/api/now', ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || !d.event || !(d.open || d.practice) || !d.event.title || !PLAY[d.event.drill]) return;   // only an astronomy drill
-    var e = d.event, open = !!d.open, when = open && e.closes ? 'closes ' + closes(e.closes) : '';
-    banner.innerHTML = '<span>This week’s Weekly Sprint: <b>' + esc(e.title) + '</b>' + (open ? (when ? ' · ' + when : '') : ' closed. Practice it any time') + (open && when ? '' : '.') + '</span> ' +
-      '<a href="' + esc(PLAY[e.drill]) + '" target="_blank" rel="noopener">Play</a>';
+  fetch(B + '/api/now?course=' + encodeURIComponent(COURSE), ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.event || !(d.open || d.practice) || !d.event.title) return;
+    if (d.event.course !== COURSE) return;   // (a board from before courses sends no course: its sprint is Physics 1's)
+    var e = d.event, open = !!d.open, when = open && e.closes ? 'closes ' + closes(e.closes) : '', play = PLAY[e.drill];
+    banner.innerHTML = '<span>This week’s Weekly Sprint: <b>' + esc(e.title) + '</b>' + (open ? (when ? ' · ' + when : '') : ' closed. Practice it any time') + (open && when ? '' : '.') + '</span>' +
+      (play ? ' <a href="' + esc(play) + '" target="_blank" rel="noopener">Play</a>' : '');
     banner.hidden = false;
   }).catch(function () {});
 })();
-</script>''' % (json.dumps(BOARD), json.dumps(ASTRO_SPRINTS))
+</script>''' % (json.dumps(BOARD), json.dumps(ASTRO_SPRINTS), json.dumps(SPRINT_COURSE))
 
 def build(here, out_root, head, dig_layout, moodle=None):
     src_dir, out = os.path.join(here, 'bridge'), os.path.join(out_root, 'bridge')
