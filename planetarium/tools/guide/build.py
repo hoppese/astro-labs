@@ -225,3 +225,6 @@ import homework_build, json as _json
 _mf = os.path.join(HERE, 'moodle_links.json')
 _hw = homework_build.build(HERE, OUT, course_data.SEMESTERS, BY, ready, ALIASES, head, fix_links, _json.load(open(_mf)) if os.path.exists(_mf) else {})
 print(f'homework: {sum(len(s["rows"]) - 1 for s in course_data.SEMESTERS)} pages, {_hw} written')
+import bridge_build
+_bn, _bw = bridge_build.build(HERE, OUT, head, dig_layout, _json.load(open(_mf)) if os.path.exists(_mf) else {})
+print(f'bridges (Tuesday/Thursday, Spring 2027): {_bn} pages, {_bw} written')
