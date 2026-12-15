@@ -205,6 +205,10 @@ assert len(RERUN['plan']) == len(RERUN['dates']), (len(RERUN['plan']), len(RERUN
 # it was drawn that day as two blocks per class from the 41 MWF lesson plans above. Flex blocks: before the midterm and
 # before the final (and three more in the solar-system weeks, as drawn). Only the Bridges (bridge_build.py) read it so
 # far: the schedule, the lesson plans and the old homework pages above are still the MWF version.
+# 2026-12-15 (Seth): the observing project stays. Groups observe something the class has not observed, and present
+# their image, how they edited it, what they measured in it, and its history and the people involved; it needs
+# in-class work time. So the last weeks carry project work blocks (two former flex blocks among them) and class 27 is
+# the presentations (it had been drawn as an 'evidence day' on the class's own data).
 #
 # A class:  (blocks, src)
 #   blocks  one or two (kind, title, note): kind lec talk, lab planetarium lab, sky your own telescope images (Skynet),
@@ -237,16 +241,16 @@ TUTH = dict(id='s1', term='Spring 2027', time='2:30 p.m.', dates=_tuth(_D.date(2
   ([('lec', 'Newton’s gravity and the ratio method', ''), ('flex', 'Flex block', 'Practice in pairs if not needed')], [25]),
   ([('lec', 'Kepler’s third law weighs the Sun', ''), ('rev', 'Midterm review', '')], [26, 27]),
   ([('test', 'Midterm exam', 'The full 80 minutes')], [28]),
-  ([('sky', 'Weighing Jupiter with your 14 nights', ''), ('lec', 'Matter in motion', '')], [30, 29]),
+  ([('sky', 'Weighing Jupiter with your 14 nights', ''), ('lec', 'Matter in motion', 'Observing project begins: groups form and choose something the class has not observed')], [30, 29]),
   ([('lec', 'Tides, and the Moon project’s second look', ''), ('lec', 'How big is the solar system? The astronomical unit', '')], [31, 32]),
-  ([('sky', 'The astronomical unit in km from your asteroid', 'Chile and North America'), ('act', 'The whole ladder so far, in one picture', '')], [33]),
+  ([('sky', 'The astronomical unit in km from your asteroid', 'Chile and North America'), ('act', 'The whole ladder so far, in one picture', 'Observing project: groups send their image requests today')], [33]),
   ([('lec', 'A tour of the solar system', ''), ('lec', 'How the solar system formed', '')], [34, 35]),
-  ([('lec', 'The terrestrial planets', ''), ('flex', 'Flex block', 'An activity on the terrestrial planets if not needed')], [36]),
+  ([('lec', 'The terrestrial planets', ''), ('act', 'Observing project: work time', 'Check the images that have come back; ask again if needed')], [36]),
   ([('lec', 'The giant planets and their moons', ''), ('flex', 'Flex block', 'An activity on the giant planets if not needed')], [37]),
-  ([('lec', 'Comets, asteroids, meteors', 'Blink the class’s asteroid frames'), ('flex', 'Flex block', '')], [38]),
-  ([('lec', 'Other solar systems: exoplanets', 'Transit sim'), ('act', 'Groups pick their evidence-day data set', '')], [39]),
-  ([('act', 'Noon project wrap-up: tilt and latitude', ''), ('act', 'Groups prepare for evidence day', '')], ['day-sun-climb', 'day-latitude']),
-  ([('test', '“How do we know?” evidence day', 'Each group presents one of the class’s own data sets')], [40]),
+  ([('lec', 'Comets, asteroids, meteors', 'Blink the class’s asteroid frames'), ('act', 'Observing project: work time', 'Edit your image and measure something in it')], [38]),
+  ([('lec', 'Other solar systems: exoplanets', 'Transit sim'), ('act', 'Observing project: work time', 'The history: who observed it first, and who was involved')], [39]),
+  ([('act', 'Noon project wrap-up: tilt and latitude', ''), ('act', 'Observing project: work time', 'Put the presentation together')], ['day-sun-climb', 'day-latitude']),
+  ([('act', 'Observing project presentations', 'Each group: its own image of something the class has not observed, how they edited it, what they measured in it, and its history and the people involved')], [40]),
   ([('rev', 'Review for the final', '')], [41]),
 ])
 assert len(TUTH['classes']) == len(TUTH['dates']) == 28 and TUTH['dates'][16].isoformat() == '2027-03-30' and TUTH['dates'][-1].isoformat() == '2027-05-06'
