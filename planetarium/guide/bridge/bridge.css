@@ -1,0 +1,126 @@
+/* bridge/bridge.css: the PHYS 115 Bridges (tools/guide/bridge_build.py), on top of guide.css (its colors, fonts, dark
+   theme, knowlists and Dig deeper folds). The layout is the Physics 1 Bridges' (physics1-book/hw.css, Seth 2026-12-14/15):
+   one column as wide as the labs, everything from one left edge; on a wide screen a side margin that holds only Dig deeper
+   and textbook links; Look back and Look ahead as two tinted bands; Memorize me last. Source of guide/bridge/bridge.css. */
+:root { --z-back: #ecf4ee; --z-back-line: #cde1d3; --z-back-ink: #2a6741; --z-ahead: #eaf0f9; --z-ahead-line: #cbdaee; --z-ahead-ink: #2b5b8b;
+  --col: 920px; --gut: max(4vw, 16px); --side: 0px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --z-back: #0f1d16; --z-back-line: #24402f; --z-back-ink: #8fd0a5; --z-ahead: #0f1a2c; --z-ahead-line: #28405f; --z-ahead-ink: #92bdea; } }
+:root[data-theme="dark"] { --z-back: #0f1d16; --z-back-line: #24402f; --z-back-ink: #8fd0a5; --z-ahead: #0f1a2c; --z-ahead-line: #28405f; --z-ahead-ink: #92bdea; }
+@media (min-width: 1180px) { :root { --gut: 24px; --side: 290px; } }
+body.bridge { overflow-x: clip; }
+.bridge .in { max-width: calc(var(--col) + var(--side) + 2 * var(--gut)); margin: 0 auto; padding: 0 calc(var(--gut) + var(--side)) 0 var(--gut); }
+.bridge .band .in { padding: 14px calc(var(--gut) + var(--side)) 14px var(--gut); }
+.bridge p, .bridge li { max-width: none; }
+.btop { background: var(--paper); border-bottom: 1px solid var(--rule); padding: 26px 0 20px; }
+.btop h1 { margin: 4px 0 12px; }
+.bridge .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0 0 14px; }
+.bridge .facts dt { color: var(--muted); font-weight: 600; } .bridge .facts dd { margin: 0; }
+.bigq { font: 600 19px/1.3 var(--serif); margin: 0 0 6px; padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.bigq b { display: block; font: 700 12.5px var(--sans); color: var(--accent); }
+.bridge .muted { color: var(--muted); font-size: 15px; }
+.bridge main { padding-top: 18px; padding-bottom: 40px; }
+.bridge main section { padding-top: 0; }
+/* On this page: one row per zone, its name in the zone's color, then its topic */
+.btoc { display: grid; gap: 6px; font-size: 15px; padding: 4px 0 22px; }
+.btoc-h { color: var(--muted); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.btoc a { color: var(--ink); text-decoration: none; }
+.btoc a span { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); }
+.toc-z { display: grid; grid-template-columns: 12em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.toc-z b { justify-self: start; white-space: nowrap; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; background: var(--paper); color: var(--muted); border: 1px solid var(--rule); }
+.btoc .z-back b { background: var(--z-back); color: var(--z-back-ink); border-color: var(--z-back-line); }
+.btoc .z-ahead b { background: var(--z-ahead); color: var(--z-ahead-ink); border-color: var(--z-ahead-line); }
+@media (max-width: 520px) { .toc-z { grid-template-columns: 1fr; gap: 2px; margin-bottom: 6px; } }
+/* the zones: two tinted bands, edge to edge behind the column (a border-image that paints sideways without widening the page) */
+.bridge main > #back, .bridge main > #ahead { display: flow-root; position: relative; padding: 30px 0; margin: 0;
+  border-image: conic-gradient(var(--zt) 0 0) fill 0 / / 0 100vmax; border-top: 1px solid var(--zl); border-bottom: 1px solid var(--zl); }
+.bridge main > #back { --zt: var(--z-back); --zl: var(--z-back-line); --zi: var(--z-back-ink); }
+.bridge main > #ahead { --zt: var(--z-ahead); --zl: var(--z-ahead-line); --zi: var(--z-ahead-ink); margin-top: 64px; }
+/* the hand-over between the zones: two matching ovals, "↑ Previous class" and "Next class ↓" */
+.bridge main > #ahead::before, .bridge main > #ahead::after { position: absolute; top: -46px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 12px; border: 1px solid var(--z-ahead-line); border-radius: 999px; background: var(--bg); color: var(--z-ahead-ink); }
+.bridge main > #ahead::before { content: "Next class ↓"; left: 50%; margin-left: 6px; }
+.bridge main > #ahead::after { content: "↑ Previous class"; right: 50%; margin-right: 6px; border-color: var(--z-back-line); color: var(--z-back-ink); }
+.bridge main > #ahead + #memorize, .bridge main > #back + #memorize { margin-top: 40px; }
+.zone-k { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 15px; color: var(--zi, var(--muted)); line-height: 1.3; }
+.zone-k b { font: 600 34px/1.1 var(--serif); letter-spacing: -.01em; color: var(--zi, var(--ink)); }
+#back > h2, #ahead > h2 { font-size: 22px; margin-bottom: 14px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bridge ul.knowlist { max-width: none; }
+/* Memorize me: the quiet last zone */
+.bridge #memorize { max-width: none; border: 1.5px solid var(--rule); border-radius: 12px; padding: 16px 20px 8px; background: var(--paper); }
+.bridge #memorize .zone-k b { font-size: 26px; }
+.bridge #memorize ul { padding-left: 20px; display: grid; gap: 8px; }
+/* boxes */
+.moodle-note { background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--link); border-radius: 8px; padding: 9px 14px; }
+.bridge .hw-try { max-width: none; background: var(--paper); }
+.bridge ol.hw-steps, .bridge ol.steps { max-width: none; display: grid; gap: 6px; }
+.bridge kbd { font: 600 13px var(--mono); padding: 0 5px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; background: var(--paper); }
+/* cards: a sim (no title bar: the sims carry their own name), a video, a video still to come */
+.bridge figure.card { margin: 20px 0; padding: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--paper); }
+.bridge .card-head { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.bridge .card-head .sp { flex: 1; }
+.bridge .slot { aspect-ratio: 16 / 9; display: grid; place-items: center; background: color-mix(in srgb, var(--sky) 6%, var(--paper)); }
+.bridge .slot iframe { width: 100%; height: 100%; border: 0; display: block; }
+.bridge button.load { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--link); background: var(--paper); color: var(--link); cursor: pointer; }
+.bridge figure.simf { width: 100%; }
+.bridge figure.simf .slot { aspect-ratio: auto; height: var(--h); align-items: start; background: #eef1f4; }
+.bridge figure.simf .slot button.load { margin-top: 60px; }
+.bridge .vid-todo .slot { aspect-ratio: 16 / 6; border: 2px dashed var(--rule); color: var(--muted); font-weight: 700; background: transparent; }
+/* a sim with its steps: beside it in the side margin on a wide screen, under it otherwise */
+.sim-pair { margin: 20px 0; } .sim-pair figure.simf { margin: 0; }
+.sim-steps { margin-top: 12px; font-size: 16px; line-height: 1.45; }
+.sim-steps .dig-k, .bridge .hw-try > b { display: block; font: 700 11.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--zi, var(--accent)); margin-bottom: 4px; }
+.sim-steps ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+@media (min-width: 1180px) {
+  .sim-pair { display: grid; grid-template-columns: minmax(0, var(--col)) minmax(0, 1fr); gap: 24px; align-items: start; margin-right: calc(-1 * var(--side)); }
+  .sim-steps { margin-top: 4px; font-size: 15.5px; border-left: 3px solid var(--zl, var(--rule)); padding-left: 12px; }
+}
+/* Dig deeper (build.py dig_layout) and the textbook and book links: in the side margin on a wide screen, folds in the
+   column otherwise (guide.css gives the narrow layout below 1180px) */
+.bridge details.dig { margin: 12px 0; }
+.bridge a.txt { display: block; border-left: 3px solid var(--rule); padding: 3px 0 3px 12px; margin: 12px 0; font-size: 15.5px; line-height: 1.35; text-decoration: none; color: var(--ink); font-weight: 600; }
+.bridge a.txt .dig-k { display: block; font: 600 11px/1.6 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.bridge a.txt .dig-t::after { content: " ↗"; color: var(--accent); font-weight: 400; }
+.bridge a.txt:hover .dig-t { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+@media (min-width: 1180px) {
+  .bridge .dig-pair { display: block; }
+  .bridge .dig-pair > :not(.dig) { margin-top: 14px; margin-bottom: 14px; }
+  .bridge details.dig, .bridge a.txt { float: right; clear: right; width: 266px; margin: 2px calc(-1 * var(--side)) 14px 0; }
+  .bridge details.dig.dig-wide[open] { float: none; clear: both; width: auto; margin: 16px 0 22px; padding: 12px 16px 10px; background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; }
+}
+.bnav { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 30px; }
+/* Weekly Sprint: one line at the top, filled by the page; hidden, taking no space, unless the board answers */
+.sprint-banner { margin: 14px 0 16px; padding: 7px 12px; font-size: 15px; line-height: 1.45; background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 8px; }
+.sprint-banner[hidden] { display: none; }
+.sprint-banner a { font-weight: 600; margin-left: 10px; white-space: nowrap; }
+/* Written homework: the week's set at the end of Look back on every Bridge of the week: a column of cards for each class
+   day; a click opens the problem under the cards. The column for a class not yet held is grayed; its cards still open. */
+.written { margin-top: 28px; border-top: 2px solid var(--zl, var(--rule)); padding-top: 6px; }
+.wgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; align-items: start; }
+.wcol { display: grid; gap: 8px; }
+.wcol-h { margin: 0; font-size: 15px; line-height: 1.3; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.wcol-h span, .wcard span { font-weight: 400; font-size: 13.5px; color: var(--muted); }
+.wcard { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; gap: 1px; padding: 9px 12px; background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--link); border-radius: 9px; }
+.wcard small { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.wcard b { line-height: 1.25; }
+.wcard:hover { border-color: var(--link); } .wcard:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.wcard[aria-expanded="true"] { background: var(--note); border-color: var(--link); }
+.wcol.later .wcol-h, .wcol.later .wcard:not([aria-expanded="true"]) { opacity: .5; }
+.wcol.later .wcard { border-left-color: var(--rule); border-style: dashed; }
+.wprob { background: var(--paper); border: 1px solid var(--link); border-radius: 10px; padding: 12px 16px; margin: 12px 0 0; }
+.written.js .wprob:not(.open) { display: none; }
+.wprob h4 { margin: 0 0 6px; font-size: 17px; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.wprob h4 span { font-weight: 400; font-size: 14.5px; color: var(--muted); }
+.wprob p { margin: 8px 0 0; } .wprob ul { margin: 8px 0 0; }
+.wprob .tw { overflow-x: auto; } .wprob table { border-collapse: collapse; margin: 8px 0 0; }
+.wprob td, .wprob th { border: 1px solid var(--rule); padding: 3px 9px; text-align: center; }
+.wnote { color: var(--muted); font-size: 14.5px; border-top: 1px dashed var(--rule); padding-top: 8px; }
+@media (max-width: 640px) { .wgrid { grid-template-columns: 1fr; } }
+/* the list of Bridges */
+ol.blist { list-style: none; padding: 0; display: grid; gap: 4px; }
+ol.blist a { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); }
+ol.blist small { color: var(--muted); white-space: nowrap; }
+@media (max-width: 600px) { ol.blist a { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media print { .wgrid, .sprint-banner { display: none; } .written.js .wprob:not(.open) { display: block; } .bridge main > #ahead::before, .bridge main > #ahead::after { display: none; } }
