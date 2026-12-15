@@ -21,6 +21,8 @@ sim or an equation (the build warns); extras in Dig deeper. Tags:
   <!--OPENSTAX:2.1-->           a link (only a link) to that OpenStax Astronomy 2e section, set like Dig deeper
   <!--BOOK:id-->                a link to that chapter of the course's own book (book_data.CHAPTERS), set the same way
   <!--WRITTEN:NN-->             the week's written homework (bridge/written/s1-NN.html), at the end of Look back
+                                NOT USED in astronomy (Seth, 2026-12-15): no weekly paper to grade; Bridges are the planetarium,
+                                sims and auto-graded questions only, and the tests are the paper work. Kept in case that changes.
   <aside class="dig" data-title="…">…</aside>   Dig deeper, as in the lab guides (build.py dig_layout): in the right
                                 margin on a wide screen, an ordinary fold on a phone.
 The look: guide.css (the astronomy pages' colors, fonts and dark theme) plus bridge/bridge.css (the Bridge layout).
