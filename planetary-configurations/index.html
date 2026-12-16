@@ -162,8 +162,8 @@
           <button class="playbtn" id="playBtn">&#9654; Play</button>
           <button class="resetbtn" id="resetBtn">&#8635; Reset</button>
           <div class="seg" id="modelSeg" aria-label="Model">
-            <button data-m="cop" class="on">Copernicus (Sun-centred)</button>
-            <button data-m="pto">Ptolemy (Earth-centred)</button>
+            <button data-m="cop" class="on">Copernicus (Sun-centered)</button>
+            <button data-m="pto">Ptolemy (Earth-centered)</button>
           </div>
         </div>
         <canvas id="view" width="1040" height="340" aria-label="The planet seen from Earth: telescope view, position in the sky, and phases over one cycle"></canvas>
@@ -181,8 +181,8 @@
         <div class="slider-row"><div class="lbl" style="align-items:center;"><label for="spSel">play speed</label>
           <select id="spSel" style="font:600 12px 'Source Sans 3',sans-serif;color:#44521a;background:#fff;border:1px solid #dfe3e7;border-radius:7px;padding:3px 6px;"></select></div></div>
         <div class="slider-row" id="dRow">
-          <div class="lbl"><span>Ptolemy: epicycle centre</span><span class="val" id="pVal"></span></div>
-          <input type="range" id="pSlider" min="0.2" max="0.57" step="0.01" value="0.5" aria-label="Ptolemaic epicycle centre distance as a fraction of the Sun's distance">
+          <div class="lbl"><span>Ptolemy: epicycle center</span><span class="val" id="pVal"></span></div>
+          <input type="range" id="pSlider" min="0.2" max="0.57" step="0.01" value="0.5" aria-label="Ptolemaic epicycle center distance as a fraction of the Sun's distance">
         </div>
         <label class="checkrow"><input type="checkbox" id="cfgChk" checked> label the configurations</label>
         <div class="section-label" style="margin-top:2px;">Seen from Earth</div>
@@ -206,7 +206,7 @@
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
         <p>Press Play or drag the date. Watch the elongation angle at Earth, the telescope view (phase and size, drawn to one scale for both planets), and where the planet sits in the sky beside the Sun. The strip of nine images is one whole cycle.</p>
-        <p>Switch to <b>Ptolemy</b>. Venus now rides an epicycle whose centre stays on the Earth&ndash;Sun line, always closer to us than the Sun. It reaches the same places in the sky, but its lit side always faces mostly away from us: <b>it can never look gibbous or full</b>. Try the epicycle-centre slider to make it gibbous; you can&rsquo;t without putting Venus beyond the Sun. When Galileo saw a small, nearly full Venus in 1610, Ptolemy&rsquo;s arrangement was ruled out.</p>
+        <p>Switch to <b>Ptolemy</b>. Venus now rides an epicycle whose center stays on the Earth&ndash;Sun line, always closer to us than the Sun. It reaches the same places in the sky, but its lit side always faces mostly away from us: <b>it can never look gibbous or full</b>. Try the epicycle-center slider to make it gibbous; you can&rsquo;t without putting Venus beyond the Sun. When Galileo saw a small, nearly full Venus in 1610, Ptolemy&rsquo;s arrangement was ruled out.</p>
         <p style="color:#b7c2cd;">Fair caveat: Tycho Brahe&rsquo;s hybrid (planets circle the Sun, the Sun circles Earth) gives exactly the Copernican phases, so the phases alone did not decide between Tycho and Copernicus.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
@@ -477,7 +477,7 @@ function drawOrbit(S, X) {
   }
   label(ctx, 'elongation ε = ' + Math.abs(S.el).toFixed(1) + '° ' + (S.el > 0 ? 'E' : 'W'), OW - 10, 13, { align: 'right', col: '#d6eb8a', font: '600 11px "Source Sans 3",sans-serif' });
   // corner captions
-  label(ctx, cop ? 'Copernicus: Sun at the centre' : 'Ptolemy: Earth at the centre', 10, 13, { align: 'left', col: '#c7d2dc', font: '600 11px "Source Sans 3",sans-serif' });
+  label(ctx, cop ? 'Copernicus: Sun at the center' : 'Ptolemy: Earth at the center', 10, 13, { align: 'left', col: '#c7d2dc', font: '600 11px "Source Sans 3",sans-serif' });
 }
 
 // ---------- view from Earth ----------
@@ -596,7 +596,7 @@ function render() {
   let note;
   if (rpText) note = rpText;
   else if (MODEL === 'pto') note = 'Ptolemy: ' + pl.name + ' is always nearer than the Sun, so we always see mostly its night side. Galileo saw a small, nearly full Venus: impossible here.';
-  else if (S.k > 0.53) note = pl.name + ' is on the far side of the Sun: small and gibbous. Only a Sun-centred orbit lets us see it like this.';
+  else if (S.k > 0.53) note = pl.name + ' is on the far side of the Sun: small and gibbous. Only a Sun-centered orbit lets us see it like this.';
   else note = pl.name + ' is on our side of the Sun: large and crescent. Phase and size change together.';
   $('note').textContent = note;
   drawOrbit(S, X); drawView(S, X);
