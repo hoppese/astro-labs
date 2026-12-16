@@ -840,8 +840,8 @@ function results() {
     tA >= 89.95 ? 'straight overhead, on the meridian' : 'on the meridian, due ' + (up.az < 90 || up.az > 270 ? 'north' : 'south'));
   if (coords === 'horizon') row('Altitude, azimuth', sgnDeg(now.alt, 0).replace('+', '') + ', ' + now.az.toFixed(0) + '°', 'up from the horizon; around from north, toward east');
   if (coords === 'equatorial') row('Declination, hour angle', sgnDeg(d) + ', ' + (Math.round(Math.abs(h) * 60) ? hms(h, true) : '0h 00m'), 'hour angle: hours since it crossed the meridian');
-  if (has('pole')) row('Pole altitude', Math.abs(phi) + '° = your latitude', Math.abs(phi) < 0.5 ? 'at the equator every star rises and sets' :
-    'a star never sets if its declination is ' + (Math.abs(phi) === 90 ? (phi > 0 ? 'above ' : 'below ') : phi > 0 ? 'above +' : 'below −') + (90 - Math.abs(phi)) + '°');
+  // no "= your latitude" and no circumpolar limit here: finding both is what the Bridge steps ask (the Info panel has the rule)
+  if (has('pole')) row('Pole altitude', Math.abs(phi) + '°', 'from the horizon up to the celestial pole');
   if (has('ra')) row('Right ascension', hms(starRA), 'on your meridian now: ' + hms(lst()) + ' (the sidereal time)');
   $('results').innerHTML = rows.join('');
 }
