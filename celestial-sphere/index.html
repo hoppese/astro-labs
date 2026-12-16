@@ -1,4 +1,18 @@
 <!doctype html>
+<!--
+  The Celestial Sphere (astro-labs). One self-contained page: edit this file directly (it is not generated).
+
+  Address settings (all optional; with none the sim opens in its simple default: Vega from 40 N, nothing extra drawn):
+    lat=40            your latitude in degrees, from -90 (South Pole) to 90 (North Pole)
+    star=Dubhe        one of the star buttons: Polaris, Dubhe, Vega, Betelgeuse, Mintaka, Sirius, Acrux (any case)
+    dec=55            the star's declination in degrees; on its own, or different from star=, the star is called "your star"
+    ha=-3             time in hours from the star's highest point (its hour angle), -12 to 12; negative = before
+    coords=horizon    measure the star "in my sky" (altitude, azimuth); coords=equatorial "on the sphere" (declination,
+                      hour angle); coords=none (the default) measures nothing
+    show=equator,pole,ra,graph   extras to switch on: celestial equator, pole altitude, right ascension hours, altitude graph
+    flat=1            open on the flat sky map instead of the 3D sphere
+  Example: index.html?lat=40&star=Dubhe&show=pole
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -85,6 +99,42 @@
   :focus-visible { outline:2px solid #5b6bb0; outline-offset:2px; }
   .modal .close { padding:0; font-size:17px; line-height:1; }
   @media (max-width:520px){ .wrap { padding:8px; } .canvasCol { padding:10px; } }
+  /* 2026-12 cleanup: a simple default picture, a coordinate switch, Show check boxes, an HTML legend */
+  .ctlCol { gap:9px; padding:12px 16px; }
+  .footer-note { padding:7px 12px 9px; }
+  .results { gap:3px; }
+  .underrow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .underrow .sp { flex:1; }
+  .underrow .toggleRow { flex:none; }
+  .underrow .toggleRow button { flex:none; padding:8px 12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:3px 16px; font-size:12px; color:#4b535b; padding:0 2px; min-height:18px; }
+  .legend .it { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .legend .sw, .legend .dot { display:inline-block; width:24px; height:12px; border-radius:4px; flex:none; background-color:#0d1420; background-repeat:no-repeat; background-position:center; }
+  .legend .sw { background-size:16px 3px; }
+  .legend .dot { background-size:7px 7px; }
+  canvas[hidden] { display:none; }
+  .legend .dim { color:#7b848d; }
+  .hint { font-weight:400; color:#7b848d; font-size:11px; }
+  .slider-row { gap:2px; }
+  .slider-row .lbl { gap:8px; align-items:baseline; }
+  .slider-row .lbl .val { white-space:nowrap; font-size:12px; }
+  .chips { grid-template-columns:repeat(4,1fr); }
+  .chips button { font-size:10.5px; padding:6px 2px; }
+  .opts { border:0; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .opts legend { padding:0; margin-bottom:3px; }
+  .opts.two { display:grid; grid-template-columns:1fr 1fr; gap:2px 8px; }
+  .opts label { display:flex; align-items:center; gap:7px; font-size:12.5px; color:#2c3339; cursor:pointer; min-height:20px; line-height:1.2; }
+  .opts input { margin:0; accent-color:#5b6bb0; width:15px; height:15px; flex:none; }
+  .resrow { flex-wrap:wrap; padding:2px 10px 3px; row-gap:0; }
+  .resrow .k { font-style:normal; font-family:'Source Sans 3',sans-serif; font-weight:600; font-size:12px; color:#3d4370; }
+  .resrow .v { font-family:'Source Sans 3',sans-serif; font-size:12.5px; }
+  .resrow .s { flex-basis:100%; font-size:11px; color:#6b737c; line-height:1.35; }
+  @media (max-width:680px){
+    .opts label { min-height:34px; font-size:14px; }
+    .opts input { width:18px; height:18px; }
+    .chips button { font-size:12px; padding:9px 2px; }
+    .legend { font-size:12.5px; }
+  }
 </style>
 <script>
 /* Phone legibility: most canvases draw in a fixed design space that is scaled to the screen width, so on a
@@ -157,44 +207,60 @@
     <div class="body">
       <div class="canvasCol">
         <canvas id="dome" width="520" height="300" aria-label="The celestial sphere around you; drag to turn it"></canvas>
-        <canvas id="alt" width="520" height="150"></canvas>
+        <div class="legend" id="legend" aria-label="What the picture shows"></div>
+        <canvas id="alt" width="520" height="150" hidden></canvas>
         <div class="underrow">
-          <div class="btnrow" style="flex:none;">
-            <button class="playbtn" id="playBtn">&#9654; Turn the sky</button>
-            <button class="resetbtn" id="resetBtn">&#8635; Reset</button>
+          <button class="playbtn" id="playBtn">&#9654; Turn the sky</button>
+          <button class="resetbtn" id="resetBtn">&#8635; Reset</button>
+          <span class="sp"></span>
+          <div class="toggleRow" id="viewRow" title="How the picture is drawn">
+            <button data-v="3d" class="on">3D sphere</button>
+            <button data-v="map">Flat sky map</button>
           </div>
-          <div class="note" id="note"></div>
         </div>
       </div>
       <div class="ctlCol">
-        <div class="section-label">Your latitude</div>
         <div class="slider-row">
-          <div class="lbl"><span id="latLbl">40&deg; N</span><span class="val" id="latVal">40&deg;</span></div>
-          <input type="range" id="latSlider" min="-90" max="90" step="1" value="40">
+          <div class="lbl"><span>Your latitude</span><span class="val" id="latVal">40&deg; N</span></div>
+          <input type="range" id="latSlider" min="-90" max="90" step="1" value="40" aria-label="Your latitude">
         </div>
-        <div class="section-label">Pick a star</div>
-        <div class="chips" id="chips">
-          <button data-d="89.3" data-ra="2.53" data-name="Polaris">Polaris</button>
-          <button data-d="38.8" data-ra="18.6156" data-name="Vega" class="on">Vega</button>
-          <button data-d="7.4" data-ra="5.9195" data-name="Betelgeuse">Betelgeuse</button>
-          <button data-d="-0.3" data-ra="5.5334" data-name="Mintaka" title="On the celestial equator (belt of Orion)">Mintaka (equator)</button>
-          <button data-d="-16.7" data-ra="6.7525" data-name="Sirius">Sirius</button>
-          <button data-d="-63.1" data-ra="12.4433" data-name="Acrux">Acrux</button>
-        </div>
-        <div class="slider-row">
-          <div class="lbl"><span>declination &delta;</span><span class="val" id="decVal">+38.8&deg;</span></div>
-          <input type="range" id="decSlider" min="-90" max="90" step="0.1" value="38.8">
+        <div>
+          <div class="section-label">Pick a star</div>
+          <div class="chips" id="chips">
+            <button data-d="89.3" data-ra="2.5303" data-name="Polaris" title="The North Star, about 0.7° from the north celestial pole">Polaris</button>
+            <button data-d="61.8" data-ra="11.0621" data-name="Dubhe" title="The pointer star at the end of the Big Dipper's bowl">Dubhe</button>
+            <button data-d="38.8" data-ra="18.6156" data-name="Vega" class="on">Vega</button>
+            <button data-d="7.4" data-ra="5.9195" data-name="Betelgeuse">Betelgeuse</button>
+            <button data-d="-0.3" data-ra="5.5334" data-name="Mintaka" title="In Orion's belt, almost exactly on the celestial equator">Mintaka</button>
+            <button data-d="-16.7" data-ra="6.7525" data-name="Sirius">Sirius</button>
+            <button data-d="-63.1" data-ra="12.4433" data-name="Acrux" title="The brightest star of the Southern Cross">Acrux</button>
+          </div>
         </div>
         <div class="slider-row">
-          <div class="lbl"><span>hour angle <i>H</i> <span style="font-weight:400;color:#7b848d;">(west +)</span></span><span class="val" id="haVal">0h 00m</span></div>
-          <input type="range" id="haSlider" min="-12" max="12" step="0.1" value="-3">
+          <div class="lbl"><span>Its declination <span class="hint">(+ north, &minus; south)</span></span><span class="val" id="decVal">+38.8&deg;</span></div>
+          <input type="range" id="decSlider" min="-90" max="90" step="0.1" value="38.8" aria-label="Declination">
         </div>
-        <div class="toggleRow" id="viewRow" title="How the top panel is drawn">
-          <button data-v="3d" class="on">3D sphere</button>
-          <button data-v="map">Flat sky map</button>
+        <div class="slider-row">
+          <div class="lbl"><span>Time</span><span class="val" id="haVal">3h 00m before its highest</span></div>
+          <input type="range" id="haSlider" min="-12" max="12" step="0.1" value="-3" aria-label="Time, in hours from when the star is highest (its hour angle)">
         </div>
-        <div class="section-label" style="margin-top:2px;">Results</div>
-        <div class="results" id="results"></div>
+        <fieldset class="opts" id="coordSet">
+          <legend class="section-label">Measure where the star is</legend>
+          <label><input type="radio" name="coords" value="none" checked> Don&rsquo;t show</label>
+          <label><input type="radio" name="coords" value="horizon"> In my sky: altitude and azimuth</label>
+          <label><input type="radio" name="coords" value="equatorial"> On the sphere: declination and hour angle</label>
+        </fieldset>
+        <fieldset class="opts two" id="showSet">
+          <legend class="section-label">Show</legend>
+          <label><input type="checkbox" value="equator"> Celestial equator</label>
+          <label><input type="checkbox" value="pole"> Pole altitude</label>
+          <label><input type="checkbox" value="ra"> Right ascension</label>
+          <label><input type="checkbox" value="graph"> Altitude graph</label>
+        </fieldset>
+        <div>
+          <div class="section-label">Results</div>
+          <div class="results" id="results"></div>
+        </div>
       </div>
     </div>
     <div class="footer-note">Draft (astro-labs): The sphere turns once per sidereal day (23 h 56 min); stars keep fixed declinations.</div>
@@ -211,13 +277,13 @@
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Set your latitude, pick a star (or dial its declination), and drag the hour angle or hit <b>Turn the sky</b>. The 3D view shows you at the centre of the sphere, standing on the green horizon plane; drag it to look from any side. The star&rsquo;s whole daily circle is drawn in blue: solid and bright where it is above your horizon and on the near side, faint or dashed elsewhere. The gold axis points at the celestial pole, whose altitude equals your latitude. The lower strip is the star&rsquo;s altitude over one turn of the sky; above the green band it is up.</p>
+        <p>Set your latitude and pick a star (or drag its declination). Drag <b>Time</b> or press <b>Turn the sky</b> to watch it move. The 3D view shows you in the center of the sphere, standing on the green ground; drag the picture to look from any side. The star&rsquo;s path each day is blue: solid above your horizon, dashed below it. The gold line points from you to the celestial pole, whose altitude equals your latitude.</p><p><b>Measure where the star is</b> draws one pair of coordinates at a time: in your sky (altitude up from the horizon, azimuth around from north) or on the sphere (declination from the celestial equator, hour angle from your meridian). The <b>Show</b> boxes add the celestial equator, the pole&rsquo;s altitude, the right ascension hours or a graph of the star&rsquo;s altitude, one at a time.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px;">
           <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">altitude of a star from your latitude &phi;, its declination &delta;, and the hour angle H (0 at transit, 15&deg; per hour).</div></div>
-          <div><span class="formula" id="f4"></span><div style="font-size:11.5px;color:#b7c2cd;">the hour angle H is how far west of your meridian the star is, in the same hours as right ascension &alpha; (24h = 360&deg;). The right ascension on your meridian right now is the local sidereal time, LST. In the 3D view the pink arc is H and the hour marks on the equator are right ascension.</div></div>
+          <div><span class="formula" id="f4"></span><div style="font-size:11.5px;color:#b7c2cd;">the hour angle H is how far west of your meridian the star is, in the same hours as right ascension &alpha; (24h = 360&deg;). The right ascension on your meridian right now is the local sidereal time, LST. Turn on <b>On the sphere</b> to see H, and <b>Right ascension hours</b> to see the hour marks on the equator.</div></div>
           <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">a star is circumpolar (never sets) if this holds; flip the sign and it never rises.</div></div>
           <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">how high the star gets at its best &mdash; its altitude when it crosses the meridian.</div></div>
         </div>
@@ -386,6 +452,7 @@ const A3 = (() => {
     const boxes = []; pad = pad == null ? 3 : pad;
     const hit = (b) => boxes.some(c => b.x0 < c.x1 && b.x1 > c.x0 && b.y0 < c.y1 && b.y1 > c.y0);
     return {
+      boxes,
       block(x0, y0, x1, y1) { boxes.push({ x0, y0, x1, y1 }); },
       blockCircle(x, y, r) { boxes.push({ x0: x - r, y0: y - r, x1: x + r, y1: y + r }); },
       put(t, x, y, offs, o) {
@@ -403,12 +470,13 @@ const A3 = (() => {
           const b = { x0: x0 - pad, y0: ly - h / 2 - pad / 2, x1: x0 + w + pad, y1: ly + h / 2 + pad / 2, lx, ly, al };
           const inside = b.x0 >= 1 && b.x1 <= W - 1 && b.y0 >= 1 && b.y1 <= H - 1;
           if (!inside) continue;
-          const v = ov(b); if (v === 0) { best = b; break; }
+          const v = ov(b); if (v === 0) { best = b; bestOv = 0; break; }
           if (v < bestOv) { best = b; bestOv = v; }
         }
+        if (o.optional && (!best || bestOv > 0)) return null;
         if (!best) { const [dx, dy] = offs[0]; best = { lx: clamp(x + dx, w / 2 + 2, W - w / 2 - 2), ly: clamp(y + dy, h, H - h), al: 'center' };
           best.x0 = best.lx - w / 2; best.x1 = best.lx + w / 2; best.y0 = best.ly - h / 2; best.y1 = best.ly + h / 2; }
-        boxes.push(best);
+        best.t = t; boxes.push(best);
         label(ctx, t, best.lx, best.ly, Object.assign({}, o, { align: best.al }));
         return best;
       }
@@ -443,12 +511,19 @@ const D = Math.PI / 180;
 const DOME_W = 520, DOME_H = 300, ALT_W = 520, ALT_H = 150;
 let playing = false, rafId = null, lastTs = null;
 let domeView = '3d';                    // '3d' | 'map'
-let camYaw = -28 * D, camPitch = 16 * D;
+const CAM0 = { yaw: -28 * D, pitch: 16 * D };
+let camYaw = CAM0.yaw, camPitch = CAM0.pitch;
+let HA0 = -3;                           // the time Reset goes back to (the address can set it)
 let starName = 'Vega', starRA = 18.6156;   // right ascension in hours (J2000)
+let coords = 'none';                    // 'none' | 'horizon' (altitude, azimuth) | 'equatorial' (declination, hour angle)
+const show = new Set();                 // extras: 'equator', 'pole', 'ra', 'graph'
+const has = k => show.has(k);
+
 // hours as h m, the way right ascension is written; sgn adds + or a true minus for hour angles
 function hms(h, sgn) { const m = Math.round(Math.abs(h) * 60); return (sgn ? (m === 0 ? '' : h < 0 ? '−' : '+') : '') + Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; }
 const wrap24 = h => { h = ((h % 24) + 24) % 24; return Math.round(h * 60) >= 1440 ? 0 : h; };
 function lst() { return wrap24(starRA + ha()); }   // the right ascension on the meridian = local sidereal time
+const sgnDeg = (v, n) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(n == null ? 1 : n) + '°';
 
 function lat() { return +$('latSlider').value; }
 function dec() { return +$('decSlider').value; }
@@ -479,23 +554,25 @@ function status(phi, d) {
   }
   return 'rises and sets';
 }
-const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
-const compass = az => COMPASS[Math.round(az / 22.5) % 16];
+const DIRS = ['north', 'north-northeast', 'northeast', 'east-northeast', 'east', 'east-southeast', 'southeast', 'south-southeast',
+  'south', 'south-southwest', 'southwest', 'west-southwest', 'west', 'west-northwest', 'northwest', 'north-northwest'];
+const dirWord = az => DIRS[Math.round(((az % 360) + 360) % 360 / 22.5) % 16];
+// azimuth where a star of declination d rises, seen from latitude phi (it sets at 360° minus this)
+function riseAz(phi, d) { return Math.acos(Math.max(-1, Math.min(1, Math.sin(d * D) / Math.cos(phi * D)))) / D; }
 
 // ---------- 3D celestial sphere (horizon frame: x = east, y = north, z = up) ----------
 function poleVec(phi) { return A3.V(0, Math.cos(phi * D), Math.sin(phi * D)); }          // north celestial pole
-function eqTop(phi) { return A3.V(0, -Math.sin(phi * D), Math.cos(phi * D)); }           // equator on the meridian
 function starVec(phi, d, Hdeg) {   // H > 0: west of the meridian
-  const P = poleVec(phi), Q = eqTop(phi), E = A3.V(1, 0, 0), h = Hdeg * D;
+  const P = poleVec(phi), Q = A3.V(0, -Math.sin(phi * D), Math.cos(phi * D)), E = A3.V(1, 0, 0), h = Hdeg * D;   // Q: the equator on the meridian
   return A3.add(A3.mul(P, Math.sin(d * D)), A3.mul(A3.add(A3.mul(Q, Math.cos(h)), A3.mul(E, -Math.sin(h))), Math.cos(d * D)));
 }
-function domeCam() { return A3.camera({ yaw: camYaw, pitch: camPitch, dist: 30, scale: 118, cx: DOME_W / 2 - 18, cy: DOME_H / 2 + 6 }); }
+function domeCam() { return A3.camera({ yaw: camYaw, pitch: camPitch, dist: 30, scale: 118, cx: DOME_W / 2, cy: DOME_H / 2 + 8 }); }
 
 // stroke a polyline of sphere points split into four classes: above/below horizon x front/back
 function sphereCurve(ctx, cam, pts3, style) {
   const P = cam.P;
   const pts = pts3.map(p => { const q = P(p); q.up = p.z >= -1e-9; q.front = A3.dot(p, cam.b) >= 0; return q; });
-  const pass = (up, front) => {
+  return (up, front) => {
     const st = style(up, front); if (!st) return;
     ctx.save(); ctx.strokeStyle = st.col; ctx.lineWidth = st.w; ctx.setLineDash(st.dash || []); ctx.lineCap = 'round';
     ctx.beginPath(); let pen = false;
@@ -503,123 +580,134 @@ function sphereCurve(ctx, cam, pts3, style) {
       if (a.up === up && b.up === up && a.front === front && b.front === front) { if (!pen) { ctx.moveTo(a.x, a.y); pen = true; } ctx.lineTo(b.x, b.y); } else pen = false; }
     ctx.stroke(); ctx.restore();
   };
-  return pass;
 }
 function greatCircle(axis, n) {
   const a = A3.norm(axis), e1 = A3.norm(A3.cross(a, Math.abs(a.z) < 0.9 ? A3.V(0, 0, 1) : A3.V(1, 0, 0))), e2 = A3.cross(a, e1), out = [];
   for (let i = 0; i <= (n || 180); i++) { const t = i / (n || 180) * 2 * Math.PI; out.push(A3.add(A3.mul(e1, Math.cos(t)), A3.mul(e2, Math.sin(t)))); }
   return out;
 }
+const arcPts = (f, n) => { const o = []; for (let i = 0; i <= n; i++) o.push(f(i / n)); return o; };
+// rgb triple + strength -> one curve style: solid above the horizon (fainter behind), dashed below
+const rgba = (c, a) => 'rgba(' + c + ',' + a + ')';
+const lineStyle = (c, w, k) => (up, f) => ({ col: rgba(c, (up ? (f ? 1 : 0.5) : (f ? 0.42 : 0.22)) * (k || 1)), w: up ? (f ? w : w * 0.65) : Math.max(1, w * 0.5), dash: up ? [] : [3, 3] });
+
+// colors (r,g,b): one per kind of thing, the same in the legend
+const C = { horizon: '140,200,140', star: '125,185,255', pole: '255,214,107', equator: '255,150,80', meridian: '205,212,228', up: '255,255,255', around: '255,125,190' };
+const hex = c => '#' + c.split(',').map(v => (+v).toString(16).padStart(2, '0')).join('');
+
+let LAST_LABELS = [];   // the label boxes of the last frame (read by the overlap test)
 
 function draw3D(ctx, W, H) {
-  const cam = domeCam(), P = cam.P, phi = lat(), d = dec(), L = A3.placer(ctx, W, H);
-  const O = P(A3.V(0, 0, 0)), R = cam.scale * (O.s / cam.scale);
-  const pole = poleVec(phi), visPole = phi >= 0 ? pole : A3.mul(pole, -1);
+  const cam = domeCam(), P = cam.P, phi = lat(), d = dec(), Hd = ha() * 15, L = A3.placer(ctx, W, H);
+  const O = P(A3.V(0, 0, 0)), R = O.s;
+  const north = phi >= 0, pole = poleVec(phi), visPole = north ? pole : A3.mul(pole, -1);
+  const now = altaz(phi, d, Hd), sv = starVec(phi, d, Hd), S = P(sv);
+  const eqOn = has('equator') || coords === 'equatorial', raOn = has('ra');
 
-  // curves
-  const horizon = greatCircle(A3.V(0, 0, 1));
-  const meridian = greatCircle(A3.V(1, 0, 0));
-  const equator = greatCircle(pole);
-  const diurnal = []; for (let i = 0; i <= 240; i++) diurnal.push(starVec(phi, d, -180 + i * 1.5));
-  const passes = [
-    sphereCurve(ctx, cam, meridian, (up, f) => ({ col: up ? (f ? 'rgba(200,210,230,0.32)' : 'rgba(200,210,230,0.16)') : 'rgba(200,210,230,0.1)', w: 1, dash: f && up ? [] : [2, 3] })),
-    sphereCurve(ctx, cam, equator, (up, f) => ({ col: up ? (f ? 'rgba(255,200,110,0.85)' : 'rgba(255,200,110,0.38)') : (f ? 'rgba(255,200,110,0.3)' : 'rgba(255,200,110,0.16)'), w: f && up ? 1.6 : 1, dash: f && up ? [] : [3, 3] })),
-    sphereCurve(ctx, cam, diurnal, (up, f) => ({ col: up ? (f ? 'rgba(125,185,255,1)' : 'rgba(125,185,255,0.5)') : (f ? 'rgba(125,185,255,0.38)' : 'rgba(125,185,255,0.2)'), w: up ? (f ? 2.4 : 1.5) : 1.1, dash: up ? (f ? [] : [4, 3]) : [2, 3] })),
-  ];
-  const horizonPass = sphereCurve(ctx, cam, horizon, (up, f) => ({ col: f ? 'rgba(140,200,140,0.95)' : 'rgba(140,200,140,0.5)', w: f ? 1.8 : 1.2 }));
+  const passes = [];
+  if (eqOn || raOn) passes.push(sphereCurve(ctx, cam, greatCircle(pole), lineStyle(C.equator, 1.7, eqOn ? 0.9 : 0.45)));
+  if (coords === 'equatorial') passes.push(sphereCurve(ctx, cam, greatCircle(A3.V(1, 0, 0)), lineStyle(C.meridian, 1.2, 0.45)));
+  const diurnal = arcPts(t => starVec(phi, d, -180 + 360 * t), 240);
+  passes.push(sphereCurve(ctx, cam, diurnal, lineStyle(C.star, 2.5)));
+  // the measuring arcs of the chosen coordinates
+  let altMid = null, azMid = null, decMid = null, haMid = null;
+  if (coords === 'horizon') {
+    const foot = A3.V(Math.sin(now.az * D), Math.cos(now.az * D), 0);
+    const alt = arcPts(t => A3.add(A3.mul(foot, Math.cos(t * now.alt * D)), A3.V(0, 0, Math.sin(t * now.alt * D))), 40);
+    const az = arcPts(t => A3.V(Math.sin(t * now.az * D), Math.cos(t * now.az * D), 0), 90);
+    passes.push(sphereCurve(ctx, cam, alt, (up, f) => ({ col: rgba(C.up, up ? (f ? 0.95 : 0.6) : 0.6), w: 2, dash: up ? [] : [3, 3] })));
+    passes.push(sphereCurve(ctx, cam, az, (up, f) => ({ col: rgba(C.around, f ? 1 : 0.6), w: f ? 3 : 2 })));
+    altMid = alt[20]; azMid = az[45];
+  } else if (coords === 'equatorial') {
+    const dc = arcPts(t => starVec(phi, t * d, Hd), 40), hc = arcPts(t => starVec(phi, 0, t * Hd), 60);
+    passes.push(sphereCurve(ctx, cam, dc, (up, f) => ({ col: rgba(C.up, up ? (f ? 0.95 : 0.6) : 0.45), w: 2, dash: up ? [] : [3, 3] })));
+    passes.push(sphereCurve(ctx, cam, hc, (up, f) => ({ col: rgba(C.around, up ? (f ? 1 : 0.6) : 0.45), w: f ? 3 : 2, dash: up ? [] : [4, 3] })));
+    decMid = dc[20]; haMid = hc[30];
+  }
+  let poleArc = null;
+  if (has('pole') && Math.abs(phi) > 0.5) {
+    const hp = A3.V(0, north ? 1 : -1, 0), a = Math.abs(phi) * D;
+    poleArc = arcPts(t => A3.add(A3.mul(hp, Math.cos(t * a)), A3.V(0, 0, Math.sin(t * a))), 40);
+    passes.push(sphereCurve(ctx, cam, poleArc, (up, f) => ({ col: rgba(C.pole, f ? 1 : 0.8), w: 2.6 })));
+  }
+  const horizonPass = sphereCurve(ctx, cam, greatCircle(A3.V(0, 0, 1)), (up, f) => ({ col: rgba(C.horizon, f ? 0.95 : 0.5), w: f ? 1.8 : 1.2 }));
 
   // 1. sphere body: a faint glass ball, darker at the rim
   const sg = ctx.createRadialGradient(O.x - R * 0.35, O.y - R * 0.4, R * 0.1, O.x, O.y, R);
   sg.addColorStop(0, 'rgba(110,130,200,0.05)'); sg.addColorStop(0.75, 'rgba(80,100,170,0.12)'); sg.addColorStop(1, 'rgba(120,150,220,0.28)');
   ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(O.x, O.y, R, 0, 7); ctx.fill();
-
   // 2. everything below the horizon, then the ground disc drawn over it
   passes.forEach(p => { p(false, false); p(false, true); });
-  const gpts = horizon.map(p => P(p));
+  const gpts = greatCircle(A3.V(0, 0, 1)).map(p => P(p));
   ctx.beginPath(); gpts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
   const gg = ctx.createLinearGradient(0, O.y - R * Math.sin(camPitch), 0, O.y + R * Math.sin(camPitch));
   gg.addColorStop(0, 'rgba(38,60,34,0.78)'); gg.addColorStop(1, 'rgba(52,80,44,0.85)');
   ctx.fillStyle = gg; ctx.fill();
-  // 3. sky behind, the horizon ring, the observer, the pole axis
+  // 3. sky behind, the horizon ring
   passes.forEach(p => p(true, false));
   horizonPass(true, false); horizonPass(true, true);
-
-  // polar axis through the observer (the half below the ground is dimmer)
-  const pn = P(pole), ps = P(A3.mul(pole, -1));
-  const abovePole = phi >= 0 ? pn : ps, belowPole = phi >= 0 ? ps : pn;
-  ctx.strokeStyle = 'rgba(255,214,107,0.3)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(belowPole.x, belowPole.y); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = 'rgba(255,214,107,0.85)'; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(abovePole.x, abovePole.y); ctx.stroke();
-  // pole altitude = latitude: arc from the horizon point under the pole up to the pole
-  const hp = A3.V(0, phi >= 0 ? 1 : -1, 0), arc = [];
-  for (let i = 0; i <= 30; i++) { const t = i / 30 * Math.abs(phi) * D; arc.push(P(A3.add(A3.mul(hp, 0.32 * Math.cos(t)), A3.V(0, 0, 0.32 * Math.sin(t))))); }
-  if (Math.abs(phi) > 2) { ctx.strokeStyle = 'rgba(255,214,107,0.9)'; ctx.lineWidth = 1.3; ctx.beginPath(); arc.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); }
-  // zenith
+  // the axis the sky turns around: from you to the celestial pole you can see
+  const PP = P(visPole);
+  ctx.strokeStyle = rgba(C.pole, 0.75); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(PP.x, PP.y); ctx.stroke();
+  // right-ascension hours on the equator: they turn with the sky
+  const raTicks = [];
+  if (raOn) for (let h = 0; h < 24; h += 1) { const v = starVec(phi, 0, (lst() - h) * 15), f = A3.dot(v, cam.b) >= 0, up = v.z >= -1e-9, q = P(v);
+    ctx.fillStyle = rgba(C.equator, up ? (f ? 0.95 : 0.45) : (f ? 0.35 : 0.18)); ctx.beginPath(); ctx.arc(q.x, q.y, h % 3 ? 1.4 : 2.6, 0, 7); ctx.fill();
+    if (h % 3 === 0 && f) raTicks.push([h, v, up]); }
+  // zenith and you
   const Z = P(A3.V(0, 0, 1));
-  ctx.fillStyle = 'rgba(220,230,240,0.8)'; ctx.beginPath(); ctx.arc(Z.x, Z.y, 2.2, 0, 7); ctx.fill();
-  // observer
+  ctx.fillStyle = 'rgba(220,230,240,0.85)'; ctx.beginPath(); ctx.arc(Z.x, Z.y, 2.4, 0, 7); ctx.fill();
   ctx.fillStyle = '#e8eef4'; ctx.beginPath(); ctx.arc(O.x, O.y - 7, 2.6, 0, 7); ctx.fill();
   ctx.strokeStyle = '#e8eef4'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(O.x, O.y - 4.5); ctx.lineTo(O.x, O.y); ctx.stroke();
-
-  // star altitude drop line (along its vertical circle) when above the horizon
-  const now = altaz(phi, d, ha() * 15), sv = starVec(phi, d, ha() * 15), S = P(sv);
-  if (now.alt > 0.5) {
-    const foot = A3.norm(A3.V(sv.x, sv.y, 0)), seg = [];
-    for (let i = 0; i <= 24; i++) { const t = i / 24 * now.alt * D; seg.push(P(A3.add(A3.mul(foot, Math.cos(t)), A3.V(0, 0, Math.sin(t))))); }
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
-    ctx.beginPath(); seg.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
-  }
-  // hour angle: the arc of the celestial equator from the meridian to the star's hour circle
-  const Hd = ha() * 15, haArc = [], hourC = [];
-  for (let i = 0; i <= 60; i++) haArc.push(starVec(phi, 0, Hd * i / 60));
-  for (let i = 0; i <= 60; i++) hourC.push(starVec(phi, -90 + 3 * i, Hd));
-  const haPass = sphereCurve(ctx, cam, haArc, (up, f) => ({ col: 'rgba(255,125,190,' + (up ? (f ? 1 : 0.6) : 0.4) + ')', w: f ? 3.4 : 2.4 }));
-  const hcPass = sphereCurve(ctx, cam, hourC, (up, f) => ({ col: 'rgba(255,125,190,' + (up ? (f ? 0.5 : 0.28) : 0.18) + ')', w: 1.1, dash: [4, 3] }));
-  [[false, false], [false, true], [true, false], [true, true]].forEach(a => { hcPass(...a); haPass(...a); });
-  // right-ascension hours marked on the equator: they turn with the sky
-  const raTicks = [];
-  for (let h = 0; h < 24; h += 1) { const v = starVec(phi, 0, (lst() - h) * 15), f = A3.dot(v, cam.b) >= 0, up = v.z >= -1e-9, q = P(v);
-    ctx.fillStyle = 'rgba(255,200,110,' + (up ? (f ? 0.95 : 0.45) : (f ? 0.35 : 0.18)) + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, h % 3 ? 1.3 : 2.3, 0, 7); ctx.fill();
-    if (h % 3 === 0 && f) raTicks.push([h, v, q, up]); }
   // 4. sky in front
   passes.forEach(p => p(true, true));
+  // the pole
+  ctx.fillStyle = rgba(C.pole, 1); ctx.beginPath(); ctx.arc(PP.x, PP.y, 3.4, 0, 7); ctx.fill();
 
   // the star
   const sFront = A3.dot(sv, cam.b) >= 0, sUp = now.alt >= 0;
-  const sa = sUp ? (sFront ? 1 : 0.6) : 0.35;
-  ctx.save(); ctx.globalAlpha = sa;
+  ctx.save(); ctx.globalAlpha = sUp ? (sFront ? 1 : 0.65) : 0.4;
   const glow = ctx.createRadialGradient(S.x, S.y, 0, S.x, S.y, 11); glow.addColorStop(0, 'rgba(255,255,255,0.9)'); glow.addColorStop(1, 'rgba(160,200,255,0)');
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(S.x, S.y, 11, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(S.x, S.y, 3.6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(S.x, S.y, 3.8, 0, 7); ctx.fill();
   ctx.restore();
 
-  // labels: reserve bodies, then names
-  L.blockCircle(S.x, S.y, 6); L.blockCircle(O.x, O.y - 4, 6);
-  L.put('drag to turn the sphere', W - 8, H - 11, [[-1, 0]], { col: 'rgba(255,255,255,0.45)', font: '10.5px "Source Sans 3",sans-serif' });
-  L.put(starName, S.x, S.y, [[0, -14], [12, -8], [-12, -8], [0, 15]], { col: sUp ? '#ffffff' : '#8d9bb0', font: '600 11.5px "Source Sans 3",sans-serif' });
-  const card = [['N', A3.V(0, 1, 0)], ['E', A3.V(1, 0, 0)], ['S', A3.V(0, -1, 0)], ['W', A3.V(-1, 0, 0)]];
-  card.forEach(([t, v]) => { const p = P(A3.mul(v, 1.1)), f = A3.dot(v, cam.b) >= 0;
-    L.put(t, p.x, p.y, [[0, 0], [0, 10], [0, -10]], { col: f ? '#bfe3bf' : 'rgba(170,210,170,0.6)', font: '700 11.5px "Source Sans 3",sans-serif' }); });
-  L.put('zenith', Z.x, Z.y, [[0, -9], [24, 0], [-24, 0]], { col: 'rgba(220,230,240,0.7)', font: '10.5px "Source Sans 3",sans-serif' });
-  L.put(phi >= 0 ? 'NCP' : 'SCP', abovePole.x, abovePole.y, [[0, -10], [14, -4], [-14, -4], [0, 11]], { col: '#ffd66b', font: '700 10.5px "Source Sans 3",sans-serif' });
-  if (Math.abs(phi) > 2) { const mid = arc[15]; L.put('pole altitude ' + Math.abs(phi) + '°', mid.x, mid.y, [[8, -8], [-8, -8], [8, 8]], { col: '#ffd66b', font: '10.5px "Source Sans 3",sans-serif' }); }
-  const hm = haArc[Math.round(haArc.length / 2)], hq = P(hm);
-  if (Math.abs(ha()) > 0.4) L.put('H = ' + hms(ha(), true), hq.x, hq.y, [[0, 13], [0, -13], [30, 10], [-30, 10], [34, -10], [-34, -10]], { col: '#ff9ccb', font: '700 11px "Source Sans 3",sans-serif' });
-  raTicks.forEach(([h, v, q, up]) => { const o = P(A3.mul(v, 1.07)); L.put(h + 'h', o.x, o.y, [[0, 0], [0, 9], [0, -9]], { col: 'rgba(255,214,140,' + (up ? 0.95 : 0.5) + ')', font: '600 10px "Source Sans 3",sans-serif' }); });
-  // equator label at its highest front point
-  const eqFront = equator.map(p => ({ p, q: P(p) })).filter(o => o.p.z > 0.05 && A3.dot(o.p, cam.b) > 0.2);
-  if (eqFront.length) { const top = eqFront.reduce((a, b) => (b.q.x > a.q.x ? b : a)); L.put('celestial equator', top.q.x, top.q.y, [[-6, -9], [-6, 9], [0, -12]], { col: 'rgba(255,205,120,0.9)', font: '10.5px "Source Sans 3",sans-serif' }); }
-  if (now.alt > 3) { const fp = P(A3.add(A3.mul(A3.norm(A3.V(sv.x, sv.y, 0)), Math.cos(now.alt * D / 2)), A3.V(0, 0, Math.sin(now.alt * D / 2))));
-    L.put('alt ' + now.alt.toFixed(0) + '°', fp.x, fp.y, [[22, 0], [-22, 0], [0, -10]], { col: 'rgba(255,255,255,0.75)', font: '10.5px "Source Sans 3",sans-serif' }); }
-  // legend
-  const lg = [['#7db9ff', "star's daily circle"], ['#ffc86e', 'celestial equator, marked in hours of RA'], ['#ff7dbe', 'hour angle H'], ['#8cc88c', 'horizon']];
-  const lgS = 15 * Math.max(1, 0.85 * ctx.fontGrow(10.5));   // line spacing grows with phone-enlarged text
-  lg.forEach(([c, t], i) => { const y = 16 + i * lgS; ctx.fillStyle = c; ctx.fillRect(10, y - 1, 14, 2.4); L.put(t, 30, y, [[0, 0]], { align: 'left', col: 'rgba(225,232,240,0.8)', font: '10.5px "Source Sans 3",sans-serif' }); });
-  L.put('solid = above horizon, front', 10, 16 + 4 * lgS, [[0, 0]], { align: 'left', col: 'rgba(225,232,240,0.55)', font: '10.5px "Source Sans 3",sans-serif' });
+  // labels, most important first; each avoids the ones before it, the star, you, the pole and the zenith
+  const F = (w, s) => (w ? w + ' ' : '') + (s || 11) + 'px "Source Sans 3",sans-serif';
+  L.blockCircle(S.x, S.y, 7); L.blockCircle(O.x, O.y - 4, 6); L.blockCircle(PP.x, PP.y, 4); L.blockCircle(Z.x, Z.y, 3);
+  const ring = (r) => { const o = []; for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * Math.PI; o.push([Math.round(r * Math.sin(a)), Math.round(-r * 0.8 * Math.cos(a))]); } return o; };
+  L.put(starName, S.x, S.y, [[0, -15], [14, -9], [-14, -9], [0, 16], [16, 6], [-16, 6]].concat(ring(24)), { col: sUp ? '#ffffff' : '#9aa8bc', font: F(600, 12) });
+  [['N', A3.V(0, 1, 0)], ['E', A3.V(1, 0, 0)], ['S', A3.V(0, -1, 0)], ['W', A3.V(-1, 0, 0)]].forEach(([t, v]) => {
+    const p = P(A3.mul(v, 1.1)), f = A3.dot(v, cam.b) >= 0;
+    L.put(t, p.x, p.y, [[0, 0], [0, 10], [0, -10], [10, 0], [-10, 0]].concat(ring(16)), { col: f ? '#bfe3bf' : 'rgba(170,210,170,0.65)', font: F(700, 12) }); });
+  L.put((north ? 'north' : 'south') + ' celestial pole', PP.x, PP.y, [[0, -11], [10, -6], [-10, -6], [10, 6], [-10, 6], [0, 12]].concat(ring(22)), { col: '#ffd66b', font: F(700, 10.5) });
+  L.put('zenith', Z.x, Z.y, [[0, -12], [22, 0], [-22, 0], [0, 12]].concat(ring(20)), { col: 'rgba(220,230,240,0.8)', font: F('', 10.5), optional: true });
+  const mid = (v, k) => P(A3.mul(v, k || 1));
+  if (coords === 'horizon') {
+    const am = mid(altMid), zm = mid(A3.mul(azMid, 0.82));
+    if (Math.abs(now.alt) >= 1.5) L.put('altitude ' + now.alt.toFixed(0) + '°', am.x, am.y, ring(26).concat(ring(40)), { col: '#ffffff', font: F(700, 11) });
+    if (now.az >= 3) L.put('azimuth ' + now.az.toFixed(0) + '°', zm.x, zm.y, [[0, 0]].concat(ring(18), ring(32)), { col: '#ff9ccb', font: F(700, 11) });
+  } else if (coords === 'equatorial') {
+    const dm = mid(decMid), hm = mid(haMid);
+    if (Math.abs(d) >= 1.5) L.put('declination ' + sgnDeg(d), dm.x, dm.y, ring(28).concat(ring(42)), { col: '#ffffff', font: F(700, 11) });
+    if (Math.abs(ha()) >= 0.1) L.put('hour angle ' + hms(ha(), true), hm.x, hm.y, ring(24).concat(ring(38), ring(54)), { col: '#ff9ccb', font: F(700, 11) });
+    // the meridian: label it on its upper half, on the side away from the visible pole
+    const mv = A3.V(0, north ? -Math.cos(55 * D) : Math.cos(55 * D), Math.sin(55 * D)), mq = P(mv);
+    L.put('meridian', mq.x, mq.y, ring(14).concat(ring(26)), { col: 'rgba(215,222,236,0.85)', font: F('', 10.5), optional: true });
+  }
+  if (poleArc) { const pm = P(poleArc[20]); L.put('pole altitude ' + Math.abs(phi) + '°', pm.x, pm.y, ring(30).concat(ring(44)), { col: '#ffd66b', font: F(700, 11) }); }
+  if (eqOn) {   // the equator's label at its highest point in front
+    const cand = greatCircle(pole, 72).filter(p => p.z > 0.08 && A3.dot(p, cam.b) > 0.25).map(p => ({ p, q: P(p) }));
+    if (cand.length) { cand.sort((a, b) => a.q.y - b.q.y); const t = cand[Math.floor(cand.length * 0.3)].q;
+      L.put('celestial equator', t.x, t.y, ring(14).concat(ring(26)), { col: 'rgba(255,175,115,0.95)', font: F('', 10.5), optional: true }); }
+  }
+  raTicks.forEach(([h, v, up]) => { const o = P(A3.mul(v, 1.08)); L.put(h + 'h', o.x, o.y, [[0, 0], [0, 9], [0, -9], [9, 0], [-9, 0]], { col: rgba('255,190,140', up ? 0.95 : 0.5), font: F(600, 10), optional: true }); });
+  L.put('drag to turn the sphere', W - 8, H - 11, [[-1, 0]], { col: 'rgba(255,255,255,0.45)', font: F('', 10.5), optional: true });
+  LAST_LABELS = L.boxes;
 }
 
-// ---------- flat sky map (the old view) ----------
+// ---------- flat sky map: the sky seen looking straight up ----------
 function proj(cx, cy, R, alt, az) {
   let r = (90 - alt) / 90 * R;
   if (r > R * 1.16) r = R * 1.16;
@@ -627,34 +715,59 @@ function proj(cx, cy, R, alt, az) {
   return { x: cx - r * Math.sin(a), y: cy - r * Math.cos(a) };   // looking UP: with north at the top, east is on the left
 }
 function drawMap(ctx, W, H) {
-  const cx = W / 2, cy = H / 2, R = H / 2 - 22, L = A3.placer(ctx, W, H);
+  const cx = W / 2, cy = H / 2, R = H / 2 - 22, L = A3.placer(ctx, W, H), F = (w, s) => (w ? w + ' ' : '') + (s || 11) + 'px "Source Sans 3",sans-serif';
   ctx.fillStyle = '#0c1220'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#39506e'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  for (const a of [30, 60]) { ctx.beginPath(); ctx.arc(cx, cy, (90 - a) / 90 * R, 0, 7); ctx.stroke(); }
-  const phi = lat(), d = dec();
-  const seg = [];
-  for (let Hh = -12; Hh <= 12.001; Hh += 0.15) { const aa = altaz(phi, d, Hh * 15); seg.push({ p: proj(cx, cy, R, aa.alt, aa.az), up: aa.alt >= 0 }); }
-  for (let i = 1; i < seg.length; i++) { const A = seg[i - 1], B = seg[i];
-    ctx.beginPath(); ctx.moveTo(A.p.x, A.p.y); ctx.lineTo(B.p.x, B.p.y);
-    if (B.up && A.up) { ctx.strokeStyle = 'rgba(120,180,255,0.9)'; ctx.setLineDash([]); ctx.lineWidth = 2; }
-    else { ctx.strokeStyle = 'rgba(120,140,170,0.35)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; }
-    ctx.stroke(); }
-  ctx.setLineDash([]); ctx.lineWidth = 1;
-  const poleAlt = Math.abs(phi), poleAz = phi >= 0 ? 0 : 180, pp = proj(cx, cy, R, poleAlt, poleAz);
-  ctx.fillStyle = '#ffd66b'; ctx.beginPath(); ctx.arc(pp.x, pp.y, 3, 0, 7); ctx.fill();
+  ctx.strokeStyle = rgba(C.horizon, 0.9); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
+  const phi = lat(), d = dec(), north = phi >= 0;
+  const path = (dd, col, w, below) => {   // a daily circle, solid above the horizon, dashed (pinned just outside the edge) below
+    const seg = []; for (let Hh = -12; Hh <= 12.001; Hh += 0.15) { const aa = altaz(phi, dd, Hh * 15); seg.push({ p: proj(cx, cy, R, aa.alt, aa.az), up: aa.alt >= 0 }); }
+    for (let i = 1; i < seg.length; i++) { const A = seg[i - 1], B = seg[i];
+      ctx.beginPath(); ctx.moveTo(A.p.x, A.p.y); ctx.lineTo(B.p.x, B.p.y);
+      if (B.up && A.up) { ctx.strokeStyle = rgba(col, 0.95); ctx.setLineDash([]); ctx.lineWidth = w; }
+      else if (!below) continue;
+      else { ctx.strokeStyle = rgba(col, 0.3); ctx.setLineDash([3, 3]); ctx.lineWidth = 1; }
+      ctx.stroke(); }
+    ctx.setLineDash([]); ctx.lineWidth = 1;
+  };
+  const eqOn = has('equator') || coords === 'equatorial';
+  if (eqOn || has('ra')) path(0, C.equator, eqOn ? 1.6 : 1);
+  if (coords === 'equatorial') { ctx.strokeStyle = rgba(C.meridian, 0.45); ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke(); }
+  path(d, C.star, 2.2, true);
+  const pp = proj(cx, cy, R, Math.abs(phi), north ? 0 : 180), pe = proj(cx, cy, R, 0, north ? 0 : 180);
+  if (has('pole') && Math.abs(phi) > 0.5) { ctx.strokeStyle = rgba(C.pole, 1); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(pe.x, pe.y); ctx.lineTo(pp.x, pp.y); ctx.stroke(); ctx.lineWidth = 1; }
+  ctx.fillStyle = '#ffd66b'; ctx.beginPath(); ctx.arc(pp.x, pp.y, 3.4, 0, 7); ctx.fill();
+  const raDots = [];
+  if (has('ra')) for (let h = 0; h < 24; h++) { const a = altaz(phi, 0, (lst() - h) * 15); if (a.alt < 0) continue; const q = proj(cx, cy, R, a.alt, a.az);
+    ctx.fillStyle = rgba(C.equator, 0.95); ctx.beginPath(); ctx.arc(q.x, q.y, h % 3 ? 1.4 : 2.6, 0, 7); ctx.fill(); if (h % 3 === 0) raDots.push([h, q]); }
   const now = altaz(phi, d, ha() * 15);
   let sp = null;
+  if (coords === 'horizon') {
+    const e = proj(cx, cy, R, 0, now.az), s = proj(cx, cy, R, Math.max(now.alt, 0), now.az);
+    if (now.alt > 0) { ctx.strokeStyle = rgba(C.up, 0.95); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(s.x, s.y); ctx.stroke(); }
+    ctx.strokeStyle = rgba(C.around, 1); ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 60; i++) { const q = proj(cx, cy, R - 4, 0, now.az * i / 60); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); ctx.lineWidth = 1;
+  }
   if (now.alt >= -0.5) { sp = proj(cx, cy, R, Math.max(now.alt, 0), now.az);
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sp.x, sp.y, 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#7bb4ff'; ctx.stroke(); }
-  L.blockCircle(cx, cy, 3); if (sp) L.blockCircle(sp.x, sp.y, 6);
-  [['N', 0, -R - 9], ['S', 0, R + 10], ['E', -R - 10, 0], ['W', R + 10, 0]].forEach(([t, dx, dy]) => L.put(t, cx + dx, cy + dy, [[0, 0]], { col: '#bfe3bf', font: '700 11.5px "Source Sans 3",sans-serif' }));
-  L.put('zenith', cx, cy, [[0, -10], [0, 10]], { col: 'rgba(255,255,255,0.45)', font: '10.5px "Source Sans 3",sans-serif' });
-  L.put(phi >= 0 ? 'NCP' : 'SCP', pp.x, pp.y, [[0, -10], [12, 0], [-12, 0], [0, 10]], { col: '#ffd66b', font: '700 10.5px "Source Sans 3",sans-serif' });
-  if (sp) L.put(starName, sp.x, sp.y, [[0, -13], [12, 0], [-12, 0], [0, 13]], { col: '#fff', font: '600 11px "Source Sans 3",sans-serif' });
-  L.put('centre = straight up', 10, H - 24, [[2, 0]], { col: 'rgba(255,255,255,0.45)', font: '10.5px "Source Sans 3",sans-serif' });
-  L.put('edge = horizon; looking up, so E is on the left', 10, H - 10, [[2, 0]], { col: 'rgba(255,255,255,0.45)', font: '10.5px "Source Sans 3",sans-serif' });
-  L.put('solid = above the horizon', 10, 14, [[2, 0]], { col: 'rgba(255,255,255,0.45)', font: '10.5px "Source Sans 3",sans-serif' });
+  const ring = (r) => { const o = []; for (let k = 0; k < 12; k++) { const a = k / 12 * 2 * Math.PI; o.push([Math.round(r * Math.sin(a)), Math.round(-r * 0.8 * Math.cos(a))]); } return o; };
+  L.blockCircle(cx, cy, 3); L.blockCircle(pp.x, pp.y, 4); if (sp) L.blockCircle(sp.x, sp.y, 7);
+  if (sp) L.put(starName, sp.x, sp.y, [[0, -14], [13, 0], [-13, 0], [0, 14]].concat(ring(24), ring(36)), { col: '#fff', font: F(600, 12) });
+  [['N', 0, -R - 10], ['S', 0, R + 11], ['E', -R - 11, 0], ['W', R + 11, 0]].forEach(([t, dx, dy]) => L.put(t, cx + dx, cy + dy, [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].concat(ring(20)), { col: '#bfe3bf', font: F(700, 12) }));
+  L.put((north ? 'north' : 'south') + ' celestial pole', pp.x, pp.y, [[0, -11], [12, 0], [-12, 0], [0, 11]].concat(ring(22), ring(34)), { col: '#ffd66b', font: F(700, 10.5) });
+  L.put('zenith', cx, cy, [[0, -10], [0, 10], [18, 0], [-18, 0]].concat(ring(20)), { col: 'rgba(255,255,255,0.55)', font: F('', 10.5), optional: true });
+  if (coords === 'horizon') {
+    const am = proj(cx, cy, R, Math.max(now.alt, 0) / 2, now.az), zm = proj(cx, cy, R - 16, 0, now.az / 2);
+    if (now.alt >= 1.5) L.put('altitude ' + now.alt.toFixed(0) + '°', am.x, am.y, ring(24).concat(ring(38)), { col: '#fff', font: F(700, 11) });
+    if (now.az >= 3) L.put('azimuth ' + now.az.toFixed(0) + '°', zm.x, zm.y, [[0, 0]].concat(ring(16), ring(30)), { col: '#ff9ccb', font: F(700, 11) });
+  }
+  if (coords === 'equatorial') L.put('meridian', cx, cy + R * 0.55, [[22, 0], [-22, 0]], { col: 'rgba(215,222,236,0.8)', font: F('', 10.5), optional: true });
+  if (has('pole') && Math.abs(phi) > 0.5) { const m = { x: (pe.x + pp.x) / 2, y: (pe.y + pp.y) / 2 }; L.put('pole altitude ' + Math.abs(phi) + '°', m.x, m.y, [[10, 0], [-10, 0]].concat(ring(20), ring(34)), { col: '#ffd66b', font: F(700, 11) }); }
+  if (eqOn) { let best = null; for (let Hh = -6; Hh <= 6; Hh += 0.5) { const a = altaz(phi, 0, Hh * 15); if (a.alt > 8 && (!best || a.alt > best.alt + 0.01)) best = a; }
+    if (best) { const q = proj(cx, cy, R, best.alt, best.az); L.put('celestial equator', q.x, q.y, ring(14), { col: 'rgba(255,175,115,0.95)', font: F('', 10.5), optional: true }); } }
+  raDots.forEach(([h, q]) => L.put(h + 'h', q.x, q.y, [[0, -9], [0, 9], [9, 0], [-9, 0]], { col: 'rgba(255,190,140,0.95)', font: F(600, 10), optional: true }));
+  L.put('center = straight up', 10, H - 24, [[2, 0]], { col: 'rgba(255,255,255,0.45)', font: F('', 10.5), optional: true, align: 'left' });
+  L.put('edge = horizon; looking up, so E is on the left', 10, H - 10, [[2, 0]], { col: 'rgba(255,255,255,0.45)', font: F('', 10.5), optional: true, align: 'left' });
+  LAST_LABELS = L.boxes;
 }
 
 function drawDome() {
@@ -665,9 +778,28 @@ function drawDome() {
   c.style.cursor = domeView === '3d' ? 'grab' : 'default';
 }
 
-// ---------- altitude vs hour angle ----------
+// ---------- the legend under the picture: only what is drawn right now ----------
+let legendHTML = '';
+function drawLegend() {
+  const it = (c, t, kind) => '<span class="it">' + '<span class="' + (kind === 'dot' ? 'dot' : 'sw') + '" style="background-image:' + (kind === 'dot' ? 'radial-gradient(circle,' + hex(c) + ' 60%,transparent 65%)' : 'linear-gradient(' + hex(c) + ',' + hex(c) + ')') + '"></span>' + t + '</span>';
+  const map = domeView === 'map', items = [
+    it(C.horizon, map ? 'horizon (the edge)' : 'horizon'),
+    it(C.star, starName + '’s path each day <span class="dim">(dashed: below the horizon)</span>'),
+    it(C.pole, 'celestial pole (the sky turns around it)', 'dot')];
+  if (coords === 'horizon') items.push(it(C.up, 'altitude'), it(C.around, 'azimuth'));
+  if (has('equator') || coords === 'equatorial') items.push(it(C.equator, 'celestial equator'));
+  if (coords === 'equatorial') { items.push(it(C.meridian, 'meridian (north, overhead, south)'));
+    if (!map) items.push(it(C.up, 'declination'), it(C.around, 'hour angle')); }
+  if (has('pole') && Math.abs(lat()) > 0.5) items.push(it(C.pole, 'pole altitude'));
+  if (has('ra')) items.push(it(C.equator, 'right ascension hours', 'dot'));
+  const h = items.join('');
+  if (h !== legendHTML) { legendHTML = h; $('legend').innerHTML = h; }
+}
+
+// ---------- altitude through one turn of the sky ----------
 function drawAlt() {
-  const c = $('alt'), ctx = A3.hidpi(c, ALT_W, ALT_H), W = ALT_W, H = ALT_H;
+  const c = $('alt'); if (c.hidden) return;
+  const ctx = A3.hidpi(c, ALT_W, ALT_H), W = ALT_W, H = ALT_H;
   ctx.fillStyle = '#0d1420'; ctx.fillRect(0, 0, W, H);
   const g = ctx.fontGrow(10);   // > 1 on phones, where labels are enlarged: leave room under the title
   const x0 = 40 + 6 * (g - 1), x1 = W - 12 - 12 * (g - 1), y0 = H - 24 - 8 * (g - 1), y1 = 22 + 16 * (g - 1);
@@ -679,7 +811,7 @@ function drawAlt() {
   [-60, -30, 30, 60].forEach(a => { ctx.beginPath(); ctx.moveTo(x0, Y(a)); ctx.lineTo(x1, Y(a)); ctx.stroke(); });
   const f = '10px "Source Sans 3",sans-serif';
   [[90, '+90°'], [0, '0°'], [-90, '−90°']].forEach(([a, t]) => A3.label(ctx, t, x0 - 5, Y(a), { align: 'right', col: 'rgba(255,255,255,0.55)', font: f, halo: 0 }));
-  for (const h of [-12, -6, 0, 6, 12]) A3.label(ctx, h === 0 ? 'H = 0h (transit)' : (h > 0 ? '+' + h + 'h' : '−' + (-h) + 'h'), X(h), y0 + 13 + 6 * (g - 1), { col: 'rgba(255,255,255,0.55)', font: f, halo: 0 });
+  for (const h of [-12, -6, 0, 6, 12]) A3.label(ctx, h === 0 ? 'highest (on the meridian)' : (h > 0 ? h + 'h after' : (-h) + 'h before'), X(h), y0 + 13 + 6 * (g - 1), { align: h === -12 ? 'left' : h === 12 ? 'right' : 'center', col: 'rgba(255,255,255,0.55)', font: f, halo: 0 });
   A3.label(ctx, 'below the horizon', x1 - 4, Y(-78), { align: 'right', col: 'rgba(160,210,150,0.75)', font: f, halo: 0 });
   const phi = lat(), d = dec();
   ctx.beginPath();
@@ -689,39 +821,37 @@ function drawAlt() {
   ctx.strokeStyle = 'rgba(255,214,107,0.7)'; ctx.setLineDash([3, 2]);
   ctx.beginPath(); ctx.moveTo(X(ha()), y1 - 4); ctx.lineTo(X(ha()), y0); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = a >= 0 ? '#fff' : '#8d9bb0'; ctx.beginPath(); ctx.arc(X(ha()), Y(a), 4, 0, 7); ctx.fill();
-  A3.label(ctx, 'altitude of ' + starName + ' against its hour angle H (one turn of the sky: 23 h 56 min)', 10, 11, { align: 'left', col: 'rgba(255,255,255,0.55)', font: '10.5px "Source Sans 3",sans-serif', halo: 0 });
+  A3.label(ctx, 'altitude of ' + starName + ' through one turn of the sky (23 h 56 min)', 10, 11, { align: 'left', col: 'rgba(255,255,255,0.6)', font: '10.5px "Source Sans 3",sans-serif', halo: 0 });
 }
 
+// ---------- the panel ----------
+function results() {
+  const phi = lat(), d = dec(), h = ha(), now = altaz(phi, d, h * 15), st = status(phi, d), tA = transitAlt(phi, d);
+  const rows = [];
+  const row = (k, v, s) => rows.push('<div class="resrow"><span class="k">' + k + '</span><span class="v">' + v + '</span>' + (s ? '<span class="s">' + s + '</span>' : '') + '</div>');
+  row('Right now', now.alt >= 0 ? Math.round(now.alt) + '° up, in the ' + dirWord(now.az) : 'below the horizon (' + Math.round(-now.alt) + '° down)');
+  if (st === 'circumpolar') row('This star', 'never sets (circumpolar)', 'lowest: ' + altaz(phi, d, 180).alt.toFixed(1) + '° up, below the pole');
+  else if (st === 'never rises') row('This star', 'never rises', 'from here it stays below the horizon all day');
+  else { const A = riseAz(phi, d); row('This star', 'rises and sets', 'rises in the ' + dirWord(A) + ', sets in the ' + dirWord(360 - A)); }
+  const up = altaz(phi, d, 0);
+  row('Highest it gets', tA >= 0 ? tA.toFixed(1) + '° up' : 'never up (' + (-tA).toFixed(1) + '° below at best)',
+    tA >= 89.95 ? 'straight overhead, on the meridian' : 'on the meridian, due ' + (up.az < 90 || up.az > 270 ? 'north' : 'south'));
+  if (coords === 'horizon') row('Altitude, azimuth', sgnDeg(now.alt, 0).replace('+', '') + ', ' + now.az.toFixed(0) + '°', 'up from the horizon; around from north, toward east');
+  if (coords === 'equatorial') row('Declination, hour angle', sgnDeg(d) + ', ' + (Math.round(Math.abs(h) * 60) ? hms(h, true) : '0h 00m'), 'hour angle: hours since it crossed the meridian');
+  if (has('pole')) row('Pole altitude', Math.abs(phi) + '° = your latitude', Math.abs(phi) < 0.5 ? 'at the equator every star rises and sets' :
+    'a star never sets if its declination is ' + (Math.abs(phi) === 90 ? (phi > 0 ? 'above ' : 'below ') : phi > 0 ? 'above +' : 'below −') + (90 - Math.abs(phi)) + '°');
+  if (has('ra')) row('Right ascension', hms(starRA), 'on your meridian now: ' + hms(lst()) + ' (the sidereal time)');
+  $('results').innerHTML = rows.join('');
+}
 function render() {
-  $('latVal').innerHTML = Math.abs(lat()) + '&deg;';
-  $('latLbl').innerHTML = lat() === 0 ? 'Equator' : Math.abs(lat()) + '&deg; ' + (lat() > 0 ? 'N' : 'S');
-  $('decVal').textContent = (dec() >= 0 ? '+' : '') + dec().toFixed(1) + '°';
-  $('haVal').textContent = hms(ha(), true);
-  document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.d - dec()) < 0.05));
-
-  const phi = lat(), d = dec();
-  const now = altaz(phi, d, ha() * 15);
-  const st = status(phi, d);
-  const tA = transitAlt(phi, d);
-
-  $('results').innerHTML =
-    rowB('right now', now.alt >= 0 ? ('alt ' + now.alt.toFixed(0) + '°, az ' + now.az.toFixed(0) + '° (' + compass(now.az) + ')') : 'below the horizon') +
-    rowB('this star', st) +
-    row('its right ascension', hms(starRA)) +
-    row('RA on your meridian', hms(lst())) +
-    row('highest it gets', (tA > 0 ? tA.toFixed(0) + '° at transit' : 'stays down')) +
-    row('celestial pole altitude', Math.abs(phi).toFixed(0) + '°') +
-    row(phi >= 0 ? 'circumpolar if δ >' : 'circumpolar if δ <', (phi >= 0 ? '+' : '−') + (90 - Math.abs(phi)).toFixed(0) + '°');
-
-  $('note').textContent =
-    st === 'circumpolar' ? 'This star never sets from your latitude: its whole daily circle stays above the horizon.'
-    : st === 'never rises' ? 'This star never climbs above your horizon; you would have to travel toward its hemisphere to see it.'
-    : 'This star rises in the east, climbs to ' + tA.toFixed(0) + '° at transit (on the meridian), and sets in the west.';
-
-  drawDome(); drawAlt();
+  const phi = lat(), h = ha(), m = Math.round(Math.abs(h) * 60);
+  $('latVal').innerHTML = phi === 0 ? '0&deg; (equator)' : Math.abs(phi) + '&deg; ' + (phi > 0 ? 'N' : 'S');
+  $('decVal').textContent = sgnDeg(dec());
+  $('haVal').textContent = m === 0 ? 'at its highest' : hms(h) + (h < 0 ? ' before' : ' after') + ' its highest';
+  document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.name === starName));
+  $('alt').hidden = !has('graph');
+  results(); drawLegend(); drawDome(); drawAlt();
 }
-function row(k, v) { return '<div class="resrow"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
-function rowB(k, v) { return '<div class="resrow big"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
 
 function tick(ts) {
   if (!playing) return;
@@ -736,17 +866,23 @@ function setPlaying(p) {
   $('playBtn').innerHTML = p ? '&#10073;&#10073; Pause' : '&#9654; Turn the sky';
   if (p) { lastTs = null; rafId = requestAnimationFrame(tick); } else if (rafId) cancelAnimationFrame(rafId);
 }
+function pickStar(b) { $('decSlider').value = b.dataset.d; starName = b.dataset.name; starRA = +b.dataset.ra; }
+function setCoords(v) { coords = v; document.querySelectorAll('#coordSet input').forEach(i => { i.checked = i.value === v; }); }
+function setShow(k, on) { if (on) show.add(k); else show.delete(k); const i = document.querySelector('#showSet input[value="' + k + '"]'); if (i) i.checked = on; }
+function setView(v) { domeView = v; document.querySelectorAll('#viewRow button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); }
+
 $('playBtn').addEventListener('click', () => setPlaying(!playing));
-$('resetBtn').addEventListener('click', () => { setPlaying(false); $('haSlider').value = -3; camYaw = -28 * D; camPitch = 16 * D; render(); });
+$('resetBtn').addEventListener('click', () => { setPlaying(false); haX = null; $('haSlider').value = HA0; camYaw = CAM0.yaw; camPitch = CAM0.pitch; render(); });
 $('latSlider').addEventListener('input', render);
 $('decSlider').addEventListener('input', () => {
   const chip = [...document.querySelectorAll('#chips button')].find(b => Math.abs(+b.dataset.d - dec()) < 0.05);
-  starName = chip ? chip.dataset.name : 'star'; render(); });
+  if (chip) { starName = chip.dataset.name; starRA = +chip.dataset.ra; } else starName = 'your star';
+  render(); });
 $('haSlider').addEventListener('input', () => { if (playing) setPlaying(false); render(); });
-document.querySelectorAll('#chips button').forEach(b => b.addEventListener('click', () => { $('decSlider').value = b.dataset.d; starName = b.dataset.name; starRA = +b.dataset.ra; render(); }));
-document.querySelectorAll('#viewRow button').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('#viewRow button').forEach(x => x.classList.toggle('on', x === btn)); domeView = btn.dataset.v; render();
-}));
+document.querySelectorAll('#chips button').forEach(b => b.addEventListener('click', () => { pickStar(b); render(); }));
+document.querySelectorAll('#coordSet input').forEach(i => i.addEventListener('change', () => { setCoords(i.value); render(); }));
+document.querySelectorAll('#showSet input').forEach(i => i.addEventListener('change', () => { setShow(i.value, i.checked); render(); }));
+document.querySelectorAll('#viewRow button').forEach(btn => btn.addEventListener('click', () => { setView(btn.dataset.v); render(); }));
 (function () {   // drag to turn the sphere
   const c = $('dome'); let drag = null;
   c.addEventListener('pointerdown', e => { if (domeView !== '3d') return; drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch }; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
@@ -756,6 +892,22 @@ document.querySelectorAll('#viewRow button').forEach(btn => btn.addEventListener
   c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
 })();
 window.addEventListener('resize', () => render());
+
+// ---------- settings from the address (see the comment at the top of this file) ----------
+function applyAddress() {
+  const q = new URLSearchParams(location.search), num = (k, lo, hi) => { const v = parseFloat(q.get(k)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : null; };
+  const la = num('lat', -90, 90); if (la != null) $('latSlider').value = Math.round(la);
+  const sn = (q.get('star') || '').trim().toLowerCase();
+  const chip = sn && [...document.querySelectorAll('#chips button')].find(b => b.dataset.name.toLowerCase() === sn);
+  if (chip) pickStar(chip);
+  const de = num('dec', -90, 90);
+  if (de != null) { $('decSlider').value = de; if (!chip || Math.abs(+chip.dataset.d - dec()) >= 0.05) starName = 'your star'; }
+  const h = num('ha', -12, 12); if (h != null) { $('haSlider').value = h; HA0 = +$('haSlider').value; }
+  const co = (q.get('coords') || '').toLowerCase();
+  setCoords(co === 'horizon' || co === 'altaz' ? 'horizon' : co === 'equatorial' || co === 'eq' ? 'equatorial' : 'none');
+  (q.get('show') || '').toLowerCase().split(/[,\s]+/).forEach(k => { if (['equator', 'pole', 'ra', 'graph'].includes(k)) setShow(k, true); });
+  const fl = (q.get('flat') || '').toLowerCase(); setView(fl === '1' || fl === 'true' || fl === 'yes' ? 'map' : '3d');
+}
 
 function katexAll() {
   const specs = [
@@ -773,7 +925,6 @@ function katexAll() {
   }
 }
 const SIM_ID = 'celestial-sphere';
-const RP_IDS = ['latSlider', 'decSlider'];
 
 // ---- header menu ----
 const _menu = $('menu'), _menuBtn = $('menuBtn');
@@ -805,21 +956,20 @@ $('bugSend').addEventListener('click', () => {
     }).catch(() => { btn.disabled = false; rEl.textContent = 'Network error. Try again later.'; rEl.style.color = '#f0a58c'; });
 });
 
-// ---- random problem ----
-if (RP_IDS.length) {
-  $('randomBtn').hidden = false;
-  $('randomBtn').addEventListener('click', () => {
-    RP_IDS.forEach(id => {
-      const sl = $(id); if (!sl) return;
-      const mn = +sl.min, mx = +sl.max, st = +sl.step || 1;
-      const n = Math.max(1, Math.round((mx - mn) / st));
-      let v = mn + Math.round(Math.random() * n) * st;
-      sl.value = Math.abs(v) < 1e-9 ? 0 : +v.toFixed(6);
-      sl.dispatchEvent(new Event('input'));
-    });
-    if (typeof rpAfter === 'function') rpAfter();
-  });
-}
+
+// ---- random problem: a random place on Earth and a random star (whole degrees, so the numbers are easy to check) ----
+$('randomBtn').hidden = false;
+$('randomBtn').addEventListener('click', () => {
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  setPlaying(false); haX = null;
+  $('latSlider').value = ri(-70, 70);
+  $('decSlider').value = ri(-80, 80);
+  $('haSlider').value = ri(-10, 10);
+  starName = 'your star'; starRA = ri(0, 23) + ri(0, 11) * 5 / 60;
+  render();
+});
+applyAddress();
+render();
 window.addEventListener('load', () => { katexAll(); render(); });
 </script>
 </body>
