@@ -2,7 +2,7 @@
 (with sn-types) and guide/hubble.html.
 cand_inverse:    the inverse-square law: the same light spread over 1, 4, 9 squares at d, 2d, 3d.
 cand_lightcurve: a Cepheid's light curve (schematic): fast rise, slow fade, the period between maxima, the average.
-cand_pl:         reading the period-luminosity law (the law the lab gives, Benedict et al. 2007) with a made-up period.
+cand_pl:         reading the period-luminosity law (the law the activity gives, Benedict et al. 2007) with a made-up period.
 cand_strip:      a schematic H-R diagram: the instability strip, where the Cepheids and the RR Lyrae stars lie.
 cand_ladder:     the distance ladder: which method reaches how far, and which calibrates which.
 cand_wd:         a white dwarf gaining mass from a companion (one road to a Type Ia supernova).
@@ -109,7 +109,7 @@ def pl():
     s.append(lab(k, ch.x0 + 10, Y - 8, '2: read off <tspan font-style="italic">M</tspan>', color='ink'))
     s.append(lab(k, ch.x0 + 10, ch.y0 + 18, 'brighter Cepheids pulse more slowly'))
     return k.svg(W, H, 'Reading the period–luminosity law',
-                 'A graph of absolute magnitude against the logarithm of the period, brighter upward. The straight line is the law the lab gives. '
+                 'A graph of absolute magnitude against the logarithm of the period, brighter upward. The straight line is the law the activity gives. '
                  'For a Cepheid with a period of 16 days, an example, go up from its log P to the line, then across to read its absolute magnitude.', '\n'.join(s))
 
 

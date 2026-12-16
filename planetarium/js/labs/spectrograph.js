@@ -56,19 +56,19 @@ function rebuild() {
   if (c.why) { sp.star = null; sp.name = ''; sp.note = c.why; return; }
   if (c.binary) {
     sp.star = makeBinary(c.binary, jdOf(state.timeMs), see.seed); sp.name = c.name;
-    sp.note = spectroHidden() ? 'Spectral type hidden during this lab.' : `Two stars, ${esc(sp.star.typeText)}: a double-lined binary. Its spectrum changes as the clock runs.`;
+    sp.note = spectroHidden() ? 'Spectral type hidden during this activity.' : `Two stars, ${esc(sp.star.typeText)}: a double-lined binary. Its spectrum changes as the clock runs.`;
     return;
   }
   if (c.galaxy) {
     sp.star = makeGalaxy({ ...c.galaxy, seed: see.seed }); sp.name = c.name;
-    sp.note = (c.kept ? 'Still the last galaxy you selected: click or search for another galaxy to change it. ' : '') + `A galaxy: the light of all its stars${sp.star.spiral ? ' and glowing gas' : ''}. ` + (redshiftHidden() ? 'Its redshift is hidden during this lab: measure it.' : `Catalogued redshift z = ${c.galaxy.z} (OpenNGC).`);
+    sp.note = (c.kept ? 'Still the last galaxy you selected: click or search for another galaxy to change it. ' : '') + `A galaxy: the light of all its stars${sp.star.spiral ? ' and glowing gas' : ''}. ` + (redshiftHidden() ? 'Its redshift is hidden during this activity: measure it.' : `Catalogued redshift z = ${c.galaxy.z} (OpenNGC).`);
     return;
   }
   sp.star = makeStar({ ...c.info, seed: see.seed });
   sp.name = c.name;
   if (!sp.star) { sp.note = 'No spectral type or colour is catalogued for this star.'; return; }
   const hide = spectroHidden();
-  sp.note = sp.star.fromColour ? 'No catalogued type: the model is a main-sequence star of this star’s colour.' : hide ? 'Spectral type hidden during this lab.' : `Catalogued type ${esc(sp.star.typeText)} (Hipparcos).`;
+  sp.note = sp.star.fromColour ? 'No catalogued type: the model is a main-sequence star of this star’s color.' : hide ? 'Spectral type hidden during this activity.' : `Catalogued type ${esc(sp.star.typeText)} (Hipparcos).`;
 }
 
 // ---- drawing ----
@@ -172,7 +172,7 @@ function build() {
     `<span class="spg-zoom"${sp.view === 'zoom' ? '' : ' hidden'}><input type="number" data-k="lo" step="any" value="${sp.lo}" aria-label="From (nm)"> to <input type="number" data-k="hi" step="any" value="${sp.hi}" aria-label="To (nm)"> nm</span>`);
   const chks = el('div', {},
     `<label class="chk"><input type="checkbox" data-k="rect"${sp.rect ? ' checked' : ''}><span>Divide by the continuum<small>The lines against a flat 1, for measuring their depths and positions.</small></span></label>` +
-    `<label class="chk"><input type="checkbox" data-k="labels"${sp.labels ? ' checked' : ''}${hide ? ' disabled' : ''}><span>Label the lines${hide ? '<small>Not during this lab: identifying them is the task.</small>' : ''}</span></label>`);
+    `<label class="chk"><input type="checkbox" data-k="labels"${sp.labels ? ' checked' : ''}${hide ? ' disabled' : ''}><span>Label the lines${hide ? '<small>Not during this activity: identifying them is the task.</small>' : ''}</span></label>`);
   const pinRow = el('div', { class: 'row' }, '<button class="btn" data-act="clear" type="button">Clear pins</button>');
   const foot = el('p', { class: 'hint' }, sp.star && sp.star.galaxy
     ? 'A <b>model</b> galaxy spectrum built from the galaxy’s catalogued redshift and Hubble type (OpenNGC), not an observed one.'

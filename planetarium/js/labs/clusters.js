@@ -69,10 +69,10 @@ export function memberOf(ref) {
 
 function readings(ref) {
   const m = memberOf(ref), why = ref ? 'not one of the ringed cluster stars: click a star inside a coloured ring' : 'no object is selected';
-  const out = [{ key: 'cluster', group: 'Cluster (this lab)', label: 'Cluster the star belongs to', kind: 'text', value: m ? m.cl.name : null, why }];
+  const out = [{ key: 'cluster', group: 'Cluster (this activity)', label: 'Cluster the star belongs to', kind: 'text', value: m ? m.cl.name : null, why }];
   const e = lastExp.G, ok = m && e && e.key === refKey(ref);
   for (const c of (CL.data ? CL.data.clusters : [])) {
-    out.push({ key: 'countsG_' + c.id, group: 'Cluster (this lab)', label: `Last G exposure, if a ${c.name} star (blank otherwise)`, unit: 'counts', kind: 'data', sig: 0, optional: true,
+    out.push({ key: 'countsG_' + c.id, group: 'Cluster (this activity)', label: `Last G exposure, if a ${c.name} star (blank otherwise)`, unit: 'counts', kind: 'data', sig: 0, optional: true,
       value: ok && m.cl === c ? e.n : null, why: !m ? why : m.cl !== c ? `a ${m.cl.name} star` : 'no G exposure of this star yet: choose G in its panel’s Photometer row' });
   }
   return out;

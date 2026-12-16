@@ -44,7 +44,7 @@ function readings() {
   out.push({ key: 'year', group: 'Clock', label: 'Date as a decimal year', unit: 'yr', kind: 'data', value: (2000 + (jd - 2451545) / 365.25).toFixed(5), sig: 0 });
   out.push({ key: 'jd', group: 'Clock', label: 'Julian Date', unit: 'd', kind: 'data', value: jd.toFixed(5), sig: 0 });
   { const t0 = lab.current && lab.current.setup && Date.parse(lab.current.setup.t);      // a time axis with readable numbers (JD ticks all read 2.46 × 10^6)
-    out.push({ key: 'hrs', group: 'Clock', label: 'Hours since the lab’s start', unit: 'hr', kind: 'data', value: Number.isFinite(t0) ? ((t - t0) / 3600000).toFixed(3) : null, sig: 0, why: 'no lab with a start time is running' }); }
+    out.push({ key: 'hrs', group: 'Clock', label: 'Hours since the activity’s start', unit: 'hr', kind: 'data', value: Number.isFinite(t0) ? ((t - t0) / 3600000).toFixed(3) : null, sig: 0, why: 'no activity with a start time is running' }); }
   out.push({ key: 'utc', group: 'Clock', label: 'Date and time (UTC), as words', kind: 'text', value: fmtDate(p) + ' ' + fmtTime(p) });
   const m = lastMeasure(), why = measure.active ? 'the angle tool has no finished measurement yet: click near each of two objects on the sky' : 'the angle tool is closed: press R, then click near each of two objects on the sky';
   out.push({ key: 'sep', group: 'Angle tool (last measurement)', label: 'Separation in arcseconds', unit: 'arcsec', kind: 'data', value: m ? (m.sep * 3600).toFixed(2) : null, sig: 0, why });
@@ -163,7 +163,7 @@ function showLab() {
   const box = panel && panel.querySelector('.nbp-lab'); if (!box) return;
   const L = lab.current && lab.current.notebook ? lab.current : null; if (!L) { box.innerHTML = ''; return; }
   const k = labStep(), n = L.steps.length;
-  box.innerHTML = `<summary><span>Lab: step ${k + 1} of ${n}</span><button type="button" class="nav" data-step="-1" aria-label="Previous step"${k ? '' : ' disabled'}>&lsaquo;</button><button type="button" class="nav" data-step="1" aria-label="Next step"${k < n - 1 ? '' : ' disabled'}>&rsaquo;</button></summary><div class="in">${L.steps[k]}</div>`;
+  box.innerHTML = `<summary><span>Activity: step ${k + 1} of ${n}</span><button type="button" class="nav" data-step="-1" aria-label="Previous step"${k ? '' : ' disabled'}>&lsaquo;</button><button type="button" class="nav" data-step="1" aria-label="Next step"${k < n - 1 ? '' : ' disabled'}>&rsaquo;</button></summary><div class="in">${L.steps[k]}</div>`;
 }
 function subtitle() {
   if (!api) return;
@@ -173,8 +173,8 @@ function subtitle() {
 }
 const toSky = () => { if (!big) document.getElementById('sky').focus({ preventScroll: true }); };
 function build() {
-  panel = document.createElement('section'); panel.className = 'nbpanel'; panel.id = 'nbPanel'; panel.hidden = true; panel.setAttribute('aria-label', 'Lab notebook');
-  panel.innerHTML = '<div class="nbp-drag" title="Drag to resize"></div><header class="nbp-head"><h2>Lab notebook</h2><span class="sub"></span>' +
+  panel = document.createElement('section'); panel.className = 'nbpanel'; panel.id = 'nbPanel'; panel.hidden = true; panel.setAttribute('aria-label', 'Notebook');
+  panel.innerHTML = '<div class="nbp-drag" title="Drag to resize"></div><header class="nbp-head"><h2>Notebook</h2><span class="sub"></span>' +
     '<button type="button" class="big" data-a="big">Big notebook</button><button type="button" data-a="collapse" title="Fold the notebook away (it keeps recording)" aria-label="Collapse the notebook">&#8250;</button><button type="button" data-a="close" title="Close the notebook" aria-label="Close the notebook">&times;</button></header><details class="nbp-lab"></details><div class="nbp-body"></div>';
   tabBtn = document.createElement('button'); tabBtn.className = 'nbtab'; tabBtn.type = 'button'; tabBtn.hidden = true; tabBtn.title = 'Open the lab notebook';
   root.append(panel, tabBtn);                           // beside <body>, not inside it: in split view the body is the sky's (narrower) window

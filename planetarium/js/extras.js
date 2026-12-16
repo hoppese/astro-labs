@@ -1,5 +1,5 @@
 // extras.js: wires the teaching features and the polish layer into the app without touching the
-// core UI module: deep-sky list, Hubble's-law lab, quiz, Milky Way, night mode, screenshot, the pointer
+// core UI module: deep-sky list, the Hubble's-law table (its menu entry is under the flask, js/labs/index.js), quiz, Milky Way, night mode, screenshot, the pointer
 // read-out, the right-click menu, the phone "More" sheet, the first-run hint and load-error toasts.
 // main.js calls initExtras() once and routes sky clicks through extrasClick().
 
@@ -71,7 +71,6 @@ export function extrasClick(x, y, ref) {
 // ---- actions: top-bar buttons (laptop) and menu entries (always) ----------------------------
 const ACTIONS = [
   { id: 'xList', icon: 'list', label: 'Deep-sky list', k: 'O', run: () => dsoList.panel.toggle(), on: () => dsoList.panel.isOpen() },
-  { id: 'xHubble', icon: 'hubble', label: 'Hubble’s-law lab', k: 'H', run: () => hubble.panel.toggle(), on: () => hubble.panel.isOpen() },
   { id: 'xQuiz', icon: 'quiz', label: 'Sky quiz', k: '', run: () => quiz.panel.toggle(), on: () => quiz.panel.isOpen() },
   null,
   { id: 'xNight', icon: 'night', label: 'Night mode (red)', k: 'N', run: () => setNight(!xs.night), on: () => xs.night },

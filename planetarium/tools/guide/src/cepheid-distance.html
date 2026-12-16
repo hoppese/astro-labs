@@ -4,9 +4,9 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
 -->
 <section id="goal">
   <h2>What you will find out</h2>
-  <p>The distance to a star far beyond ordinary parallax, from its <b>period</b> (how long it takes to pulse once) and how bright it looks on average: the rung that took astronomers to other galaxies. This guide covers three labs:</p>
+  <p>The distance to a star far beyond ordinary parallax, from its <b>period</b> (how long it takes to pulse once) and how bright it looks on average: the rung that took astronomers to other galaxies. This guide covers three activities:</p>
   <ul>
-    <li><b>δ Cephei</b> (the main lab): a Cepheid that pulses every few days. You measure its light curve and use the period–luminosity law the lab gives you.</li>
+    <li><b>δ Cephei</b> (the main activity): a Cepheid that pulses every few days. You measure its light curve and use the period–luminosity law the activity gives you.</li>
     <li><b><a href="#rr-lyrae">RR Lyrae</a></b>: a star that changes within hours, whose luminosity needs no period at all.</li>
     <li><b><a href="#calibrate">Make the law yourself, then measure Andromeda</a></b> (advanced).</li>
   </ul>
@@ -47,7 +47,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <!--FIG:cand_lightcurve-->
     <figcaption><b>A light curve</b>, brighter higher. The <b>period</b> is maximum to maximum. The average is not halfway between brightest and faintest: the star spends longer fading than rising.</figcaption>
   </figure>
-  <p>The longer a Cepheid’s period, the more luminous it is. Calibrated on Cepheids whose parallaxes the Hubble Space Telescope measured, the law the lab gives you is</p>
+  <p>The longer a Cepheid’s period, the more luminous it is. Calibrated on Cepheids whose parallaxes the Hubble Space Telescope measured, the law the activity gives you is</p>
   <div class="eq"><div class="row"><i>M</i><sub>V</sub> = −2.43 (log <i>P</i> − 1) − 4.05 <span class="eqnote">(<i>P</i> in days; Benedict et al. 2007)</span></div></div>
   <figure>
     <!--FIG:cand_pl-->
@@ -83,16 +83,16 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
 <section id="steps">
   <h2>In the planetarium: δ Cephei, step by step</h2>
   <p><a class="go" href="../?lab=cepheid-distance" target="_blank" rel="noopener">Open “How far is δ Cephei?” ↗</a></p>
-  <p>Ground and daylight are off, so any date and hour will do. δ Cephei’s distance is hidden while the lab runs.</p>
+  <p>Ground and daylight are off, so any date and hour will do. δ Cephei’s distance is hidden while the activity runs.</p>
   <ol class="steps">
     <li><b>The photometer.</b> Click δ Cephei (if its panel shrinks to a name at the top left, click the name). Find its <b>Photometer</b> row; leave its filter on <b>Clear</b>, as it opens.</li>
-    <li><b>A comparison star.</b> A steady star nearby with a magnitude in its panel (the lab suggests ε Cephei, about 2° southwest, or ζ Cephei; a variable star’s panel has a <b>Variable</b> row). Write down its magnitude. Read its counts several times, one second apart (<kbd>Shift</kbd> + <kbd>→</kbd>), and average.</li>
+    <li><b>A comparison star.</b> A steady star nearby with a magnitude in its panel (the activity suggests ε Cephei, about 2° southwest, or ζ Cephei; a variable star’s panel has a <b>Variable</b> row). Write down its magnitude. Read its counts several times, one second apart (<kbd>Shift</kbd> + <kbd>→</kbd>), and average.</li>
     <li><b>Set up the notebook.</b> Press <b>Choose what Record copies</b>, tick <b>Julian Date</b> and <b>Counts in one exposure</b>, then <b>Next: name the columns</b> and <b>Save</b>. Click δ Cephei again and press <b>Record δ Cep</b>: a row with a date and counts appears.</li>
     <li><b>The magnitude.</b> <b>Add Column</b> → <b>Calculate from other columns…</b>: the magnitude from the counts, with the formula in <a href="#photometry">Measuring brightness</a>.</li>
     <li><b>Night after night.</b> Step a day (<kbd>]</kbd>; <kbd>&gt;</kbd> steps an hour), press <b>Record</b>. Every night for at least three weeks. Some nights, take two readings a few hours apart: they fill in the fast rise.</li>
     <li><b>The light curve.</b> In the <b>Graph and model</b> tab, graph magnitude against date (<b>Graph options</b> → <b>Flip vertical axis</b>, so brighter is higher). Find the <b>period</b>: time across several cycles and divide by their number, or lay a <b>Sine wave</b> model over your points. Find the <b>average magnitude</b> <i>m</i>, over whole cycles, and say how.</li>
     <li><b>The luminosity.</b> Your period into the law gives <i>M</i>.</li>
-    <li><b>The distance.</b> From <i>m</i> − <i>M</i>, in parsecs, then light-years. Then close the lab and compare with the parallax distance in δ Cephei’s panel.</li>
+    <li><b>The distance.</b> From <i>m</i> − <i>M</i>, in parsecs, then light-years. Then close the activity and compare with the parallax distance in δ Cephei’s panel.</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for δ Cephei">
     <tr><th>Quantity</th><th>Value</th><th>How you got it</th></tr>
@@ -102,7 +102,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <tr><td>Average apparent magnitude <i>m</i></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Absolute magnitude <i>M</i></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Distance (pc and light-years)</td><td class="blank"></td><td class="blank"></td></tr>
-    <tr><td>Parallax distance (after closing the lab)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Parallax distance (after closing the activity)</td><td class="blank"></td><td class="blank"></td></tr>
   </table>
   <aside class="dig" data-title="What can go wrong">
     <ul>
@@ -111,7 +111,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
       <li><b>A period from one cycle.</b> Time across as many cycles as you have.</li>
       <li><b>The middle is not the average.</b> The curve is lopsided. Average all readings over whole cycles, or use the Sine wave model’s middle value.</li>
       <li><b>A variable comparison star,</b> or a planet. Check its counts don’t drift from night to night.</li>
-      <li><b>Dust</b> between us and the star dims it a little; the lab ignores it. Which way would it push your distance?</li>
+      <li><b>Dust</b> between us and the star dims it a little; the activity ignores it. Which way would it push your distance?</li>
       <li><b>Expecting the catalogue value exactly.</b> Each student’s sky is a slightly different version of the model, and the readings are noisy. Agree with classmates within your uncertainties.</li>
     </ul>
   </aside>
@@ -129,10 +129,10 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <p>Williamina Fleming found RR Lyrae’s variability on Harvard photographs in 1901.</p>
   </aside>
   <ol class="steps">
-    <li><b>Photometer and comparison star,</b> as for δ Cephei: click RR Lyrae, average a steady comparison star’s counts, set up the notebook (record <b>Hours since the lab’s start</b>).</li>
+    <li><b>Photometer and comparison star,</b> as for δ Cephei: click RR Lyrae, average a steady comparison star’s counts, set up the notebook (record <b>Hours since the activity’s start</b>).</li>
     <li><b>Read it often:</b> every 20 to 30 minutes for a day and a half: date box, <b>+30 min</b>, <b>Record</b> (<kbd>&gt;</kbd> steps an hour, <kbd>Shift</kbd> + <kbd>↑</kbd> a minute). Once a night would be hopeless: try it in the <a href="#sampling">sampling figure</a>.</li>
     <li><b>The light curve.</b> How long is one cycle? How long does it take to brighten, and to fade? What is its average magnitude?</li>
-    <li><b>The distance,</b> from <i>m</i> − <i>M</i> with <i>M</i> = +0.6. Close the lab afterward and compare with its parallax distance.</li>
+    <li><b>The distance,</b> from <i>m</i> − <i>M</i> with <i>M</i> = +0.6. Close the activity afterward and compare with its parallax distance.</li>
     <li><b>Think:</b> an RR Lyrae star gives out about a hundredth of a Cepheid’s light. Why are they still the tool of choice for the globular clusters and the centre of our Galaxy? (Where are old stars found, and where are young ones?)</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for RR Lyrae">
@@ -144,7 +144,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
 <section id="calibrate">
   <h2><span class="tag">Advanced</span> Make the law yourself, then measure Andromeda</h2>
   <p><a class="go" href="../?lab=cepheid-calibrate" target="_blank" rel="noopener">Open “Make the period–luminosity law yourself” ↗</a></p>
-  <p>Here you build the law, as Hertzsprung first did in 1913, then use it as Hubble did in 1925, when a Cepheid in the Andromeda “nebula” showed it is a galaxy far outside our own. Parallaxes calibrate the Cepheids; the Cepheids reach another galaxy. A long lab: share the eight Cepheids out in your group, and expect a couple of hours even so.</p>
+  <p>Here you build the law, as Hertzsprung first did in 1913, then use it as Hubble did in 1925, when a Cepheid in the Andromeda “nebula” showed it is a galaxy far outside our own. Parallaxes calibrate the Cepheids; the Cepheids reach another galaxy. A long activity: share the eight Cepheids out in your group, and expect a couple of hours even so.</p>
   <aside class="dig" data-title="The distance ladder">
     <figure>
       <!--FIG:cand_ladder-->

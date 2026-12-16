@@ -74,7 +74,7 @@ function syncPill() {
   if (!away) { if (pill) pill.hidden = true; return; }
   if (!pill) {
     pill = document.createElement('button'); pill.type = 'button'; pill.className = 'labback';
-    pill.textContent = 'Back to the lab’s view';
+    pill.textContent = 'Back to the activity’s view';
     pill.title = 'Put back the date, place and view of this step (your measurements stay)';
     pill.addEventListener('click', () => backToStep('here'));
     document.body.appendChild(pill);

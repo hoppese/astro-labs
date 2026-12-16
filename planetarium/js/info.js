@@ -231,7 +231,7 @@ function render(force) {
   const tz = state.loc.tz;
   let title = '', aka = '', type = '', note = '', pic = '';
   const rows = [];
-  const row = (k, v) => rows.push(`<tr${/^(Magnitude|Distance|Az \/ Alt|Rise)/.test(k) ? ` class="key${k[0] === 'R' ? ' rise' : ''}"` : ''}><td>${k}</td><td>${rowHidden(k) ? '<span class="nodata">hidden during this lab</span>' : v}</td></tr>`);      // labs/hidden.js: what the lab asks for
+  const row = (k, v) => rows.push(`<tr${/^(Magnitude|Distance|Az \/ Alt|Rise)/.test(k) ? ` class="key${k[0] === 'R' ? ' rise' : ''}"` : ''}><td>${k}</td><td>${rowHidden(k) ? '<span class="nodata">hidden during this activity</span>' : v}</td></tr>`);      // labs/hidden.js: what the lab asks for
   const sep = () => rows.push('<tr class="sep"><td></td><td></td></tr>');
 
   if (ref.kind === 'star') {
@@ -354,7 +354,7 @@ function render(force) {
   // zoomed far in (labs: aberration, parallax, proper motion) the coordinates are given to 0.01 arcsec
   // (not while a notebook lab simulates measurement noise: the catalogue place to 0.01 arcsec would be an answer key beside the noisy image)
   const fine = perfFov() < 0.5 && !(see.enabled && see.noise > 0), raDp = fine ? 3 : 1, decDp = fine ? 2 : 0;
-  row('<span title="J2000 axes, as seen now: proper motion, aberration and parallax are included when switched on (Labs, Corrections), so it can differ from a catalog by up to about 20 arcseconds">RA / Dec (J2000)</span>', fmtRA(j.lon, raDp) + '&ensp;' + fmtDMS(j.lat, { dp: decDp }));
+  row('<span title="J2000 axes, as seen now: proper motion, aberration and parallax are included when switched on (Activities, Corrections), so it can differ from a catalog by up to about 20 arcseconds">RA / Dec (J2000)</span>', fmtRA(j.lon, raDp) + '&ensp;' + fmtDMS(j.lat, { dp: decDp }));
   row('RA / Dec (of date)', fmtRA(d.lon, raDp) + '&ensp;' + fmtDMS(d.lat, { dp: decDp }));
   // (the precession lab reads a change of a degree or two over centuries: three decimals there)
   { const ecl = toSph(mulMV(frame.Mjt, eqj)), dp = fine ? 4 : running.id === 'precession-equinox' ? 3 : 2; row('Ecliptic lon / lat', ecl.lon.toFixed(dp) + '°&ensp;' + (ecl.lat >= 0 ? '+' : '−') + Math.abs(ecl.lat).toFixed(dp) + '° (of date)'); }

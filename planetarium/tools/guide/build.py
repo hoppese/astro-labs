@@ -1,4 +1,12 @@
-"""tools/guide/build.py: builds the lab guides, planetarium/guide/.
+"""tools/guide/build.py: builds the guides, planetarium/guide/ (the planetarium's manual and the PHYS 115 guides).
+
+WORDS (Seth, 2026-12-16): students never see the word "lab". Every guide is one of two kinds, and says so:
+  PROJECT   real data gathered over more than one class (a telescope project, the noon board): PROJECT_ORDER below lists
+            the guides of this term's eight projects (astro-book src/schedule.py PROJECTS), each titled with its project's
+            name; the other telescope and multi-week daylight guides are projects too ("More projects").
+  ACTIVITY  one sitting in the planetarium or a sim: every planetarium preset, and day-shadow-speed.
+The code still says "lab" for both (lab ids, ?lab=, js/labs/): those names are not shown and stay, so that links keep working.
+
 
   python3 tools/guide/build.py
 
@@ -34,13 +42,13 @@ LABS = [dict(id=m[0], group=m[1], title=m[2].replace('\\’', '’'), who=m[3]) 
         re.findall(r"\{ id: '([^']+)', group: '([^']+)', title: '((?:[^'\\]|\\.)*)', who: '((?:[^'\\]|\\.)*)'", presets)]
 # Telescope labs: guides for work on the students' own Skynet images. They are not planetarium labs (no lab card, no
 # "Open this lab in the planetarium"), so they are listed here rather than in js/labs/presets.js.
-TELESCOPE = [dict(id='skynet-first-images', title='Your first telescope images: how big do Jupiter and the Moon look?'),
-             dict(id='skynet-moon-size', title='The class’s Moon images: does the Moon change size?'),
-             dict(id='skynet-venus-phases', title='Your Venus images: fuller when smaller'),
-             dict(id='skynet-jupiter-moons', title='Weighing Jupiter with your own images of its moons'),
-             dict(id='skynet-asteroid-parallax', title='The astronomical unit in kilometers, from an asteroid seen from two continents'),
+TELESCOPE = [dict(id='skynet-first-images', title='Your first telescope images'),
+             dict(id='skynet-moon-size', title='The Moon project: does the Moon change size?'),
+             dict(id='skynet-venus-phases', title='Venus, every two weeks'),
+             dict(id='skynet-jupiter-moons', title='Jupiter’s moons: 14 nights'),
+             dict(id='skynet-asteroid-parallax', title='The astronomical unit from an asteroid'),
              dict(id='skynet-color-images', title='The Moon and Jupiter in color, from your own black-and-white images'),
-             dict(id='skynet-observing-project', title='The observing project: one kind of object, your own images, its history'),
+             dict(id='skynet-observing-project', title='The observing project'),
              dict(id='skynet-star-colors', title='The colors of the stars and their temperatures, in your own images'),
              dict(id='skynet-cluster-hr', title='Build the H–R diagram from your own cluster'),
              dict(id='skynet-cluster-ages', title='How old are your clusters? The turnoff in your own two-filter images'),
@@ -55,16 +63,28 @@ GROUPS.append('Your own telescope images')
 LABS += [dict(t, group='Your own telescope images', who='With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)', scope=True) for t in TELESCOPE]
 # Daylight astronomy: outdoor work with the Sun (a pinhole gnomon, a window, the solar telescope). Not planetarium labs either;
 # not in the schedule (course_data.py) until Seth places them. Figures: daylight_figs.py. Instructor key: planetarium/DAYLIGHT.md.
-DAYLIGHT = [dict(id='day-noon', title='Local noon and true north from a pinhole gnomon'),
-            dict(id='day-sun-climb', title='The Sun’s climb through the semester: the tilt of the Earth'),
+DAYLIGHT = [dict(id='day-noon', title='The noon project, part 1: local noon and true north'),
+            dict(id='day-sun-climb', title='The noon project, part 2: the Sun’s climb and the tilt of the Earth'),
             dict(id='day-analemma', title='A window analemma: the Sun at the same clock time every week', who='Indoors, at a south-facing window'),
             dict(id='day-shadow-speed', title='A sundial hour: the shadow does not keep steady time'),
-            dict(id='day-latitude', title='Your latitude two ways: Polaris by night, the Sun at noon', who='Outdoors: a phone or a quadrant by night, the noon board by day'),
-            dict(id='day-eratosthenes', title='Eratosthenes for real: the size of the Earth with a partner far away'),
+            dict(id='day-latitude', title='The noon project, part 3: your latitude two ways', who='Outdoors: a phone or a quadrant by night, the noon board by day'),
+            dict(id='day-eratosthenes', title='Spring-break Eratosthenes'),
             dict(id='day-solar-telescope', title='The Sun in the solar telescope: its turning, and the Earth’s oval orbit', who='With the class’s solar telescope')]
 GROUPS.append('Daylight astronomy')
 LABS += [dict({'who': 'Outdoors, with the Sun, a stick and a card'}, **t, group='Daylight astronomy', scope=True) for t in DAYLIGHT]
 BY = {l['id']: l for l in LABS}
+# This term's projects (astro-book src/schedule.py PROJECTS), in their order, with the guides each one uses. A project's
+# guide is titled with the project's name (one name per project); the noon project's three guides are its parts.
+PROJECT_ORDER = [('Your first telescope images', ['skynet-first-images']), ('The Moon project', ['skynet-moon-size']),
+                 ('Venus, every two weeks', ['skynet-venus-phases']), ('The noon project', ['day-noon', 'day-sun-climb', 'day-latitude']),
+                 ('Spring-break Eratosthenes', ['day-eratosthenes']), ('Jupiter’s moons: 14 nights', ['skynet-jupiter-moons']),
+                 ('The astronomical unit from an asteroid', ['skynet-asteroid-parallax']), ('The observing project', ['skynet-observing-project'])]
+THIS_TERM = {g for _, gs in PROJECT_ORDER for g in gs}
+ONE_SITTING = {'day-shadow-speed'}          # daylight work done in one class: an activity
+def kind(lid):
+    """'project' or 'activity' (see WORDS above)."""
+    return 'project' if BY[lid].get('scope') and lid not in ONE_SITTING else 'activity'
+KIND_WORD = {'project': 'Project', 'activity': 'Activity'}
 ready = sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.html'))
 # lab id -> (the guide that covers it, the section id there)
 ALIASES = {'proxima-parallax': ('parallax', 'proxima'), 'barnard-parallax': ('parallax', 'barnard'),
@@ -89,7 +109,8 @@ def head(title, desc):
             f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}"></head><body>')
 import sys; sys.path.insert(0, HERE)
 import coursebar
-BAND = coursebar.bar('../', 'labs')        # the PHYS 115 course site's flat top bar (coursebar.py); the guides are its Labs
+BAND = coursebar.bar('../')                # the PHYS 115 course site's flat top bar (coursebar.py)
+BAND_P = coursebar.bar('../', 'projects')   # ... on a project's guide, with Projects marked
 
 def fix_links(body):
     def sub(m):
@@ -171,10 +192,11 @@ def page(lab_id):
     toc = re.findall(r'<section id="([^"]+)">\s*<h2>(.*?)</h2>', body)
     lab = BY[lab_id]
     title = meta.get('title', lab['title'])
-    out = head(f'{title} · Lab guide', meta.get('lede', '')) + BAND
+    k = kind(lab_id)
+    out = head(f'{title} · {KIND_WORD[k]} guide', meta.get('lede', '')) + (BAND_P if k == 'project' else BAND)
     out += '<div class="wrap has-dig">' if dig else '<div class="wrap">'
-    out += (f'<header class="lab"><div class="eyebrow">{html.escape(lab["group"])} · lab guide</div><h1>{title}</h1>'
-            f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p><p class="lost">Lost, or clicked something by mistake? <b>Back to this step</b> in the lab panel puts the date, place and view back; your measurements stay.</p>') +
+    out += (f'<header class="lab"><div class="eyebrow">{KIND_WORD[k]} · {html.escape(lab["group"])}</div><h1>{title}</h1>'
+            f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p><p class="lost">Lost, or clicked something by mistake? <b>Back to this step</b> in the activity panel puts the date, place and view back; your measurements stay.</p>') +
             f'<p class="lede">{meta.get("lede", "")}</p></header>')
     out += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
     # interactive figures (guide/guide.js); the import map gives the figure kit it imports a version too, so an edit is never hidden by a cache
@@ -184,20 +206,27 @@ def page(lab_id):
     open(os.path.join(OUT, lab_id + '.html'), 'w', encoding='utf8').write(out)
 
 def index():
-    out = head('Lab guides · Planetarium', 'Background, diagrams and step-by-step instructions for the planetarium labs.') + BAND
-    out += ('<div class="wrap"><header class="lab"><div class="eyebrow">Planetarium</div><h1>Lab guides</h1>'
-            '<p class="lede">Each lab in the planetarium sets the date, the place and the view and gives a short prompt. These guides add the background: '
-            'what is being measured and why, diagrams from other points of view than the Earth’s, the steps in detail, and what can go wrong. '
-            'They never give the answers.</p></header><div class="groups">')
+    def li(l):
+        t = l['title']
+        if l['id'] in ready: return f'<li><a href="{l["id"]}.html">{t}<small>guide</small></a></li>'
+        if l['id'] in ALIASES: g, sec = ALIASES[l['id']]; return f'<li><a href="{g}.html#{sec}">{t}<small>part of the {g.replace("-", " ")} guide</small></a></li>'
+        return f'<li><span>{t}<small>coming</small></span></li>'
+    out = head('Guides · Planetarium', 'Guides for the projects and the planetarium activities: background, diagrams and the steps in detail.') + BAND
+    out += ('<div class="wrap"><header class="lab"><div class="eyebrow">PHYS 115 · Planetarium</div><h1>Guides</h1>'
+            '<p class="lede"><b>Projects</b> run over several classes, with your own telescope images or the Sun. <b>Activities</b> take one sitting, '
+            'mostly in the planetarium, which sets the date, the place and the view. The guides add the background, diagrams and the steps in detail. '
+            'They never give the answers.</p></header>')
+    out += '<h2 class="kind-h" id="projects">Projects</h2><div class="groups"><div class="group"><h2>This term</h2><ul>'
+    for name, gs in PROJECT_ORDER:
+        out += ''.join(li(BY[g]) for g in gs if g in BY)
+    out += '</ul></div>'
     for g in GROUPS:
-        labs = [l for l in LABS if l['group'] == g]
-        if not labs: continue
-        out += f'<div class="group"><h2>{html.escape(g)}</h2><ul>'
-        for l in labs:
-            if l['id'] in ready: out += f'<li><a href="{l["id"]}.html">{l["title"]}<small>guide</small></a></li>'
-            elif l['id'] in ALIASES: g, sec = ALIASES[l['id']]; out += f'<li><a href="{g}.html#{sec}">{l["title"]}<small>part of the {g.replace("-", " ")} guide</small></a></li>'
-            else: out += f'<li><span>{l["title"]}<small>coming</small></span></li>'
-        out += '</ul></div>'
+        labs = [l for l in LABS if l['group'] == g and kind(l['id']) == 'project' and l['id'] not in THIS_TERM]
+        if labs: out += f'<div class="group"><h2>More projects: {html.escape(g[0].lower() + g[1:])}</h2><ul>' + ''.join(li(l) for l in labs) + '</ul></div>'
+    out += '</div><h2 class="kind-h" id="activities">Activities</h2><div class="groups">'
+    for g in GROUPS:
+        labs = [l for l in LABS if l['group'] == g and kind(l['id']) == 'activity']
+        if labs: out += f'<div class="group"><h2>{html.escape(g)}</h2><ul>' + ''.join(li(l) for l in labs) + '</ul></div>'
     out += '</div></div></body></html>\n'
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8').write(out)
 
@@ -210,8 +239,8 @@ for a, (g, sec) in ALIASES.items():
     to = f'{g}.html#{sec}'
     open(os.path.join(OUT, a + '.html'), 'w', encoding='utf8').write(
         f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={to}">'
-        f'<title>{html.escape(BY[a]["title"])} · Lab guide</title><link rel="canonical" href="{to}"></head>'
-        f'<body><p>This lab is covered in <a href="{to}">the {html.escape(BY[g]["title"])} guide</a>.</p></body></html>\n')
+        f'<title>{html.escape(BY[a]["title"])} · Activity guide</title><link rel="canonical" href="{to}"></head>'
+        f'<body><p>This activity is covered in <a href="{to}">the {html.escape(BY[g]["title"])} guide</a>.</p></body></html>\n')
 open(os.path.join(ROOT, 'js', 'labs', 'guides.js'), 'w', encoding='utf8').write(
     '// labs/guides.js: GENERATED by tools/guide/build.py. The labs that have a guide page in guide/ (the lab card links to it).\n'
     f'export const GUIDES = new Set({sorted([r for r in ready if not BY[r].get("scope")] + list(ALIASES))!r});\n'.replace("'", "'"))
@@ -240,5 +269,5 @@ print(f'pointers to the course site ({B}): book/ ({len(book_data.CHAPTERS)} chap
 _labs = []
 for l in LABS:
     g = f'{l["id"]}.html' if l['id'] in ready else (f'{ALIASES[l["id"]][0]}.html#{ALIASES[l["id"]][1]}' if l['id'] in ALIASES else None)
-    _labs.append(dict(id=l['id'], group=l['group'], title=l['title'], who=l['who'], scope=bool(l.get('scope')), guide=g))
+    _labs.append(dict(id=l['id'], group=l['group'], title=l['title'], who=l['who'], scope=bool(l.get('scope')), guide=g, kind=kind(l['id'])))
 open(os.path.join(OUT, 'labs.json'), 'w', encoding='utf8').write(_json.dumps(dict(groups=GROUPS, labs=_labs), ensure_ascii=False, indent=1) + '\n')

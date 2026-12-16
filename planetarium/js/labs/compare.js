@@ -126,7 +126,7 @@ export function initCompare() {
   card = makeCard('compare', 'Two observers', { onOpen: render, onClose(byUser) {
     // closing the tool ends what it does (it used to go on, also into shared links); a lab that is built on the second observer keeps it
     if (!byUser || !cmp.obs2) return;
-    if (running.id) { toast('The second observer stays on: this lab needs it.'); return; }
+    if (running.id) { toast('The second observer stays on: this activity needs it.'); return; }
     const name = cmp.obs2.name; setObserver2(null);
     toast(`The second observer (${name}) is off.`);
   } });

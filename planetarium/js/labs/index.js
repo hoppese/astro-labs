@@ -1,5 +1,5 @@
 // labs/index.js: start-up for the measurement tools and the classic-measurement labs (Tier 4).
-// Adds the "Labs" button and menu to the top bar, the dock of tool cards, the overlays (Earth's
+// Adds the "Activities" button (the flask) and its menu to the top bar, the dock of tool cards, the overlays (Earth's
 // shadow, second observer, trails), keyboard steps for timing, and URL parameters.
 //
 // URL parameters (all optional; see setup.js): lab, t, lat, lon, place, tz, target, track, fov,
@@ -37,8 +37,8 @@ const FLASK = '<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d=
 
 const MENU = [
   // shown only after a lab's card was closed with ×: the one obvious way back to it (the sky is not reset)
-  { id: 'reopen', ico: '&#8617;', label: 'Reopen the lab panel', run: () => reopenLab(), show: () => !!closedLab() },
-  { id: 'labs', ico: '&#9878;', label: 'Labs: classic measurements…', run: openLabsList },
+  { id: 'reopen', ico: '&#8617;', label: 'Reopen the activity panel', run: () => reopenLab(), show: () => !!closedLab() },
+  { id: 'labs', ico: '&#9878;', label: 'Activities: classic measurements…', run: openLabsList },
   null,
   { id: 'stopwatch', ico: '&#9201;', label: 'Stopwatch · mark time', card: 'stopwatch' },
   { id: 'events', ico: '&#9788;', label: 'Events finder', card: 'events' },
@@ -47,13 +47,16 @@ const MENU = [
   { id: 'trails', ico: '&#8767;', label: 'Path of an object', card: 'trails' },
   { id: 'corrections', ico: '&#916;', label: 'Corrections · effects', card: 'corrections' },
   { id: 'spectro', ico: '&#127752;', label: 'Spectrograph', card: 'spectro' },
+  // the table and graph of the Hubble's-law activity (js/hubble.js; the instance lives in js/extras.js); H toggles it too
+  { id: 'hubble', ico: '&#8599;', label: 'Hubble’s-law table', k: 'H', run: () => hubbleTool() && hubbleTool().panel.toggle(), on: () => !!hubbleTool() && hubbleTool().panel.isOpen() },
   { id: 'shadow', ico: '&#9681;', label: 'Outline of the Earth’s shadow', run: () => setFx('earthShadow', !state.fx.earthShadow), on: () => state.fx.earthShadow },
   { id: 'measure', ico: '&#8736;', label: 'Measure an angle', k: 'R', run: () => toggleMeasure(), on: () => measure.active },
-  { id: 'notebook', ico: '&#9638;', label: 'Lab notebook · table, graph, model', run: () => toggleNotebook(), on: () => notebookOpen() },
+  { id: 'notebook', ico: '&#9638;', label: 'Notebook · table, graph, model', run: () => toggleNotebook(), on: () => notebookOpen() },
   null,
   { id: 'link', ico: '&#128279;', label: 'Copy link to this view', run: copyLink },
 ];
 let menu = null, btn = null;
+const hubbleTool = () => window.planetarium && window.planetarium.hubble;
 
 export function viewLink() {
   const u = new URL(location.href); u.hash = '';
@@ -73,7 +76,7 @@ function syncMenu() {
   for (const m of MENU) {
     if (!m) continue;
     const b = menu.querySelector(`[data-id="${m.id}"]`); if (!b) continue;
-    if (m.show) { const L = m.show() && closedLab(); b.hidden = !L; if (L) b.querySelector('.lbl').textContent = 'Reopen the lab: ' + L.title; }
+    if (m.show) { const L = m.show() && closedLab(); b.hidden = !L; if (L) b.querySelector('.lbl').textContent = 'Reopen the activity: ' + L.title; }
     const pressed = m.card ? getCard(m.card).isOpen() : m.on ? m.on() : null;
     if (pressed != null) b.setAttribute('aria-pressed', pressed);
   }
@@ -81,7 +84,7 @@ function syncMenu() {
 function buildMenu() {
   const bar = document.querySelector('.top-actions');
   const wrap = el('div', { class: 'menuwrap' });
-  btn = el('button', { class: 'iconbtn labsbtn', id: 'labsBtn', type: 'button', title: 'Labs and measuring tools', 'aria-haspopup': 'true', 'aria-label': 'Labs and measuring tools' }, FLASK + '<span class="txt">Labs</span>');
+  btn = el('button', { class: 'iconbtn labsbtn', id: 'labsBtn', type: 'button', title: 'Activities and measuring tools', 'aria-haspopup': 'true', 'aria-label': 'Activities and measuring tools' }, FLASK + '<span class="txt">Activities</span>');
   menu = el('div', { class: 'menu labsmenu', id: 'labsMenu', hidden: true });
   for (const m of MENU) {
     if (!m) { menu.appendChild(el('div', { class: 'sep' })); continue; }

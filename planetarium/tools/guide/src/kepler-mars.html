@@ -5,7 +5,7 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
 <section id="goal">
   <h2>What you will find out</h2>
   <p>How far Mars is from the Sun, in astronomical units (au), by drawing one triangle: the heart of Kepler’s <i>Astronomia Nova</i> (1609).</p>
-  <p>Two advanced notebook labs carry the method through, as Kepler did:</p>
+  <p>Two advanced notebook activities carry the method through, as Kepler did:</p>
   <ul>
     <li><a href="#kepler-earth">Kepler I: the Earth’s orbit, seen from Mars</a>: is the Sun at its center?</li>
     <li><a href="#kepler-orbit">Kepler II: the shape of Mars’s orbit and the law of areas</a>.</li>
@@ -16,7 +16,7 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
 <section id="idea">
   <h2>The idea: two sight lines to the same point</h2>
   <p>Look at something from two known places and draw the two sight lines: they cross at the object. Kepler’s problem: his “baseline” was the moving Earth, and Mars was moving too.</p>
-  <p>His key: Mars takes 686.98 days, one <b>Mars year</b>, to go round the Sun (from the <a href="synodic.html">periods of the planets</a> lab). After one Mars year, <b>Mars is back at the same point</b>. The Earth, a little short of two laps, is not. So we see the <i>same</i> Mars from two <i>different</i> places.</p>
+  <p>His key: Mars takes 686.98 days, one <b>Mars year</b>, to go round the Sun (from the <a href="synodic.html">periods of the planets</a> activity). After one Mars year, <b>Mars is back at the same point</b>. The Earth, a little short of two laps, is not. So we see the <i>same</i> Mars from two <i>different</i> places.</p>
   <figure>
     <!--FIG:wp_kmars-->
     <figcaption><b>Kepler’s triangle, from above.</b> E1 and E2: the Earth one Mars year apart, both 1 au from the Sun. Orange: how far short of two laps the Earth falls. Black arcs: the angle from the Sun to Mars at each place. The two sight lines cross at Mars. Made-up angles.</figcaption>
@@ -32,13 +32,13 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
       <p class="ix-ask"><b>Try it.</b> Drag the Earth’s first place (E1) round its orbit; E2, one Mars year later, follows. Watch the two sight lines to Mars. Where do they cross cleanly, and where do they become nearly parallel? See how far a small error in the angles moves the crossing.</p>
       <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
     </figure>
-    <p>Near opposition or conjunction the lines are nearly parallel, and a tiny error moves the crossing a long way. The lab’s dates were picked so the lines cross well, as Kepler chose his.</p>
+    <p>Near opposition or conjunction the lines are nearly parallel, and a tiny error moves the crossing a long way. The activity’s dates were picked so the lines cross well, as Kepler chose his.</p>
   </aside>
 </section>
 
 <section id="steps">
   <h2>In the planetarium, step by step</h2>
-  <p><a class="go" href="../?lab=kepler-mars" target="_blank" rel="noopener">Open this lab in the planetarium ↗</a></p>
+  <p><a class="go" href="../?lab=kepler-mars" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p>
   <ol class="steps">
     <li><b>Date 1: Sun to Mars.</b> The Sun is the bright one on the yellow line (the ecliptic); Mars is labeled. Press <kbd>R</kbd> for the angle tool and click the Sun, then Mars: a row with the angle appears, lower left. Write the angle down and which side of the Sun Mars is on along the yellow line: left is east, right is west (the row also says “toward the …east” or “…west”).</li>
     <li><b>How far short of two laps.</b> Two pink dots mark the Sun’s place among the stars today and one Mars year later. Drag the sky left until the Sun and the dot with a date are both on screen. The angle tool is still on (don’t press <kbd>R</kbd> again): click the Sun, then that dot. A second row appears.</li>
@@ -88,7 +88,7 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
   <p>The circle’s radius <i>R</i> is the Earth’s distance in Sun–Mars units, and the Earth’s orbit is 1 au:</p>
   <div class="eq"><div class="row"><i>R</i> = <span class="frac"><span>1 au</span><span><i>Sun–Mars distance</i></span></span></div><div class="row"><span class="so">so</span><i>Sun–Mars distance</i> = <span class="frac"><span>1 au</span><span><i>R</i></span></span></div></div>
   <ol class="steps">
-    <li><b>The reference row.</b> The lab starts at the opposition of April 2014, the notebook open. Mars is already selected. In the notebook (right) open <b>Choose what Record copies</b>, tick <b>Date as a decimal year</b> and, under <b>Ecliptic longitudes</b>, <b>The Sun</b> and <b>The selected object</b> (Mars); name the columns and save, then press <b>Record</b>. Mars’s longitude is λ<sub>0</sub>. Leave this row out of the graph (step 4).</li>
+    <li><b>The reference row.</b> The activity starts at the opposition of April 2014, the notebook open. Mars is already selected. In the notebook (right) open <b>Choose what Record copies</b>, tick <b>Date as a decimal year</b> and, under <b>Ecliptic longitudes</b>, <b>The Sun</b> and <b>The selected object</b> (Mars); name the columns and save, then press <b>Record</b>. Mars’s longitude is λ<sub>0</sub>. Leave this row out of the graph (step 4).</li>
     <li><b>Ten Mars years.</b> Click the date at the bottom of the sky, press <b>+1 Mars yr</b>, then <b>Record</b>, Mars still selected. Stop at 10 rows, the last in 2031 (each row a new date). Each reading carries about 1′ of simulated error, as Tycho’s did.</li>
     <li><b>The Earth’s places.</b> Formula columns (<b>Add Column</b> › <b>Calculate from other columns</b>; type λ<sub>0</sub> as a number from row 1) for <i>r</i> (the law of sines above) and the Earth’s direction, then <i>x</i> and <i>y</i>.</li>
     <li><b>The circle.</b> Untick row 1 (the box by its number) to leave it out of the graph. Press <b>Big notebook</b>; in the graph (right) choose <i>x</i> and <i>y</i> for the axes, and under <b>Model</b> choose <b>Circle</b> (it ticks <b>Same scale on both axes</b>). Read its center and diameter; the radius is half.</li>
@@ -108,7 +108,7 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
   <p>With the Earth’s orbit known from Kepler I (radius 1 au, center <i>c</i> au from the Sun toward longitude φ), the Earth’s place on any date is known. Each pair of dates one Mars year apart then gives one point of Mars’s orbit.</p>
   <ol class="steps">
     <li><b>Record pairs.</b> Record the date and the longitudes of the Sun and Mars; step <b>+1 Mars yr</b> and record again. Then <b>−1 Mars yr</b> and <b>+1 month</b> twice, and repeat: 12 pairs over two years, each pair on two consecutive rows.</li>
-    <li><b>The Earth’s place, then Mars’s.</b> Formula columns, as the lab panel’s steps 2a and 2b give them. A column lettered G goes in as <b>[G]</b> (a bare G is the gravitational constant). Untick both rows of any pair whose sight lines are within about 9° of parallel.</li>
+    <li><b>The Earth’s place, then Mars’s.</b> Formula columns, as the activity panel’s steps 2a and 2b give them. A column lettered G goes in as <b>[G]</b> (a bare G is the gravitational constant). Untick both rows of any pair whose sight lines are within about 9° of parallel.</li>
     <li><b>The shape.</b> Graph Mars’s places and lay a circle over them. Add a column for Mars’s distance from the Sun, √(<i>x</i>² + <i>y</i>²); its smallest and largest, <i>r</i><sub>min</sub> and <i>r</i><sub>max</sub>, give:
       <div class="eq"><div class="row"><i>a</i> = <span class="frac"><span><i>r</i><sub>max</sub> + <i>r</i><sub>min</sub></span><span>2</span></span> &emsp; <i>e</i> = <span class="frac"><span><i>r</i><sub>max</sub> − <i>r</i><sub>min</sub></span><span><i>r</i><sub>max</sub> + <i>r</i><sub>min</sub></span></span></div></div></li>
     <li><b>The law of areas.</b> For each two consecutive first dates, find the angle Δθ Mars moved round the Sun and the area it swept, about ½ <i>r</i><sub>1</sub> <i>r</i><sub>2</sub> sin Δθ (inside sin, Δθ in radians, as acos gives it). Does Mars move through equal angles in equal times? Through equal areas?</li>
@@ -136,7 +136,7 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
   </ul>
   <aside class="dig" data-title="Going further">
     <ul>
-      <li><b>Kepler’s third law.</b> With Mars’s distance from here, the inner planets’ from the <a href="elongation.html">greatest elongation</a> lab, and the periods from the <a href="synodic.html">periods of the planets</a> lab, is <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> the same for every planet (in au and years)? Then use it on Jupiter’s moons to <a href="jupiter-mass.html">weigh Jupiter</a>.</li>
+      <li><b>Kepler’s third law.</b> With Mars’s distance from here, the inner planets’ from the <a href="elongation.html">greatest elongation</a> activity, and the periods from the <a href="synodic.html">periods of the planets</a> activity, is <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> the same for every planet (in au and years)? Then use it on Jupiter’s moons to <a href="jupiter-mass.html">weigh Jupiter</a>.</li>
       <li><b>Another pair of dates.</b> Start a few weeks earlier or later. Do you get the same distance? (Mars is at a different point of its orbit, so it need not be quite the same.)</li>
       <li>Read Terence Tao’s account of this rung of the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>
     </ul>

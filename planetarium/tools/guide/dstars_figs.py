@@ -5,7 +5,7 @@ hr-diagram.html, binaries.html, clusters.html. Writes tools/guide/dstar_<name>.s
 
 dstar_pm       a star's velocity split into across and along the line of sight; the yearly angle mu at the Sun
 dstar_bb       three blackbodies (photons per nm, each scaled to 1 at 550 nm) under the photometer's B, G and R bands
-dstar_lines    a strip of the visible spectrum with every line the Spectra lab asks about (no real star shows them all)
+dstar_lines    a strip of the visible spectrum with every line the Spectra activity asks about (no real star shows them all)
 dstar_rect     the same piece of spectrum as it comes and divided by the continuum: the depth of a line
 dstar_hraxes   the frame of an H-R diagram (log scales, temperature running backwards), one made-up star read off it
 dstar_inverse  the inverse-square law: the same light spread over a sphere twice as wide
@@ -118,7 +118,7 @@ def lines():
         s.append(k.label(X(l), 16, f'{l} nm', size='xs', anchor='middle'))
     s.append(k.note(W, H, 'every line in one strip: no real star shows them all · H = hydrogen (the Balmer lines)'))
     return k.svg(W, H, 'Where the lines are',
-                 'A strip of the visible spectrum from 380 to 700 nanometres with a dark line at each wavelength the Spectra lab asks about: hydrogen at 410, 434, 486 and 656; ionized calcium at 393 and 397; neutral calcium at 422.7; the G band near 430; neutral helium at 447 and 588; ionized helium at 468.6; magnesium near 517; iron at 527; sodium at 589. Titanium oxide bands begin at 476. No real star shows all of these at once.', '\n'.join(s))
+                 'A strip of the visible spectrum from 380 to 700 nanometres with a dark line at each wavelength the Spectra activity asks about: hydrogen at 410, 434, 486 and 656; ionized calcium at 393 and 397; neutral calcium at 422.7; the G band near 430; neutral helium at 447 and 588; ionized helium at 468.6; magnesium near 517; iron at 527; sodium at 589. Titanium oxide bands begin at 476. No real star shows all of these at once.', '\n'.join(s))
 
 
 def rect():

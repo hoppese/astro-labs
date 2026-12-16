@@ -154,6 +154,7 @@ table.rec td.blank { min-width: 130px; }
 
 /* the index */
 .groups { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px 28px; padding-top: 18px; }
+.kind-h { grid-column: 1 / -1; font-size: 27px; margin: 30px 0 0; }
 .group h2 { font-size: 21px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
 .group ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .group li a, .group li span { display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 6px; text-decoration: none; color: var(--ink); }

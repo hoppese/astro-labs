@@ -64,7 +64,7 @@ def mapfig():
     s.append(k.label(E[0] - 4, E[1] + 24, 'Earth', size='sm', anchor='middle', color='ink') + k.label(M[0] + 12, M[1] + 5, 'Mars', size='sm', color='ink'))
     tx = 470
     s.append(k.label(tx, 70, 'Earth to Mars:'))
-    s.append(k.label(tx, 96, 'in au: from Kepler’s laws (the lab gives it)', size='sm', color='ink'))
+    s.append(k.label(tx, 96, 'in au: from Kepler’s laws (the activity gives it)', size='sm', color='ink'))
     s.append(k.label(tx, 120, 'in km: from the parallax (you measure it)', size='sm', color='ink'))
     s.append(k.label(tx, 170, 'so one au in km is'))
     s.append(k.label(tx, 196, 'the same distance in km,', size='sm', color='ink') + k.label(tx, 218, 'divided by the same distance in au', size='sm', color='ink'))

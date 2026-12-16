@@ -1,4 +1,5 @@
-// hubble.js: the Hubble's-law lab.
+// hubble.js: the Hubble's-law table (the tool of the Hubble's-law activity, labs/presets.js 'hubble'; reached from the
+// flask menu, the activity's step button, or H).
 // 1. Browse the catalogue's galaxies (magnitude, angular size, redshift z, cz) and tick some.
 // 2. They go into the student's table, which has an empty distance column to fill in.
 // 3. A velocity-distance plot with a best-fit line through the origin gives the slope, H0.
@@ -132,7 +133,7 @@ function pickHtml() {
     <div class="hb-count"><span>${list.length.toLocaleString('en-US')} ${list.length === 1 ? 'galaxy matches' : 'galaxies match'}</span><span>Tick a box to add a galaxy to your table. Click a name to see it.</span></div>
     ${list.length ? `<div class="hb-scroll"><table class="hb-table"><thead><tr><th class="ck"></th>${th('name', 'Galaxy', 'nm')}<th class="ty">Type</th>${th('mag', 'Mag', 'n')}${th('size', 'Size ′', 'n')}${LAB() ? '' : th('z', 'z', 'n') + '<th class="n">cz km/s</th>'}</tr></thead><tbody>${body}</tbody></table>${more}</div>`
     : '<div class="xp-empty">No galaxy matches these filters. <button class="btn" data-act="reset">Reset filters</button></div>'}
-    <div class="xp-foot">Magnitude is V where OpenNGC has it, otherwise B (marked <sup>B</sup>); <sup>?</sup> = a doubtful value, left as the catalog has it (point at it for the reason). Size is the catalog's major axis in arcminutes.${LAB() ? ' Redshifts are hidden in this lab: measure each galaxy’s with the Spectrograph.' : ' cz = c × z.'}</div>`;
+    <div class="xp-foot">Magnitude is V where OpenNGC has it, otherwise B (marked <sup>B</sup>); <sup>?</sup> = a doubtful value, left as the catalog has it (point at it for the reason). Size is the catalog's major axis in arcminutes.${LAB() ? ' Redshifts are hidden in this activity: measure each galaxy’s with the Spectrograph.' : ' cz = c × z.'}</div>`;
 }
 
 // ---- step 2: my table and the plot -----------------------------------------------------------
@@ -239,9 +240,9 @@ function refreshResult() {
 // ---- step 3: where distances come from ---------------------------------------------------------
 function aboutHtml() {
   if (LAB()) return `<div class="hb-about">
-    <h3>In this lab</h3>
-    <p><b>Velocities</b> you measure: select a galaxy, open the <b>Spectrograph</b> (Labs menu), find a line you know, such as calcium K (393.37 nm in the lab) or hydrogen α (656.28 nm, bright in spirals), pin where it is, and the velocity is the speed of light times the shift, divided by the rest wavelength. The catalogue’s redshifts are hidden.</p>
-    <p><b>Distances</b> you work out: from a measured distance (the Cepheid and supernova labs), or from the angular size and a true diameter you assume, d = D / θ (the helper on the table does that arithmetic with the D you type).</p>
+    <h3>In this activity</h3>
+    <p><b>Velocities</b> you measure: select a galaxy, open the <b>Spectrograph</b> (Activities menu), find a line you know, such as calcium K (393.37 nm in the lab) or hydrogen α (656.28 nm, bright in spirals), pin where it is, and the velocity is the speed of light times the shift, divided by the rest wavelength. The catalogue’s redshifts are hidden.</p>
+    <p><b>Distances</b> you work out: from a measured distance (the Cepheid and supernova activities), or from the angular size and a true diameter you assume, d = D / θ (the helper on the table does that arithmetic with the D you type).</p>
     <p>OpenNGC contains no distances, and this app does not make any up.</p></div>`;
   const gal = galaxies(), withZ = gal.filter((o) => o.z != null);
   const far = withZ.filter((o) => cz(o) > 1500).length, blue = withZ.filter((o) => o.z < 0).length;
@@ -463,7 +464,7 @@ export function initHubble() {
   tableLab = null; syncTable();
   let bound = false;
   panel = makePanel({
-    id: 'hubblePanel', title: 'Hubble’s-law lab', cls: 'wide',
+    id: 'hubblePanel', title: 'Hubble’s-law table', cls: 'wide',
     onOpen() { if (!bound) { bind(); bound = true; } ensureData(); render(); },
   });
   on('catalog', (w) => { if (w === 'dso' && panel.isOpen()) { index(); render(); } });

@@ -540,7 +540,7 @@ function fillLocation() {
   const l = state.loc;
   $('locNow').innerHTML = `<b></b><span class="sub"></span>`;
   $('locNow').querySelector('b').textContent = l.name + (l.region && !/^Custom/.test(l.region) ? ', ' + l.region : '');
-  $('locNow').querySelector('.sub').textContent = latitudeHidden() ? 'latitude hidden during this lab' : `${fmtLat(l.lat)}  ${fmtLon(l.lon)}  ·  ${zoneLabel(state.timeMs, l.tz)}`;
+  $('locNow').querySelector('.sub').textContent = latitudeHidden() ? 'latitude hidden during this activity' : `${fmtLat(l.lat)}  ${fmtLon(l.lon)}  ·  ${zoneLabel(state.timeMs, l.tz)}`;
   $('latIn').value = latitudeHidden() ? '' : l.lat; $('lonIn').value = latitudeHidden() ? '' : l.lon;
   fillCities();
 }

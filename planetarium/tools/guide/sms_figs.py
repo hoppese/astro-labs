@@ -72,7 +72,7 @@ def edges():
     s.append(lab(ma[0] + 14, ma[1] + 4, '… and this one', MOONC))
     ex_, ey_ = mx + ux * (rm + 24), my + uy * (rm + 24)
     s.append(lab(ex_ + 8, ey_ - 8, 'the line of centers:', ONSKY) + lab(ex_ + 8, ey_ + 8, 'not along it, one edge is hidden', ONSKY))
-    s.append(k.note(W, H, 'as in the lab, with the atmosphere off so the dark Moon shows outside the Sun · sizes not the real ones'))
+    s.append(k.note(W, H, 'as in the activity, with the atmosphere off so the dark Moon shows outside the Sun · sizes not the real ones'))
     return k.svg(W, H, 'Where to click the edges',
                  'A partial eclipse: the dark Moon covers part of the bright Sun. A dashed line joins their centers. To measure the Sun, click two opposite edges of the Sun on a line through its center at right angles to the dashed line, where the Moon does not cover either edge. Do the same for the Moon. Along the dashed line one edge of each lies where the two overlap.',
                  '\n'.join(s))

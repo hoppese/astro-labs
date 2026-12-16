@@ -266,7 +266,7 @@ const q = (s) => { s = s == null ? '' : String(s); return /[",\n\r]/.test(s) ? '
  *  full machine form (1.5e8) so any spreadsheet reads them; the rule row keeps the conversion chain. */
 export function toCSV(nb, { when = new Date() } = {}) {
   const L = [];
-  L.push('# Lab notebook (Astro Labs planetarium)');
+  L.push('# Notebook (Astro Labs planetarium)');
   if (nb.title) L.push('# title,' + q(nb.title));
   if (nb.student) L.push('# name,' + q(nb.student));
   if (nb.practice) L.push('# PRACTICE DATA,made up by the notebook: not a measurement');

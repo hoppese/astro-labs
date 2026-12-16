@@ -1,4 +1,4 @@
-// labs/labs.js: the Labs list (a dialog with every preset, grouped) and the lab card that stays on
+// labs/labs.js: the Activities list (a dialog with every preset, grouped; students never see the word "lab") and the lab card that stays on
 // screen with the prompt: what to measure, never the answer.
 
 import { state, emit, on, set, homeLand } from '../state.js';
@@ -87,13 +87,13 @@ function renderCard() {
     // the instructor's key for THIS student's sky (their seed; open the lab with &seed=<their seed>&instructor=1)
     (INSTRUCTOR && truthFor(L.id) ? `<p class="lab-truth"><b>Instructor, seed ${getModelSeed() || 'none (catalog values)'}:</b> ${truthFor(L.id)}</p>` : '') +
     `<details><summary>About this measurement, restart, links</summary><p><i>${esc(L.who)}.</i> ${L.about}</p>${see.seed > 0 ? `<p class="lab-seed">Your seed: <b>${see.seed}</b>. It makes your measurement errors${L.photometer ? ' and your sky' : ''} your own; give it to your instructor with your results.</p>` : ''}` +
-    `<div class="row"><button class="btn" data-act="restart" title="Put the date, place and view back to the start of this lab">Restart lab</button><button class="btn" data-act="list">All labs</button><button class="btn" data-act="link" title="Copy a link that opens this lab">Copy lab link</button>${L.notebook ? '' : `<button class="btn" data-act="all">${all ? 'One step at a time' : 'All steps at once'}</button>`}</div></details>`;
+    `<div class="row"><button class="btn" data-act="restart" title="Put the date, place and view back to the start of this activity">Restart activity</button><button class="btn" data-act="list">All activities</button><button class="btn" data-act="link" title="Copy a link that opens this activity">Copy activity link</button>${L.notebook ? '' : `<button class="btn" data-act="all">${all ? 'One step at a time' : 'All steps at once'}</button>`}</div></details>`;
   linkTerms(card.body);           // umbra, arcminute and the like: a definition on hover or click
   syncBack();
 }
 // "Back to this step" (js/labs/stepback.js): always on the card, also when it is folded (a copy in its title bar)
 const BACK_TIP = 'Put back the date, place and view as they were at your last clock step or measurement in this step. Your measurements stay.';
-const BACK_ROW = `<div class="lab-back"><button class="btn" data-act="back" title="${BACK_TIP}">&#8630; Back to this step</button><button class="btn linkish" data-act="stepstart" hidden title="Put back the date, place and view as they were when this step began. Your measurements stay.">Start of step</button><button class="btn linkish lab-restart" data-act="restart" title="Put the date, place and view back to the start of this lab (Ctrl/Cmd+Z undoes it)">Restart lab</button></div>` +
+const BACK_ROW = `<div class="lab-back"><button class="btn" data-act="back" title="${BACK_TIP}">&#8630; Back to this step</button><button class="btn linkish" data-act="stepstart" hidden title="Put back the date, place and view as they were when this step began. Your measurements stay.">Start of step</button><button class="btn linkish lab-restart" data-act="restart" title="Put the date, place and view back to the start of this activity (Ctrl/Cmd+Z undoes it)">Restart activity</button></div>` +
   '<p class="lab-lost">Lost? <b>Back to this step</b> puts the date, place and view back.</p>';
 /** Back where the student was (a reload, or "Go back there"): the lab at that step, then the exact state and the step's memory when they were stored. */
 export async function resumeAt(o) {
@@ -116,7 +116,7 @@ export function reopenLab() {
 export function closeLab() { if (card && card.isOpen()) card.close(); }
 export function labLink(id) { const u = new URL(location.href); u.search = '?lab=' + encodeURIComponent(id); u.hash = ''; return u.toString(); }
 
-/** Leave whatever lab is on: its cards, its sky and its date. (Hubble's law is a panel of its own, not a preset.) */
+/** Leave whatever activity is on: its cards, its sky and its date. (Not used since the Hubble's-law table moved under the flask, 2026-12-16.) */
 async function endLab() {
   if (!lab.current) return;
   card.close();
@@ -143,6 +143,8 @@ const DO = {
   },
   goto: (b) => { state.playing = false; emit('rate'); setTime(Date.parse(b.dataset.t)); },
   nextring: (b) => emit('nextring', b.dataset.cl),      // js/labs/clusters.js: the next ringed star of a cluster
+  // the Hubble's-law activity's step opens its table (js/hubble.js; also the flask menu and H)
+  hubble: () => { const h = window.planetarium && window.planetarium.hubble; if (h && h.panel && !h.panel.isOpen()) h.panel.open(); },
   frame: (b) => jump(`Showed the ${b.dataset.a} and the ${b.dataset.b}`, () => frameTwo(b.dataset.a, b.dataset.b), { kind: 'view' }),
 };
 /** Turn and zoom so that two bodies are both in the free sky, clear of the panels (data-do="frame" data-a="Moon" data-b="Sun"). */
@@ -164,19 +166,18 @@ function frameTwo(a, b) {
 export function openLabsList() {
   if (!modal) {
     modal = el('div', { class: 'modal-backdrop labsmodal', id: 'labsModal' });
-    let html = '<div class="modal" role="dialog" aria-label="Labs: classic measurements"><h2>Labs: classic measurements <button class="close" data-close aria-label="Close">&times;</button></h2>' +
-      '<p style="color:#b7c2cd;font-size:13px;margin:0 0 4px">Each lab sets the date, the place and the view, and tells you what to measure. The numbers are yours to find: with the clock, the stopwatch and the angle tool.</p>';
+    let html = '<div class="modal" role="dialog" aria-label="Activities: classic measurements"><h2>Activities: classic measurements <button class="close" data-close aria-label="Close">&times;</button></h2>' +
+      '<p style="color:#b7c2cd;font-size:13px;margin:0 0 4px">Each activity sets the date, the place and the view, and tells you what to measure. The numbers are yours to find: with the clock, the stopwatch and the angle tool.</p>';
     for (const g of GROUPS) {
       html += `<div class="labs-group">${g}</div><div class="labs-grid">` + LABS.filter((L) => L.group === g).map((L) => `<button data-lab="${L.id}"><b>${esc(L.title)}</b><small>${esc(L.who)}. ${esc(L.blurb)}</small></button>`).join('') + '</div>';
     }
-    html += '<div class="labs-group">Galaxies</div><div class="labs-grid"><button data-hubble="1"><b>Hubble’s law</b><small>Hubble, 1929. Redshifts and sizes of galaxies from the catalog.</small></button></div></div>';
+    html += '</div>';
     modal.innerHTML = html;
     document.body.appendChild(modal);
     modal.addEventListener('click', (e) => {
       if (e.target === modal || e.target.closest('[data-close]')) { modal.classList.remove('show'); return; }
       const b = e.target.closest('button[data-lab]');
-      if (b) { const L = labById(b.dataset.lab); jump(`Started the lab “${L ? L.title : b.dataset.lab}”`, () => startLab(b.dataset.lab), { kind: 'lab' }); return; }
-      if (e.target.closest('[data-hubble]')) { modal.classList.remove('show'); endLab(); const h = window.planetarium && window.planetarium.hubble; if (h && h.panel) h.panel.open(); }
+      if (b) { const L = labById(b.dataset.lab); jump(`Started the activity “${L ? L.title : b.dataset.lab}”`, () => startLab(b.dataset.lab), { kind: 'lab' }); return; }
     });
     modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { modal.classList.remove('show'); e.stopPropagation(); } else e.stopPropagation(); });
   }
@@ -184,7 +185,7 @@ export function openLabsList() {
   const f = modal.querySelector('.close'); if (f) f.focus();
 }
 export function initLabs() {
-  card = makeCard('lab', 'Lab', { cls: 'lab-card', onClose(byUser) { if (lab.current && byUser) { closed = { id: lab.current.id, step }; toast('Lab panel closed. To bring it back: Labs (top bar) → Reopen the lab.', { ms: 5000 }); } forgetLab(); lab.current = null; measure.followByEye = false; running.id = null; running.photometer = false; running.lonErr = 0; emit('lab', null); emit('selection'); } });
+  card = makeCard('lab', 'Activity', { cls: 'lab-card', onClose(byUser) { if (lab.current && byUser) { closed = { id: lab.current.id, step }; toast('Activity panel closed. To bring it back: Activities (top bar) → Reopen the activity.', { ms: 5000 }); } forgetLab(); lab.current = null; measure.followByEye = false; running.id = null; running.photometer = false; running.lonErr = 0; emit('lab', null); emit('selection'); } });
   { const hb = el('button', { class: 'lc-back', type: 'button', title: BACK_TIP }, '&#8630; Back to this step'), head = card.root.querySelector('.lcard-head');
     head.insertBefore(hb, head.querySelector('button.mini')); hb.addEventListener('click', (e) => { e.stopPropagation(); backToStep('here'); }); }
   // the cards scroll together: once the lab's card is scrolled out of the column, a "Back to this step" stays at the top of it
@@ -197,11 +198,11 @@ export function initLabs() {
     if (b.dataset.do) { const d = b.dataset.do; if (d === 'goto' || d === 'swap') jump(d === 'goto' ? 'Went to the date in this step' : 'Swapped the two observers', () => DO[d](b), { kind: 'progress' }); else DO[d](b); }
     else if (b.dataset.act === 'back' || b.dataset.act === 'stepstart') backToStep(b.dataset.act === 'back' ? 'here' : 'begin');
     else if (b.dataset.act === 'all') { all = !all; renderCard(); }
-    else if (b.dataset.act === 'restart' && lab.current) jump('Restarted the lab', () => startLab(lab.current.id, { fresh: true }), { kind: 'lab' });
-    else if (b.dataset.act === 'resume' && offer) { const o = offer; jump('Went back to where you were in this lab', () => resumeAt(o), { kind: 'lab' }); }
+    else if (b.dataset.act === 'restart' && lab.current) jump('Restarted the activity', () => startLab(lab.current.id, { fresh: true }), { kind: 'lab' });
+    else if (b.dataset.act === 'resume' && offer) { const o = offer; jump('Went back to where you were in this activity', () => resumeAt(o), { kind: 'lab' }); }
     else if (b.dataset.act === 'prev' || b.dataset.act === 'next') { const a = b.dataset.act; setLabStep(step + (a === 'next' ? 1 : -1)); const n = card.body.querySelector(`[data-act="${a}"]:not(:disabled)`); if (n) n.focus({ preventScroll: true }); }
     else if (b.dataset.act === 'list') openLabsList();
-    else if (b.dataset.act === 'link' && lab.current && navigator.clipboard) navigator.clipboard.writeText(labLink(lab.current.id)).then(() => { b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy lab link'; }, 1600); }, () => {});
+    else if (b.dataset.act === 'link' && lab.current && navigator.clipboard) navigator.clipboard.writeText(labLink(lab.current.id)).then(() => { b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy activity link'; }, 1600); }, () => {});
   });
   return card;
 }

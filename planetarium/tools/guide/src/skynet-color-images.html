@@ -10,8 +10,8 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
     <li><b>Part B</b> (Mon 26 April, about 12 minutes): the Moon in color.</li>
     <li><b>Part C</b> (Wed 28 April, about 10 minutes): Jupiter in color.</li>
   </ul>
-  <p>Groups swap pictures, so everyone does both the Moon and Jupiter. You need your group’s images, Afterglow, a notebook and a calculator. This lab builds on the <a href="skynet-first-images.html">first-images lab</a>.</p>
-  <aside class="dig" data-title="Where this lab comes from: Skynet’s MWU! curriculum, Modules 1A and 1D">
+  <p>Groups swap pictures, so everyone does both the Moon and Jupiter. You need your group’s images, Afterglow, a notebook and a calculator. This project builds on the <a href="skynet-first-images.html">first-images project</a>.</p>
+  <aside class="dig" data-title="Where this project comes from: Skynet’s MWU! curriculum, Modules 1A and 1D">
     <p>Making color pictures of the Moon and the planets from red, green and blue images, and comparing a quick percentile color balance with other ways of balancing, follows Modules 1A (the Moon, as a mosaic, with its colors saturated to show different lunar minerals) and 1D (the planets, percentile against photometric color balance) of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). The way of working, requesting your own images and measuring them in Afterglow, follows <b><i>Our Place In Space!</i></b>, the earlier curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). The text, figures and questions here are written for this course, including the ratio picture, the spin estimate and the two balances; neither curriculum’s materials are reproduced.</p>
     <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). Jupiter’s rotation period is a standard value.</p>
   </aside>
@@ -55,7 +55,7 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
     <figcaption><b>Lined up, and not lined up.</b> Shifted pictures give a red rim on one side and a blue one on the other. That color is the camera’s, not the object’s.</figcaption>
   </figure>
   <aside class="dig" data-title="Why the object shifts between filters">
-    <p>In between, the filter wheel turns and the camera reads out. The Moon also moves against the stars, and the telescope has to follow it (the Moon labs set <b>Tracking Mode</b> to Target for this). Before you trust any color, look at the edges: a color that runs along every edge on one side is the camera’s, not the object’s.</p>
+    <p>In between, the filter wheel turns and the camera reads out. The Moon also moves against the stars, and the telescope has to follow it (the Moon projects set <b>Tracking Mode</b> to Target for this). Before you trust any color, look at the edges: a color that runs along every edge on one side is the camera’s, not the object’s.</p>
   </aside>
   <p>Jupiter also <b>spins</b> while the filters change. Is that enough to matter? Work it out before you look:</p>
   <ol>
@@ -71,7 +71,7 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
 <section id="combine">
   <h2>Combining the three in Afterglow</h2>
   <ol class="steps">
-    <li><b>Open the three filters.</b> Open them in one Afterglow session (<b>Open in Afterglow…</b> from the <b>…</b> menu). For the Moon, before class, stitch each filter’s tiles into one Moon (<a href="skynet-first-images.html#stitch">first-images lab</a>), or use Skynet’s mosaic if it made one.</li>
+    <li><b>Open the three filters.</b> Open them in one Afterglow session (<b>Open in Afterglow…</b> from the <b>…</b> menu). For the Moon, before class, stitch each filter’s tiles into one Moon (<a href="skynet-first-images.html#stitch">first-images project</a>), or use Skynet’s mosaic if it made one.</li>
     <li><b>Line them up.</b> In the <b>Aligner</b> (<kbd>a</kbd>), select the three pictures. As <b>Mode</b>, choose <b>Features</b>: it matches craters and stripes. Leave <b>Mosaic Mode</b> off. <b>Submit</b>.</li>
     <li><b>Group them.</b> In the file list, tick the three aligned pictures; in the menu (<b>⋮</b>) above it choose <b>Group selected files</b>. You get one file with three <b>layers</b>.</li>
     <li><b>Give each layer its color.</b> Right-click each layer: <b>Color Map</b>, then <b>Red</b>, <b>Green</b> or <b>Blue</b> to match its filter. Then <b>Blend Mode</b>, <b>Screen</b>, so the three add up.</li>

@@ -1,12 +1,12 @@
 <!--
-title: The astronomical unit in kilometres, from an asteroid seen from two continents
-lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, photograph the same asteroid at nearly the same moment. Lined up on the stars, the two pictures disagree a little about where it is. That shift gives the asteroid’s distance in kilometres, and with its orbit, the astronomical unit.
+title: The astronomical unit from an asteroid
+lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, photograph the same asteroid at nearly the same moment. Lined up on the stars, the two pictures disagree a little about where it is. That shift gives the asteroid’s distance in kilometers, and with its orbit, the astronomical unit.
 -->
 <section id="goal">
   <h2>What you will find out</h2>
   <p>The distance to an asteroid in kilometres, from the class’s own images, and from it the length of the <b>astronomical unit</b> (AU), the Earth’s average distance from the Sun.</p>
-  <p>You need the images from both sites, Afterglow, a calculator, and two numbers given in class: the <b>baseline</b> between the telescopes, and the asteroid’s distance that night <b>in AU</b>. The planetarium’s <a href="mars-parallax.html">Mars, 1672</a> and <a href="venus-transit-1769.html">transits of Venus</a> labs are the practice run and the back-up.</p>
-  <aside class="dig" data-title="Where this lab comes from: Skynet’s OPIS! curriculum">
+  <p>You need the images from both sites, Afterglow, a calculator, and two numbers given in class: the <b>baseline</b> between the telescopes, and the asteroid’s distance that night <b>in AU</b>. The planetarium’s <a href="mars-parallax.html">Mars, 1672</a> and <a href="venus-transit-1769.html">transits of Venus</a> activities are the practice run and the back-up.</p>
+  <aside class="dig" data-title="Where this project comes from: Skynet’s OPIS! curriculum">
     <p>Measuring the distance to an asteroid with a parallax taken at the same time by Skynet telescopes in different hemispheres is Lab 4 of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021), which shows a near-Earth asteroid imaged at once from Chile and North Carolina. This version, with the same-instant reading of the two tracks and the step from kilometres to the AU, is written for this course; the text, figures and questions are this course’s own, and OPIS!’s materials are not reproduced.</p>
     <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>).</p>
   </aside>
@@ -95,7 +95,7 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
     <li><b>The Aligner (<kbd>a</kbd>).</b> Select the frames from both sites. Choose one as the <b>Reference Image File</b>. Leave <b>Mosaic Mode</b> off; switch on <b>Enable Rotation</b> and <b>Enable Scale</b>.</li>
     <li><b>Mode.</b> <b>WCS</b> uses the sky coordinates Skynet wrote into the frames; <b>Sources - Auto</b> finds and matches the stars. Use the one given in class, and press <b>Submit</b>.</li>
     <li><b>Check the stars.</b> Blink a Cerro Tololo frame against a Chapel Hill one. The stars must not move. The asteroid jumps: partly parallax, partly its own motion between the two frames.</li>
-    <li><b>The image scale.</b> It is the reference frame’s: find it in <b>File Info</b> (<kbd>i</kbd>), as in the <a href="skynet-first-images.html#scale">first-images lab</a>.</li>
+    <li><b>The image scale.</b> It is the reference frame’s: find it in <b>File Info</b> (<kbd>i</kbd>), as in the <a href="skynet-first-images.html#scale">first-images project</a>.</li>
   </ol>
 </section>
 
@@ -157,8 +157,8 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
   </aside>
   <aside class="dig" data-title="Going further">
     <ul>
-      <li>With the AU in kilometres, turn your Venus measurement of θ × <i>d</i> (the <a href="skynet-venus-phases.html">Venus lab</a>) into Venus’s true width in kilometres, and Jupiter’s width from your <a href="skynet-first-images.html">first images</a> too.</li>
-      <li>The <a href="romer.html">Rømer</a> lab times light across the Earth’s orbit. With your AU in kilometres, what speed of light does that give?</li>
+      <li>With the AU in kilometres, turn your Venus measurement of θ × <i>d</i> (the <a href="skynet-venus-phases.html">Venus project</a>) into Venus’s true width in kilometres, and Jupiter’s width from your <a href="skynet-first-images.html">first images</a> too.</li>
+      <li>The <a href="romer.html">Rømer</a> activity times light across the Earth’s orbit. With your AU in kilometres, what speed of light does that give?</li>
       <li>From your run, how fast does the asteroid move across the sky, in arcseconds per minute? If it were twice as far away, would it move faster or slower?</li>
       <li>Today the AU is found by bouncing radar off planets and asteroids, and since 2012 it is defined as a fixed number of metres. Your measurement uses the same idea as the 1761 and 1769 expeditions: two places far apart, one moment.</li>
     </ul>
@@ -168,7 +168,7 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
     <ul>
       <li>Which two telescopes took the images, and the square-on baseline for that night and time, worked out from the two sites’ positions and the asteroid’s direction.</li>
       <li>Before 2 April: the request steps follow Skynet’s public documentation and have not been tried. Check the asteroid (chosen in late March) and whether Skynet’s search finds it by name; the exposure, filter and length of the run; the window for each night; and whether one observation with two Copies can be sent to one telescope at each site. The documentation says the scheduler does not yet act on a synchronized start for copies, so the guide assumes two observations with the same short window.</li>
-      <li>As in the earlier labs, the Afterglow steps come from Afterglow Access’s open source code (June 2025), not from trying the live site. Skynet’s documentation also mentions a blink-compare view for exposures, which may be easier than blinking in Afterglow.</li>
+      <li>As in the earlier projects, the Afterglow steps come from Afterglow Access’s open source code (June 2025), not from trying the live site. Skynet’s documentation also mentions a blink-compare view for exposures, which may be easier than blinking in Afterglow.</li>
       <li>That both sites’ frames carry a WCS, which Skynet’s pipeline adds when it plate-solves a frame (needed for the Aligner’s WCS mode).</li>
       <li>That the Plotter’s table shows the pixel position of each click; otherwise students read <i>x</i> and <i>y</i> from the bar under the image, with the pointer on the asteroid.</li>
     </ul>
