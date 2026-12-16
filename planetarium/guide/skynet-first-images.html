@@ -10,7 +10,7 @@
     <p>This lab follows the ideas and methods of the first labs of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill: students request their own images from Skynet’s telescopes and measure them in Afterglow. See D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021).</p>
     <p>Making a mosaic of the Moon from overlapping tiles, and stitching it in Afterglow, follows Module 1A of Skynet’s newer <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students build a 5 × 5 mosaic of the Moon; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024).</p>
     <p>The text, figures and questions here are written for this course; neither curriculum’s materials are reproduced.</p>
-    <p>The request steps below are our own short version of the procedure in Lab 1, “Introduction to Skynet”, of <i>Our Place In Space!</i> (Dan Reichart, University of North Carolina at Chapel Hill), checked against the site in December 2026. Skynet (<a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>) and Afterglow are run by UNC-Chapel Hill. The Afterglow steps follow Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The true widths of the Moon and Jupiter are NASA’s.</p>
+    <p>The request steps below are our own short version of the procedure in Lab 1, “Introduction to Skynet”, of <i>Our Place In Space!</i> (Dan Reichart, University of North Carolina at Chapel Hill), checked against the site in December 2026. The Moon mosaic’s settings, for Skynet and for Afterglow, are those of Module 1A of MWU!, “The Moon at Optical Wavelengths: Mosaicking and Mineralogy”, by the same author. Skynet (<a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>) and Afterglow are run by UNC-Chapel Hill. The Afterglow steps follow Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The true widths of the Moon and Jupiter are NASA’s.</p>
   </div></details><p>You need the Skynet account you were given in the first class, a laptop, a notebook and a calculator.</p></div>
 </section>
 
@@ -89,7 +89,11 @@
 <section id="request">
   <h2>Part A, step by step: ask for the images</h2>
   <p>On <a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>, signed in with the account you were given. Jupiter first.</p>
-  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">If Skynet says no</span></summary><div class="dig-body">
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Why those numbers?</span></summary><div class="dig-body">
+    <p>Each step of the grid moves the telescope by the spacing. A 10′ frame moved 390″ (6.5′) at a time overlaps its neighbor by 3.5′, and five steps cover 38′: enough for the Moon (about 30′) with room to spare.</p>
+    <p>The times are as long as each camera can go on the Moon without saturating. Much shorter, and the shutter itself shows: it opens from the middle, so the middle of each tile gets more light than its edges.</p>
+    <p>The tiles must all be taken on one night, close together. Check that when the images come back.</p>
+  </div></details><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">If Skynet says no</span></summary><div class="dig-body">
     <ul>
       <li><b>“Errors in form”</b> on the Target step: read the red box under the position. For the Moon it is nearly always Min Moon Separation.</li>
       <li><b>“Exposure lengths are either too long or too short”</b>: your time is outside what that telescope allows for that filter. Check the time and the filter against what was given in class.</li>
@@ -109,12 +113,19 @@
       <b>Credits Required</b>, on the right, shows the cost. <b>Save and Continue</b>.</li>
     <li><b>Review.</b> Read it through, then <b>Submit</b>. Your request is now in the list, marked <i>active</i>.</li>
     <li><b>Venus, from the south only.</b> The same again with <kbd>venus</kbd>, its own filter and time, and only the telescopes in Chile and Australia: Venus stands much higher there.</li>
-    <li><b>The Moon (one member of each group).</b> The same with <kbd>moon</kbd>, and three changes:
+    <li><b>The Moon (one member of each group): a mosaic.</b> The same with <kbd>moon</kbd>, and these changes:
       <ul>
-        <li><b>Min Moon Separation</b> 0. (Skynet will not let you observe the Moon while keeping away from it.)</li>
-        <li>Under <b>Advanced Settings</b>, tick <b>Enable dithering</b> and set the grid and the spacing given in class. This is what makes the telescope take tiles.</li>
-        <li>The Moon’s own filter and time. Skynet shows a longest time allowed for the Moon; hover over a telescope’s name to see it.</li>
-      </ul></li>
+        <li><b>Target.</b> <b>Min Target Elevation</b> 30, <b>Min Visible Hours</b> 0.75, <b>Min Moon Separation</b> 0. Under <b>Advanced Settings</b>, tick <b>Enable dithering</b> and set the grid and spacing for your telescope, from the table. This is what makes the telescope take tiles.</li>
+        <li><b>Telescopes.</b> One telescope only: the one whose spacing you used.</li>
+        <li><b>Exposures.</b> In <b>Choose Exposure Efficiency</b>, pick that same telescope (not “Generic”). One exposure for each tile: <b># Exps</b> 25 for a 5 × 5 grid, with the time from the table.</li>
+      </ul>
+      <table class="rec" aria-label="Mosaic settings for the Moon, by telescope">
+        <tr><th>Telescope</th><th>One frame</th><th>Grid</th><th>Spacing</th><th># Exps</th><th>Duration (s)</th></tr>
+        <tr><td>Prompt5 (Chile)</td><td>10′</td><td>5 × 5</td><td>390″</td><td>25</td><td>0.1</td></tr>
+        <tr><td>Prompt2 (Chile)</td><td>10′</td><td>5 × 5</td><td>390″</td><td>25</td><td>0.075</td></tr>
+        <tr><td>Prompt6 (Chile)</td><td>13′</td><td>5 × 5</td><td>350″</td><td>25</td><td>0.125</td></tr>
+        <tr><td>PROMPT-USASK (Canada)</td><td>10′</td><td>5 × 5</td><td>390″</td><td>25</td><td>0.1</td></tr>
+      </table></li>
   </ol></div>
 </section>
 
@@ -316,12 +327,20 @@
 <section id="stitch">
   <h2>Part B: putting the Moon back together</h2>
   <p>Stitch the tiles into one image: the same crater in two neighboring tiles is slid on top of itself.</p>
-  <ol class="steps">
-    <li><b>Open all the tiles.</b> <b>Open Afterglow</b> (on Skynet’s Optical Observing page). Under <b>Data Providers</b>: <b>Skynet</b>, <b>User Observations</b>, your observation, its <b>Reduced</b> folder. Import the tiles.</li>
-    <li><b>Line them up.</b> In the <b>Aligner</b> (<kbd>a</kbd>), select all the tiles, switch on <b>Mosaic Mode</b>, choose the <b>Mode</b> given in class, and <b>Submit</b>.</li>
-    <li><b>Combine them.</b> In the <b>Stacker</b> (<kbd>Shift</kbd> + <kbd>S</kbd>), stack the aligned tiles into one image.</li>
+  <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">A Moon in pieces, or a scrambled Moon</span></summary><div class="dig-body">
+    <ul>
+      <li><b>A few edge tiles did not join.</b> Align again with <b>Mosaic Search Radius</b> 1.5.</li>
+      <li><b>Tiles joined in the wrong places.</b> Lower <b>Ratio Threshold</b> by 0.1, align and stack again.</li>
+      <li><b>Two separate pieces of Moon.</b> Raise <b>Ratio Threshold</b>, align and stack again.</li>
+      <li>Aligning cannot be undone: to start over, close the files, open them again, and clean them first.</li>
+    </ul>
+  </div></details><ol class="steps">
+    <li><b>Open all the tiles.</b> In <b>Afterglow</b> (<a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>), <b>Open Files</b>: <b>Skynet Robotic Telescope Network</b>, <b>User Observations</b>, your Moon observation, <b>Reduced Images</b>. Select all, and open. (A group mate’s: <b>Group Observations</b>.)</li>
+    <li><b>Clean them.</b> <b>Cosmetic Correction</b> tab: select all, <b>Submit</b>. This repairs bad pixels. It has to come before aligning.</li>
+    <li><b>Line them up.</b> <b>Aligner</b> tab: select all. Switch on <b>Mosaic Mode</b> with <b>Mosaic Search Radius</b> 1. Switch off <b>Rotation</b>, <b>Scale</b> and <b>Skew</b>. Choose <b>AKAZE</b>, with <b>Ratio Threshold</b> 0.4. <b>Submit</b>. A “Cannot Align Image” warning for a blank tile of dark sky is fine.</li>
+    <li><b>Combine them.</b> <b>Stacker</b> tab: select all, with an aligned tile first in the list. Switch on <b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b>; <b>Multiplicative Equalization</b> 99.9, <b>Equalization Order</b> 0. <b>Submit</b>. It takes a few minutes and makes one new file with “stack” in its name.</li>
     <li><b>Inspect the seams.</b> A crater seen twice, or a step in the Moon’s edge, means a tile is off. Note where.</li>
-  </ol>
+  </ol></div>
   <p><b>Think about the seams.</b> A tile off by a few pixels: what fraction of the Moon is that? Would it matter today? Write it down: in February you look for a much smaller change.</p>
 </section>
 
@@ -420,9 +439,11 @@
     <summary>Instructor: to check <span class="sketch">to check</span></summary>
     <ul>
       <li>Spring 2027 is on skynet.unc.edu (Seth, 16 Dec 2026). The request steps were walked through on the site that day up to the Review step, without submitting; the watching steps are from existing observations.</li>
-      <li>Values to give in class. UNC’s Lab 1 uses: Jupiter U, 0.5 s; Venus U, 0.03 s; the Moon LoThru, 0.1 s; one exposure each; Exposure Efficiency “Generic 16-inch”; Min Target Elevation 20. On 16 Dec the site refused the Moon in V or B on Prompt5 and Prompt6 (longest allowed 0.02 s, shortest possible 0.03 s); Halpha and U allowed up to 0.28 s.</li>
+      <li>Values to give in class. UNC’s Lab 1 uses: Jupiter U, 0.5 s; Venus U, 0.03 s; one exposure each; Exposure Efficiency “Generic 16-inch”; Min Target Elevation 20. On 16 Dec the site refused the Moon in V or B on Prompt5 and Prompt6 (longest allowed 0.02 s, shortest possible 0.03 s); Halpha and U allowed up to 0.28 s.</li>
       <li>The time account: the default on the instructor’s login was the small one (12 credits), not the class’s. What the students’ shared logins show has not been seen.</li>
-      <li><b>The Moon mosaic is untested.</b> “Enable dithering with [3 or 5] × [3 or 5] grid and [ ] arcsecond spacing” is the only tiling control found; the page gives no help on it. To find out with one test request: whether a spacing near a field of view (500 to 900″) is accepted, whether each grid point is one exposure, and whether the tiles follow the Moon. UNC’s Lab 1 takes one region of the Moon and no mosaic.</li>
+      <li>The Moon mosaic follows MWU! Module 1A (Reichart): dithering grid and spacing, one telescope chosen both on the Telescopes step and as the Exposure Efficiency, 25 exposures, the durations in the table, then Cosmetic Correction, Aligner (Mosaic Mode, AKAZE) and Stacker in Afterglow. Not yet tried by us. His notes on the telescopes: Prompt5 best, Prompt6 great, Prompt2 okay, PROMPT-MO-1 poor (left out of our table). HSC (Hampden-Sydney, 42′ frame, 0.03 s) takes the whole Moon in one frame with no dithering, if the class’s logins can use it.</li>
+      <li>The Moon’s filter: Module 1A uses Halpha, OIII and U (for color); the site allowed Halpha and U on Prompt5 and Prompt6 up to 0.28 s and 0.2 s on 16 Dec. For a black-and-white Moon, give Halpha. UNC’s Lab 1 single-region value (LoThru, 0.1 s) is not the mosaic’s.</li>
+      <li>A 25-tile mosaic is slow to open and stack when a whole class does it at once: Module 1A suggests loading the files before class.</li>
       <li>Which southern telescopes the students’ logins can use for Venus (the instructor’s showed Prompt2, Prompt5, Prompt6, R-COP and PROMPT-MO-1 with V).</li>
       <li>Stitching: Skynet’s documentation says its pipeline makes “the stack or mosaic” for a multi-frame request, so the Moon’s Results entry may already be stitched. The Afterglow stitching steps come from Afterglow Access’s open source code (June 2025), whose Aligner has a Mosaic Mode and whose Stacker then combines the aligned tiles. Neither has been tried on a Moon mosaic.</li>
       <li>The measuring steps come from Skynet’s documentation (for opening images) and from Afterglow Access’s open source code of June 2025 (for the tool names, the File Info rows and the Plotter); they have not been tried in the live Afterglow.</li>
