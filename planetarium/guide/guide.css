@@ -37,6 +37,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .band a { color: #e4ebf3; text-decoration: none; font-weight: 600; } .band a:hover { text-decoration: underline; }
 .band .crumb { color: #94a3b5; font-size: 14px; }
 .band .sp { flex: 1; }
+/* the PHYS 115 course site's flat top bar (tools/guide/coursebar.py here, src/site.py in astro-book): one row of links, no breadcrumbs */
+.topnav .in { gap: 6px 20px; }
+.topnav .brand { font: 600 18px var(--serif); letter-spacing: .01em; }
+.topnav a[aria-current="page"] { box-shadow: inset 0 -2px 0 #e8b86a; }
+.topnav a:focus-visible { outline: 2px solid #e8b86a; outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 640px) { .topnav .in { gap: 4px 12px; padding: 10px 16px; font-size: 15px; } .topnav .sp { flex-basis: 100%; height: 0; } }
+@media (max-width: 380px) { .topnav .in { gap: 4px 9px; font-size: 14px; } }
 
 header.lab { grid-column: 1 / -1; padding: 40px 0 8px; max-width: 760px; }
 .eyebrow { font: 600 12.5px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }

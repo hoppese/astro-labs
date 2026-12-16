@@ -1,0 +1,584 @@
+{
+ "groups": [
+  "Earth and Moon",
+  "The Sun",
+  "The planets",
+  "The astronomical unit",
+  "Light",
+  "The stars",
+  "Standard candles",
+  "Time and the calendar",
+  "Your own telescope images",
+  "Daylight astronomy"
+ ],
+ "labs": [
+  {
+   "id": "eclipse-timing",
+   "group": "Earth and Moon",
+   "title": "The Earth’s shadow on the Moon: its shape, and the Moon’s size",
+   "who": "Aristotle, about 350 BC; Aristarchus, about 270 BC",
+   "scope": false,
+   "guide": "eclipse-timing.html"
+  },
+  {
+   "id": "moonrise",
+   "group": "Earth and Moon",
+   "title": "Angular size of the Moon from the time it takes to rise",
+   "who": "Aristarchus",
+   "scope": false,
+   "guide": "moonrise.html"
+  },
+  {
+   "id": "lunar-parallax",
+   "group": "Earth and Moon",
+   "title": "Distance of the Moon from two observers",
+   "who": "Lalande and Lacaille, 1751 (Berlin and the Cape)",
+   "scope": false,
+   "guide": "lunar-parallax.html"
+  },
+  {
+   "id": "eclipse-two-sites",
+   "group": "Earth and Moon",
+   "title": "Total here, partial there",
+   "who": "Hipparchus (eclipse of 129 BC), with the eclipse of 8 April 2024",
+   "scope": false,
+   "guide": "eclipse-two-sites.html"
+  },
+  {
+   "id": "moon-apsides",
+   "group": "Earth and Moon",
+   "title": "The Moon’s oval orbit",
+   "who": "Hipparchus; Ptolemy",
+   "scope": false,
+   "guide": "moon-apsides.html"
+  },
+  {
+   "id": "months",
+   "group": "Earth and Moon",
+   "title": "Two kinds of month, and the lunar day",
+   "who": "Babylonian and Greek astronomy",
+   "scope": false,
+   "guide": "months.html"
+  },
+  {
+   "id": "half-moon",
+   "group": "The Sun",
+   "title": "Distance of the Sun from the half Moon",
+   "who": "Aristarchus",
+   "scope": false,
+   "guide": "half-moon.html"
+  },
+  {
+   "id": "sun-moon-size",
+   "group": "The Sun",
+   "title": "Sun and Moon: the same size in the sky",
+   "who": "Aristarchus",
+   "scope": false,
+   "guide": "sun-moon-size.html"
+  },
+  {
+   "id": "eratosthenes",
+   "group": "The Sun",
+   "title": "Size of the Earth from the noon Sun",
+   "who": "Eratosthenes, about 240 BC",
+   "scope": false,
+   "guide": "eratosthenes.html"
+  },
+  {
+   "id": "sun-apsides",
+   "group": "The Sun",
+   "title": "The Earth’s oval orbit",
+   "who": "Hipparchus",
+   "scope": false,
+   "guide": "obliquity.html#apsides"
+  },
+  {
+   "id": "obliquity",
+   "group": "The Sun",
+   "title": "Tilt of the Earth’s axis",
+   "who": "Eratosthenes; Ptolemy",
+   "scope": false,
+   "guide": "obliquity.html"
+  },
+  {
+   "id": "zodiac",
+   "group": "The planets",
+   "title": "The planets keep to one band",
+   "who": "Antiquity",
+   "scope": false,
+   "guide": "synodic.html#zodiac"
+  },
+  {
+   "id": "elongation",
+   "group": "The planets",
+   "title": "Sizes of the orbits of Venus and Mercury",
+   "who": "Copernicus, 1543",
+   "scope": false,
+   "guide": "elongation.html"
+  },
+  {
+   "id": "synodic",
+   "group": "The planets",
+   "title": "Periods of the planets",
+   "who": "Copernicus, 1543",
+   "scope": false,
+   "guide": "synodic.html"
+  },
+  {
+   "id": "retrograde",
+   "group": "The planets",
+   "title": "The retrograde loop of Mars",
+   "who": "Ptolemy; Copernicus; Kepler",
+   "scope": false,
+   "guide": "synodic.html#retrograde"
+  },
+  {
+   "id": "kepler-mars",
+   "group": "The planets",
+   "title": "Kepler’s triangulation of Mars",
+   "who": "Kepler, 1609, with Tycho Brahe’s observations",
+   "scope": false,
+   "guide": "kepler-mars.html"
+  },
+  {
+   "id": "kepler-earth",
+   "group": "The planets",
+   "title": "Advanced: Kepler I. The Earth’s orbit, seen from Mars",
+   "who": "Kepler, Astronomia Nova, 1609, with Tycho Brahe’s observations; a notebook lab",
+   "scope": false,
+   "guide": "kepler-mars.html#kepler-earth"
+  },
+  {
+   "id": "kepler-orbit",
+   "group": "The planets",
+   "title": "Advanced: Kepler II. The shape of Mars’s orbit and the law of areas",
+   "who": "Kepler, Astronomia Nova, 1609; a notebook lab",
+   "scope": false,
+   "guide": "kepler-mars.html#kepler-orbit"
+  },
+  {
+   "id": "jupiter-mass",
+   "group": "The planets",
+   "title": "Weighing Jupiter",
+   "who": "Galileo, 1610; Newton, 1687",
+   "scope": false,
+   "guide": "jupiter-mass.html"
+  },
+  {
+   "id": "venus-phases",
+   "group": "The planets",
+   "title": "The phases of Venus",
+   "who": "Galileo, 1610",
+   "scope": false,
+   "guide": "elongation.html#venus-phases"
+  },
+  {
+   "id": "venus-transit-1769",
+   "group": "The astronomical unit",
+   "title": "The transit of Venus, 1769",
+   "who": "Halley’s method; Cook at Tahiti, Hell at Vardø",
+   "scope": false,
+   "guide": "venus-transit-1769.html"
+  },
+  {
+   "id": "venus-transit-2012",
+   "group": "The astronomical unit",
+   "title": "The transit of Venus, 2012",
+   "who": "The last one until 2117",
+   "scope": false,
+   "guide": "venus-transit-1769.html#transit-2012"
+  },
+  {
+   "id": "mercury-transit",
+   "group": "The astronomical unit",
+   "title": "A transit of Mercury",
+   "who": "Gassendi, 1631; Halley, 1677",
+   "scope": false,
+   "guide": "venus-transit-1769.html#mercury"
+  },
+  {
+   "id": "mars-parallax",
+   "group": "The astronomical unit",
+   "title": "Parallax of Mars, 1672",
+   "who": "Cassini in Paris and Richer in Cayenne",
+   "scope": false,
+   "guide": "mars-parallax.html"
+  },
+  {
+   "id": "romer",
+   "group": "Light",
+   "title": "The speed of light from Io",
+   "who": "Rømer, 1676",
+   "scope": false,
+   "guide": "romer.html"
+  },
+  {
+   "id": "aberration",
+   "group": "Light",
+   "title": "Aberration of starlight",
+   "who": "Bradley, 1727",
+   "scope": false,
+   "guide": "romer.html#aberration"
+  },
+  {
+   "id": "parallax",
+   "group": "The stars",
+   "title": "Distance of a star by parallax",
+   "who": "Bessel, 1838",
+   "scope": false,
+   "guide": "parallax.html"
+  },
+  {
+   "id": "barnard-parallax",
+   "group": "The stars",
+   "title": "Barnard’s star: parallax and proper motion",
+   "who": "Barnard, 1916; a notebook lab",
+   "scope": false,
+   "guide": "parallax.html#barnard"
+  },
+  {
+   "id": "proxima-parallax",
+   "group": "The stars",
+   "title": "Proxima Centauri: the nearest star",
+   "who": "Innes, 1915; a notebook lab",
+   "scope": false,
+   "guide": "parallax.html#proxima"
+  },
+  {
+   "id": "proper-motion",
+   "group": "The stars",
+   "title": "A star that moves",
+   "who": "Halley, 1718; Barnard, 1916",
+   "scope": false,
+   "guide": "parallax.html#proper-motion"
+  },
+  {
+   "id": "star-colors",
+   "group": "The stars",
+   "title": "The colors of the stars, and their temperatures",
+   "who": "Stebbins and Whitford, 1940s: photoelectric color photometry; a notebook lab",
+   "scope": false,
+   "guide": "star-colors.html"
+  },
+  {
+   "id": "star-spectra",
+   "group": "The stars",
+   "title": "Spectra: sorting the stars, and their temperatures",
+   "who": "Annie Jump Cannon and the Harvard classification, 1901; Wien’s law, 1893",
+   "scope": false,
+   "guide": "star-colors.html#spectra"
+  },
+  {
+   "id": "hr-diagram",
+   "group": "The stars",
+   "title": "Build the H–R diagram, and find the sizes of stars",
+   "who": "Hertzsprung, 1911, and Russell, 1913; a notebook lab",
+   "scope": false,
+   "guide": "hr-diagram.html"
+  },
+  {
+   "id": "binaries",
+   "group": "The stars",
+   "title": "Weighing stars: an eclipsing and a spectroscopic binary",
+   "who": "Goodricke, 1783 (Algol’s eclipses); Vogel, 1890 (Spica’s velocities); a notebook lab",
+   "scope": false,
+   "guide": "binaries.html"
+  },
+  {
+   "id": "canopus",
+   "group": "The stars",
+   "title": "A star you cannot see from Greece",
+   "who": "Aristotle; Posidonius, about 100 BC",
+   "scope": false,
+   "guide": "eratosthenes.html#canopus"
+  },
+  {
+   "id": "clusters",
+   "group": "The stars",
+   "title": "Star clusters: main-sequence fitting and the turnoff",
+   "who": "Hertzsprung, 1911 (the Hyades and the Pleiades); Trumpler, 1930; a notebook lab",
+   "scope": false,
+   "guide": "clusters.html"
+  },
+  {
+   "id": "cepheid-distance",
+   "group": "Standard candles",
+   "title": "How far is δ Cephei? A Cepheid as a standard candle",
+   "who": "Leavitt, 1912; a notebook lab",
+   "scope": false,
+   "guide": "cepheid-distance.html"
+  },
+  {
+   "id": "rr-lyrae",
+   "group": "Standard candles",
+   "title": "RR Lyrae: a standard candle in one night",
+   "who": "Fleming, 1901; a notebook lab",
+   "scope": false,
+   "guide": "cepheid-distance.html#rr-lyrae"
+  },
+  {
+   "id": "cepheid-calibrate",
+   "group": "Standard candles",
+   "title": "Make the period–luminosity law yourself, then measure Andromeda",
+   "who": "Hertzsprung, 1913; Hubble, 1925; a notebook lab",
+   "scope": false,
+   "guide": "cepheid-distance.html#calibrate"
+  },
+  {
+   "id": "sn-ia",
+   "group": "Standard candles",
+   "title": "A Type Ia supernova as a standard candle",
+   "who": "Phillips, 1993; the 1998 discovery of the accelerating universe; a notebook lab",
+   "scope": false,
+   "guide": "sn-ia.html"
+  },
+  {
+   "id": "sn-types",
+   "group": "Standard candles",
+   "title": "Two supernovae in one galaxy: Type Ia or Type II?",
+   "who": "Minkowski, 1941; a notebook lab",
+   "scope": false,
+   "guide": "sn-ia.html#sn-types"
+  },
+  {
+   "id": "hubble",
+   "group": "Standard candles",
+   "title": "The Hubble law: the faster, the farther",
+   "who": "Slipher, 1912–1917; Hubble, 1929",
+   "scope": false,
+   "guide": "hubble.html"
+  },
+  {
+   "id": "sidereal-day",
+   "group": "Time and the calendar",
+   "title": "The sidereal day",
+   "who": "Antiquity",
+   "scope": false,
+   "guide": "obliquity.html#sidereal-day"
+  },
+  {
+   "id": "analemma",
+   "group": "Time and the calendar",
+   "title": "The analemma",
+   "who": "The equation of time",
+   "scope": false,
+   "guide": "obliquity.html#analemma"
+  },
+  {
+   "id": "polaris-latitude",
+   "group": "Time and the calendar",
+   "title": "Latitude from the pole star",
+   "who": "Navigators",
+   "scope": false,
+   "guide": "polaris-latitude.html"
+  },
+  {
+   "id": "precession-pole",
+   "group": "Time and the calendar",
+   "title": "The wandering pole",
+   "who": "Hipparchus, about 130 BC",
+   "scope": false,
+   "guide": "precession-pole.html"
+  },
+  {
+   "id": "precession-equinox",
+   "group": "Time and the calendar",
+   "title": "Precession of the equinoxes",
+   "who": "Hipparchus, about 130 BC",
+   "scope": false,
+   "guide": "precession-pole.html#equinox"
+  },
+  {
+   "id": "skynet-first-images",
+   "group": "Your own telescope images",
+   "title": "Your first telescope images: how big do Jupiter and the Moon look?",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-first-images.html"
+  },
+  {
+   "id": "skynet-moon-size",
+   "group": "Your own telescope images",
+   "title": "The class’s Moon images: does the Moon change size?",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-moon-size.html"
+  },
+  {
+   "id": "skynet-venus-phases",
+   "group": "Your own telescope images",
+   "title": "Your Venus images: fuller when smaller",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-venus-phases.html"
+  },
+  {
+   "id": "skynet-jupiter-moons",
+   "group": "Your own telescope images",
+   "title": "Weighing Jupiter with your own images of its moons",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-jupiter-moons.html"
+  },
+  {
+   "id": "skynet-asteroid-parallax",
+   "group": "Your own telescope images",
+   "title": "The astronomical unit in kilometers, from an asteroid seen from two continents",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-asteroid-parallax.html"
+  },
+  {
+   "id": "skynet-color-images",
+   "group": "Your own telescope images",
+   "title": "The Moon and Jupiter in color, from your own black-and-white images",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-color-images.html"
+  },
+  {
+   "id": "skynet-observing-project",
+   "group": "Your own telescope images",
+   "title": "The observing project: one kind of object, your own images, its history",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-observing-project.html"
+  },
+  {
+   "id": "skynet-star-colors",
+   "group": "Your own telescope images",
+   "title": "The colors of the stars and their temperatures, in your own images",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-star-colors.html"
+  },
+  {
+   "id": "skynet-cluster-hr",
+   "group": "Your own telescope images",
+   "title": "Build the H–R diagram from your own cluster",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-cluster-hr.html"
+  },
+  {
+   "id": "skynet-cluster-ages",
+   "group": "Your own telescope images",
+   "title": "How old are your clusters? The turnoff in your own two-filter images",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-cluster-ages.html"
+  },
+  {
+   "id": "skynet-alpha-cen",
+   "group": "Your own telescope images",
+   "title": "The distance to Alpha Centauri, from three archive images",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-alpha-cen.html"
+  },
+  {
+   "id": "skynet-rr-lyrae",
+   "group": "Your own telescope images",
+   "title": "How far is a globular cluster? Its RR Lyrae stars, in a week of your images",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-rr-lyrae.html"
+  },
+  {
+   "id": "skynet-supernova",
+   "group": "Your own telescope images",
+   "title": "Cepheids and a Type Ia supernova, from archive images: the next rungs",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-supernova.html"
+  },
+  {
+   "id": "skynet-nebula-color",
+   "group": "Your own telescope images",
+   "title": "A nebula in color: where stars are born, or how they die",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-nebula-color.html"
+  },
+  {
+   "id": "skynet-spiral-galaxies",
+   "group": "Your own telescope images",
+   "title": "Your spiral galaxies: how big, and what color where?",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-spiral-galaxies.html"
+  },
+  {
+   "id": "skynet-milky-way-rotation",
+   "group": "Your own telescope images",
+   "title": "The Milky Way’s rotation, from your own radio spectra",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-milky-way-rotation.html"
+  },
+  {
+   "id": "skynet-galaxy-mass",
+   "group": "Your own telescope images",
+   "title": "Weighing Andromeda, and the Milky Way, with radio spectra",
+   "who": "With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)",
+   "scope": true,
+   "guide": "skynet-galaxy-mass.html"
+  },
+  {
+   "id": "day-noon",
+   "group": "Daylight astronomy",
+   "title": "Local noon and true north from a pinhole gnomon",
+   "who": "Outdoors, with the Sun, a stick and a card",
+   "scope": true,
+   "guide": "day-noon.html"
+  },
+  {
+   "id": "day-sun-climb",
+   "group": "Daylight astronomy",
+   "title": "The Sun’s climb through the semester: the tilt of the Earth",
+   "who": "Outdoors, with the Sun, a stick and a card",
+   "scope": true,
+   "guide": "day-sun-climb.html"
+  },
+  {
+   "id": "day-analemma",
+   "group": "Daylight astronomy",
+   "title": "A window analemma: the Sun at the same clock time every week",
+   "who": "Indoors, at a south-facing window",
+   "scope": true,
+   "guide": "day-analemma.html"
+  },
+  {
+   "id": "day-shadow-speed",
+   "group": "Daylight astronomy",
+   "title": "A sundial hour: the shadow does not keep steady time",
+   "who": "Outdoors, with the Sun, a stick and a card",
+   "scope": true,
+   "guide": "day-shadow-speed.html"
+  },
+  {
+   "id": "day-latitude",
+   "group": "Daylight astronomy",
+   "title": "Your latitude two ways: Polaris by night, the Sun at noon",
+   "who": "Outdoors: a phone or a quadrant by night, the noon board by day",
+   "scope": true,
+   "guide": "day-latitude.html"
+  },
+  {
+   "id": "day-eratosthenes",
+   "group": "Daylight astronomy",
+   "title": "Eratosthenes for real: the size of the Earth with a partner far away",
+   "who": "Outdoors, with the Sun, a stick and a card",
+   "scope": true,
+   "guide": "day-eratosthenes.html"
+  },
+  {
+   "id": "day-solar-telescope",
+   "group": "Daylight astronomy",
+   "title": "The Sun in the solar telescope: its turning, and the Earth’s oval orbit",
+   "who": "With the class’s solar telescope",
+   "scope": true,
+   "guide": "day-solar-telescope.html"
+  }
+ ]
+}
