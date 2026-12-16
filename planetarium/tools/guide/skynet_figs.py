@@ -486,24 +486,25 @@ def fringe():
 
 
 def timeline():
-    """The observing project's dates, 5 April to 7 May 2027, with the Moon's phases (new 6 Apr, first quarter 13/14 Apr, full 20 Apr,
+    """The observing project's dates, 1 April to 7 May 2027 (the Tuesday/Thursday schedule; redrawn 2026-12-15), with the Moon's phases (new 6 Apr, first quarter 13/14 Apr, full 20 Apr,
     last quarter 28 Apr, new 6 May: computed with astropy for the instructor notes) and the Moon's lit fraction, roughly."""
     W, H = 760, 360
     k = B.Kit('sk15')
     x0, x1, y = 40, 730, 150
-    d0, d1 = 5, 37
+    d0, d1 = 1, 37
     X = lambda d: x0 + (d - d0) / (d1 - d0) * (x1 - x0)
     s = [k.ray(x0, y, x1, y, 'line')]
-    s.append(''.join(f'<line x1="{f(X(d))}" y1="{y - (5 if (d - 5) % 7 == 0 else 3)}" x2="{f(X(d))}" y2="{y + (5 if (d - 5) % 7 == 0 else 3)}" {C.stroke("ink", 1 if (d - 5) % 7 == 0 else 0.7)}/>' for d in range(d0, d1 + 1)))
-    for d, lab in ((5, '5 Apr'), (12, '12'), (19, '19'), (26, '26'), (33, '3 May')):
+    s.append(''.join(f'<line x1="{f(X(d))}" y1="{y - (5 if (d - 1) % 7 == 0 else 3)}" x2="{f(X(d))}" y2="{y + (5 if (d - 1) % 7 == 0 else 3)}" {C.stroke("ink", 1 if (d - 1) % 7 == 0 else 0.7)}/>' for d in range(d0, d1 + 1)))
+    for d, lab in ((1, '1 Apr'), (8, '8'), (15, '15'), (22, '22'), (29, '29'), (36, '6 May')):
         s.append(k.label(X(d), y + 22, lab, size='xs', anchor='middle'))
-    s.append(f'<rect x="{f(X(19))}" y="{y - 14}" width="{f(X(33.5) - X(19))}" height="10" rx="3" fill="#d2691e" fill-opacity="0.35"/>')
-    s.append(k.label((X(19) + X(33.5)) / 2, y + 42, '↑ your images are taken in here (you choose when it ends)', size='sm', anchor='middle', color='key'))
-    ev = ((7, 'begin', 'Wed 7'), (14, 'proposal due', 'Wed 14'), (19, 'requests in', 'Mon 19'), (30, 'images back?', 'Fri 30'), (35, 'talks', 'Wed 5 May'))
+    s.append(f'<rect x="{f(X(8))}" y="{y - 14}" width="{f(X(29.5) - X(8))}" height="10" rx="3" fill="#d2691e" fill-opacity="0.35"/>')
+    s.append(k.label((X(8) + X(29.5)) / 2, y + 42, '↑ your images are taken in here (you choose when it ends)', size='sm', anchor='middle', color='key'))
+    ev = ((1, 'begin', 'Thu 1'), (6, 'proposal due', 'Tue 6'), (8, 'requests in', 'Thu 8'), (15, 'images back?', 'Thu 15'), (34, 'talks', 'Tue 4 May'))
     for i, (d, a, b) in enumerate(ev):
         yy = 62 if i % 2 == 0 else 92
-        s.append(k.ray(X(d), yy + 6, X(d), y - 16 if 19 <= d <= 33 else y, 'guide') + f'<circle cx="{f(X(d))}" cy="{y}" r="4" {C.fill("ink")}/>')
-        s.append(k.label(X(d), yy - 12, b, size='sm', anchor='middle') + k.label(X(d), yy + 4, a, anchor='middle'))
+        s.append(k.ray(X(d), yy + 6, X(d), y - 16 if 8 <= d <= 29 else y, 'guide') + f'<circle cx="{f(X(d))}" cy="{y}" r="4" {C.fill("ink")}/>')
+        an, dx = ('end', 4) if d == 6 else ('middle', 0)     # the proposal's label sits to the left of its day, clear of the next day's line
+        s.append(k.label(X(d) + dx, yy - 12, b, size='sm', anchor=an) + k.label(X(d) + dx, yy + 4, a, anchor=an))
     base, top = 322, 268
     pts = []
     for i in range(0, 321):
@@ -517,10 +518,10 @@ def timeline():
         s.append(k.moon(X(d), 222, 11, sun=0 if right else 180, lit=kk if kk < 1 else None) if kk < 1 else k.moon(X(d), 222, 11))
         s.append(k.label(X(d), 254, lab, size='sm', anchor='middle'))
     return k.svg(W, H, 'The project’s weeks and the Moon',
-                 'A time line from 5 April to 7 May 2027. Above it, the project’s dates: the project begins on Wednesday 7 April, the proposal is due Wednesday 14 April, '
-                 'requests go in on Monday 19 April, the class checks the images on Friday 30 April, and the groups present on Wednesday 5 May. '
+                 'A time line from 1 April to 7 May 2027. Above it, the project’s dates: the project begins on Thursday 1 April, the proposal is due Tuesday 6 April, '
+                 'requests go in on Thursday 8 April, the class checks the images on Thursday 15 April, and the groups present on Tuesday 4 May. '
                  'Below it, the Moon: new on 6 April, first quarter on 13 April, full on 20 April, last quarter on 28 April, new again on 6 May, '
-                 'and a curve of how much of the Moon is lit, highest at full Moon. Your images are taken between 19 April and the date your request is cancelled.', '\n'.join(s))
+                 'and a curve of how much of the Moon is lit, highest at full Moon. Your images are taken between 8 April and the date your request is canceled.', '\n'.join(s))
 
 
 for name, fn in (('sk_sagitta', sagitta), ('sk_mosaic', mosaic), ('sk_flow', flow), ('sk_pixels', pixels), ('sk_wedge', wedge), ('sk_cusps', cusps),
