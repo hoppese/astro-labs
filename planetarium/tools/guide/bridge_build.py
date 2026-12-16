@@ -59,7 +59,7 @@ def sim(sid, q=''):
             f'<div class="slot"><button type="button" class="load">Load {name}</button></div></figure>')
 
 # a sim's height in px at a frame about 900 px wide, for the first paint only: the page then measures the sim itself
-FIT = {'celestial-sphere': 700, 'moon-phases': 760}
+FIT = {'celestial-sphere': 670, 'moon-phases': 760}
 
 def video(vid, title):
     u = f'https://www.youtube-nocookie.com/embed/{vid}'
