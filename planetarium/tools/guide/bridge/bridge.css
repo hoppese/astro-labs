@@ -90,6 +90,10 @@ body.bridge { overflow-x: clip; }
   .bridge details.dig, .bridge a.txt { float: right; clear: right; width: 266px; margin: 2px calc(-1 * var(--side)) 14px 0; }
   .bridge details.dig.dig-wide[open] { float: none; clear: both; width: auto; margin: 16px 0 22px; padding: 12px 16px 10px; background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; }
 }
+/* A Dig deeper fold that follows a sim with its "Try this" steps: the steps already fill the right-hand column there,
+   so the fold stays an ordinary fold under the sim (it used to float on top of the steps; Seth, 2026-12-15). */
+.bridge .dig-pair:has(> .sim-pair) { display: flex; flex-direction: column; }
+.bridge .dig-pair:has(> .sim-pair) > details.dig, .bridge .dig-pair:has(> .sim-pair) > a.txt { order: 2; float: none; clear: none; width: auto; max-width: var(--col); margin: 4px 0 14px; }
 .bnav { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 30px; }
 /* Weekly Sprint: one line at the top, filled by the page; hidden, taking no space, unless the board answers */
 .sprint-banner { margin: 14px 0 16px; padding: 7px 12px; font-size: 15px; line-height: 1.45; background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 8px; }
