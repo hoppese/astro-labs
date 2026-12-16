@@ -1,4 +1,6 @@
-"""tools/guide/edit/serve.py: the astronomy pages on this Mac, with an Edit switch: lab guides, lesson plans, homework pages, book chapters.
+"""tools/guide/edit/serve.py: the astronomy pages on this Mac, with an Edit switch: lab guides, lesson plans, old homework pages.
+(The book, the Bridges and the class pages moved to the course site's own repository on 2026-12-15: astro-book has its
+own editor, astro-book/edit/serve.py. This server also shows that site at /astro-book/, so the top bar's links work.)
 
   python3 planetarium/tools/guide/edit/serve.py [PORT]     (default 8135; or double-click "Edit the astronomy pages.command")
 
@@ -7,7 +9,7 @@ It serves the whole astro-labs site at http://localhost:PORT/ and adds the edito
   lesson plan   guide/course/<id>.html    from tools/guide/course/<id>.html (a rerun's class pages, such as s1f-03, reuse
                                           the first run's plan: edit that one)
   homework      guide/homework/<id>.html  from tools/guide/homework/<id>.html
-  book chapter  guide/book/<id>.html      from tools/guide/book/<id>.html The editor is added HERE, never by the
+The editor is added HERE, never by the
 build, so the public site carries no Edit switch. Each Save rewrites the source, rebuilds the guide, and makes ONE COMMIT
 holding only that page (its source, its built page, any pictures), which is pushed: THE PAGE IS THEN LIVE on the public
 site. If other unpublished commits are waiting in this repository (for instance "dev voice" work), nothing is pushed and
@@ -27,8 +29,9 @@ REPO = os.path.dirname(PL)                                      # astro-labs
 IMG = os.path.join(PL, 'guide', 'img')
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8135
 MARK = 'Saved from the page editor.'
-KEY = r'(homework|book|guide|course)/([\w-]+)'
-FOLDER = {'homework': 'homework', 'book': 'book', 'guide': 'src', 'course': 'course'}      # kind -> its sources in tools/guide/
+KEY = r'(homework|guide|course)/([\w-]+)'
+FOLDER = {'homework': 'homework', 'guide': 'src', 'course': 'course'}
+BOOKSITE = os.path.join(os.path.dirname(REPO), 'astro-book')     # the course site, shown at /astro-book/ (read only here)
 # the editor's colours are named for the physics pages; these are the same roles in guide.css
 CSS_VARS = ':root { --acc: var(--accent); --acc-soft: var(--accent-soft); --good: #2e7d4f; --know: var(--warn); --know-line: var(--warn-line); }\n'
 INJECT = '<script>window.__EDIT = %s;</script><link rel="stylesheet" href="/_edit/editor.css"><script defer src="/_edit/editor.js"></script></body>'
@@ -119,6 +122,12 @@ def config(kind, pid, page):
 
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=REPO, **k)
+    def translate_path(self, path):
+        # /astro-book/... is the course site beside this repository; /astro-labs/... is this repository (as on GitHub Pages)
+        q = path.split('?', 1)[0].split('#', 1)[0]
+        if q.startswith('/astro-book/'): self.directory = BOOKSITE; path = path[len('/astro-book'):]
+        elif q.startswith('/astro-labs/'): path = path[len('/astro-labs'):]
+        return super().translate_path(path)
     def log_message(self, *a): pass
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store'); super().end_headers()
@@ -151,12 +160,12 @@ class H(SimpleHTTPRequestHandler):
         if m:
             kind, pid, rev = m.groups(); src = at(kind, pid, rev)
             return self.send({'source': src, 'before': at(kind, pid, rev + '^')} if src else {'error': 'That version could not be read.'})
-        m = re.match(r'^/planetarium/guide/(?:(homework|book|course)/)?([\w-]+)\.html$', p)
+        m = re.match(r'^/planetarium/guide/(?:(homework|course)/)?([\w-]+)\.html$', p)
         kp = (m.group(1) or 'guide', m.group(2)) if m else None
         if kp and os.path.exists(src_path(*kp)) and os.path.isfile(os.path.join(REPO, p.lstrip('/'))):
             page = open(os.path.join(REPO, p.lstrip('/')), encoding='utf8').read()
             return self.send(page.replace('</body>', INJECT % json.dumps(config(*kp, page))), 'text/html')
-        if p == '/': self.path = '/planetarium/guide/course/index.html'
+        if p == '/': self.path = '/planetarium/guide/index.html'
         return super().do_GET()
 
     def do_POST(self):

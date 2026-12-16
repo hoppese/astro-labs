@@ -21,8 +21,8 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
     os.makedirs(out, exist_ok=True)
     esc = html.escape
     page_head = lambda t, d: head(t, d).replace('href="guide.css', 'href="../guide.css')
-    band = lambda extra='': ('<div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../index.html">Lab guides</a>'
-                             f'<span class="crumb">›</span><a href="index.html">Course</a>{extra}<span class="sp"></span><a href="../book/index.html">Book</a></div></div>')
+    import coursebar
+    band = lambda extra='': coursebar.bar('../../')     # the course site's flat bar (no breadcrumbs: these old MWF pages are unlinked)
 
     def lab_link(lid):
         if lid.startswith('new:'): return f'<span class="tbd">{esc(lid[4:].replace("-", " "))} lab (to be built)</span>'
@@ -62,7 +62,7 @@ def build(here, out_root, by_lab, ready, aliases, head, fix_links):
             rows.append(dict(i=i + 1, typ=typ, title=title, rd=rd, decks=decks, labs=labs, note=note, d=d, due=due, hw=i + 1 if i + 1 < n else None,
                              wk=(d - s['dates'][0] + _D.timedelta(s['dates'][0].weekday())).days // 7 + 1, plan=it['plan'], hwk=it['hwk'], hwn=it.get('hwn'), book=it['book']))
         s['rows'] = rows
-        if s['src'] is None: next(x for x in SEMESTERS if x['id'] == s['id'])['rows'] = rows   # homework_build and book_build read them
+        if s['src'] is None: next(x for x in SEMESTERS if x['id'] == s['id'])['rows'] = rows   # homework_build reads them
 
         # the schedule page
         o = page_head(f'{s["name"]} · PHYS 115', s['blurb']) + band(f'<span class="crumb">›</span><span>{esc(s["term"])}</span>')

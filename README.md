@@ -6,6 +6,14 @@ and in the same house style. (This repo grew out of an earlier set of H–R
 diagram and binary-star apps; those have been reworked into the shared style and
 folded in.)
 
+The PHYS 115 **course site** (calendar, class pages, Bridges, book, Sprints) lives in its own repository,
+[`astro-book`](https://github.com/hoppese/astro-book), published at https://hoppese.github.io/astro-book/ on the same
+origin. What stays here for it: the planetarium and its **lab guides** (`planetarium/guide/`, built by
+`planetarium/tools/guide/build.py`, which also writes `planetarium/guide/labs.json` for the course site and gives the
+guides the course's top bar, `coursebar.py`), and the old Monday/Wednesday/Friday class and homework pages, unlinked, at
+their old addresses. The old course entry points (`planetarium/guide/course/index.html`, `course/s1.html`, `book/`)
+now send readers to the course site.
+
 Each sim is **one self-contained HTML file** (`<sim-name>/index.html`): fonts and
 KaTeX load from a CDN, everything else is inline, and the page works dropped into
 Moodle with an `<iframe>`. Layout follows the physics sims — an **Info** panel

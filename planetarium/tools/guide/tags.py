@@ -1,4 +1,4 @@
-"""tools/guide/tags.py: the content tags shared by the book (book_build.py) and the homework pages (homework_build.py).
+"""tools/guide/tags.py: the content tags of the old homework pages (homework_build.py; the book that also used them moved to astro-book).
 
 Both kinds of page sit one folder below guide/ (guide/book/, guide/homework/), so the relative paths here are the same.
   <!--FIG:name-->                      a static figure, tools/guide/<name>.svg.html

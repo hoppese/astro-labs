@@ -1,5 +1,6 @@
-"""PHYS 115 book: the chapters of both semesters, built on the class schedule in course_data.py.
-tools/guide/book_build.py turns each into guide/book/<id>.html.
+"""PHYS 115 book: the chapters of both semesters. FROZEN COPY: the book moved on 2026-12-15 to the course site's own
+repository, astro-book (src/book_data.py is the live list there). Here it only names the chapters for the old class and
+homework pages and for the pointer pages guide/book/<id>.html, which send readers to the book's new address.
 
 A chapter:
   id      the page name (guide/book/<id>.html) and its source, tools/guide/book/<id>.html when written

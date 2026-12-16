@@ -59,8 +59,8 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
     os.makedirs(out, exist_ok=True)
     moodle = moodle or {}
     page_head = lambda t, d: head(t, d).replace('href="guide.css', 'href="../guide.css').replace('</head>', tags.MATHJAX + '</head>')
-    band = lambda extra='': ('<div class="band"><div class="in"><a href="../../">Planetarium</a><span class="crumb">›</span><a href="../course/index.html">PHYS 115</a>'
-                             f'{extra}<span class="sp"></span><a href="../book/index.html">Book</a></div></div>')
+    import coursebar
+    band = lambda extra='': coursebar.bar('../../')     # the course site's flat bar (no breadcrumbs: these old MWF pages are unlinked)
     JSV = hashlib.md5(open(os.path.join(out_root, 'book', 'book.js'), 'rb').read() + open(os.path.join(out_root, 'guide.js'), 'rb').read()).hexdigest()[:8]
     # book.js imports ../guide.js, which imports ./bodies.js (the figure kit): the import map gives both a version (as build.py
     # does for the guides), so a cached copy never hides an edit. Homework pages sit one folder down, as the book's do.
