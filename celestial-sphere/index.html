@@ -511,8 +511,10 @@ const D = Math.PI / 180;
 const DOME_W = 520, DOME_H = 300, ALT_W = 520, ALT_H = 150;
 let playing = false, rafId = null, lastTs = null;
 let domeView = '3d';                    // '3d' | 'map'
-const CAM0 = { yaw: -28 * D, pitch: 16 * D };
-let camYaw = CAM0.yaw, camPitch = CAM0.pitch;
+// the starting view: from the east-northeast and a little above, so circles around the north celestial pole look round
+// (mirrored to the east-southeast for a southern latitude, until the reader turns the sphere by hand)
+const CAM0 = { yaw: 20 * D, pitch: 32 * D };
+let camYaw = CAM0.yaw, camPitch = CAM0.pitch, camMoved = false;
 let HA0 = -3;                           // the time Reset goes back to (the address can set it)
 let starName = 'Vega', starRA = 18.6156;   // right ascension in hours (J2000)
 let coords = 'none';                    // 'none' | 'horizon' (altitude, azimuth) | 'equatorial' (declination, hour angle)
@@ -566,7 +568,7 @@ function starVec(phi, d, Hdeg) {   // H > 0: west of the meridian
   const P = poleVec(phi), Q = A3.V(0, -Math.sin(phi * D), Math.cos(phi * D)), E = A3.V(1, 0, 0), h = Hdeg * D;   // Q: the equator on the meridian
   return A3.add(A3.mul(P, Math.sin(d * D)), A3.mul(A3.add(A3.mul(Q, Math.cos(h)), A3.mul(E, -Math.sin(h))), Math.cos(d * D)));
 }
-function domeCam() { return A3.camera({ yaw: camYaw, pitch: camPitch, dist: 30, scale: 118, cx: DOME_W / 2, cy: DOME_H / 2 + 8 }); }
+function domeCam() { if (!camMoved) camYaw = lat() < 0 ? -CAM0.yaw : CAM0.yaw; return A3.camera({ yaw: camYaw, pitch: camPitch, dist: 30, scale: 118, cx: DOME_W / 2, cy: DOME_H / 2 + 8 }); }
 
 // stroke a polyline of sphere points split into four classes: above/below horizon x front/back
 function sphereCurve(ctx, cam, pts3, style) {
@@ -872,7 +874,7 @@ function setShow(k, on) { if (on) show.add(k); else show.delete(k); const i = do
 function setView(v) { domeView = v; document.querySelectorAll('#viewRow button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); }
 
 $('playBtn').addEventListener('click', () => setPlaying(!playing));
-$('resetBtn').addEventListener('click', () => { setPlaying(false); haX = null; $('haSlider').value = HA0; camYaw = CAM0.yaw; camPitch = CAM0.pitch; render(); });
+$('resetBtn').addEventListener('click', () => { setPlaying(false); haX = null; $('haSlider').value = HA0; camMoved = false; camPitch = CAM0.pitch; render(); });
 $('latSlider').addEventListener('input', render);
 $('decSlider').addEventListener('input', () => {
   const chip = [...document.querySelectorAll('#chips button')].find(b => Math.abs(+b.dataset.d - dec()) < 0.05);
@@ -885,7 +887,7 @@ document.querySelectorAll('#showSet input').forEach(i => i.addEventListener('cha
 document.querySelectorAll('#viewRow button').forEach(btn => btn.addEventListener('click', () => { setView(btn.dataset.v); render(); }));
 (function () {   // drag to turn the sphere
   const c = $('dome'); let drag = null;
-  c.addEventListener('pointerdown', e => { if (domeView !== '3d') return; drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch }; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
+  c.addEventListener('pointerdown', e => { if (domeView !== '3d') return; drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch }; camMoved = true; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
   c.addEventListener('pointermove', e => { if (!drag) return; const k = DOME_W / c.getBoundingClientRect().width;
     camYaw = drag.yaw - (e.clientX - drag.x) * k * 0.01; camPitch = Math.max(2 * D, Math.min(88 * D, drag.pitch + (e.clientY - drag.y) * k * 0.01)); drawDome(); });
   const end = () => { drag = null; if (domeView === '3d') c.style.cursor = 'grab'; };
