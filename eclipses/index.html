@@ -97,8 +97,18 @@
   details > summary { cursor:pointer; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#6b747c; padding:3px 0 6px; } .slider-row { gap:2px; } .slider-row .lbl { font-size:12px; }
   .footer-note { padding:0 8px 7px; font-size:11px; } .footer-note a { color:inherit; }
   .quiz { border:2px solid #c0512e; border-radius:10px; padding:9px 11px; } .quiz p { font-size:12.5px; line-height:1.45; margin:4px 0 7px; } .quiz .opts { display:flex; flex-wrap:wrap; gap:5px; } .quiz .opts button { font:600 12px 'Source Sans 3',sans-serif; padding:6px 9px; border:1px solid #d3d8dd; border-radius:8px; background:#fff; cursor:pointer; color:#20262b; } .quiz .opts .right { background:#1f7a4d; color:#fff; } .quiz .opts .wrong { background:#a53a2a; color:#fff; } .quiz .fb { font-size:12px; line-height:1.45; margin-top:6px; } .quiz .lnk { border:0; background:none; color:#a5431f; font:600 12px 'Source Sans 3',sans-serif; cursor:pointer; padding:5px 8px 0 0; }
+  /* in a frame sized to the content: views sized from the width (the same shape as in an 800-px-tall window), the whole
+     control panel shown (no inner scroll), and the views stretched to the panel's height so no empty band is left */
+  @media (min-width:821px){ .inframe .canvasCol { --av:calc((min(100vw, 1180px) - 400px) * 0.7); }
+    .inframe .ctlIn { position:static; overflow:visible; }
+    .inframe .canvasCol > .cwrap { display:flex; flex-direction:column; flex:575 0 auto; } .inframe .canvasCol > .cwrap:last-child { flex-grow:425; } .inframe .canvasCol > .cwrap > canvas { flex:1 0 auto; } }
   @media (max-width:820px){ .wrap { padding:8px; } .body { flex-direction:column; } .canvasCol { flex:none; width:100%; --av:500px; } .ctlCol { width:100%; border-left:0; border-top:1px solid #e8ebee; } .ctlIn { position:static; overflow:visible; } .topRow { flex-direction:column; align-items:stretch; gap:5px; } .scaleNote { text-align:left; } .scaleRow small { display:none; } .clk { flex-direction:column; gap:0; white-space:normal; } .vb2 { top:42px; right:auto; left:8px; } .transport { flex-wrap:wrap; } .transport .scrubBox { order:5; flex:1 0 100%; } .header .sub { display:none; } .header { flex-wrap:nowrap; gap:8px; } .headbtn { padding:6px 8px; font-size:12px; } .vb3 { bottom:6px; } .grid2 { grid-template-columns:1fr; } .grid2 > div { padding:0 !important; border-left:0 !important; } }
 </style>
+<script>
+/* Inside a frame (a Bridge page sizes its frame to this page's content), the window height follows the page,
+   so a layout sized from the window height would grow or shrink without end. Mark the page so it sizes from width. */
+try { if (window.self !== window.top) document.documentElement.classList.add('inframe'); } catch (e) { document.documentElement.classList.add('inframe'); }
+</script>
 <script>
 /* Phone legibility: most canvases draw in a fixed design space that is scaled to the screen width, so on a
    phone a 10 px label would shrink to about 7 px. When a canvas is shown smaller than its design size, every
@@ -1298,7 +1308,7 @@ const PRE = [
   ['lpartial', 'Partial', { type: 'lunar', off: 8, node: 1, d: 384000, lam: 170, ut: 4 }, 'side', () => subMoon(39, 12), 'Only part of the Moon reaches the umbra. The umbra’s edge is curved: evidence that Earth is round.'],
   ['lpen', 'Penumbral', { type: 'lunar', off: 13.5, node: 1, d: 384000, lam: 170, ut: 4 }, 'side', () => subMoon(39, 12), 'The Moon only enters the outer shadow: a slight dimming, easy to miss.'],
   ['lnone', 'No eclipse (the usual full Moon)', { type: 'lunar', off: 27, node: 1, d: 384000, lam: 200, ut: 4 }, 'side', () => subMoon(39, 12), 'The full Moon passes well above the shadow. This happens at most full Moons.'],
-  ['lwho', 'Who sees it, and who does not', { type: 'lunar', off: 0.6, node: 1, d: 390000, lam: 170, ut: 4 }, 'globe', () => subMoon(20, 84), 'Tan: the whole eclipse is visible. Grey-brown: the Moon rises or sets partway. Blue: the Moon is down. Your pin is near the edge, so the Moon sets on you.']]]
+  ['lwho', 'Who sees it, and who does not', { type: 'lunar', off: 0.6, node: 1, d: 390000, lam: 170, ut: 4 }, 'globe', () => subMoon(20, 84), 'Tan: the whole eclipse is visible. Gray-brown: the Moon rises or sets partway. Blue: the Moon is down. Your pin is near the edge, so the Moon sets on you.']]]
 ];
 function facePin() {   // turn the globe so the pin shows
   const st = at(), ref = curType() === 'solar' ? st.S : st.M, n = bodyToEcl(geoN(obs.lat, obs.lon), st), d = wrap180((Math.atan2(n.y, n.x) - Math.atan2(ref.y, ref.x)) / D); if (Math.abs(d - 28) > 50) CAM.globe.yaw = d * 0.85 * D;

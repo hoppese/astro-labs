@@ -31,6 +31,9 @@
   /* two columns: both views, the buttons and the note fit the window height; the right panel never outgrows them */
   @media (min-width:741px){ #orbits { max-height:max(160px, calc((100vh - 262px)*0.61)); } #sky { max-height:max(110px, calc((100vh - 262px)*0.39)); }
     .body { position:relative; } .canvasCol { margin-right:298px; } .ctlCol { position:absolute; top:0; right:0; bottom:0; overflow-y:auto; } }
+  /* in a frame sized to the content the window height follows the page, so the views are sized from the width alone
+     and the right panel is in the flow, all of it shown */
+  @media (min-width:741px){ .inframe #orbits, .inframe #sky { max-height:none; } .inframe .canvasCol { margin-right:0; } .inframe .ctlCol { position:static; overflow:visible; } }
   .underrow { display:flex; gap:10px; align-items:center; }
   .underrow .note { flex:1; min-width:0; }
   @media (max-width:640px){ .underrow { flex-wrap:wrap; } .underrow .note { flex-basis:100%; } }
@@ -91,6 +94,11 @@
   .header { min-height:59px; }   /* same height as sims whose header has the Random problem button */
   @media (max-width:520px){ .wrap { padding:8px; } .canvasCol { padding:10px; } }
 </style>
+<script>
+/* Inside a frame (a Bridge page sizes its frame to this page's content), the window height follows the page,
+   so a layout sized from the window height would grow or shrink without end. Mark the page so it sizes from width. */
+try { if (window.self !== window.top) document.documentElement.classList.add('inframe'); } catch (e) { document.documentElement.classList.add('inframe'); }
+</script>
 <script>
 /* Phone legibility: most canvases draw in a fixed design space that is scaled to the screen width, so on a
    phone a 10 px label would shrink to about 7 px. When a canvas is shown smaller than its design size, every
