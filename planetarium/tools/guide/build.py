@@ -197,7 +197,11 @@ def page(lab_id):
     out += '<div class="wrap has-dig">' if dig else '<div class="wrap">'
     out += (f'<header class="lab"><div class="eyebrow">{KIND_WORD[k]} · {html.escape(lab["group"])}</div><h1>{title}</h1>'
             f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p><p class="lost">Lost, or clicked something by mistake? <b>Back to this step</b> in the activity panel puts the date, place and view back; your measurements stay.</p>') +
-            f'<p class="lede">{meta.get("lede", "")}</p></header>')
+            f'<p class="lede">{meta.get("lede", "")}</p>'
+            # a project guide that is not part of this term's projects: its dates are from a draft for a later term (2026-12-20)
+            + ('<p class="sketch-note">Not on the Spring 2027 schedule (Tuesdays and Thursdays). Any dates or weekdays on this page come from '
+               'a draft plan for a later term, whose meeting days are not set yet.</p>' if lab.get('scope') and lab_id not in THIS_TERM else '')
+            + '</header>')
     out += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
     # interactive figures (guide/guide.js); the import map gives the figure kit it imports a version too, so an edit is never hidden by a cache
     js = (f'<script type="importmap">{{"imports": {{"./bodies.js": "./bodies.js?v={BV}"}}}}</script>'

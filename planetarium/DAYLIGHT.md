@@ -11,66 +11,58 @@ angle 0); altitude from `Horizon` with the topocentric, of-date Sun, without and
 time = mean noon at 84.89° W (17:39:34 UTC) minus apparent noon (positive = Sun ahead of the clock); the Sun's diameter =
 2 asin(695,700 km / distance). Clocks: EST (UTC−5) to Sun 14 March 2027 2:00 am, then EDT (UTC−4); in Fall 2027 EDT to
 7 November. The spot on the board: a hole *h* above a level board, spot at *r* = *h* / tan(refracted altitude). The
-script is kept at `/private/tmp/…/scratchpad/daylabs/daylight.mjs` (temporary; ask to have it added to `tools/` if it
-should live in the repo). Spot-check: the 2027 June-solstice noon altitude, 73° 36′ 24″, matches the obliquity lab's
+script is `planetarium/tools/daylight.mjs`. Spot-check: the 2027 June-solstice noon altitude, 73° 36′ 24″, matches the obliquity lab's
 2026 value in LABS.md (73° 36′ 25″).
 
-Two facts that shape every plan: **class (2:30 to 3:20 pm) is always after local noon** (about 1 h 36 min after
-in February, 43 min after just after 14 March, 54 min after in early May), and **no single standard clock time falls
+**Recomputed 2026-12-20 for the Tuesday/Thursday schedule** (astro-book `src/schedule.py`): class days are Tuesdays and
+Thursdays, 2:30 to 3:50 pm, and the hands-on half of each class, **Project time, runs about 3:10 to 3:50 pm**. Tables 1, 3,
+4 and 5, the equinox paragraph, the precision figures, section 5's notes, section 6's dates and the recommended dates use
+those days and times (`tools/daylight.mjs`). Sections 7 to 11 keep some sample dates from the first Monday/Wednesday/Friday
+plan: their values are physics and change little from one day to the next; use Table 1 for a class day.
+
+Two facts that shape every plan: **class (2:30 to 3:50 pm) is always after local noon** (2:30 is about 1 h 36 min after
+noon in February, 42 min after just after 14 March, 54 min after in early May), and **no single standard clock time falls
 inside class all term** (2:30 pm EDT is 1:30 pm EST).
 
 ---
 
-## 1. Local apparent noon in Richmond, Spring 2027 class days (and Saturday 20 March)
+## 1. Local apparent noon in Richmond, Spring 2027 class days, Tuesdays and Thursdays (and Saturday 20 March)
 
 | Date | Local noon (clock) | Noon altitude (no refraction) | with refraction | Declination | Equation of time | Sun’s diameter |
 |---|---|---|---|---|---|---|
-| Mon 25 Jan 2027 | 12:51:51 EST | 31° 16′ 48″ | 31° 18′ 28″ | −18.89° | −12 min 18 s | 32.48′ |
-| Wed 27 Jan 2027 | 12:52:16 EST | 31° 47′ 17″ | 31° 48′ 55″ | −18.38° | −12 min 43 s | 32.47′ |
-| Fri 29 Jan 2027 | 12:52:38 EST | 32° 19′ 06″ | 32° 20′ 42″ | −17.85° | −13 min 05 s | 32.46′ |
-| Mon 1 Feb 2027 | 12:53:06 EST | 33° 09′ 13″ | 33° 10′ 46″ | −17.02° | −13 min 33 s | 32.45′ |
-| Wed 3 Feb 2027 | 12:53:20 EST | 33° 44′ 08″ | 33° 45′ 39″ | −16.43° | −13 min 47 s | 32.44′ |
-| Fri 5 Feb 2027 | 12:53:31 EST | 34° 20′ 12″ | 34° 21′ 41″ | −15.83° | −13 min 58 s | 32.43′ |
-| Mon 8 Feb 2027 | 12:53:42 EST | 35° 16′ 19″ | 35° 17′ 45″ | −14.90° | −14 min 08 s | 32.41′ |
-| Wed 10 Feb 2027 | 12:53:45 EST | 35° 54′ 59″ | 35° 56′ 23″ | −14.25° | −14 min 12 s | 32.40′ |
-| Fri 12 Feb 2027 | 12:53:45 EST | 36° 34′ 37″ | 36° 35′ 58″ | −13.59° | −14 min 11 s | 32.39′ |
-| Mon 15 Feb 2027 | 12:53:39 EST | 37° 35′ 41″ | 37° 37′ 00″ | −12.58° | −14 min 06 s | 32.37′ |
-| Wed 17 Feb 2027 | 12:53:31 EST | 38° 17′ 25″ | 38° 18′ 42″ | −11.88° | −13 min 58 s | 32.36′ |
-| Fri 19 Feb 2027 | 12:53:21 EST | 38° 59′ 54″ | 39° 01′ 08″ | −11.17° | −13 min 47 s | 32.35′ |
-| Mon 22 Feb 2027 | 12:53:00 EST | 40° 04′ 54″ | 40° 06′ 06″ | −10.09° | −13 min 27 s | 32.33′ |
-| Wed 24 Feb 2027 | 12:52:43 EST | 40° 49′ 01″ | 40° 50′ 11″ | −9.35° | −13 min 10 s | 32.31′ |
-| Fri 26 Feb 2027 | 12:52:24 EST | 41° 33′ 42″ | 41° 34′ 51″ | −8.61° | −12 min 51 s | 32.29′ |
-| Mon 1 Mar 2027 | 12:51:51 EST | 42° 41′ 41″ | 42° 42′ 47″ | −7.48° | −12 min 18 s | 32.27′ |
-| Wed 3 Mar 2027 | 12:51:27 EST | 43° 27′ 34″ | 43° 28′ 38″ | −6.71° | −11 min 54 s | 32.25′ |
-| Fri 5 Mar 2027 | 12:51:01 EST | 44° 13′ 49″ | 44° 14′ 52″ | −5.94° | −11 min 27 s | 32.24′ |
-| Mon 15 Mar 2027 | 13:48:27 EDT | 48° 08′ 57″ | 48° 09′ 51″ | −2.02° | −8 min 54 s | 32.15′ |
-| Wed 17 Mar 2027 | 13:47:53 EDT | 48° 56′ 22″ | 48° 57′ 15″ | −1.23° | −8 min 20 s | 32.14′ |
-| Fri 19 Mar 2027 | 13:47:18 EDT | 49° 43′ 48″ | 49° 44′ 40″ | −0.44° | −7 min 45 s | 32.12′ |
+| Tue 26 Jan 2027 | 12:52:04 EST | 31° 31′ 52″ | 31° 33′ 31″ | −18.64° | −12 min 31 s | 32.48′ |
+| Thu 28 Jan 2027 | 12:52:28 EST | 32° 03′ 02″ | 32° 04′ 39″ | −18.12° | −12 min 55 s | 32.47′ |
+| Tue 2 Feb 2027 | 12:53:13 EST | 33° 26′ 32″ | 33° 28′ 03″ | −16.73° | −13 min 40 s | 32.44′ |
+| Thu 4 Feb 2027 | 12:53:26 EST | 34° 02′ 02″ | 34° 03′ 31″ | −16.14° | −13 min 53 s | 32.43′ |
+| Tue 9 Feb 2027 | 12:53:44 EST | 35° 35′ 32″ | 35° 36′ 57″ | −14.58° | −14 min 10 s | 32.41′ |
+| Thu 11 Feb 2027 | 12:53:45 EST | 36° 14′ 41″ | 36° 16′ 04″ | −13.93° | −14 min 12 s | 32.40′ |
+| Tue 16 Feb 2027 | 12:53:35 EST | 37° 56′ 27″ | 37° 57′ 45″ | −12.23° | −14 min 02 s | 32.37′ |
+| Thu 18 Feb 2027 | 12:53:26 EST | 38° 38′ 34″ | 38° 39′ 50″ | −11.53° | −13 min 53 s | 32.35′ |
+| Tue 23 Feb 2027 | 12:52:52 EST | 40° 26′ 53″ | 40° 28′ 04″ | −9.72° | −13 min 19 s | 32.32′ |
+| Thu 25 Feb 2027 | 12:52:34 EST | 41° 11′ 17″ | 41° 12′ 27″ | −8.98° | −13 min 00 s | 32.30′ |
+| Tue 2 Mar 2027 | 12:51:39 EST | 43° 04′ 34″ | 43° 05′ 39″ | −7.09° | −12 min 06 s | 32.26′ |
+| Thu 4 Mar 2027 | 12:51:14 EST | 43° 50′ 39″ | 43° 51′ 42″ | −6.33° | −11 min 41 s | 32.25′ |
+| Tue 16 Mar 2027 | 13:48:10 EDT | 48° 32′ 39″ | 48° 33′ 33″ | −1.63° | −8 min 37 s | 32.15′ |
+| Thu 18 Mar 2027 | 13:47:36 EDT | 49° 20′ 05″ | 49° 20′ 57″ | −0.84° | −8 min 03 s | 32.13′ |
 | Sat 20 Mar 2027 | 13:47:01 EDT | 50° 07′ 31″ | 50° 08′ 22″ | −0.04° | −7 min 27 s | 32.11′ |
-| Mon 22 Mar 2027 | 13:46:25 EDT | 50° 54′ 53″ | 50° 55′ 43″ | 0.74° | −6 min 52 s | 32.09′ |
-| Wed 24 Mar 2027 | 13:45:49 EDT | 51° 42′ 10″ | 51° 42′ 58″ | 1.53° | −6 min 15 s | 32.07′ |
-| Fri 26 Mar 2027 | 13:45:12 EDT | 52° 29′ 18″ | 52° 30′ 04″ | 2.32° | −5 min 39 s | 32.06′ |
-| Mon 29 Mar 2027 | 13:44:18 EDT | 53° 39′ 37″ | 53° 40′ 22″ | 3.49° | −4 min 45 s | 32.03′ |
-| Wed 31 Mar 2027 | 13:43:42 EDT | 54° 26′ 12″ | 54° 26′ 56″ | 4.27° | −4 min 09 s | 32.01′ |
-| Fri 2 Apr 2027 | 13:43:07 EDT | 55° 12′ 28″ | 55° 13′ 11″ | 5.04° | −3 min 33 s | 31.99′ |
-| Mon 5 Apr 2027 | 13:42:14 EDT | 56° 21′ 12″ | 56° 21′ 53″ | 6.18° | −2 min 41 s | 31.96′ |
-| Wed 7 Apr 2027 | 13:41:41 EDT | 57° 06′ 30″ | 57° 07′ 09″ | 6.94° | −2 min 08 s | 31.94′ |
-| Fri 9 Apr 2027 | 13:41:08 EDT | 57° 51′ 19″ | 57° 51′ 57″ | 7.69° | −1 min 35 s | 31.93′ |
-| Mon 12 Apr 2027 | 13:40:20 EDT | 58° 57′ 34″ | 58° 58′ 10″ | 8.79° | −0 min 47 s | 31.90′ |
-| Wed 14 Apr 2027 | 13:39:50 EDT | 59° 40′ 59″ | 59° 41′ 35″ | 9.51° | −0 min 17 s | 31.88′ |
-| Fri 16 Apr 2027 | 13:39:21 EDT | 60° 23′ 47″ | 60° 24′ 21″ | 10.23° | +0 min 12 s | 31.86′ |
-| Mon 19 Apr 2027 | 13:38:41 EDT | 61° 26′ 40″ | 61° 27′ 13″ | 11.27° | +0 min 52 s | 31.84′ |
-| Fri 23 Apr 2027 | 13:37:52 EDT | 62° 47′ 54″ | 62° 48′ 25″ | 12.63° | +1 min 41 s | 31.80′ |
-| Mon 26 Apr 2027 | 13:37:21 EDT | 63° 46′ 40″ | 63° 47′ 10″ | 13.61° | +2 min 12 s | 31.78′ |
-| Wed 28 Apr 2027 | 13:37:03 EDT | 64° 24′ 45″ | 64° 25′ 14″ | 14.24° | +2 min 31 s | 31.76′ |
-| Fri 30 Apr 2027 | 13:36:46 EDT | 65° 01′ 53″ | 65° 02′ 22″ | 14.86° | +2 min 47 s | 31.74′ |
-| Mon 3 May 2027 | 13:36:26 EDT | 65° 55′ 46″ | 65° 56′ 13″ | 15.76° | +3 min 07 s | 31.72′ |
-| Wed 5 May 2027 | 13:36:15 EDT | 66° 30′ 23″ | 66° 30′ 49″ | 16.34° | +3 min 18 s | 31.70′ |
-| Fri 7 May 2027 | 13:36:07 EDT | 67° 03′ 55″ | 67° 04′ 20″ | 16.90° | +3 min 26 s | 31.69′ |
+| Tue 23 Mar 2027 | 13:46:07 EDT | 51° 18′ 32″ | 51° 19′ 21″ | 1.14° | −6 min 34 s | 32.08′ |
+| Thu 25 Mar 2027 | 13:45:30 EDT | 52° 05′ 45″ | 52° 06′ 32″ | 1.93° | −5 min 57 s | 32.06′ |
+| Tue 30 Mar 2027 | 13:44:00 EDT | 54° 02′ 57″ | 54° 03′ 41″ | 3.88° | −4 min 27 s | 32.02′ |
+| Thu 1 Apr 2027 | 13:43:24 EDT | 54° 49′ 23″ | 54° 50′ 06″ | 4.65° | −3 min 51 s | 32.00′ |
+| Tue 6 Apr 2027 | 13:41:57 EDT | 56° 43′ 54″ | 56° 44′ 34″ | 6.56° | −2 min 24 s | 31.95′ |
+| Thu 8 Apr 2027 | 13:41:24 EDT | 57° 28′ 58″ | 57° 29′ 37″ | 7.31° | −1 min 51 s | 31.93′ |
+| Tue 13 Apr 2027 | 13:40:05 EDT | 59° 19′ 21″ | 59° 19′ 57″ | 9.15° | −0 min 32 s | 31.89′ |
+| Thu 15 Apr 2027 | 13:39:36 EDT | 60° 02′ 28″ | 60° 03′ 03″ | 9.87° | −0 min 02 s | 31.87′ |
+| Tue 20 Apr 2027 | 13:38:28 EDT | 61° 47′ 16″ | 61° 47′ 49″ | 11.62° | +1 min 05 s | 31.83′ |
+| Thu 22 Apr 2027 | 13:38:04 EDT | 62° 27′ 53″ | 62° 28′ 25″ | 12.29° | +1 min 29 s | 31.81′ |
+| Tue 27 Apr 2027 | 13:37:11 EDT | 64° 05′ 49″ | 64° 06′ 19″ | 13.93° | +2 min 22 s | 31.77′ |
+| Thu 29 Apr 2027 | 13:36:54 EDT | 64° 43′ 26″ | 64° 43′ 55″ | 14.55° | +2 min 39 s | 31.75′ |
+| Tue 4 May 2027 | 13:36:20 EDT | 66° 13′ 12″ | 66° 13′ 39″ | 16.05° | +3 min 13 s | 31.71′ |
+| Thu 6 May 2027 | 13:36:11 EDT | 66° 47′ 17″ | 66° 47′ 43″ | 16.62° | +3 min 22 s | 31.70′ |
 
-March equinox 2027: **Sat 20 March, 20:24 UTC (4:24 pm EDT)**. Declination at noon: Wed 17 Mar −1.23°, Fri 19 Mar
-−0.44°, Sat 20 Mar −0.04°, Mon 22 Mar +0.74°; it changes by **0.395° a day**. So a student who takes δ = 0 on Friday 19
-March gets a latitude 0.44° too high (49 km); on Monday 22 March 0.74° too low. The guides tell them to read δ from the
+March equinox 2027: **Sat 20 March, 20:24 UTC (4:24 pm EDT)**. Declination at noon: Tue 16 Mar −1.63°, Thu 18 Mar
+−0.84°, Sat 20 Mar −0.04°, Tue 23 Mar +1.14°; it changes by **0.395° a day**. So a student who takes δ = 0 on Thursday 18
+March (class 14) gets a latitude 0.84° too high (93 km); on Tuesday 23 March (class 15) 1.14° too low. The guides tell them to read δ from the
 planetarium, which removes this.
 
 Perihelion: 3 January 2027, 02:08 UTC, 0.98333 AU.
@@ -101,69 +93,75 @@ September 2027 at 06:01 UTC (so the nearest class days are Wed 22 and Fri 24 Sep
 
 ## 3. The class period against noon, and the Sun during class
 
-| Date | noon | 2:30 pm is noon + | Sun at 2:30 alt / az | Sun at 3:20 alt / az |
-|---|---|---|---|---|
-| Mon 25 Jan 2027 | 12:51 EST | 98 min | 27.0° / 206.2° | 21.9° / 217.9° |
-| Wed 17 Feb 2027 | 12:53 EST | 96 min | 33.7° / 208.7° | 28.1° / 221.5° |
-| Fri 5 Mar 2027 | 12:51 EST | 99 min | 38.9° / 212.3° | 32.8° / 225.8° |
-| Mon 15 Mar 2027 | 13:48 EDT | 42 min | 47.1° / 195.3° | 43.2° / 212.2° |
-| Fri 19 Mar 2027 | 13:47 EDT | 43 min | 48.6° / 196.3° | 44.5° / 213.5° |
-| Mon 22 Mar 2027 | 13:46 EDT | 44 min | 49.7° / 197.0° | 45.5° / 214.5° |
-| Wed 14 Apr 2027 | 13:39 EDT | 50 min | 57.7° / 203.6° | 52.4° / 223.2° |
-| Fri 7 May 2027 | 13:36 EDT | 54 min | 64.3° / 210.9° | 57.9° / 232.0° |
+| Date | noon | 2:30 pm is noon + | Sun at 2:30 alt / az | Sun at 3:10 alt / az | Sun at 3:50 alt / az |
+|---|---|---|---|---|---|
+| Tue 26 Jan 2027 | 12:52 EST | 98 min | 27.2° / 206.2° | 23.3° / 215.7° | 18.4° / 224.4° |
+| Tue 9 Feb 2027 | 12:53 EST | 96 min | 31.2° / 207.5° | 27.1° / 217.5° | 21.9° / 226.5° |
+| Thu 25 Feb 2027 | 12:52 EST | 97 min | 36.3° / 210.3° | 31.8° / 221.0° | 26.3° / 230.4° |
+| Thu 4 Mar 2027 | 12:51 EST | 99 min | 38.6° / 212.1° | 33.9° / 223.0° | 28.2° / 232.5° |
+| Tue 16 Mar 2027 | 13:48 EDT | 42 min | 47.5° / 195.6° | 44.5° / 209.3° | 40.1° / 221.5° |
+| Thu 18 Mar 2027 | 13:47 EDT | 42 min | 48.2° / 196.0° | 45.2° / 210.0° | 40.7° / 222.2° |
+| Tue 23 Mar 2027 | 13:46 EDT | 44 min | 50.1° / 197.2° | 46.9° / 211.6° | 42.2° / 224.0° |
+| Tue 13 Apr 2027 | 13:40 EDT | 50 min | 57.4° / 203.3° | 53.4° / 219.3° | 47.9° / 232.2° |
+| Thu 29 Apr 2027 | 13:36 EDT | 53 min | 62.2° / 208.4° | 57.6° / 225.5° | 51.5° / 238.5° |
+| Thu 6 May 2027 | 13:36 EDT | 54 min | 64.0° / 210.6° | 59.1° / 228.0° | 52.9° / 241.1° |
 
 ## 4. The pinhole board (hole 30 cm above the board): where the spot falls
 
 x is east, y north of the foot. "Spot across" and "spot long": the image of the Sun (0.53° × slant distance) plus a 3 mm
 allowance for a 2 mm hole and blur, across and along the board.
 
-| Date | noon: spot distance | at 2:30 pm | at 3:20 pm | spot across (noon) | spot long (noon) |
+| Date | noon: spot distance | at 3:10 pm | at 3:50 pm | spot across (noon) | spot long (noon) |
 |---|---|---|---|---|---|
-| Mon 25 Jan 2027 | 49.3 cm | 58.8 cm (x 26, y 53) | 74.5 cm (x 46, y 59) | 8 mm | 13 mm |
-| Wed 27 Jan 2027 | 48.4 cm | 57.5 cm (x 25, y 52) | 72.7 cm (x 45, y 57) | 8 mm | 13 mm |
-| Wed 17 Feb 2027 | 38.0 cm | 45.0 cm (x 22, y 39) | 56.0 cm (x 37, y 42) | 8 mm | 10 mm |
-| Fri 19 Mar 2027 | 25.4 cm | 26.5 cm (x 7, y 25) | 30.5 cm (x 17, y 25) | 7 mm | 8 mm |
-| Mon 22 Mar 2027 | 24.4 cm | 25.4 cm (x 7, y 24) | 29.5 cm (x 17, y 24) | 7 mm | 8 mm |
-| Wed 14 Apr 2027 | 17.5 cm | 19.0 cm (x 8, y 17) | 23.1 cm (x 16, y 17) | 6 mm | 7 mm |
-| Mon 3 May 2027 | 13.4 cm | 15.1 cm (x 7, y 13) | 19.4 cm (x 15, y 12) | 6 mm | 6 mm |
-| Fri 7 May 2027 | 12.7 cm | 14.5 cm (x 7, y 12) | 18.8 cm (x 15, y 12) | 6 mm | 6 mm |
+| Tue 26 Jan 2027 | 48.8 cm | 69.5 cm (x 41, y 56) | 90.1 cm (x 63, y 64) | 8 mm | 13 mm |
+| Tue 9 Feb 2027 | 41.9 cm | 58.7 cm (x 36, y 47) | 74.4 cm (x 54, y 51) | 8 mm | 11 mm |
+| Thu 25 Feb 2027 | 34.3 cm | 48.4 cm (x 32, y 37) | 60.6 cm (x 47, y 39) | 7 mm | 9 mm |
+| Thu 18 Mar 2027 | 25.8 cm | 29.8 cm (x 15, y 26) | 34.9 cm (x 23, y 26) | 7 mm | 8 mm |
+| Tue 23 Mar 2027 | 24.0 cm | 28.1 cm (x 15, y 24) | 33.1 cm (x 23, y 24) | 7 mm | 8 mm |
+| Tue 13 Apr 2027 | 17.8 cm | 22.3 cm (x 14, y 17) | 27.1 cm (x 21, y 17) | 6 mm | 7 mm |
+| Thu 29 Apr 2027 | 14.2 cm | 19.1 cm (x 14, y 13) | 23.9 cm (x 20, y 12) | 6 mm | 6 mm |
+| Thu 6 May 2027 | 12.9 cm | 17.9 cm (x 13, y 12) | 22.7 cm (x 20, y 11) | 6 mm | 6 mm |
 
-The spot stays on a 120 × 90 cm board with the foot near the middle of its south edge on every class day: the farthest
-is about 46 cm east and 59 cm north at 3:20 pm in late January.
+The spot stays on a 120 × 90 cm board with the foot near the middle of its south edge through Project time on every
+class day from the noon project's start (Tue 9 Feb: at most 54 cm east and 51 cm north at 3:50 pm). In the first week
+(Tue 26 and Thu 28 Jan) it runs off the east edge after about 3:30 pm (63 cm east at 3:50), which does not matter: the
+board is first used in class 5.
 
-**Precision of the altitude** (hole 30 cm): 1 mm in *r* changes the altitude by 3.2′ (27 Jan), 6.7′ (19 Mar), 9.5′ (3
-May); 1 mm in *h* by 4 to 6′. Board tilt goes straight into the altitude. With *r* and *h* to 1 mm and the board level
+**Precision of the altitude** (hole 30 cm): 1 mm in *r* changes the altitude by 3.1′ (26 Jan), 6.6′ (18 Mar), 9.4′ (29
+Apr); 1 mm in *h* by 4 to 6′. Board tilt goes straight into the altitude. With *r* and *h* to 1 mm and the board level
 to about 0.1°, expect **±0.15° to ±0.2°** on one noon altitude, so a latitude good to about ±20 km. Refraction is 1.7′
 at 30°, 1.2′ at 40°: smaller than the reading error; the tables give both values.
 
 ## 5. Equal altitudes: the circles the spot crosses in class, their morning partners, and the bias
 
-Hole 30 cm. Afternoon crossings inside 2:30 to 3:20 pm; the matching morning crossing; the midpoint against true noon
+Hole 30 cm. Afternoon crossings inside Project time, 3:10 to 3:50 pm; the matching morning crossing; the midpoint against true noon
 (from the real ephemeris, the Sun's declination changing during the day); how fast the spot crosses (along its path, and
 outward across the circle); the direction of the bisector (0° = true north).
 
 | Date | circle radius | morning crossing | afternoon crossing | midpoint − true noon | spot speed across the circle (afternoon) | bisector of the two marks |
 |---|---|---|---|---|---|---|
-| Wed 27 Jan 2027 | 58 cm | 11:12:46 | 14:32:10 | 12 s | 3.3 mm/min (2.2 outward) | 0.06° east of north |
-| Wed 27 Jan 2027 | 66 cm | 10:42:47 | 15:02:09 | 12 s | 4.2 mm/min (3.3 outward) | 0.06° east of north |
-| Wed 27 Jan 2027 | 72 cm | 10:26:31 | 15:18:25 | 12 s | 5.0 mm/min (4.2 outward) | 0.06° east of north |
-| Wed 17 Feb 2027 | 46 cm | 11:11:22 | 14:36:08 | 14 s | 2.8 mm/min (1.7 outward) | 0.08° east of north |
-| Wed 17 Feb 2027 | 50 cm | 10:50:49 | 14:56:42 | 14 s | 3.1 mm/min (2.2 outward) | 0.08° east of north |
-| Wed 17 Feb 2027 | 54 cm | 10:34:32 | 15:12:59 | 14 s | 3.6 mm/min (2.7 outward) | 0.08° east of north |
-| Fri 19 Mar 2027 | 28 cm | 12:41:00 | 14:54:03 | 13 s | 1.9 mm/min (0.8 outward) | 0.08° east of north |
-| Fri 19 Mar 2027 | 30 cm | 12:19:23 | 15:15:39 | 13 s | 2.0 mm/min (1.1 outward) | 0.08° east of north |
-| Mon 22 Mar 2027 | 26 cm | 12:53:19 | 14:39:56 | 12 s | 1.8 mm/min (0.6 outward) | 0.08° east of north |
-| Mon 22 Mar 2027 | 28 cm | 12:27:29 | 15:05:45 | 13 s | 1.9 mm/min (0.9 outward) | 0.08° east of north |
-| Wed 14 Apr 2027 | 20 cm | 12:33:53 | 14:46:06 | 9 s | 1.6 mm/min (0.7 outward) | 0.08° east of north |
-| Wed 14 Apr 2027 | 22 cm | 12:10:33 | 15:09:26 | 10 s | 1.7 mm/min (1.0 outward) | 0.08° east of north |
-| Mon 3 May 2027 | 16 cm | 12:30:11 | 14:42:53 | 6 s | 1.5 mm/min (0.8 outward) | 0.06° east of north |
-| Mon 3 May 2027 | 18 cm | 12:07:03 | 15:06:02 | 7 s | 1.6 mm/min (1.0 outward) | 0.06° east of north |
+| Tue 9 Feb 2027 | 60 cm | 10:33:28 | 15:14:27 | 14 s | 4.0 mm/min (3.1 outward) | 0.07° east of north |
+| Tue 9 Feb 2027 | 68 cm | 10:11:32 | 15:36:23 | 14 s | 5.0 mm/min (4.3 outward) | 0.07° east of north |
+| Tue 9 Feb 2027 | 74 cm | 09:58:41 | 15:49:14 | 14 s | 5.9 mm/min (5.2 outward) | 0.07° east of north |
+| Thu 25 Feb 2027 | 50 cm | 10:29:02 | 15:16:34 | 15 s | 3.4 mm/min (2.6 outward) | 0.08° east of north |
+| Thu 25 Feb 2027 | 56 cm | 10:08:29 | 15:37:07 | 15 s | 4.0 mm/min (3.3 outward) | 0.08° east of north |
+| Thu 25 Feb 2027 | 60 cm | 09:57:17 | 15:48:20 | 15 s | 4.5 mm/min (3.9 outward) | 0.09° east of north |
+| Thu 18 Mar 2027 | 30 cm | 12:23:19 | 15:12:19 | 13 s | 2.0 mm/min (1.0 outward) | 0.08° east of north |
+| Thu 18 Mar 2027 | 32 cm | 12:05:50 | 15:29:48 | 13 s | 2.1 mm/min (1.3 outward) | 0.08° east of north |
+| Thu 18 Mar 2027 | 34 cm | 11:51:18 | 15:44:20 | 13 s | 2.3 mm/min (1.5 outward) | 0.09° east of north |
+| Tue 23 Mar 2027 | 30 cm | 12:05:09 | 15:27:29 | 13 s | 2.0 mm/min (1.2 outward) | 0.08° east of north |
+| Tue 23 Mar 2027 | 32 cm | 11:50:01 | 15:42:38 | 13 s | 2.2 mm/min (1.4 outward) | 0.09° east of north |
+| Tue 13 Apr 2027 | 24 cm | 11:54:30 | 15:26:00 | 10 s | 1.8 mm/min (1.2 outward) | 0.08° east of north |
+| Tue 13 Apr 2027 | 26 cm | 11:38:30 | 15:42:00 | 10 s | 1.9 mm/min (1.3 outward) | 0.08° east of north |
+| Thu 29 Apr 2027 | 20 cm | 11:55:06 | 15:18:57 | 7 s | 1.6 mm/min (1.1 outward) | 0.07° east of north |
+| Thu 29 Apr 2027 | 22 cm | 11:38:02 | 15:36:01 | 8 s | 1.7 mm/min (1.3 outward) | 0.07° east of north |
 
-- **The method's own bias is 6 to 17 s** (the declination changes between the two crossings). Negligible.
+- **The method's own bias is 7 to 15 s** (the declination changes between the two crossings). Negligible.
 - **Timing precision.** If students place the spot's centre on a circle to about ±1 mm, each crossing is good to ±0.5
-  min in late January (2 to 4 mm/min outward) but only ±1 to ±2 min near the equinox at class time (0.6 to 1 mm/min):
-  the circles crossed in class are then only 26 to 30 cm out, and the spot runs almost along them. Hence the plan: the
-  live hybrid (morning marks by the instructor, afternoon by the class) in late January and February; after 14 March use
+  min in February (2.6 to 5 mm/min outward in Project time) but only ±1 min near the equinox (1 to 1.5 mm/min): the
+  circles crossed in Project time are then only 30 to 34 cm out, and the spot runs almost along them. Hence the plan: the
+  live hybrid (morning marks by the instructor, afternoon by the class) in February (class 5, Tue 9 Feb; class 10, Thu
+  25 Feb); after 14 March use
   the phone's pictures and circles crossed 2 to 3 hours from noon (60 to 80 cm circles cross at 5 to 8 mm/min).
 - **Expected noon** to ±0.5 to 1 min from several circles. **Longitude:** 4 min per degree, so ±0.1° to 0.25°.
   Ignoring the equation of time, a late-January noon of 12:52 EST gives 75° + 52/4 = 88.0° W: **about 3.1° too far
@@ -171,13 +169,14 @@ outward across the circle); the direction of the bisector (0° = true north).
   back: 84.9° W.
 - **North line:** good to about the ratio of the timing error to the time between crossings; with marks 3 to 4 hours
   apart, a few tenths of a degree. Magnetic declination at Richmond is a few degrees west (check the current NOAA value).
-- **Latitude on the equinox:** from Fri 19 Mar, noon altitude 49° 44.7′ (refracted), δ −0.44°: φ = 90 − 49.74 − 0.44 =
-  **39.82°**. From Mon 22 Mar: 50° 55.7′, δ +0.74°: **39.82°**.
+- **Latitude on the equinox:** from Thu 18 Mar (class 14), noon altitude 49° 20.95′ (refracted), δ −0.84°: φ = 90 −
+  49.35 − 0.84 = **39.81°**. From Tue 23 Mar (class 15): 51° 19.35′, δ +1.14°: φ = 90 − 51.32 + 1.14 = **39.82°**.
 
 ## 6. The Sun's climb (tilt)
 
-Noon altitudes and declinations are in table 1. Suggested dates and what they give (δ = altitude − 90° + 39.83°):
-Fri 29 Jan −17.85°; Fri 19 Feb −11.17°; Fri 19 Mar −0.44° and Mon 22 Mar +0.74°; Wed 14 Apr +9.51°; Mon 3 May +15.76°.
+Noon altitudes and declinations are in table 1. Suggested class days and what they give (δ = altitude − 90° + 39.83°):
+Tue 9 Feb −14.58° (class 5); Thu 25 Feb −8.98° (class 10); Thu 18 Mar −0.84° and Tue 23 Mar +1.14° (classes 14, 15);
+Tue 13 Apr +9.15° (class 21); Thu 29 Apr +14.55° (class 26, the wrap-up).
 
 - **Slope at the equinox: 0.395°/day.** The guide's formula (tilt = 365/(2π) × slope) then gives **22.9°**, 2% under the
   true 23.44°: the declination is not exactly a sine of time (the Sun's path is a great circle tilted to the equator, and
@@ -316,15 +315,17 @@ measurement's error, if the image scale is truly fixed**. That is what the preci
 between) must show: a scatter under about 0.3% of the diameter. With e = 0.0167 the full swing perihelion to aphelion is
 3.3% (32.52′ to 31.45′); the two class dates catch 70% of it.
 
-## Recommended dates, Spring 2027 (for Seth to decide; nothing is in course_data.py)
+## Recommended dates, Spring 2027 (Tuesday/Thursday; for Seth to decide)
 
-- **Noon project:** Fri 29 Jan (with the latitude lab), live hybrid; equinox repeat Fri 19 Mar and Mon 22 Mar (pictures).
-- **Sun's climb:** Fri 29 Jan, Fri 19 Feb (Eratosthenes lab day), Fri 19 / Mon 22 Mar, Wed 14 Apr, Mon 3 May; analysis
-  Wed 5 May or homework.
-- **Window analemma:** marks every week from Mon 25 Jan to early May; look at it Wed 3 Mar (year and tilt lecture) and
-  measure in early May.
-- **Shadow speed:** Wed 10 Feb (Seasons and the Sun's path), with the equinox check on Fri 19 Mar.
-- **Latitude:** Polaris homework from Fri 29 Jan; comparison after the equinox measurement, Mon 22 Mar.
-- **Eratosthenes with a partner:** Fri 19 or Mon 22 March (spare days the same week).
-- **Solar telescope:** Part B images on the first sunny class after 25 Jan and in the week of 3 May; Part A images Mon 15 to
-  Mon 29 March (Galileo's day is Fri 19 Mar), analysis Wed 31 Mar.
+From the projects in astro-book `src/schedule.py` (the noon project's steps are classes 5, 10 and 26; the spring-break
+Eratosthenes results are class 14). Rewritten 2026-12-20 from the first plan's Monday/Wednesday/Friday dates.
+
+- **Noon project:** build and first marks in class 5 (Tue 9 Feb), live hybrid; first look in class 10 (Thu 25 Feb);
+  equinox repeat Thu 18 Mar and Tue 23 Mar (classes 14 and 15; pictures, read in a few minutes of class).
+- **Sun's climb:** Tue 9 Feb, Thu 25 Feb, Thu 18 / Tue 23 Mar, Tue 13 Apr; the last date and the analysis in the wrap-up,
+  class 26 (Thu 29 Apr).
+- **Latitude:** Polaris on any clear evening from late January; the comparison in the wrap-up, class 26 (Thu 29 Apr).
+- **Spring-break Eratosthenes:** Wed 10 March or the next sunny day of the break (Bridge 12); results in class 14 (Thu 18 Mar).
+- Not on the Spring 2027 schedule (dates for whenever they are used): **window analemma** (weekly marks), **shadow speed**
+  (any sunny class in February; the equinox check Thu 18 or Tue 23 Mar), **solar telescope** (Part B images early and late
+  in the term; Part A images 16 to 30 March, analysis in a class soon after).

@@ -11,7 +11,10 @@ The PHYS 115 **course site** (calendar, class pages, Bridges, book, Sprints) liv
 origin. What stays here for it: the planetarium and its **lab guides** (`planetarium/guide/`, built by
 `planetarium/tools/guide/build.py`, which also writes `planetarium/guide/labs.json` for the course site and gives the
 guides the course's top bar, `coursebar.py`), and the old Monday/Wednesday/Friday class and homework pages, unlinked, at
-their old addresses. The old course entry points (`planetarium/guide/course/index.html`, `course/s1.html`, `book/`)
+their old addresses. Spring 2027 meets on Tuesdays and Thursdays (28 classes, astro-book `src/schedule.py`): each old
+Spring 2027 page says so at the top and links the Tue/Thu class or Bridge that now uses it (`tools/guide/tuth_map.py`, a
+copy of the map that astro-book `tools/check_tuth.py` checks); the Fall 2027 and Spring 2028 drafts are marked as later
+terms whose meeting days are not set. The old course entry points (`planetarium/guide/course/index.html`, `course/s1.html`, `book/`)
 now send readers to the course site.
 
 Each sim is **one self-contained HTML file** (`<sim-name>/index.html`): fonts and

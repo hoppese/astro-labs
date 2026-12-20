@@ -2,6 +2,8 @@
 //   node daylight.mjs  (run from anywhere; loads the planetarium's vendored astronomy-engine through tools/check-env.mjs)
 // Richmond, Indiana (Earlham College): 39.83 N, 84.89 W, 300 m. Clock: EST = UTC-5 until Sun 14 March 2027 2:00, then EDT = UTC-4.
 // Fall 2027: EDT until Sun 7 November 2027, then EST.
+// 2026-12-20: Spring 2027 class days are Tuesdays and Thursdays, 2:30 to 3:50 pm (astro-book src/schedule.py); the
+// hands-on half of a class, Project time, runs about 3:10 to 3:50 pm. The tables use those days and times.
 const REPO = process.env.HOME + '/Documents/GitHub/astro-labs/planetarium/tools/check-env.mjs';
 const { A } = await import(REPO);
 const OBS = new A.Observer(39.83, -84.89, 300);
@@ -49,10 +51,10 @@ console.log('## Table 1: local apparent noon in Richmond (39.83 N, 84.89 W), Spr
 console.log('| Date | Local noon (clock) | Noon altitude (no refraction) | with refraction | Declination | Equation of time | Sun’s diameter |');
 console.log('|---|---|---|---|---|---|---|');
 const spring = [];
-for (let t = Date.UTC(2027, 0, 25); t <= Date.UTC(2027, 4, 7); t += 86400e3) {
+for (let t = Date.UTC(2027, 0, 26); t <= Date.UTC(2027, 4, 6); t += 86400e3) {
   const dt = new Date(t), y = 2027, m = dt.getUTCMonth() + 1, d = dt.getUTCDate(), w = dt.getUTCDay();
-  const breakDay = (m === 3 && d >= 6 && d <= 14) || (m === 4 && d === 21);
-  if ((w === 1 || w === 3 || w === 5) && !breakDay || (m === 3 && d === 20)) spring.push(row(y, m, d));
+  const breakDay = (m === 3 && d >= 6 && d <= 14);
+  if ((w === 2 || w === 4) && !breakDay || (m === 3 && d === 20)) spring.push(row(y, m, d));
 }
 for (const r of spring) console.log(`| ${label(r.y, r.m, r.d)} | ${clock(r.n)} ${zone(r.n)} | ${dms(r.alt)} | ${dms(r.altR)} | ${fmtDeg(r.dec)} | ${mmss(r.eot)} | ${r.diam.toFixed(2)}′ |`);
 
@@ -69,23 +71,23 @@ const ap = A.SearchPlanetApsis(A.Body.Earth, A.MakeTime(new Date(Date.UTC(2026, 
 console.log(`Earth apsis after 2026-12-20: ${ap.kind === 0 ? 'perihelion' : 'aphelion'} ${ap.time.date.toISOString()} ${ap.dist_au.toFixed(5)} AU`);
 
 // ---- class time relative to noon
-console.log('\n## Table 3: the class period (2:30 to 3:20 pm clock time) against local noon, and the Sun then');
-console.log('| Date | noon | 2:30 pm is noon + | Sun at 2:30 alt / az | Sun at 3:20 alt / az |');
-console.log('|---|---|---|---|---|');
-for (const [m, d] of [[1, 25], [2, 17], [3, 5], [3, 15], [3, 19], [3, 22], [4, 14], [5, 7]]) {
-  const n = noon(2027, m, d), a = at(2027, m, d, 14, 30), b = at(2027, m, d, 15, 20);
-  const sa = sunHor(a), sb = sunHor(b);
-  console.log(`| ${label(2027, m, d)} | ${clock(n, false)} ${zone(n)} | ${((a - n) / 60e3).toFixed(0)} min | ${sa.alt.toFixed(1)}° / ${sa.az.toFixed(1)}° | ${sb.alt.toFixed(1)}° / ${sb.az.toFixed(1)}° |`);
+console.log('\n## Table 3: the class period (2:30 to 3:50 pm clock time; Project time about 3:10 to 3:50) against local noon, and the Sun then');
+console.log('| Date | noon | 2:30 pm is noon + | Sun at 2:30 alt / az | Sun at 3:10 alt / az | Sun at 3:50 alt / az |');
+console.log('|---|---|---|---|---|---|');
+for (const [m, d] of [[1, 26], [2, 9], [2, 25], [3, 4], [3, 16], [3, 18], [3, 23], [4, 13], [4, 29], [5, 6]]) {
+  const n = noon(2027, m, d), a = at(2027, m, d, 14, 30), c = at(2027, m, d, 15, 10), b = at(2027, m, d, 15, 50);
+  const sa = sunHor(a), sc = sunHor(c), sb = sunHor(b);
+  console.log(`| ${label(2027, m, d)} | ${clock(n, false)} ${zone(n)} | ${((a - n) / 60e3).toFixed(0)} min | ${sa.alt.toFixed(1)}° / ${sa.az.toFixed(1)}° | ${sc.alt.toFixed(1)}° / ${sc.az.toFixed(1)}° | ${sb.alt.toFixed(1)}° / ${sb.az.toFixed(1)}° |`);
 }
 
 // ---- the pinhole board: spot positions. x east, y north of the foot (the point under the hole), metres
 const spot = (ms, h) => { const s = sunHor(ms, true); const r = h / Math.tan(s.alt * D2R); const az = s.az * D2R; return { x: -r * Math.sin(az), y: -r * Math.cos(az), r, alt: s.alt, az: s.az }; };
 for (const H of [0.30, 0.40]) {
   console.log(`\n## Table 4 (hole ${H * 100} cm above the board): spot distance from the foot, and the spot's size`);
-  console.log('| Date | noon: spot distance | at 2:30 pm | at 3:20 pm | spot across (noon) | spot long (noon) |');
+  console.log('| Date | noon: spot distance | at 3:10 pm | at 3:50 pm | spot across (noon) | spot long (noon) |');
   console.log('|---|---|---|---|---|---|');
-  for (const [m, d] of [[1, 25], [1, 27], [2, 17], [3, 19], [3, 22], [4, 14], [5, 3], [5, 7]]) {
-    const n = noon(2027, m, d), s0 = spot(n, H), sa = spot(at(2027, m, d, 14, 30), H), sb = spot(at(2027, m, d, 15, 20), H);
+  for (const [m, d] of [[1, 26], [2, 9], [2, 25], [3, 18], [3, 23], [4, 13], [4, 29], [5, 6]]) {
+    const n = noon(2027, m, d), s0 = spot(n, H), sa = spot(at(2027, m, d, 15, 10), H), sb = spot(at(2027, m, d, 15, 50), H);
     const slant = H / Math.sin(s0.alt * D2R), across = slant * 0.0093 * 1000 + 3, along = (slant * 0.0093 * 1000) / Math.sin(s0.alt * D2R) + 3;
     console.log(`| ${label(2027, m, d)} | ${(s0.r * 100).toFixed(1)} cm | ${(sa.r * 100).toFixed(1)} cm (x ${(sa.x * 100).toFixed(0)}, y ${(sa.y * 100).toFixed(0)}) | ${(sb.r * 100).toFixed(1)} cm (x ${(sb.x * 100).toFixed(0)}, y ${(sb.y * 100).toFixed(0)}) | ${across.toFixed(0)} mm | ${along.toFixed(0)} mm |`);
   }
@@ -103,11 +105,11 @@ const crossTimes = (y, m, d, H, R) => {
 };
 {
   const H = 0.30;
-  console.log(`\n## Table 5 (hole ${H * 100} cm): equal-altitude circles crossed DURING class (2:30 to 3:20 pm), their morning partners, the midpoint against true noon`);
+  console.log(`\n## Table 5 (hole ${H * 100} cm): equal-altitude circles crossed DURING Project time (3:10 to 3:50 pm), their morning partners, the midpoint against true noon`);
   console.log('| Date | circle radius | morning crossing | afternoon crossing | midpoint − true noon | spot speed across the circle (afternoon) | bisector of the two marks |');
   console.log('|---|---|---|---|---|---|---|');
-  for (const [m, d] of [[1, 27], [2, 17], [3, 19], [3, 22], [4, 14], [5, 3]]) {
-    const ra = spot(at(2027, m, d, 14, 30), H).r, rb = spot(at(2027, m, d, 15, 20), H).r;
+  for (const [m, d] of [[2, 9], [2, 25], [3, 18], [3, 23], [4, 13], [4, 29]]) {
+    const ra = spot(at(2027, m, d, 15, 10), H).r, rb = spot(at(2027, m, d, 15, 50), H).r;
     const Rs = []; for (let R = Math.ceil(ra * 50) / 50; R <= rb; R += 0.02) Rs.push(R);
     const pick = [Rs[0], Rs[Math.floor(Rs.length / 2)], Rs[Rs.length - 1]];
     for (const R of [...new Set(pick)]) {
@@ -123,7 +125,7 @@ const crossTimes = (y, m, d, H, R) => {
 {
   const H = 0.30;
   console.log('\n## Precision of the noon altitude (hole 30 cm): change of altitude for 1 mm in r or in h');
-  for (const [m, d] of [[1, 27], [3, 19], [5, 3]]) {
+  for (const [m, d] of [[1, 26], [3, 18], [4, 29]]) {
     const r = spot(noon(2027, m, d), H).r;
     const a = (h, rr) => Math.atan2(h, rr) * R2D;
     console.log(`${label(2027, m, d)}: r = ${(r * 100).toFixed(1)} cm; 1 mm in r -> ${(Math.abs(a(H, r + 0.001) - a(H, r)) * 60).toFixed(1)}′; 1 mm in h -> ${(Math.abs(a(H + 0.001, r) - a(H, r)) * 60).toFixed(1)}′`);
@@ -184,8 +186,8 @@ console.log('If the marks were made at 12:00 on the clock in both zones (the mis
 
 // ---- declination rate near the equinox
 {
-  const r1 = row(2027, 3, 19), r2 = row(2027, 3, 22), r0 = row(2027, 3, 17);
-  console.log(`\nDeclination at noon: Wed 17 Mar ${r0.dec.toFixed(3)}°, Fri 19 Mar ${r1.dec.toFixed(3)}°, Sat 20 Mar ${row(2027, 3, 20).dec.toFixed(3)}°, Mon 22 Mar ${r2.dec.toFixed(3)}°; rate ${((r2.dec - r1.dec) / 3).toFixed(3)}°/day`);
+  const r1 = row(2027, 3, 18), r2 = row(2027, 3, 23), r0 = row(2027, 3, 16);
+  console.log(`\nDeclination at noon: Tue 16 Mar ${r0.dec.toFixed(3)}°, Thu 18 Mar ${r1.dec.toFixed(3)}°, Sat 20 Mar ${row(2027, 3, 20).dec.toFixed(3)}°, Tue 23 Mar ${r2.dec.toFixed(3)}°; rate ${((r2.dec - r1.dec) / 5).toFixed(3)}°/day`);
 }
 
 // ---- Eratosthenes partners: north-south distances and the error budget

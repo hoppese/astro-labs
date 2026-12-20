@@ -112,10 +112,25 @@ def build(here, out_root, semesters, by_lab, ready, aliases, head, fix_links, mo
                    (f'<a href="{s["id"]}-{nxt["i"]:02d}.html">Homework {n + 1} ›</a>' if nxt['i'] < len(rows) else '<span></span>'))
             o = page_head(f'Homework {n} · PHYS 115', f'After {r["title"]}, before {nxt["title"]}.') + band(f'<span class="crumb">›</span><a href="../course/{s["id"]}.html">{esc(s["term"])}</a>')
             o += '<div class="wrap has-dig">' if 'class="dig-pair"' in body else '<div class="wrap">'
-            o += (f'<header class="lab"><div class="eyebrow">{esc(s["term"])} · between class {r["i"]} and class {nxt["i"]}</div><h1>Homework {n}</h1>'
+            # 2026-12-20: Spring 2027 meets on Tuesdays and Thursdays; the work between classes is the Bridges (astro-book). The s1
+            # pages are the old MWF plan's homework, kept as source material; s2 is a draft for a later term (meeting days not set).
+            import tuth_map
+            B = coursebar.BOOK
+            if s['id'] == 's1':
+                used = tuth_map.HW_BRIDGES.get(n, [])
+                note = ('<p class="sketch-note"><b>Old plan: not an assignment.</b> Spring 2027 meets on Tuesdays and Thursdays, and the work between '
+                        f'classes is the <a href="{B}bridge/index.html">Bridges</a> on the course site. This page is from the first Monday/Wednesday/Friday '
+                        'plan and is kept only as source material'
+                        + ((': its material is now in ' + ' and '.join(f'<a href="{B}bridge/s1-{b:02d}.html">Bridge {b}</a>' for b in used) + '.') if used else '.') + '</p>')
+                mbtn = ''
+            else:
+                note = (f'<p class="sketch-note"><b>A draft for a later term ({esc(s["term"])}), not the current one.</b> Its meeting days are not set. '
+                        f'The current term, Spring 2027, meets on Tuesdays and Thursdays: see <a href="{B}">the course calendar</a>.</p>')
+            due = (f'<dt>Was due (old plan)</dt><dd>{day(nxt["d"])}</dd>' if s['id'] == 's1' else f'<dt>Due</dt><dd><b>{day(nxt["d"])}, at the start of class</b></dd>')
+            o += (f'<header class="lab"><div class="eyebrow">{esc(s["term"])} · {"old MWF plan · " if s["id"] == "s1" else "a later term · "}between class {r["i"]} and class {nxt["i"]}</div><h1>Homework {n}</h1>' + note +
                   f'<dl class="facts"><dt>After</dt><dd><a href="../course/{k}.html">{esc(r["title"])}</a> ({day(r["d"])})</dd>'
                   f'<dt>Before</dt><dd><a href="../course/{s["id"]}-{nxt["i"]:02d}.html">{esc(nxt["title"])}</a></dd>'
-                  f'<dt>Due</dt><dd><b>{day(nxt["d"])}, at the start of class</b></dd></dl>' + (f'<p class="hw-q"><b>The question</b> {question}</p>' if question else '') + f'{mbtn}{ABOUT}</header>')
+                  + due + '</dl>' + (f'<p class="hw-q"><b>The question</b> {question}</p>' if question else '') + mbtn + (ABOUT if s['id'] != 's1' else '') + '</header>')
             o += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
             o += f'<main>{body}<p class="daynav">{nav}</p></main></div>{IMAP}<script type="module" src="../book/book.js?v={JSV}"></script></body></html>\n'
             open(os.path.join(out, k + '.html'), 'w', encoding='utf8').write(o)

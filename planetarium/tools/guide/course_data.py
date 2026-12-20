@@ -1,4 +1,7 @@
-"""PHYS 115 (Encounters with the Cosmos), two semesters: the day-by-day schedule. tools/guide/build.py turns it into
+"""PHYS 115 (Encounters with the Cosmos), two semesters: the day-by-day schedule. OLD PLAN for Spring 2027: Spring 2027
+really meets on Tuesdays and Thursdays (astro-book src/schedule.py, copy in tuth_map.py); the s1 days below build only the
+old MWF pages kept as source material, and s1f (Fall 2027) and s2 (Spring 2028) are drafts whose meeting days are not set.
+ tools/guide/build.py turns it into
 guide/course/ (an overview, a schedule page per semester, a lesson-plan page per class day).
 
 A day:  (type, title, readings, decks, labs, note)
