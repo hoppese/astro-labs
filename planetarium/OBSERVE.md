@@ -1,7 +1,7 @@
-# Observe: the telescope simulator (stage 1, point and shoot)
+# Observe: the telescope simulator (stages 1 and 2: point and shoot, deep-sky objects, color)
 
 A student picks a target, watches the C14 on its CGX-L mount slew there, sets the camera and takes a frame made from the real
-stars of that field, then stretches it. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
+stars, galaxies, nebulae and clusters of that field, then debayers, balances and stretches it. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
 no sign-in, and there is no path to real hardware.
 
 **Open it:** the planetarium's menu (☰) → "Observe: telescope simulator", or `planetarium/index.html?observe=1`.
@@ -12,6 +12,11 @@ Click a star or object on the sky (or search at the top) to make it the target. 
 comes back as the camera's raw numbers, shown linear: use the histogram and the sliders under it to see what is there. Speed
 buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure.
 
+A color camera's frame is its raw mosaic: each pixel saw red, green or blue light through its own filter (zoom in to see the
+pattern). **Debayer** makes a color picture from it; the color sliders then set the white balance before you stretch.
+
+The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** stays at the foot of the panel on every tab.
+
 ## Files
 | File | What it is |
 |---|---|
@@ -20,12 +25,16 @@ buttons run the clock at real time, ten times faster, or skip to the end of a sl
 | `js/observe/equipment.js` | telescope, reducer, mount and the five cameras, with sources; unverified numbers are marked |
 | `js/observe/mount.js` | the mount: axes, slews (trapezoid speed profile), tracking, pier side, the meridian limit, park |
 | `js/observe/stars.js` | the field's stars: HYG bright stars + Gaia DR3 (`deepstars.js fieldStars`) |
-| `js/observe/viewer.js` | the frame window: preview, histogram, stretch, crop, pixel readout, FITS and PNG |
+| `js/observe/fields.js` | reads the bundled deep-sky fields (index and pictures) and finds the ones a frame touches |
+| `js/observe/color.js` | debayering (bilinear) and white balance |
+| `data/observe/` | the bundled fields: `fields.json`, two PNG files each, and `CREDITS.md` (sources, terms, acknowledgments) |
+| `tools/build_observe_fields.py` | makes `data/observe/` from the survey (rerunnable; run by hand, never by the page) |
+| `js/observe/viewer.js` | the frame window: preview, histogram, raw / debayered view, white balance, stretch, crop, pixel readout, FITS and PNG |
 | `js/observe/fits.js` | the FITS writer (16-bit, ZWO/NINA keywords, TAN WCS) |
 | `js/observe/worker.js` | runs `makeFrame` off the page |
 | `js/observe/vendor/` | **copies** of telescope-control's `server/astro.js`, `server/safety.js` (unchanged), part of `server/image.js` and `telescope.config.json` (see the header of each file for the source commit) |
 | `css/observe.css` | styles, loaded only when Observe opens |
-| `tools/check-observe.mjs` | checks (54): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews |
+| `tools/check-observe.mjs` | checks (95): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), reducers, color step, realism |
 | `tools/observe/tc-tests/` | telescope-control's own tests of the gate, run on the vendored copy: `node --test tools/observe/tc-tests/*.test.mjs` (54) |
 
 The safety gate is telescope-control's, byte for byte (`check-observe.mjs` compares the copies when that repository sits beside
@@ -42,18 +51,47 @@ this one). To update: copy the files again and change the commit in their header
    turned 180° after a meridian flip). Moffat profile (β 4.765) with FWHM = seeing ⊕ diffraction. With tracking off a star is a
    streak along its true path.
 4. **Camera.** Poisson photon noise, full-well clip (no blooming), read noise from ZWO's curve, e⁻/ADU = full well / ADC range ×
-   10^(−gain/200), a bias of 512 (16-bit), ADC clip, then scaled to 16 bits as ZWO cameras deliver. No dark current, no hot pixels,
-   no flats, no amp glow. Binning sums pixels (same color on a color sensor), clipped at 65535.
-5. **Color.** Color cameras record the RGGB mosaic (the FITS file holds it); the screen shows each 2 × 2 cell as one pixel,
-   with no white balance, so raw frames look green, as real ones do.
+   10^(−gain/200), a bias of 512 (16-bit), ADC clip, then scaled to 16 bits as ZWO cameras deliver. No dust shadows, no amp glow. Binning sums pixels (same color on a color sensor), clipped at 65535.
+5. **Color.** Color cameras record the RGGB mosaic, and the frame opens as that ("Raw (mosaic)", gray). **Debayer** is bilinear;
+   the three sliders multiply each channel's height above the offset, and "Balance on the background" sets red and blue so that the
+   three medians agree. The FITS file always holds the raw mosaic with `BAYERPAT`; the PNG is what is on the screen.
+6. **Deep-sky light.** See the next section: the object's light goes through steps 1 to 4 exactly as a star's does.
+7. **Realism** (constants in `model.js` and `equipment.js`; switches in `REALISM`), all ASSUMED, not measured:
+   - a halo: 2 % of a star's light in a broad profile (Moffat β 1.5, core 4 × the seeing). No diffraction spikes: a
+     Schmidt-Cassegrain has no spider;
+   - vignetting, a quadratic falloff; light at the ASI071's corner 0.93 without a reducer, 0.85 with the 0.7×, 0.65 with the f/6.3.
+     A check box ("Sky and sensor") turns it off;
+   - dark current that doubles every 6 °C, and a fixed set of hot pixels (1 in 5,000, 30 to 3,000 times the dark current). The sensor
+     temperature is a setting: −10 °C for the cooled ASI071, 10 °C (a little above the night air) for the others.
+8. **Faint stars outside the bundled fields** come from the online Gaia service while the exposure runs (12 s at least, 90 s at most),
+   then are kept by the browser's cache; when it does not answer, the frame says from which magnitude stars are missing.
 
-Only stars are drawn: planets, the Moon, galaxies and nebulae are not in the picture yet (the frame's facts say so).
-Stars come from HYG + Gaia DR3 to G 17 (bundled and our own tiles); fainter ones come from the online Gaia service when it answers
-within about 12 s, otherwise the frame says which depth is missing.
+Planets and the Moon are not in the picture (the frame's facts say so): they move, and need their own discs.
+
+## Deep-sky objects: the bundled fields
+Each of the fields in `data/observe/` is the real sky, a 44′ square at 1.5″ a pixel from the **Sloan Digital Sky Survey** (SDSS DR9; g,
+r and i), in physical units (nanomaggies per square arcsecond). Terms and acknowledgments: `data/observe/CREDITS.md`.
+
+- **From survey to camera.** The three bands give the light per nanometer at 469, 617 and 748 nm (1 nanomaggy = 54.80 / λ photons
+  s⁻¹ m⁻² nm⁻¹, λ in nm), joined by straight lines, flat beyond; that spectrum goes through the camera's response, the aperture, optics, extinction,
+  plate scale and exposure time. In emission and planetary nebulae the i band is taken as the smooth light, and what g and r hold
+  above it as emission lines (500 nm and 656 nm): right in total light, approximate in hue (the survey has no narrow bands).
+- **Sharpness.** The survey's stars are about 2.3″ wide (FWHM); the picture is blurred to the seeing asked for. If that is sharper
+  than the survey, the whole frame (its stars too) is drawn at the survey's sharpness and the facts say so.
+- **Stars are drawn once.** Stars brighter than Gaia G 14 (which saturate in the survey) were cut out of the pictures, and the simulator
+  draws them itself from the list in `fields.json`, with their proper motion. Fainter stars are left in the survey picture, and the
+  catalog's are not drawn there. Outside the pictures, all stars come from the catalogs.
+- **Noise.** Pixels with nothing above the survey's noise are zero, so the noise in a frame is the simulated camera's. Light fainter than
+  about 26 mag/arcsec², and stars fainter than about magnitude 22 away from the object, are lost with it (below what one C14 frame shows).
+- **Outside the fields**: stars only, and the facts say so.
+- **The 27 targets.** galaxy: M 31 (core), M 81, M 82, M 101, M 63, M 64, M 87, M 106, M 77, NGC 4565, NGC 7331; galaxy pair: M 51 and NGC 5195; galaxy group: M 65 and M 66 (Leo Triplet), Stephan's Quintet; planetary nebula: M 97 (Owl Nebula), M 76 (Little Dumbbell), NGC 6210; emission nebula: M 42 (Orion Nebula), NGC 2264 (Christmas Tree Cluster), IC 5146 (Cocoon Nebula); reflection nebula: M 78; globular cluster: M 13, M 3, M 2, NGC 2419; open cluster: M 67, M 35.
+- **Why these.** SDSS does not cover the summer Milky Way: M 57, M 27, M 1, M 16, M 17, M 11, NGC 891 and NGC 7662 are not in it. See
+  the build script's header for the surveys tried and refused.
 
 ## Equipment numbers
 From `cosmos-astronomy/src/pages/equipment.astro`, ZWO manuals and Celestron pages (sources in `equipment.js`). **Unverified or
-assumed** (marked in the file): the C14's 114 mm obstruction; that the observatory's reducer is Celestron's #94240; the reducer's
+assumed** (marked in the file): the C14's 114 mm obstruction; which reducer the observatory has (the menu offers
+Celestron's 0.7× EdgeHD, #94240, and the f/6.3 reducer-corrector, #94175, which is made for non-Edge telescopes); the reducers'
 0.95 transmission; the mount's 1.5°/s² acceleration; e⁻/ADU at gain 0 (full well / ADC range) and the read-noise curve between
 ZWO's published ends; every camera's gain range; the Bayer pattern (RGGB) and the QE peak of the three color cameras (ZWO gives
 "TBD" for the 071 and 290 and only the mono figure for the 183). The CGX-L's 3°/s top slew rate is Celestron's figure; the
@@ -67,7 +105,6 @@ once at 3°/s with 1.5°/s² acceleration; tracking stops at the meridian limit.
 side), the 15° altitude limit, the Dec limit, the meridian limit for the side the tube is on, and the Sun's zone when it applies.
 
 ## Left for later stages
-- Stage 2: deep-sky targets (galaxies, nebulae, planets, the Moon) in the picture; the Bayer step and white balance as something
-  the student does; dark current, hot pixels, flats and twilight sky.
+- Planets and the Moon in the picture; flats, darks and twilight sky as frames the student takes; targets outside SDSS.
 - Stage 3: mosaics (the planetarium's frame tool already plans panels: `js/scope.js`).
 - Stage 4: "bad night" events (clouds, wind, dew, a lost star, the meridian flip that fails).

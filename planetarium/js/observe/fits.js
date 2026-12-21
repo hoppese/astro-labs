@@ -32,6 +32,7 @@ export function fitsBytes(f) {
   H.push(card('IMAGETYP', 'Light Frame'), card('OBJECT', m.object || 'Unknown'));
   H.push(card('DATE-OBS', m.dateObs, 'UTC start of exposure'), card('EXPTIME', m.exposure, 'seconds'), card('EXPOSURE', m.exposure, 'seconds'));
   H.push(card('GAIN', Math.round(m.gain), 'ZWO gain setting (0.1 dB)'), card('EGAIN', +m.ePerAdu16.toPrecision(6), 'electrons per ADU of this file'));
+  if (Number.isFinite(m.tempC)) { H.push(card('CCD-TEMP', +m.tempC.toFixed(1), 'sensor temperature (C)')); if (m.cooled) H.push(card('SET-TEMP', +m.tempC.toFixed(1), 'cooler set point (C)')); }
   H.push(card('XBINNING', m.bin), card('YBINNING', m.bin), card('XPIXSZ', +(m.pixUm * m.bin).toPrecision(6), 'microns, binned'), card('YPIXSZ', +(m.pixUm * m.bin).toPrecision(6), 'microns, binned'));
   if (f.bayer) H.push(card('BAYERPAT', f.bayer, 'color filter pattern of the top-left pixels'), card('XBAYROFF', 0), card('YBAYROFF', 0));
   H.push(card('INSTRUME', m.camera), card('TELESCOP', m.telescope), card('FOCALLEN', +m.focal.toFixed(1), 'mm'), card('APTDIA', m.aperture, 'mm'));
@@ -45,6 +46,7 @@ export function fitsBytes(f) {
   H.push(card('CD1_1', cd.cd11), card('CD1_2', cd.cd12), card('CD2_1', cd.cd21), card('CD2_2', cd.cd22));
   H.push(text('COMMENT', '  SYNTHETIC IMAGE made by the astro-labs planetarium observing simulator.'));
   H.push(text('COMMENT', '  Not a real observation: stars from Gaia DR3 and HYG, camera and sky modeled.'));
+  if (m.truthCover) H.push(text('COMMENT', '  Deep-sky light redrawn from the Sloan Digital Sky Survey (SDSS DR9 g r i).'));
   H.push(card('CREATOR', 'astro-labs planetarium, Observe'));
   H.push('END'.padEnd(80));
   while (H.length % 36) H.push(' '.repeat(80));

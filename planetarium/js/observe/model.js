@@ -13,8 +13,15 @@
 //     adds read noise, converts electrons to ADU at the gain, adds its offset, clips at its ADC's top, and writes 16-bit numbers
 //     (a 12-bit ADU times 16, a 14-bit ADU times 4, as ZWO's cameras do). Binning sums pixels after that (of one color, on a
 //     color camera) and clips at 65535.
-// Not modeled (stage 1): dark current and amp glow, hot pixels, flat-field vignetting and dust, cosmic rays, tracking errors,
-// wind, clouds, focus, the Moon's light, satellites, the galaxies and nebulae themselves (only stars are drawn).
+//  6. Deep-sky objects (stage 2): inside a bundled field (data/observe/, tools/build_observe_fields.py) the light of the real sky
+//     from the Sloan Digital Sky Survey's g, r, i pictures (nanomaggies per square arcsecond) goes through the SAME chain: its
+//     spectrum (straight lines between the three bands) through the camera's response, the aperture, optics, extinction and
+//     exposure, then blurred to the night's seeing (the survey's own blur counted in), onto each pixel (its Bayer color).
+//     Stars brighter than G 14 were cut out of those pictures and are drawn from Gaia like every other star.
+//  7. Realism (stage 2, each switched in REALISM below): a faint halo round every star (scattered light and the far wings of
+//     diffraction), vignetting (a gentle falloff to the corners), dark current and hot pixels (set by the sensor's temperature).
+// Not modeled: amp glow, flat-field dust, cosmic rays, tracking errors, wind, clouds, focus, the Moon's light, satellites,
+// planets and the Moon in the picture.
 
 export const MODEL = {
   N0: 1.0e8,              // photons s^-1 m^-2 nm^-1 at 550 nm from a V = 0 star (Vega: 3.63e-11 W m^-2 nm^-1, Bessell 1998, / 3.61e-19 J per photon)
@@ -27,7 +34,17 @@ export const MODEL = {
   BIAS16: 512,            // the camera's offset (bias) in 16-bit ADU. ASSUMED (it is a setting in ZWO's software)
   IR_CUT: [400, 690],     // nm: color cameras see through an IR-cut filter (assumed on all color cameras here)
   MONO_RANGE: [350, 1000],// nm: what a mono camera responds to
+  // a star's halo: this fraction of its light in a very broad Moffat profile (beta 1.5, its core HALO_FWHM times the seeing's FWHM).
+  // A Schmidt-Cassegrain has no spider, so no diffraction spikes; its central obstruction and mirror roughness put a few per cent
+  // of the light into wings that fall as 1 / r^3. ASSUMED (typical of published SCT and seeing-aureole profiles).
+  HALO_FRAC: 0.02, HALO_BETA: 1.5, HALO_FWHM: 4,
+  VIGNETTE_REF_MM: 14.2,  // the corner of the ASI071 (half its 28.4 mm diagonal): equipment.js gives each reducer's light there
 };
+/** The realism switches (each one small). The page may turn vignetting off; the others are always on unless changed here. */
+export const REALISM = { halo: true, vignetting: true, dark: true };
+/** Photons s^-1 m^-2 nm^-1 per nanomaggy at wavelength lambda (nm) is NMGY / lambda: 1 nanomaggy = 3.631e-6 Jy, and a photon
+ *  flux per nm is f_nu / (h lambda) (3.631e-32 / 6.62607e-34 = 54.80). At 550 nm: 0.0996, the same as N0 x 10^-9 (V 22.5). */
+export const NMGY = 54.80;
 
 // ---------------------------------------------------------------- color, temperature, spectrum
 /** Effective temperature (K) from B-V (Ballesteros 2012, EPL 97, 34008). */
@@ -118,17 +135,21 @@ const CH = { R: 0, G: 1, B: 2 };
 /** Channel (0 R, 1 G, 2 B) of unbinned pixel (x, y) for a Bayer pattern such as 'RGGB' (top-left 2 x 2 cell, row by row). */
 export function bayerChannel(pattern, x, y) { return CH[pattern[(y & 1) * 2 + (x & 1)]]; }
 
+/** The camera's axes on the sky for a frame centred on J2000 unit vector c with its top side toward position angle pa (deg):
+ *  `right` and `up` unit vectors (with pa 0, up is north and right is WEST: east is left, as on the sky). */
+export function cameraBasis(c, pa) {
+  const zx = -c[1], zy = c[0], r = Math.hypot(zx, zy);
+  const e = r > 1e-12 ? [zx / r, zy / r, 0] : [0, 1, 0];
+  const n = [c[1] * e[2] - c[2] * e[1], c[2] * e[0] - c[0] * e[2], c[0] * e[1] - c[1] * e[0]];
+  const cp = Math.cos(pa * Math.PI / 180), sp = Math.sin(pa * Math.PI / 180);
+  return { east: e, north: n, up: [n[0] * cp + e[0] * sp, n[1] * cp + e[1] * sp, n[2] * cp + e[2] * sp], right: [n[0] * sp - e[0] * cp, n[1] * sp - e[1] * cp, n[2] * sp - e[2] * cp] };
+}
 /** Project a J2000 unit vector into the camera: x right, y down, in unbinned pixels from the top-left corner. The frame's
  *  top side points to position angle `pa` (degrees, north through east); with pa 0 north is up and EAST IS LEFT, as on the
  *  sky (a Schmidt-Cassegrain with the camera straight behind it turns the image but does not mirror it). Gnomonic (a lens
  *  without distortion). Returns null for a direction behind the camera. */
 export function makeProjector(c, pa, focalMm, pixUm, W, H) {
-  const zx = -c[1], zy = c[0]; let r = Math.hypot(zx, zy);
-  const e = r > 1e-12 ? [zx / r, zy / r, 0] : [0, 1, 0];
-  const n = [c[1] * e[2] - c[2] * e[1], c[2] * e[0] - c[0] * e[2], c[0] * e[1] - c[1] * e[0]];
-  const cp = Math.cos(pa * Math.PI / 180), sp = Math.sin(pa * Math.PI / 180);
-  const up = [n[0] * cp + e[0] * sp, n[1] * cp + e[1] * sp, n[2] * cp + e[2] * sp];
-  const right = [n[0] * sp - e[0] * cp, n[1] * sp - e[1] * cp, n[2] * sp - e[2] * cp];
+  const { up, right } = cameraBasis(c, pa);
   const k = focalMm / (pixUm / 1000);
   return (v, out) => {
     const d = v[0] * c[0] + v[1] * c[1] + v[2] * c[2];
@@ -139,18 +160,184 @@ export function makeProjector(c, pa, focalMm, pixUm, W, H) {
   };
 }
 
+// ---------------------------------------------------------------- the survey's light (stage 2)
+const D2R = Math.PI / 180;
+export const vecRaDec = (raDeg, decDeg) => [Math.cos(decDeg * D2R) * Math.cos(raDeg * D2R), Math.cos(decDeg * D2R) * Math.sin(raDeg * D2R), Math.sin(decDeg * D2R)];
+/** A bundled field's own gnomonic projection: pixel (x right, y down; north up, east left; pixel centres at whole numbers) of
+ *  J2000 unit vector v, or null behind it. meta: fields.json entry (ra, dec, scale, cx, cy). */
+export function fieldXY(meta, v, out = [0, 0]) {
+  const c = vecRaDec(meta.ra, meta.dec), b = cameraBasis(c, 0), s = meta.scale / 206264.8;
+  const d = v[0] * c[0] + v[1] * c[1] + v[2] * c[2];
+  if (d <= 1e-6) return null;
+  out[0] = meta.cx - (v[0] * b.east[0] + v[1] * b.east[1] + v[2] * b.east[2]) / d / s;
+  out[1] = meta.cy - (v[0] * b.north[0] + v[1] * b.north[1] + v[2] * b.north[2]) / d / s;
+  return out;
+}
+/** Whether unit vector v falls inside a field's picture (with `margin` pixels to spare). */
+export function inField(meta, v, margin = 3) { const p = fieldXY(meta, v); return !!p && p[0] >= margin && p[1] >= margin && p[0] <= meta.n - 1 - margin && p[1] <= meta.n - 1 - margin; }
+
+/** How a camera channel counts the survey's light: rate (e- s^-1 per m^2 of aperture, before optics and air) = sum over bands of
+ *  W[ch][b] x f_b (nanomaggies). The spectrum between the bands' wavelengths is a straight line through the three photon flux
+ *  densities NMGY f_b / lambda_b, level beyond the end ones; W is that "hat" shape times the channel's response, integrated.
+ *  `lines` (emission and planetary nebulae): the i band is taken as the level of the smooth light (equal f in every band), and what
+ *  g and r hold above it as emission lines, [O III] with H-beta at 500 nm and H-alpha at 656 nm, so many photons as the band
+ *  (LINE_BANDS: its width in nm) collected. Used only where r is above i (H-alpha); red stars keep the straight lines. A white
+ *  star comes out the same either way. */
+const LINE_BANDS = [[500, 139], [656, 137]];      // widths: SDSS g and r, Fukugita et al. 1996
+const W_CACHE = new Map();
+export function bandWeights(cam, nm, lines = false) {
+  const key = cam.id + ':' + nm.join(',') + (lines ? ':lines' : '');
+  let W = W_CACHE.get(key);
+  if (W) return W;
+  W = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  const hat = (b, l) => {
+    if (b === 0) return l <= nm[0] ? 1 : l >= nm[1] ? 0 : (nm[1] - l) / (nm[1] - nm[0]);
+    if (b === 2) return l >= nm[2] ? 1 : l <= nm[1] ? 0 : (l - nm[1]) / (nm[2] - nm[1]);
+    return l <= nm[0] || l >= nm[2] ? 0 : l <= nm[1] ? (l - nm[0]) / (nm[1] - nm[0]) : (nm[2] - l) / (nm[2] - nm[1]);
+  };
+  for (let l = 350; l <= 1000; l += 1) for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) { const q = cam.qePeak * response(cam, ch, l); if (q) for (let b = 0; b < 3; b++) W[ch][b] += q * hat(b, l) * NMGY / nm[b]; }
+  if (lines) for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) {
+    const all = W[ch][0] + W[ch][1] + W[ch][2], [g, r] = LINE_BANDS.map(([l, w], b) => cam.qePeak * response(cam, ch, l) * NMGY / nm[b] * w);
+    W[ch] = [g, r, all - g - r];
+  }
+  if (!cam.color) W[1] = W[2] = W[0];
+  W_CACHE.set(key, W);
+  return W;
+}
+/** The survey picture's own blur as the simulator sees it (arcsec, FWHM): its stars' FWHM, plus the straight-line (bilinear)
+ *  sampling between its pixels (variance 1/6 pixel^2). Seeing below this cannot be shown inside a bundled field. */
+export const truthFwhm = (meta) => Math.sqrt(meta.fwhm ** 2 + 2.3548 ** 2 * meta.scale ** 2 / 6);
+
+/** A separable Gaussian blur of a w x h Float32Array in place (sigma in pixels; edges: the picture stops there). */
+function blur(a, w, h, sig) {
+  if (!(sig > 0.15)) return;
+  const R = Math.ceil(3 * sig), k = new Float32Array(2 * R + 1); let s = 0;
+  for (let i = -R; i <= R; i++) { k[i + R] = Math.exp(-0.5 * i * i / (sig * sig)); s += k[i + R]; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  const tmp = new Float32Array(Math.max(w, h));
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    for (let x = 0; x < w; x++) { let v = 0; const a0 = Math.max(-R, -x), a1 = Math.min(R, w - 1 - x); for (let j = a0; j <= a1; j++) v += k[j + R] * a[o + x + j]; tmp[x] = v; }
+    a.set(tmp.subarray(0, w), o);
+  }
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < h; y++) { let v = 0; const a0 = Math.max(-R, -y), a1 = Math.min(R, h - 1 - y); for (let j = a0; j <= a1; j++) v += k[j + R] * a[(y + j) * w + x]; tmp[y] = v; }
+    for (let y = 0; y < h; y++) a[y * w + x] = tmp[y];
+  }
+}
+
+/** Electrons from the bundled fields' light added to e (unbinned, W x H, each pixel its own Bayer color). ctx: {cam, pattern,
+ *  W, H, k (pixels per radian), basis0, basis1 (camera axes at the start and end of the exposure), c0, c1 (centres), kk (electrons
+ *  per (photon s^-1 m^-2 nm^-1 per nmgy ... ) unit: area x optics x air x exposure x pixel area), fw (target FWHM, arcsec)}.
+ *  Returns the fraction of the frame's pixels the fields covered. */
+function addTruth(e, truth, ctx) {
+  const { cam, pattern, W, H } = ctx;
+  const nch = cam.color ? 3 : 1;
+  const covered = new Uint8Array(W * H);
+  let nCovered = 0;
+  for (const T of truth) {
+    const m = T.meta, n = m.n, s = m.scale / 206264.8, cf = vecRaDec(m.ra, m.dec), bf = cameraBasis(cf, 0);
+    // camera pixel (X, Y) -> field pixel: a ratio of linear forms in X and Y (one gnomonic projection seen through another)
+    const forms = (c, b) => {
+      const A = [0, 1, 2].map((i) => c[i] + ((0.5 - W / 2) * b.right[i] - (0.5 - H / 2) * b.up[i]) / ctx.k), dX = b.right.map((x) => x / ctx.k), dY = b.up.map((x) => -x / ctx.k);
+      const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+      const f = (axis) => [dot(A, axis), dot(dX, axis), dot(dY, axis)];
+      return { d: f(cf), e: f(bf.east), n: f(bf.north) };
+    };
+    const F0 = forms(ctx.c0, ctx.basis0), F1 = forms(ctx.c1, ctx.basis1);
+    const at = (F, X, Y, out) => { const d = F.d[0] + F.d[1] * X + F.d[2] * Y; out[0] = m.cx - (F.e[0] + F.e[1] * X + F.e[2] * Y) / d / s; out[1] = m.cy - (F.n[0] + F.n[1] * X + F.n[2] * Y) / d / s; return out; };
+    // the part of the field the frame (start and end) touches, with room for the blur
+    const sigK = Math.sqrt(Math.max(0, (ctx.fw / 2.3548) ** 2 - (truthFwhm(m) / 2.3548) ** 2)) / m.scale;
+    const pad = Math.ceil(3 * sigK) + 3, q = [0, 0];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const F of [F0, F1]) for (let t = 0; t <= 8; t++) for (const [X, Y] of [[t * W / 8, 0], [t * W / 8, H], [0, t * H / 8], [W, t * H / 8]]) { at(F, X, Y, q); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+    x0 = Math.max(0, Math.floor(x0) - pad); y0 = Math.max(0, Math.floor(y0) - pad); x1 = Math.min(n - 1, Math.ceil(x1) + pad); y1 = Math.min(n - 1, Math.ceil(y1) + pad);
+    if (x0 > x1 || y0 > y1) continue;
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    // light of each channel at the field's pixels: L and the colour (g / L, i / L, one value per 4 x 4, straight lines between)
+    const Wc = bandWeights(cam, m.bandsNm), Wl = m.lines ? bandWeights(cam, m.bandsNm, true) : Wc, lut = new Float32Array(65536);
+    for (let v = 0; v < 65536; v++) lut[v] = m.encode.A * Math.sinh(v / m.encode.B);
+    const CS = m.colorScale, cw = Math.ceil(n / CS), chalf = cw * cw, img = [];
+    for (let ch = 0; ch < nch; ch++) img.push(new Float32Array(bw * bh));
+    for (let y = y0; y <= y1; y++) {
+      const fy = Math.min(cw - 1.001, Math.max(0, (y - (CS - 1) / 2) / CS)), jy = Math.floor(fy), ty = fy - jy;
+      for (let x = x0; x <= x1; x++) {
+        const qv = T.q[y * n + x];
+        if (!qv) continue;
+        const L = lut[qv];
+        const fx = Math.min(cw - 1.001, Math.max(0, (x - (CS - 1) / 2) / CS)), jx = Math.floor(fx), tx = fx - jx, o = jy * cw + jx;
+        const bil = (base) => ((T.color[base + o] * (1 - tx) + T.color[base + o + 1] * tx) * (1 - ty) + (T.color[base + o + cw] * (1 - tx) + T.color[base + o + cw + 1] * tx) * ty) / 255;
+        const cg = bil(0), ci = bil(chalf), fg = L * cg, fi = L * ci, fr = L - fg - fi, Wb = fr > fi ? Wl : Wc, k = (y - y0) * bw + (x - x0);
+        for (let ch = 0; ch < nch; ch++) img[ch][k] = Math.max(0, ctx.kk * (Wb[ch][0] * fg + Wb[ch][1] * fr + Wb[ch][2] * fi));
+      }
+    }
+    for (let ch = 0; ch < nch; ch++) blur(img[ch], bw, bh, sigK);
+    // each camera pixel: its place in the field (along the drift when not tracking), its channel, straight-line sampling
+    const p0 = [0, 0], p1 = [0, 0];
+    const sample = (im, X, Y) => {
+      X -= x0; Y -= y0;
+      if (X < 0 || Y < 0 || X > bw - 1 || Y > bh - 1) return 0;
+      const i = Math.min(bw - 2, Math.floor(X)), j = Math.min(bh - 2, Math.floor(Y)), tx = X - i, ty = Y - j, o = j * bw + i;
+      return (im[o] * (1 - tx) + im[o + 1] * tx) * (1 - ty) + (im[o + bw] * (1 - tx) + im[o + bw + 1] * tx) * ty;
+    };
+    at(F0, W / 2, H / 2, p0); at(F1, W / 2, H / 2, p1);
+    const nS = Math.max(1, Math.min(48, Math.ceil(2 * Math.hypot(p1[0] - p0[0], p1[1] - p0[1]))));
+    for (let Y = 0; Y < H; Y++) {
+      for (let X = 0; X < W; X++) {
+        const i = Y * W + X;
+        if (covered[i]) continue;
+        at(F0, X, Y, p0);
+        if (p0[0] < 1 || p0[1] < 1 || p0[0] > n - 2 || p0[1] > n - 2) continue;
+        covered[i] = 1; nCovered++;
+        const im = img[pattern ? bayerChannel(pattern, X, Y) : 0];
+        if (nS === 1) { e[i] += sample(im, p0[0], p0[1]); continue; }
+        at(F1, X, Y, p1);
+        let v = 0;
+        for (let t = 0; t < nS; t++) { const f = (t + 0.5) / nS; v += sample(im, p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f); }
+        e[i] += v / nS;
+      }
+    }
+  }
+  return nCovered / (W * H);
+}
+
+// ---------------------------------------------------------------- the sensor: dark current, hot pixels, vignetting
+/** Dark current (e- s^-1 per pixel) of a camera at a sensor temperature (deg C). dark: equipment.js DARK. */
+export const darkRate = (cam, tempC, dark) => (dark.at25[cam.id] || 0.3) * Math.pow(2, (tempC - 25) / dark.doublingC);
+const HOT = new Map();
+/** The camera's hot pixels: always the same ones (a fixed seed per camera), each with its multiple of the dark current. */
+export function hotPixels(cam, fraction) {
+  const key = cam.id + ':' + cam.w + 'x' + cam.h + ':' + fraction;
+  let h = HOT.get(key);
+  if (h) return h;
+  let seed = 0; for (const ch of cam.id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const r = rng(seed ^ 0x5bd1e995), n = Math.round(cam.w * cam.h * fraction);
+  h = { idx: new Uint32Array(n), mult: new Float32Array(n) };
+  for (let k = 0; k < n; k++) { h.idx[k] = Math.floor(r() * cam.w * cam.h); h.mult[k] = Math.exp(Math.log(30) + r() * Math.log(100)); }
+  HOT.set(key, h);
+  return h;
+}
+/** Light reaching a pixel relative to the middle (vignetting): 1 - (1 - corner) (r / VIGNETTE_REF_MM)^2, r = distance from
+ *  the sensor's center (mm). corner: equipment.js reducer.vignetteCorner. */
+export const vignette = (rMm, corner) => Math.max(0.2, 1 - (1 - corner) * (rMm / MODEL.VIGNETTE_REF_MM) ** 2);
+
 /**
  * Make a frame. job = {
  *   cam (equipment.js camera), tel (TELESCOPE), focal (mm), reducerT, bin, gain, exposure (s), pa (deg, top of frame),
  *   centre (J2000 unit vector at the start), centreEnd (where the frame's centre has drifted to by the end; = centre when tracking),
- *   stars: {n, vec (3n), v (V mag), bv}, skyMu (mag/arcsec^2), seeing (arcsec), airmass, seed }
+ *   stars: {n, vec (3n), v (V mag), bv}, skyMu (mag/arcsec^2), seeing (arcsec), airmass, seed,
+ *   truth: [{meta (fields.json entry), q (Uint16Array n x n), color (Uint8Array)}] (optional: the bundled fields in view, nearest first),
+ *   vignetteCorner (light at the ASI071's corner; 1 or absent = none), tempC (sensor, deg C), dark (equipment.js DARK; absent = none) }
  * Returns { w, h, data: Uint16Array (16-bit ADU, row 0 at the top), bayer (pattern of the binned frame or null), stats }.
  */
 export function makeFrame(job) {
   const { cam, tel, bin, gain, exposure: T } = job;
   const W = cam.w, H = cam.h, N = W * H;
   const scale = 2 * Math.atan(cam.pix / 1000 / (2 * job.focal)) * 206264.8;        // arcsec per unbinned pixel
-  const fw = fwhmArcsec(job.seeing, tel) / scale, beta = MODEL.MOFFAT_BETA;
+  // inside a bundled field the picture can be no sharper than the survey's own: everything (stars too) takes the wider blur
+  const truth = job.truth || [];
+  const fwSeeing = fwhmArcsec(job.seeing, tel), fwArc = truth.length ? Math.max(fwSeeing, ...truth.map((t) => truthFwhm(t.meta))) : fwSeeing;
+  const fw = fwArc / scale, beta = MODEL.MOFFAT_BETA;
   const alpha = fw / (2 * Math.sqrt(Math.pow(2, 1 / beta) - 1)), norm = (beta - 1) / (Math.PI * alpha * alpha);
   const sig = fw / 2.3548;
   const sub = fw < 1.5 ? 5 : fw < 3 ? 3 : 1;
@@ -160,7 +347,8 @@ export function makeFrame(job) {
   const pattern = cam.color ? cam.bayer : null;
   const opts = { tel, reducerT: job.reducerT, airmass: job.airmass };
   const p = [0, 0], q = [0, 0], v = [0, 0, 0];
-  let drawn = 0;
+  const halo = REALISM.halo, hb = MODEL.HALO_BETA, hAlpha = MODEL.HALO_FWHM * fw / (2 * Math.sqrt(Math.pow(2, 1 / hb) - 1)), hNorm = (hb - 1) / (Math.PI * hAlpha * hAlpha);
+  let drawn = 0, haloed = 0;
   const S = job.stars;
   for (let i = 0; i < S.n; i++) {
     v[0] = S.vec[3 * i]; v[1] = S.vec[3 * i + 1]; v[2] = S.vec[3 * i + 2];
@@ -168,19 +356,23 @@ export function makeFrame(job) {
     const rate = starRate(cam, S.v[i], S.bv[i], opts);
     const F = [rate[0] * T, rate[1] * T, rate[2] * T], Fmax = Math.max(F[0], F[1], F[2]);
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    // the halo: only where it would hold more than a twentieth of an electron in some pixel beyond the star's core
+    const hTot = halo ? MODEL.HALO_FRAC * Fmax : 0, withHalo = hTot * hNorm * Math.pow(1 + 9, -hb) > 0.05;
+    const coreK = withHalo ? 1 - MODEL.HALO_FRAC : 1;
     if (len < 0.25 * fw) {
       // tracked: a Moffat disc. Radius where a pixel would get under 0.02 electrons.
       const R = Math.min(600, alpha * Math.pow(Math.max(1, Fmax * norm / 0.02), 1 / (2 * beta)));
       const x0 = Math.max(0, Math.floor(p[0] - R)), x1 = Math.min(W - 1, Math.ceil(p[0] + R)), y0 = Math.max(0, Math.floor(p[1] - R)), y1 = Math.min(H - 1, Math.ceil(p[1] + R));
-      if (x0 > x1 || y0 > y1) continue;
-      drawn++;
-      const ia2 = 1 / (alpha * alpha), w8 = 1 / (sub * sub);
-      for (let y = y0; y <= y1; y++) {
-        for (let x = x0; x <= x1; x++) {
-          let f = 0;
-          if (sub === 1) { const dx = x + 0.5 - p[0], dy = y + 0.5 - p[1]; f = norm * Math.pow(1 + (dx * dx + dy * dy) * ia2, -beta); }
-          else for (let a = 0; a < sub; a++) for (let b = 0; b < sub; b++) { const dx = x + (a + 0.5) / sub - p[0], dy = y + (b + 0.5) / sub - p[1]; f += w8 * norm * Math.pow(1 + (dx * dx + dy * dy) * ia2, -beta); }
-          e[y * W + x] += f * F[pattern ? bayerChannel(pattern, x, y) : 0];
+      if (x0 <= x1 && y0 <= y1) {
+        drawn++;
+        const ia2 = 1 / (alpha * alpha), w8 = 1 / (sub * sub);
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            let f = 0;
+            if (sub === 1) { const dx = x + 0.5 - p[0], dy = y + 0.5 - p[1]; f = norm * Math.pow(1 + (dx * dx + dy * dy) * ia2, -beta); }
+            else for (let a = 0; a < sub; a++) for (let b = 0; b < sub; b++) { const dx = x + (a + 0.5) / sub - p[0], dy = y + (b + 0.5) / sub - p[1]; f += w8 * norm * Math.pow(1 + (dx * dx + dy * dy) * ia2, -beta); }
+            e[y * W + x] += coreK * f * F[pattern ? bayerChannel(pattern, x, y) : 0];
+          }
         }
       }
     } else {
@@ -189,21 +381,47 @@ export function makeFrame(job) {
       const ux = (q[0] - p[0]) / len, uy = (q[1] - p[1]) / len, R = sig * Math.sqrt(2 * Math.log(Math.max(2, Fmax / len / 0.02)));
       const x0 = Math.max(0, Math.floor(Math.min(p[0], q[0]) - R)), x1 = Math.min(W - 1, Math.ceil(Math.max(p[0], q[0]) + R));
       const y0 = Math.max(0, Math.floor(Math.min(p[1], q[1]) - R)), y1 = Math.min(H - 1, Math.ceil(Math.max(p[1], q[1]) + R));
-      if (x0 > x1 || y0 > y1) continue;
-      drawn++;
-      const g0 = 1 / (Math.sqrt(2 * Math.PI) * sig);
+      if (x0 <= x1 && y0 <= y1) {
+        drawn++;
+        const g0 = 1 / (Math.sqrt(2 * Math.PI) * sig);
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const dx = x + 0.5 - p[0], dy = y + 0.5 - p[1], s = dx * ux + dy * uy, d = -dx * uy + dy * ux;
+            if (Math.abs(d) > R || s < -R || s > len + R) continue;
+            const f = g0 * Math.exp(-0.5 * d * d / (sig * sig)) * (Phi((len - s) / sig) - Phi(-s / sig)) / len;
+            e[y * W + x] += coreK * f * F[pattern ? bayerChannel(pattern, x, y) : 0];
+          }
+        }
+      }
+    }
+    if (withHalo) {
+      // the halo, centred on the middle of the star's path: out to where it falls under 0.05 e- a pixel
+      haloed++;
+      const cxh = (p[0] + q[0]) / 2, cyh = (p[1] + q[1]) / 2;
+      const R = Math.min(1500, hAlpha * Math.pow(hTot * hNorm / 0.05, 1 / (2 * hb)));
+      const x0 = Math.max(0, Math.floor(cxh - R)), x1 = Math.min(W - 1, Math.ceil(cxh + R)), y0 = Math.max(0, Math.floor(cyh - R)), y1 = Math.min(H - 1, Math.ceil(cyh + R));
+      const ia2 = 1 / (hAlpha * hAlpha), K = [F[0] * MODEL.HALO_FRAC * hNorm, F[1] * MODEL.HALO_FRAC * hNorm, F[2] * MODEL.HALO_FRAC * hNorm];
       for (let y = y0; y <= y1; y++) {
+        const dy = y + 0.5 - cyh, dy2 = dy * dy;
         for (let x = x0; x <= x1; x++) {
-          const dx = x + 0.5 - p[0], dy = y + 0.5 - p[1], s = dx * ux + dy * uy, d = -dx * uy + dy * ux;
-          if (Math.abs(d) > R || s < -R || s > len + R) continue;
-          const f = g0 * Math.exp(-0.5 * d * d / (sig * sig)) * (Phi((len - s) / sig) - Phi(-s / sig)) / len;
-          e[y * W + x] += f * F[pattern ? bayerChannel(pattern, x, y) : 0];
+          const dx = x + 0.5 - cxh, r2 = (dx * dx + dy2) * ia2;
+          if (r2 > R * R * ia2) continue;
+          e[y * W + x] += K[pattern ? bayerChannel(pattern, x, y) : 0] * Math.pow(1 + r2, -hb);
         }
       }
     }
   }
-  // sky, photon noise, full well, read noise, gain, offset, ADC: written in place as 16-bit numbers
+  // the bundled fields' light (galaxies, nebulae, clusters and the survey's fainter stars)
+  let truthCover = 0;
+  if (truth.length) {
+    const kk = collectingArea(tel) * MODEL.OPTICS_T * (job.reducerT || 1) * Math.pow(10, -0.4 * MODEL.EXTINCTION_K * Math.max(1, job.airmass)) * T * scale * scale;
+    const c0 = job.centre, c1 = job.centreEnd || job.centre;
+    truthCover = addTruth(e, truth, { cam, pattern, W, H, k: job.focal / (cam.pix / 1000), c0, c1, basis0: cameraBasis(c0, job.pa), basis1: cameraBasis(c1, job.pa), kk, fw: fwArc });
+  }
+  // sky, dark current, photon noise, full well, read noise, gain, offset, ADC: written in place as 16-bit numbers
   const sky = skyRate(cam, job.skyMu, scale, opts).map((x) => x * T);
+  const dark = REALISM.dark && job.dark ? darkRate(cam, job.tempC, job.dark) * T : 0;
+  const vig = REALISM.vignetting && job.vignetteCorner && job.vignetteCorner < 1 ? (1 - job.vignetteCorner) / (MODEL.VIGNETTE_REF_MM / (cam.pix / 1000)) ** 2 : 0;
   const r = rng(job.seed || 1), nrm = normals(r);
   // fast standard normals for the per-pixel noise: a table of 65536 (Box-Muller), picked by a fast random 16-bit index
   const NT = new Float32Array(65536); for (let k = 0; k < 65536; k++) NT[k] = nrm();
@@ -212,18 +430,26 @@ export function makeFrame(job) {
   const fastU = () => { xs ^= xs << 13; xs ^= xs >>> 17; xs ^= xs << 5; return (xs >>> 0) / 4294967296; };
   const g = ePerAdu(cam, gain), rn = readNoise(cam, gain), fwell = cam.fullWell, top = 2 ** cam.bits - 1, up16 = 2 ** (16 - cam.bits);
   const bias = MODEL.BIAS16 / up16, rnA = rn / g, ig = 1 / g;
-  // the sky alone, per channel: a table of its Poisson distribution when the mean is small (most pixels hold nothing else)
-  const skyCdf = sky.map((lam) => { if (lam >= 30) return null; const c = []; let p = Math.exp(-lam), s = p; c.push(s); for (let k = 1; s < 1 - 1e-12 && k < 200; k++) { p *= lam / k; s += p; c.push(s); } return Float64Array.from(c); });
+  // a pixel with only sky and dark current (most of them): its Poisson distribution from a table, kept for each mean (to 1/64 e-)
+  const cdfs = new Map();
+  const cdfOf = (lam) => { const key = Math.round(lam * 64); let c = cdfs.get(key); if (c) return c; const l = key / 64, a = []; let pp = Math.exp(-l), s = pp; a.push(s); for (let k = 1; s < 1 - 1e-12 && k < 200; k++) { pp *= l / k; s += pp; a.push(s); } c = Float64Array.from(a); cdfs.set(key, c); return c; };
+  // hot pixels: their extra dark current (not vignetted: it is made in the pixel), in pixel order, met as the rows go by
+  const hot = dark ? hotPixels(cam, job.dark.hotFraction) : null;
+  const hotOrder = hot ? Array.from(hot.idx.keys()).sort((a, b) => hot.idx[a] - hot.idx[b]) : [];
+  let hk = 0, nextHot = hotOrder.length ? hot.idx[hotOrder[0]] : -1;
   const chan = pattern ? [0, 1, 2, 3].map((k) => bayerChannel(pattern, k & 1, k >> 1)) : [0, 0, 0, 0];
   const out = new Uint16Array(e.buffer, 0, N);        // the same memory, read ahead of where it is written
   let saturated = 0;
   for (let y = 0, i = 0; y < H; y++) {
-    const row = (y & 1) * 2;
+    const row = (y & 1) * 2, dy2 = (y + 0.5 - H / 2) ** 2;
     for (let x = 0; x < W; x++, i++) {
-      const ch = chan[row + (x & 1)], star = e[i], lam = star + sky[ch];
+      const ch = chan[row + (x & 1)], star = e[i];
+      const V = vig ? Math.max(0.2, 1 - vig * ((x + 0.5 - W / 2) ** 2 + dy2)) : 1;
+      let lam = (star + sky[ch]) * V + dark;
+      while (i === nextHot) { lam += hot.mult[hotOrder[hk]] * dark; hk++; nextHot = hk < hotOrder.length ? hot.idx[hotOrder[hk]] : -1; }
       let el;
       if (lam >= 30) { el = Math.round(lam + Math.sqrt(lam) * fastN()); if (el < 0) el = 0; }
-      else if (star === 0 && skyCdf[ch]) { const c = skyCdf[ch], u = fastU(); el = 0; while (el < c.length - 1 && u > c[el]) el++; }
+      else if (star === 0) { const c = cdfOf(lam), u = fastU(); el = 0; while (el < c.length - 1 && u > c[el]) el++; }
       else el = poisson(lam, fastU, fastN);
       if (el >= fwell) { el = fwell; saturated++; }
       let adu = Math.round(el * ig + rnA * fastN() + bias);
@@ -248,7 +474,7 @@ export function makeFrame(job) {
       }
     }
   } else data = out.slice(0, N);       // its own buffer (the float buffer behind `out` is twice as long)
-  return { w, h, data, bayer: pattern, stats: { starsDrawn: drawn, saturatedPixels: saturated, skyE: sky, ePerAdu: g, readNoise: rn, fwhmPx: fw, scale } };
+  return { w, h, data, bayer: pattern, stats: { starsDrawn: drawn, haloStars: haloed, saturatedPixels: saturated, skyE: sky, darkE: dark, ePerAdu: g, readNoise: rn, fwhmPx: fw, fwhmArcsec: fwArc, fwhmSeeing: fwSeeing, scale, truthCover } };
 }
 
 // the standard normal distribution function (Abramowitz and Stegun 7.1.26 for erf; error under 1.5e-7)

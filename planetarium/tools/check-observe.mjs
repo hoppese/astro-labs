@@ -1,7 +1,9 @@
 // Checks for Observe, the observing simulator (js/observe/): the field and pixel scale of every camera with the reducer on and
 // off (against the same hand numbers as check-scope.mjs), the camera formulas, star brightness against magnitude and exposure,
 // the noise of a blank frame, saturation, binning, which way north and east lie on each side of the pier (and the FITS file's
-// coordinates agreeing with the picture), slew times, and the FITS header. The safety gate's own tests run on the vendored copy:
+// coordinates agreeing with the picture), slew times, and the FITS header. Stage 2: the bundled deep-sky fields (size, credits,
+// photometry against published magnitudes, places and brightness against Gaia, signal to noise against exposure), the three
+// reducers, debayering and white balance, halo, vignetting and dark current. The safety gate's own tests run on the vendored copy:
 //   node tools/check-observe.mjs                          (exit code 1 if a check fails)
 //   node --test tools/observe/tc-tests/*.test.mjs         (telescope-control's tests of the vendored gate)
 import fs from 'node:fs';
@@ -174,12 +176,15 @@ console.log('== the mount: slew times, pier side, the gate ==');
   ok(!below.allowed && /below the horizon/.test(below.reasons.join(' ')), `Antares at the same moment: refused ("${below.reasons[0]}")`);
   const park = MT.pointingOf(MT.createMount(t0), site, t0);
   ok(park.decJ > 89.5 && park.decJ <= 90, `parked: pointing at the pole (Dec ${park.decJ.toFixed(3)}° J2000)`);
-  // the vendored files are telescope-control's, unchanged (checked when that repository is beside this one)
-  const here = fileURLToPath(new URL('../js/observe/vendor/', import.meta.url)), tc = fileURLToPath(new URL('../../../telescope-control/server/', import.meta.url));
-  if (fs.existsSync(tc)) {
+  // the vendored files are telescope-control's, unchanged: compared with that repository AT THE COMMIT their headers name (its
+  // working copy may be ahead of the copy; read-only git, checked when that repository is beside this one)
+  const here = fileURLToPath(new URL('../js/observe/vendor/', import.meta.url)), tcRoot = fileURLToPath(new URL('../../../telescope-control/', import.meta.url));
+  if (fs.existsSync(tcRoot + '.git')) {
+    const { execFileSync } = await import('node:child_process');
     for (const f of ['astro.js', 'safety.js']) {
-      const mine = fs.readFileSync(here + f, 'utf8').split('\n').slice(4).join('\n');         // after the four-line header
-      ok(mine === fs.readFileSync(tc + f, 'utf8'), `vendor/${f} holds telescope-control's server/${f} unchanged`);
+      const text = fs.readFileSync(here + f, 'utf8'), commit = (text.match(/commit ([0-9a-f]{7,40})/) || [])[1];
+      let theirs = null; try { theirs = execFileSync('git', ['-C', tcRoot, 'show', `${commit}:server/${f}`], { encoding: 'utf8' }); } catch (e) { /* not there */ }
+      ok(theirs !== null && text.split('\n').slice(4).join('\n') === theirs, `vendor/${f} holds telescope-control's server/${f} at commit ${commit} unchanged`);
     }
   } else console.log('  (telescope-control is not beside this repository: the vendored files were not compared)');
 }
@@ -196,6 +201,137 @@ console.log('== FITS file ==');
   const dv = new DataView(b.buffer, h._dataStart); let same = true;
   for (let i = 0; i < f.w * f.h; i += 37) same = same && dv.getInt16(2 * i, false) + 32768 === f.data[i];
   ok(same, 'pixel values read back from the file (big-endian, offset by BZERO)');
+}
+
+// ================================================================ stage 2: bundled deep-sky fields, color step, reducers, realism
+const F2 = await import('../js/observe/fields.js');
+const C2 = await import('../js/observe/color.js');
+const DATA = fileURLToPath(new URL('../data/observe/', import.meta.url));
+const readBytes = async (name) => { const b = fs.readFileSync(DATA + name); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const IDX = await F2.loadFieldIndex(async (name) => fs.readFileSync(DATA + name, 'utf8'));
+const fieldOf = (id) => IDX.fields.find((f) => f.id === id);
+// a test camera with big pixels: 5.5" each through the reducer, 480 x 480 (the whole 44' field), so deep it never clips, almost
+// no read noise: what it counts is the light itself
+const big = { ...EQ.cameraById('asi174'), w: 480, h: 480, pix: 73, fullWell: 6.5535e7, bits: 16, readNoiseMin: 0.01, readNoiseMax: 0.01 };
+const fieldJob = async (id, o) => { const f = fieldOf(id), c = vec(f.ra, f.dec); return job({ cam: big, centre: c, centreEnd: c, skyMu: 99, truth: [await F2.loadTruth(f, readBytes)], ...o }); };
+
+console.log('== three reducers: focal length, field and pixel scale (ASI071) ==');
+for (const [id, f, w, h, sc] of [['none', 3910, 20.778, 13.802, 0.2522], ['edge07', 2737, 29.683, 19.716, 0.3602], ['f63', 2463.3, 32.981, 21.907, 0.4003]]) {
+  const o = EQ.optics('asi071', id, 1);
+  ok(near(o.focal, f, 0.5) && near(o.wDeg * 60, w, 0.003) && near(o.hDeg * 60, h, 0.003) && near(o.scale, sc, 0.0001), `${id}: ${o.focal.toFixed(0)} mm, f/${o.fRatio.toFixed(2)}, ${(o.wDeg * 60).toFixed(2)}′ × ${(o.hDeg * 60).toFixed(2)}′, ${o.scale.toFixed(4)}″/px`);
+}
+ok(EQ.DEFAULT_REDUCER === 'edge07' && EQ.reducerById(true).id === 'edge07' && EQ.reducerById(false).id === 'none', 'the 0.7× EdgeHD reducer is the default, and stage 1\'s saved on / off still means the same');
+
+console.log('== the bundle: size, files, credits ==');
+{
+  const files = fs.readdirSync(DATA), size = files.reduce((s, f) => s + fs.statSync(DATA + f).size, 0), pngs = files.filter((f) => f.endsWith('.png'));
+  ok(size < 15e6, `data/observe/ holds ${(size / 1e6).toFixed(2)} MB (limit 15)`);
+  const listed = new Set(IDX.fields.flatMap((f) => [f.file, f.colorFile]));
+  ok(pngs.length === listed.size && pngs.every((f) => listed.has(f)), `${IDX.fields.length} fields, ${pngs.length} pictures, all in the index and none left over`);
+  const credits = fs.readFileSync(DATA + 'CREDITS.md', 'utf8'), missing = pngs.filter((f) => !credits.includes('`' + f + '`'));
+  ok(missing.length === 0, `every picture is listed in CREDITS.md${missing.length ? ' (missing: ' + missing.join(', ') + ')' : ''}`);
+  ok(/public domain/.test(credits) && /CC BY/.test(credits) && /ODbL/.test(credits) && /Funding for SDSS-III/.test(credits) && /hips2fits/.test(credits), 'CREDITS.md gives the survey\'s terms, its acknowledgment and the service used');
+  const worst = Math.max(...IDX.fields.flatMap((f) => Object.values(f.calibration.gaiaMinusSurvey).map(Math.abs)));
+  const nebula = new Set(['m42', 'm78', 'n2264', 'ic5146', 'm35']), wp = Math.max(...IDX.fields.filter((f) => !nebula.has(f.id)).flatMap((f) => Object.values(f.calibration.gaiaMinusSurvey).map(Math.abs)));
+  ok(wp < 0.03 && worst < 0.12, `the survey pictures against Gaia photometry, every band: within ${wp.toFixed(3)} mag (limit 0.03); within ${worst.toFixed(3)} (limit 0.12) where stars shine through nebulosity or dust (M 42, M 78, NGC 2264, IC 5146, M 35)`);
+}
+
+console.log('== a bundled object\'s light: counts against its published V magnitude (OpenNGC, data/dso.json) ==');
+{
+  // the frame's counts inside the catalog's ellipse (its long and short diameters at B = 25 mag/arcsec²), less the median level of
+  // a ring outside it, against the counts of a star of that V and of a galaxy's color. Tolerance 0.25 mag: the ellipse leaves out the outermost light,
+  // faint foreground stars are let in, and catalogs differ from each other by about 0.1 mag.
+  const dso = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../data/dso.json', import.meta.url)), 'utf8')), col = Object.fromEntries(dso.fields.map((k, i) => [k, i]));
+  for (const [id, m, why] of [['m63', 63], ['m64', 64], ['m81', 81], ['m101', 101], ['m87', 87], ['m51', 51, 'its ellipse here takes in the companion NGC 5195 too'], ['m106', 106, 'the catalog\'s V is fainter than its own B, which no galaxy is'], ['m77', 77, 'the catalog\'s B − V, 0.45, is far bluer than such a galaxy: its V is doubtful']]) {
+    const row = dso.rows.find((r) => r[col.m] === m), V = row[col.vmag], a = row[col.maj] / 2, b = row[col.min] / 2, pa = row[col.pa] * D2R;
+    const T = 60, j = await fieldJob(id, { exposure: T }), fr = M.makeFrame(j), sc = fr.stats.scale;
+    const q = [0, 0], P = M.makeProjector(j.centre, 0, j.focal, big.pix, big.w, big.h); P(vec(row[col.ra], row[col.dec]), q);
+    const ring = [], g = fr.stats.ePerAdu; let s = 0, k = 0;
+    for (let y = 0; y < fr.h; y++) for (let x = 0; x < fr.w; x++) {
+      const dx = (x + 0.5 - q[0]) * sc / 60, dy = (y + 0.5 - q[1]) * sc / 60;            // arcmin, right = west, down = south
+      const along = -dx * Math.sin(pa) - dy * Math.cos(pa), across = -dx * Math.cos(pa) + dy * Math.sin(pa), r = Math.hypot(along / a, across / b), el = (fr.data[y * fr.w + x] - bias16) * g;
+      if (r < 1) { s += el; k++; } else if (r > 1.3 && r < 1.6) ring.push(el);
+    }
+    ring.sort((x, y) => x - y); const total = s - k * ring[ring.length >> 1];
+    const want = M.starRate(big, V, row[col.bmag] - row[col.vmag] || 0.8, j)[0] * T, dm = -2.5 * Math.log10(total / want);
+    const say = `M ${m}: ${total.toExponential(3)} e⁻ in ${T} s; a V ${V} object should give ${want.toExponential(3)}: ${dm >= 0 ? '+' : ''}${dm.toFixed(2)} mag`;
+    if (why) console.log(`  (not counted) ${say}: ${why}`); else ok(Math.abs(dm) < 0.25, say);
+  }
+}
+
+console.log('== stars in the survey pictures against the Gaia catalog: place and brightness ==');
+for (const id of ['m51', 'm13', 'm67', 'm97']) {
+  const f = fieldOf(id); if (!f) { ok(false, id + ' is not bundled'); continue; }
+  const fine = { ...big, w: 1700, h: 1700, pix: 13.27, fullWell: 6.5535e6 }, j = await fieldJob(id, { cam: fine, exposure: 60, seeing: 2.0 }), fr = M.makeFrame(j), sc = fr.stats.scale, g = fr.stats.ePerAdu;
+  const P = M.makeProjector(j.centre, 0, j.focal, fine.pix, fine.w, fine.h), dx = [], dy = [], dm = [], q = [0, 0];
+  for (const [ra, dec, G, c] of f.check) {
+    if (!P(vec(ra, dec), q) || q[0] < 20 || q[1] < 20 || q[0] > fine.w - 20 || q[1] > fine.h - 20) continue;
+    const X = Math.floor(q[0]), Y = Math.floor(q[1]), ring = []; let s = 0, sx = 0, sy = 0, k = 0;
+    const at = (x, y) => (fr.data[y * fr.w + x] - bias16) * g;
+    for (let y = -11; y <= 11; y++) for (let x = -11; x <= 11; x++) { const r = Math.hypot(X + x + 0.5 - q[0], Y + y + 0.5 - q[1]) * sc; if (r > 8 && r < 11) ring.push(at(X + x, Y + y)); }
+    ring.sort((a, b) => a - b); const bg = ring[ring.length >> 1];
+    for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const r = Math.hypot(X + x + 0.5 - q[0], Y + y + 0.5 - q[1]) * sc; if (r > 7) continue; const e = at(X + x, Y + y) - bg; k += e; if (r < 4) { s += e; sx += e * (X + x + 0.5 - q[0]); sy += e * (Y + y + 0.5 - q[1]); } }
+    dx.push(sx / s * sc); dy.push(sy / s * sc);
+    dm.push(-2.5 * Math.log10(k / (M.starRate(fine, M.vFromG(G, c), M.bvFromBpRp(c), j)[0] * 60)));
+  }
+  const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+  ok(dx.length >= 8 && Math.abs(med(dx)) < 0.3 && Math.abs(med(dy)) < 0.3, `${id}: ${dx.length} Gaia stars found in the frame ${med(dx) >= 0 ? '+' : ''}${med(dx).toFixed(2)}″, ${med(dy) >= 0 ? '+' : ''}${med(dy).toFixed(2)}″ from their catalog places (limit 0.3″)`);
+  ok(Math.abs(med(dm)) < 0.15, `${id}: the same stars from the survey picture are ${med(dm) >= 0 ? '+' : ''}${med(dm).toFixed(2)} mag from what the simulator draws for a catalog star (limit 0.15)`);
+  ok(f.stars.every((s) => s[5] <= f.starCut) && f.check.every((s) => s[2] > f.starCut), `${id}: ${f.stars.length} stars brighter than G ${f.starCut} are drawn by the simulator, the rest are in the picture (none twice)`);
+}
+
+console.log('== emission nebulae: line light lands in the right color ==');
+{
+  const c = EQ.cameraById('asi071'), nm = [468.6, 616.5, 748.1], W = M.bandWeights(c, nm), L = M.bandWeights(c, nm, true), sum = (w) => w.reduce((a, b) => a + b, 0);
+  ok([0, 1, 2].every((ch) => near(sum(L[ch]) / sum(W[ch]), 1, 1e-9)), 'light with the same level in every band counts the same with and without the line treatment');
+  ok(L[0][1] > 5 * L[1][1] && L[0][1] > 5 * L[2][1] && L[1][0] > L[0][0] && L[2][0] > L[0][0], `H-alpha goes to the red pixels (${L[0][1].toFixed(1)} against green ${L[1][1].toFixed(2)}, blue ${L[2][1].toFixed(2)}), [O III] to green and blue`);
+}
+
+console.log('== signal to noise of a faint patch grows as the square root of the exposure ==');
+{
+  // the ASI174 on the outer disk of M 101 under a suburban sky, exposures long enough for the sky to outweigh the read noise
+  const cam = { ...EQ.cameraById('asi174'), w: 400, h: 400 }, f = fieldOf('m101') || fieldOf('m63'), t = [await F2.loadTruth(f, readBytes)], c = vec(f.ra + 0.05, f.dec + 0.03), sn = {};
+  for (const T of [60, 240]) {
+    const o = { cam, centre: c, centreEnd: c, skyMu: 19.5, gain: 200, exposure: T }, a = M.makeFrame(job({ ...o, truth: t, seed: 11 })), b = M.makeFrame(job({ ...o, truth: t, seed: 12 })), sky = M.makeFrame(job({ ...o, seed: 13 }));
+    let s = 0, d2 = 0; const N = a.data.length; for (let i = 0; i < N; i++) { s += a.data[i] - sky.data[i]; const d = a.data[i] - b.data[i]; d2 += d * d; }
+    sn[T] = (s / N) / Math.sqrt(d2 / N / 2); sn[T + 'sky'] = a.stats.skyE[0]; sn[T + 'rn'] = a.stats.readNoise;
+  }
+  ok(near(sn[240] / sn[60], 2, 0.1), `${f.label}: S/N per pixel ${sn[60].toFixed(3)} at 60 s, ${sn[240].toFixed(3)} at 240 s: ratio ${(sn[240] / sn[60]).toFixed(3)} (√4 = 2; sky ${sn['60sky'].toFixed(0)} e⁻, read noise ${sn['60rn'].toFixed(1)} e⁻)`);
+}
+
+console.log('== debayer and white balance ==');
+{
+  // a color picture that changes in straight lines, seen through each Bayer pattern, comes back exactly (inside the edges)
+  const w = 40, h = 30, val = [(x, y) => 1000 + 20 * x + 10 * y, (x, y) => 3000 - 12 * x + 8 * y, (x, y) => 500 + 6 * x - 4 * y];
+  for (const pat of ['RGGB', 'BGGR', 'GRBG', 'GBRG']) {
+    const d = new Uint16Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = val[M.bayerChannel(pat, x, y)](x, y);
+    const c = C2.demosaic(d, w, h, pat); let worst = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) [c.r, c.g, c.b].forEach((ch, k) => { worst = Math.max(worst, Math.abs(ch[y * w + x] - val[k](x, y))); });
+    ok(worst < 1e-3, `${pat}: a smooth color picture is recovered from its mosaic (largest error ${worst.toExponential(1)})`);
+  }
+  const raw = M.makeFrame(job({ cam: { ...color, w: 400, h: 300 }, gain: 90, skyMu: 19.5, exposure: 120 })), m0 = C2.channelMedians(raw.data, raw.w, raw.h, 'RGGB'), g = C2.backgroundGains(raw.data, raw.w, raw.h, 'RGGB', 512);
+  const after = m0.map((v, k) => C2.balance(v, g[k], 512));
+  ok(m0[1] - 512 > (m0[0] - 512) * 1.02 && m0[1] - 512 > (m0[2] - 512) * 1.02, `an empty sky frame before balancing is greenish: medians ${m0.join(', ')}`);
+  ok(after.every((v) => Math.abs(v - m0[1]) < 1) && g[1] === 1, `"Balance on the background": red × ${g[0].toFixed(2)}, blue × ${g[2].toFixed(2)}, medians now ${after.map((v) => v.toFixed(0)).join(', ')}`);
+  ok(C2.balance(512, 3, 512) === 512 && C2.balance(65000, 3, 512) === 65535, 'a gain leaves the camera\'s offset where it is and stops at the top value');
+}
+
+console.log('== realism: halo, vignetting, dark current, hot pixels ==');
+{
+  const cam = { ...EQ.cameraById('asi174'), w: 900, h: 900, fullWell: 6.5535e7, bits: 16, readNoiseMin: 0.01, readNoiseMax: 0.01 }, o = { cam, stars: one(4), exposure: 1 };
+  const w = M.makeFrame(job(o)); M.REALISM.halo = false; const n0 = M.makeFrame(job(o)); M.REALISM.halo = true;
+  const ew = electrons(w, cam, 0), en = electrons(n0, cam, 0);
+  ok(ew / en < 1 && ew / en > 0.985, `the halo moves light, it does not add any: ${(100 * ew / en).toFixed(1)} % of the star's light is still on this chip`);
+  const flat = { ...cam, w: 4944, h: 200, pix: 4.78, fullWell: 6.5535e5 }, fj = { cam: flat, skyMu: 16, exposure: 200, vignetteCorner: 0.85 }, v = M.makeFrame(job(fj)), mean = (x0) => { let s = 0, k = 0; for (let y = 0; y < 200; y++) for (let x = x0; x < x0 + 40; x++) { s += v.data[y * v.w + x] - bias16; k++; } return s / k; };
+  const want = M.vignette((4924 - 2472) * 0.00478, 0.85), got = mean(4904) / mean(2452);
+  ok(near(got, want, 0.01), `vignetting: the sky at the ASI071's edge is ${(100 * got).toFixed(1)} % of the middle (formula ${(100 * want).toFixed(1)} %)`);
+  const c = EQ.cameraById('asi071');
+  ok(near(M.darkRate(c, 0, EQ.DARK) / M.darkRate(c, -EQ.DARK.doublingC, EQ.DARK), 2, 1e-9), `dark current doubles every ${EQ.DARK.doublingC} °C: ${M.darkRate(c, 25, EQ.DARK).toFixed(2)} e⁻/s at 25 °C, ${M.darkRate(c, -10, EQ.DARK).toFixed(4)} at −10 °C`);
+  const dcam = { ...EQ.cameraById('asi174'), w: 400, h: 400 }, dk = (T, tempC) => M.makeFrame(job({ cam: dcam, exposure: T, tempC, dark: EQ.DARK, gain: 200 })), md = (f) => { const a = Uint16Array.from(f.data).sort(); return a[a.length >> 1]; };
+  const d1 = dk(100, 25), d3 = dk(300, 25), rate = M.darkRate(dcam, 25, EQ.DARK), e3 = (md(d3) - bias16) * d3.stats.ePerAdu / 16, e1 = (md(d1) - bias16) * d1.stats.ePerAdu / 16;
+  ok(near(e1, 100 * rate, 4) && near(e3, 300 * rate, 8), `a dark frame at 25 °C: median ${e1.toFixed(0)} e⁻ in 100 s, ${e3.toFixed(0)} e⁻ in 300 s (rate ${rate.toFixed(2)} e⁻/s)`);
+  const hot = (f) => { const m = md(f); return f.data.reduce((s, x) => s + (x > m + 1500 ? 1 : 0), 0); };
+  ok(hot(d3) >= hot(d1) && hot(d3) > 3 && hot(d3) < 160000 * EQ.DARK.hotFraction * 3, `hot pixels: ${hot(d1)} stand out at 100 s, ${hot(d3)} at 300 s, of 160,000`);
 }
 
 console.log(`\n${n - fails} of ${n} observe checks passed`);

@@ -23,17 +23,34 @@ export const TELESCOPE = {
   sources: [SRC.cosmos],
 };
 
-// The Cosmos page lists a "0.7× focal reducer". For the C14 Edge HD that is Celestron's #94240 (the model at the observatory is UNVERIFIED:
-// read the label on it). The factor is ONE value here: change it and every field of view, pixel scale and focal ratio follows.
-export const REDUCER = {
-  label: '0.7× reducer (Celestron #94240)',
-  factor: 0.7,                        // 3910 mm x 0.7 = 2737 mm, f/7.7: Celestron's instruction sheet gives 2737 mm
-  transmission: 0.95,                 // a five-element coated lens. ASSUMED (no published figure)
-  sources: [SRC.reducer, SRC.cosmos],
-};
+// Reducers: a three-way choice. The Cosmos page lists a "0.7× focal reducer"; an f/6.3 one is also possible. Which one the observatory
+// has is being checked (read the label on it). Each factor is ONE value here: change it and every field of view, pixel scale and
+// focal ratio follows. Vignetting: the illumination at the ASI071's corner, 14.2 mm from the middle, relative to the
+// middle, as a gentle quadratic falloff (model.js). ASSUMED numbers, not measured: a real flat frame would replace them.
+export const REDUCERS = [
+  { id: 'none', label: 'None (f/11)', short: 'no reducer', factor: 1, transmission: 1, vignetteCorner: 0.93,
+    sources: [SRC.cosmos] },
+  { id: 'edge07', label: '0.7× EdgeHD (f/7.7)', short: '0.7× EdgeHD reducer', factor: 0.7, transmission: 0.95, vignetteCorner: 0.85,
+    // 3910 mm x 0.7 = 2737 mm, f/7.7: Celestron's instruction sheet gives 2737 mm. Transmission: a five-element coated lens. ASSUMED
+    sources: [SRC.reducer, SRC.cosmos] },
+  { id: 'f63', label: 'f/6.3 for SCTs', short: 'f/6.3 reducer', factor: 0.63, transmission: 0.95, vignetteCorner: 0.65,
+    // 3910 mm x 0.63 = 2463 mm (about 2,460 mm). DESIGNED FOR NON-EDGE SCHMIDT-CASSEGRAINS (#94175): on an EdgeHD it does not
+    // correct the field as the EdgeHD reducer does, and its usable circle is smaller, hence the stronger vignetting assumed here.
+    // Which reducer the observatory has is being checked. UNVERIFIED: transmission, vignetting, the exact reduced focal length
+    // (it depends on the spacing to the sensor).
+    sources: ['Celestron Reducer/Corrector f/6.3 for Celestron SCTs, item #94175, https://www.celestron.com/products/reducer-corrector-f-6-3-for-celestron-sct-telescopes'] },
+];
+export const DEFAULT_REDUCER = 'edge07';
+/** A reducer by id. Also takes stage 1's saved setting (true = the 0.7× reducer, false = none). */
+export function reducerById(id) {
+  if (id === true) id = 'edge07'; else if (id === false || id == null) id = 'none';
+  return REDUCERS.find((r) => r.id === id) || REDUCERS.find((r) => r.id === DEFAULT_REDUCER);
+}
+/** Stage 1's one reducer, kept for code that asks for it (the 0.7× EdgeHD reducer). */
+export const REDUCER = reducerById('edge07');
 
-/** Focal length (mm) with the reducer on or off. */
-export const focalLength = (reducer) => TELESCOPE.focal * (reducer ? REDUCER.factor : 1);
+/** Focal length (mm) with a reducer (an id; true / false as in stage 1). */
+export const focalLength = (reducer) => TELESCOPE.focal * reducerById(reducer).factor;
 
 export const MOUNT = {
   label: 'Celestron CGX-L (German equatorial)',
@@ -72,6 +89,13 @@ export const CAMERAS = [
     sources: [SRC.zwo220 + ' (SmartSens SC2210 sensor; exposures 32 µs to 10 s)'] },
 ];
 export const DEFAULT_CAMERA = 'asi071';
+
+// Dark current (electrons per second per pixel) at 25 °C, doubling every 6 °C (the usual figure for Sony CMOS sensors). ZWO
+// publishes dark current only as graphs: these are read from them by eye or ASSUMED, and only meant to give the right size.
+// Hot pixels: a fixed set (the same every frame, as on a real sensor), 1 in 5,000 pixels, 30 to 3,000 times the dark current.
+// A cooled camera holds the temperature set (default -10 °C); an uncooled one runs at about the air temperature plus 5 °C.
+export const DARK = { doublingC: 6, hotFraction: 2e-4, coolDefault: -10, uncooledDefault: 10,
+  at25: { asi071: 0.3, asi183: 0.2, asi290: 0.5, asi174: 1.0, asi220: 0.4 } };     // e-/s/px at 25 °C: ASSUMED (order of magnitude)
 export const cameraById = (id) => CAMERAS.find((c) => c.id === id) || CAMERAS.find((c) => c.id === DEFAULT_CAMERA);
 
 /** Electrons per ADU of the camera's own ADC at a ZWO gain (0.1 dB units). */
@@ -87,12 +111,12 @@ export function readNoise(cam, gain) {
 /** Full well that the 16-bit file can show at this gain: the sensor's own, or less when the ADC runs out first. */
 export const effectiveFullWell = (cam, gain) => Math.min(cam.fullWell, ePerAdu(cam, gain) * (2 ** cam.bits - 1));
 
-/** Field of view (degrees) of one side of `n` pixels, pixel scale (arcsec per pixel), for a camera and reducer setting, at binning `bin`. */
+/** Field of view (degrees) of each side, pixel scale (arcsec per pixel), focal length and ratio, for a camera and a reducer (id), at binning `bin`. */
 export function optics(camId, reducer, bin = 1) {
   const cam = cameraById(camId), f = focalLength(reducer);
   const side = (n) => 2 * Math.atan(n * cam.pix / 1000 / (2 * f)) * 180 / Math.PI;
   const scale = 2 * Math.atan(cam.pix * bin / 1000 / (2 * f)) * 180 / Math.PI * 3600;
-  return { cam, focal: f, fRatio: f / TELESCOPE.aperture, wDeg: side(cam.w), hDeg: side(cam.h), scale, wPx: binnedSize(cam, cam.w, bin), hPx: binnedSize(cam, cam.h, bin) };
+  return { cam, reducer: reducerById(reducer), focal: f, fRatio: f / TELESCOPE.aperture, wDeg: side(cam.w), hDeg: side(cam.h), scale, wPx: binnedSize(cam, cam.w, bin), hPx: binnedSize(cam, cam.h, bin) };
 }
 /** Pixels along a side after binning: a color camera bins pixels of the same color, keeping its 2 x 2 Bayer cell. */
 export function binnedSize(cam, n, bin) { return cam.color ? 2 * Math.floor(n / (2 * bin)) : Math.floor(n / bin); }

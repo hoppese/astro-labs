@@ -1736,3 +1736,8 @@ and nothing else; nothing loads at start-up. Shared-file edits: `deepstars.js` g
 tiles; the sky's queues, caches and arrays are not touched). `js/observe/vendor/` holds copies of telescope-control files
 (`server/astro.js`, `server/safety.js` unchanged; `server/image.js` without its PNG encoder; `telescope.config.json` inlined):
 change them there and copy again, never here.
+
+Stage 2 (2026-12-21): `data/observe/` (deep-sky fields from SDSS DR9, made by `tools/build_observe_fields.py`, terms in its
+`CREDITS.md`), `js/observe/fields.js`, `js/observe/color.js`; the reducer is a three-way menu; halo, vignetting, dark current. The
+pictures are read only when a frame touches a field. The CDS Pan-STARRS HiPS is not usable for photometry (asinh-compressed values, a
+different scale per sky cell); the SDSS9 one is linear (nanomaggies per 0.396" pixel; checked against Gaia in every field).
