@@ -334,6 +334,21 @@ console.log('== realism: halo, vignetting, dark current, hot pixels ==');
   ok(hot(d3) >= hot(d1) && hot(d3) > 3 && hot(d3) < 160000 * EQ.DARK.hotFraction * 3, `hot pixels: ${hot(d1)} stand out at 100 s, ${hot(d3)} at 300 s, of 160,000`);
 }
 
+// ---- the view follows the telescope, and lets go
+{
+  await import('./check-env.mjs');
+  const nav = await import('../js/nav.js'), cm = await import('../js/camera.js'), { getFrame } = await import('../js/skyframe.js'), { state } = await import('../js/state.js'), { createFollow } = await import('../js/observe/follow.js');
+  const { azAltToHor } = await import('../js/astro.js');
+  const scope = azAltToHor(120, 50), sep = (a, b) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 180 / Math.PI;
+  let told = 0; const f = createFollow({ step: (now, frame) => { cm.update(frame); cm.lookAtHor(scope); return false; }, onChange: () => told++ });
+  const tick = (k = 3) => { for (let i = 0; i < k; i++) nav.stepNav(performance.now(), getFrame()); cm.update(getFrame()); return sep(cm.centerHor(), scope); };
+  f.start(); ok(f.active() && tick() < 1e-4, 'View follows: the telescope is in the middle of the view');
+  nav.releaseDriver('drag'); cm.cam.lon += 30; ok(!f.active() && !f.wanted && nav.driven() === null && tick(20) > 10 && told === 2, 'a drag lets go, the view does not snap back, and the button is told');
+  f.start(); ok(f.active() && tick() < 1e-4, 'one press follows again');
+  const there = azAltToHor(300, 30); nav.flyTo(there, { dur: 1 }); await new Promise((r) => setTimeout(r, 5)); tick(5); ok(!f.active() && sep(cm.centerHor(), there) < 0.01, 'going to something else (a search) lets go and arrives there');
+  f.start(); state.tracking = false; f.stop(); ok(!f.active() && nav.driven() === null, 'the button switches it off');
+}
+
 console.log(`\n${n - fails} of ${n} observe checks passed`);
 if (fails) { console.log(`${fails} FAILED`); process.exit(1); }
 console.log('all observe checks passed');

@@ -9,7 +9,6 @@ import { getFrame } from '../skyframe.js';
 import { getBodies } from '../ephem.js';
 import { refEqj, refName } from '../objects.js';
 import { setRate, setTime } from '../clock.js';
-import { setDriver, releaseDriver } from '../nav.js';
 import { cam, update, lookAtHor } from '../camera.js';
 import { addOverlay } from '../renderer.js';
 import { projectPolyline, projTrueHor } from '../render/proj.js';
@@ -28,6 +27,7 @@ import { faintestUseful, fwhmArcsec, truthFwhm, darkRate } from './model.js';
 import { gatherStars } from './stars.js';
 import { loadFieldIndex, fieldsNear, loadTruth } from './fields.js';
 import { createViewer } from './viewer.js';
+import { createFollow } from './follow.js';
 
 export const OBSERVATORY = { name: 'Earlham Observatory', region: 'Richmond, Indiana, USA', lat: 39.8244, lon: -84.9142, elev: 300, tz: 'America/Indiana/Indianapolis' };
 const KEY = 'astro-labs.planetarium.observe.v1';
@@ -36,7 +36,7 @@ const EXPOSURES = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3
 const DEFAULTS = { cam: 'asi071', reducer: 'edge07', exposure: 10, gain: 90, bin: 1, sky: 19.5, seeing: 3.0, angle: 0, rule: 'auto', temp: {}, vignette: true, tab: 'scope' };
 
 const S = { panel: null, viewer: null, open: false, set: settings(), mount: null, config: null, fieldIndex: null,
-  follow: true, fovGoal: null, target: null, verdict: null, exp: null, frameNo: 0, note: '', lastEval: 0, worker: null, jobs: new Map(), jobId: 0 };
+  fovGoal: null, target: null, verdict: null, exp: null, frameNo: 0, note: '', lastEval: 0, worker: null, jobs: new Map(), jobId: 0 };
 const D2R = Math.PI / 180;
 const $ = (sel) => S.panel.body.querySelector(sel);
 const save = () => saveJSON(KEY, S.set);
@@ -99,11 +99,13 @@ function go() {
   if (S.exp && !S.exp.done) { S.note = 'The camera is taking a frame: wait for it, or cancel it, before moving the telescope.'; render(); return; }
   const v = S.verdict;
   S.slewEst = MT.slewEstimate(S.mount, site(), v.raD, v.decD, v.side, state.timeMs);
+  S.viewer.shrink();                            // the sky, to watch the telescope move
   MT.startSlew(S.mount, v.raD, v.decD, v.side, state.timeMs);
   S.mount.lastTarget = S.target.name;           // what a frame says it was aimed at
   S.note = '';
   if (!state.playing || Math.abs(state.rate) > 10 || state.rate < 0) setRate(1);
-  if (S.follow) { startFollow(); S.fovGoal = Math.max(cam.fov, 40); }
+  S.mount.lastRef = S.target.ref;
+  if (follow.wanted) { startFollow(); S.fovGoal = Math.max(cam.fov, 40); }
   render();
 }
 function stopMount() { MT.stop(S.mount); S.mount.tracking = false; S.note = 'Stopped. Tracking is off.'; render(); }
@@ -112,7 +114,7 @@ function parkMount() {
   const r = evaluate({ type: 'park' }, { config: S.config, now: state.timeMs, status: MT.statusOf(S.mount, site(), state.timeMs), connection: 'connected' });
   if (!r.allowed) { S.note = r.reasons.join(' '); render(); return; }
   S.slewEst = Math.max(MT.axisTime(MT.PARK.phi - S.mount.phi), MT.axisTime(MT.PARK.psi - S.mount.psi));
-  MT.park(S.mount, state.timeMs); S.mount.lastTarget = ''; if (!state.playing) setRate(1); render();
+  MT.park(S.mount, state.timeMs); S.mount.lastTarget = ''; S.mount.lastRef = null; if (!state.playing) setRate(1); render();
 }
 function setTracking(on) {
   if (!on) { S.mount.tracking = false; render(); return; }
@@ -225,23 +227,20 @@ function telescopeHor(frame) {
   const p = pointNow(), h = frame.starHor(p.vec);
   return eff.refraction ? refractHor(h) : h;
 }
-function startFollow() {
-  S.follow = true;
-  setDriver({
-    step(now, frame) {
-      syncMount();
-      // the slew has ended: close in, so the camera's field is a few times its own size across the view
-      if (S.wasSlewing && !S.mount.target && !S.mount.parked) { const o = optics(S.set.cam, S.set.reducer); S.fovGoal = Math.max(1, 5 * o.wDeg); }
-      S.wasSlewing = !!S.mount.target;
-      update(frame); lookAtHor(telescopeHor(frame));
-      if (S.fovGoal) { const k = 0.12; cam.fov = Math.exp(Math.log(cam.fov) + (Math.log(S.fovGoal) - Math.log(cam.fov)) * k); if (Math.abs(Math.log(cam.fov / S.fovGoal)) < 0.01) { cam.fov = S.fovGoal; S.fovGoal = null; } update(frame); }
-      return !!S.mount.target || !!S.fovGoal;
-    },
-    release() { S.follow = false; S.fovGoal = null; render(); },
-    clampFov: (f) => f,
-  });
-  emit('render');
-}
+const follow = createFollow({
+  aimedAt: () => (S.mount && !S.mount.target ? S.mount.lastRef || null : null),
+  onChange: () => { S.fovGoal = null; if (S.open) render(); },
+  step(now, frame) {
+    syncMount();
+    // the slew has ended: close in, so the camera's field is a few times its own size across the view
+    if (S.wasSlewing && !S.mount.target && !S.mount.parked) { const o = optics(S.set.cam, S.set.reducer); S.fovGoal = Math.max(1, 5 * o.wDeg); }
+    S.wasSlewing = !!S.mount.target;
+    update(frame); lookAtHor(telescopeHor(frame));
+    if (S.fovGoal) { const k = 0.12; cam.fov = Math.exp(Math.log(cam.fov) + (Math.log(S.fovGoal) - Math.log(cam.fov)) * k); if (Math.abs(Math.log(cam.fov / S.fovGoal)) < 0.01) { cam.fov = S.fovGoal; S.fovGoal = null; } update(frame); }
+    return !!S.mount.target || !!S.fovGoal;
+  },
+});
+function startFollow() { S.wasSlewing = !!S.mount.target; follow.start(); emit('render'); }
 
 // ---------------------------------------------------------------- drawing on the sky
 const COL = 'rgba(255,170,80,0.95)', HALO = 'rgba(2,6,14,0.75)', LIM = 'rgba(255,110,110,0.85)';
@@ -343,8 +342,9 @@ function build() {
   S.panel = makePanel({ id: 'obsPanel', title: 'Observe', cls: 'ob-panel', onClose: () => closeObserve(true) });
   S.panel.sub.textContent = 'C14 telescope simulator';
   S.panel.body.innerHTML = `
-  <details class="ob-how"><summary>How to use</summary><p>Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there; <b>Go</b> moves the telescope, whose camera field is the orange rectangle. Then set the camera and press <b>Take frame</b>. The frame comes back as the camera's raw numbers, shown linear: use the histogram and the sliders under it to see what is there. Speed buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. Nothing here is graded or sent anywhere.</p>
-  <p>A color camera's frame is its raw mosaic: each pixel saw red, green or blue light through its own filter (zoom in to see the pattern). <b>Debayer</b> makes a color picture from it; the color sliders then set the white balance before you stretch.</p></details>
+  <details class="ob-how"><summary>How to use</summary><p>Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there; <b>Go</b> moves the telescope, whose camera field is the orange rectangle. Then set the camera and press <b>Take frame</b>. The frame comes back as the camera's raw numbers, shown linear: use the histogram and the stretch under it to see what is there. <b>Back to the sky</b> shrinks the frame to a small picture in the corner; click that to open it again. Speed buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. After <b>Go</b> the view follows the telescope; drag or zoom the sky, or search for something, and it lets go. <b>View follows</b> (Telescope tab) shows on or off and brings the view back. Nothing here is graded or sent anywhere.</p>
+  <p>A color camera's frame is its raw mosaic: each pixel saw red, green or blue light through its own filter (zoom in to see the pattern). <b>Debayer</b> makes a color picture from it; the color sliders then set the white balance before you stretch.</p>
+  <p>A <b>stretch</b> decides how bright each number looks on the screen; it never changes the numbers. <b>Stretch</b> lists the usual ones, each with its own slider, and <b>Black</b> and <b>White</b> set which numbers become black and white. <b>Edit by hand</b> turns the stretch in use into a curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it. With the keyboard, Tab to a node and use the arrow keys. Zoom the histogram with − and +. <b>Save PNG</b> saves the picture as it looks; <b>Save FITS</b> saves the camera's own numbers.</p></details>
   <div class="ob-tabs" role="tablist" aria-label="Observe settings">
     <button type="button" role="tab" class="ob-tab" data-tab="scope" id="obTabScope">Telescope</button>
     <button type="button" role="tab" class="ob-tab" data-tab="camera" id="obTabCamera">Camera</button>
@@ -357,7 +357,7 @@ function build() {
       <label class="check ob-trk"><input type="checkbox" id="obTrack"> Tracking</label></div>
     <div class="ob-mount"><canvas id="obSketch" width="130" height="104" aria-label="The mount seen from the south-east"></canvas><div class="ob-status" id="obStatus" aria-live="polite"></div></div>
     <div class="ob-row ob-speed" role="group" aria-label="Clock speed"><span class="ob-l">Clock</span><button type="button" class="btn ob-small" data-speed="rt">Real time</button><button type="button" class="btn ob-small" data-speed="x10">×10</button><button type="button" class="btn ob-small" data-speed="skip">Skip</button>
-      <button type="button" class="btn quiet ob-small" id="obFollow" title="Keep the telescope in the middle of the view">View follows</button></div>
+      <button type="button" class="btn quiet ob-small" id="obFollow" aria-pressed="false"></button></div>
     <label class="ob-sel"><span class="ob-l">Past the meridian</span><select class="field" id="obRule"><option value="auto">Flip to the other side (normal)</option><option value="current">Stay on this side if the mount allows</option></select></label>
   </section>
   <section class="ob-sec" data-pane="camera" role="tabpanel" aria-labelledby="obTabCamera" hidden>
@@ -394,7 +394,7 @@ function build() {
   $('#obPark').addEventListener('click', parkMount);
   $('#obTrack').addEventListener('change', (e) => setTracking(e.target.checked));
   $('#obTonight').addEventListener('click', goObservatory);
-  $('#obFollow').addEventListener('click', () => { if (S.follow) releaseDriver('view'); else { startFollow(); S.fovGoal = Math.max(0.2, optics(S.set.cam, S.set.reducer).wDeg * 3); } render(); });
+  $('#obFollow').addEventListener('click', () => { if (follow.active()) follow.stop(); else { S.viewer.shrink(); startFollow(); S.fovGoal = Math.max(0.2, optics(S.set.cam, S.set.reducer).wDeg * 3); } render(); });
   for (const btn of b.querySelectorAll('[data-speed]')) btn.addEventListener('click', () => speed(btn.dataset.speed));
   $('#obRule').addEventListener('change', (e) => { S.set.rule = e.target.value; S.mount.rule = S.set.rule; save(); judge(); render(); });
   $('#obCam').addEventListener('change', (e) => { S.set.cam = e.target.value; const c = cameraById(S.set.cam); if (S.set.gain > c.gainMax) S.set.gain = Math.round(unityGain(c)); if (S.set.exposure > c.maxExposure) S.set.exposure = c.maxExposure; save(); fill(); render(); emit('render'); });
@@ -497,7 +497,11 @@ function render() {
   if (S.set.tab === 'scope') drawMountSketch($('#obSketch'));
   const playing = state.playing ? state.rate : 0;
   for (const btn of S.panel.body.querySelectorAll('[data-speed]')) btn.classList.toggle('on', (btn.dataset.speed === 'rt' && playing === 1) || (btn.dataset.speed === 'x10' && playing === 10));
-  $('#obFollow').classList.toggle('on', S.follow);
+  const fo = follow.active(), fb = $('#obFollow');
+  if (fb.dataset.on !== String(fo)) {
+    fb.dataset.on = String(fo); fb.classList.toggle('on', fo); fb.setAttribute('aria-pressed', fo); fb.textContent = fo ? 'View follows: on' : 'View follows: off';
+    fb.title = fo ? 'The telescope stays in the middle of the view. Drag or zoom the sky to let go.' : 'Bring the view back to the telescope and keep it there';
+  }
   // optics
   const o = optics(S.set.cam, S.set.reducer, S.set.bin), c = o.cam;
   setHtml('obOptics', `${TELESCOPE.label}${o.reducer.id !== 'none' ? ' + ' + esc(o.reducer.short) : ''}: ${o.focal.toFixed(0)} mm, f/${o.fRatio.toFixed(1)} · field ${(o.wDeg * 60).toFixed(1)}′ × ${(o.hDeg * 60).toFixed(1)}′ · ${o.wPx} × ${o.hPx} px at ${o.scale.toFixed(2)}″/px<br>` +
@@ -533,7 +537,13 @@ export function openObserve() {
     build();
     S.viewer = createViewer({ onChange: () => render() });
     addOverlay(drawObserve);
-    on('selection', () => { if (S.open) setTargetFromSelection(); });
+    on('selection', () => {
+      if (!S.open) return;
+      // something else was chosen (a search, the object list): the sky is what is wanted now, so the frame makes room
+      const key = state.selected ? JSON.stringify([state.selected.kind, state.selected.id, state.selected.idx, state.selected.i]) : '';
+      if (key && key !== S.selKey) S.viewer.shrink();
+      S.selKey = key; setTargetFromSelection();
+    });
     on('loc', () => { if (!S.open) return; makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.note = 'A new place: the mount starts parked.'; judge(); render(); });
     on('time', () => { if (S.open) { if (S.mount.t > state.timeMs + 3600e3) S.mount.t = state.timeMs; render(); } });
   }
@@ -558,8 +568,7 @@ export function openObserve() {
 export function closeObserve(fromPanel = false) {
   if (!S.open) return;
   S.open = false; clearInterval(ticker);
-  if (S.follow) releaseDriver('view');
-  S.follow = true;
+  follow.stop(); follow.wanted = true;
   S.viewer.close();
   document.documentElement.classList.remove('observing');
   if (!fromPanel) S.panel.close();

@@ -67,6 +67,7 @@ export function initInput(canvas, { onClickSky } = {}) {
       const [a, b] = [...pointers.values()];
       const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
       if (orbitMode()) { if (!pinch.began) { pinch.began = true; userMoves(); } zoomDistance(pinch.last / d); panBy(mx - pinch.mx, my - pinch.my); pinch.mx = mx; pinch.my = my; pinch.last = d; return; }      // nearer or farther, and two fingers moving together pan
+      if (driven() && driven().yields) { userMoves(); pinch.fov = cam.fov; }      // the view following a telescope (observe/follow.js) gives way to the hand
       if (driven()) { pinch.mx = mx; pinch.my = my; cam.fov = driven().clampFov(cam.fov * pinch.last / d); pinch.last = d; emit('render'); return; }      // pointing: the phone holds the view, two fingers only zoom
       if (!pinch.began) { pinch.began = true; pinch.offset = hasOffset() || grabbedAway(); if (!state.tracking || pinch.offset) userMoves(); else cancelAnim(); pinch.fov = cam.fov; }
       if (state.tracking && !pinch.offset) zoomAt(pinch.last / d, cam.cx, cam.cy, frame, true);       // the followed object stays in the middle
@@ -118,6 +119,7 @@ export function initInput(canvas, { onClickSky } = {}) {
   /** Two taps: center what the first one was on; on empty sky, zoom in about the place. */
   function doubleTap(p, ref) {
     lastTap = null;
+    if (driven() && driven().yields) userMoves();
     if (driven()) { if (ref) select(ref); return; }
     if (ref && orbitMode() && ref.kind === 'body') { select(ref); targetBody(ref.id); return; }
     if (ref) { select(ref); centerOn(ref); return; }
@@ -141,6 +143,7 @@ export function initInput(canvas, { onClickSky } = {}) {
     dy = Math.max(-240, Math.min(240, dy));
     const f = Math.exp(dy * k);
     if (orbitMode()) { zoomDistance(f * f); return; }      // (distance spans more than the field: twice the step)
+    if (driven() && driven().yields) userMoves();
     if (state.tracking) { if (!zoomAnim(f)) { if (hasOffset()) zoomTracked(f, p[0], p[1]); else zoomAt(f, p[0], p[1], getFrame(), true); } }
     else { cancelAnim(); zoomAt(f, p[0], p[1], getFrame()); }
     emit('render');
@@ -170,6 +173,7 @@ export function navKey(e) {
     if (['+', '=', 'PageUp'].includes(e.key)) { zoomDistance(1 / 1.25); return true; }
     if (['-', '_', 'PageDown'].includes(e.key)) { zoomDistance(1.25); return true; }
   }
+  if (driven() && driven().yields && /^([-+=_]|Page(Up|Down))$/.test(e.key)) releaseDriver('drag');
   // on screen, +lon is to the left in both mounts (east is left of north when looking up at the sky)
   switch (e.key) {
     case 'ArrowLeft': pan(step, 0); return true;
