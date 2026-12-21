@@ -31,6 +31,9 @@ import { initPoint } from './point/index.js';
 import { fieldAdjust } from './render/density.js';
 import { drawScope } from './render/scope.js';
 
+// read before the labs suite tidies the address
+const OBSERVE_ASKED = /^(1|true|on)$/i.test(new URLSearchParams(location.search).get('observe') || '');
+
 async function start() {
   const loading = document.getElementById('loading');
   if (!A) { loading.textContent = 'The ephemeris library did not load. Check the connection and reload.'; loading.classList.add('err'); return; }
@@ -78,5 +81,16 @@ async function start() {
   addUnderlay(drawOrbits);      // under the planets: a disc hides the lines behind it
   addOverlay(drawScope);        // the telescope and camera frame (js/scope.js), under the angle tool's lines
   addOverlay(drawMeasures);     // last: over the Earth's shadow and the second observer's circles
+  initObserveEntry();           // Observe, the telescope simulator (js/observe/): loaded only when it is opened
+}
+/** The menu item for Observe, and ?observe=1 in the address. The simulator's code is fetched only when it is opened. */
+function initObserveEntry() {
+  const menu = document.getElementById('menu'), before = document.getElementById('mInfo');
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'mObserve'; b.className = 'xmenu-item';
+  b.innerHTML = '<span class="ico">&#9673;</span><span>Observe: telescope simulator</span>';
+  const open = () => import('./observe/index.js').then((m) => m.openObserve()).catch((e) => console.error('Observe did not load', e));
+  b.addEventListener('click', () => { menu.hidden = true; open(); });
+  menu.insertBefore(b, before);
+  if (OBSERVE_ASKED) setTimeout(open, 0);
 }
 start();

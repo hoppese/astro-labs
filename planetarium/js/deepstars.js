@@ -899,3 +899,103 @@ export function drawDeepStars(ctx) {
   st.drawn = drawn; st.netDrawn = netDrawn;
   if (fading) emit('render');
 }
+
+// ---- the stars of one small field, for the observing simulator (js/observe/) -------------------------------------------
+// Added 2026-12-21. It reads the same files, our own tiles and the same online service as the sky (and their caches), but
+// it keeps its own copies of what it loads: nothing the sky has queued, drawn or cached in memory is changed.
+const fsSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function fsPool(items, n, fn) {
+  let k = 0;
+  const run = async () => { while (k < items.length) { const it = items[k++]; await fn(it); } };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, run));
+}
+/** Every Gaia DR3 star (bundled to G 12, our own tiles to G 17, the online service beyond) within `rad` radians of the J2000
+ *  unit vector `c`, to G = `magLim`, placed `years` after J2000 with its proper motion. The network is waited for at most
+ *  `budgetMs`. Returns {n, vec (Float64Array, 3 n), mag (G), col (BP-RP, NaN when unknown), complete (every star to this G is
+ *  in; null when the Gaia layer could not be read at all), sources (words, for the frame's facts)}. */
+export async function fieldStars(c, rad, magLim, { years = 0, budgetMs = 15000 } = {}) {
+  const t0 = Date.now(), late = () => Date.now() - t0 > budgetMs;
+  const cosOf = (r) => Math.cos(Math.min(Math.PI, r));
+  const hit = (x, y, z, r) => c[0] * x + c[1] * y + c[2] * z >= cosOf(rad + r);
+  for (let k = 0; !deep.ready && !deep.failed && k < 60; k++) await fsSleep(100);
+  if (!deep.ready) return { n: 0, vec: new Float64Array(0), mag: new Float32Array(0), col: new Float32Array(0), complete: null, sources: [] };
+  const tiles = [], sources = ['Gaia DR3 (bundled, to G 12)'];
+  let complete = magLim;                     // lowered below for each part of the sky that could not be read
+  const missed = (m) => { if (m < complete) complete = m; };
+  if (deep.special.n) tiles.push(deep.special);
+  // 1. bundled zones (our own static files)
+  const zones = [];
+  for (const lv of deep.levels) { if (lv.magMin >= magLim) continue; for (const t of lv.tiles) if (hit(t.cx, t.cy, t.cz, t.rad)) zones.push(t); }
+  await fsPool(zones, MAX_PARALLEL, async (t) => {
+    if (t.status === 2 && t.raw) { tiles.push(t); return; }
+    try {
+      const r = await fetch(new URL(t.lv + '/' + t.j + '_' + t.c + '.bin', BASE)); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const u = { ...t }; parseTile(u, await r.arrayBuffer()); tiles.push(u);
+    } catch (e) { missed(t.magMin); }
+  });
+  // 2. past G 12: our own tiles, then the service
+  if (magLim > NET_LEVELS[0][0] && state.show.netStars !== false && !offline()) {
+    const host = deep.host;
+    for (let k = 0; host.status === 'wait' && k < 70; k++) await fsSleep(100);
+    const HL = host.status === 'ok' ? host.levels.length : 0, tmp = [0, 0, 0];
+    const jobs = [];
+    for (let L = 0; L < NET_LEVELS.length && NET_LEVELS[L][0] < magLim; L++) {
+      if (L < HL) {
+        const lv = host.levels[L];
+        const visit = (o, ipix) => {
+          pix2vec(o, ipix, tmp);
+          if (!hit(tmp[0], tmp[1], tmp[2], pixRadius(o))) return;
+          const v = lv.leaves.get(o * 268435456 + ipix);
+          if (v === 1) { jobs.push({ L, t: netTile(L, o, ipix), host: true }); return; }
+          if (v === 0 || o >= lv.maxOrder) return;
+          for (let q = 0; q < 4; q++) visit(o + 1, 4 * ipix + q);
+        };
+        for (let p = 0; p < 12 * 4 ** lv.minOrder; p++) visit(lv.minOrder, p);
+      } else if (netUsable()) {
+        if (!levelOrder) prepareNet();
+        const visit = (o, ipix, want) => {
+          pix2vec(o, ipix, tmp);
+          if (!hit(tmp[0], tmp[1], tmp[2], pixRadius(o))) return;
+          if (o >= want) { jobs.push({ L, t: netTile(L, o, ipix), host: false }); return; }
+          for (let q = 0; q < 4; q++) visit(o + 1, 4 * ipix + q, want);
+        };
+        for (let p = 0; p < NC4; p++) visit(MAP_ORDER, p, levelOrder[L][p]);
+      } else missed(NET_LEVELS[L][0]);
+    }
+    if (jobs.some((j) => j.host)) sources.push('Gaia DR3 (our deep tiles, G 12 to 17)');
+    if (jobs.some((j) => !j.host)) sources.push(`Gaia DR3 (online, ${PROVIDER.short})`);
+    const run = async (j) => {
+      const t = j.t;
+      if (t.status === 2) { tiles.push(t); return; }
+      if (late()) { missed(NET_LEVELS[j.L][0]); return; }
+      const u = { ...t, ctl: null };
+      try {
+        const work = j.host
+          ? fetchHosted(u).then((buf) => parseHosted(u, buf, host.rec, host.levels[j.L].m0, host.skip.get(u.key)))
+          : fetchQuery(tileQuery(u)).then((text) => parseNet(u, text));
+        const left = Math.max(0, budgetMs - (Date.now() - t0));
+        let timer = 0;
+        await Promise.race([work, new Promise((res, rej) => { timer = setTimeout(() => { if (u.ctl) u.ctl.abort(); rej(new Error('out of time')); }, left); })]).finally(() => clearTimeout(timer));
+        tiles.push(u);
+        if (u.full) missed(u.n ? u.mag[u.n - 1] : NET_LEVELS[j.L][0]);
+      } catch (e) { missed(NET_LEVELS[j.L][0]); }
+    };
+    await Promise.all([fsPool(jobs.filter((j) => j.host), HOST_PARALLEL, run), fsPool(jobs.filter((j) => !j.host), NET_PARALLEL, run)]);
+  } else if (magLim > NET_LEVELS[0][0]) missed(NET_LEVELS[0][0]);
+  // 3. gather, with each tile's places worked out on a copy (the sky's own arrays are not touched)
+  const V = [], M = [], C = [], cr = cosOf(rad);
+  for (const t of tiles) {
+    if (!t.n) continue;
+    const u = { ...t, vec: new Float32Array(3 * t.n) };
+    computeVecs(u, years);
+    for (let i = 0; i < u.n; i++) {
+      const g = u.mag[i]; if (!(g <= magLim)) continue;
+      const x = u.vec[3 * i], y = u.vec[3 * i + 1], z = u.vec[3 * i + 2];
+      if (c[0] * x + c[1] * y + c[2] * z < cr) continue;
+      let col = NaN;
+      if (u.kind === 'zone') { const q = u.raw.getUint8(i * u.rec + 6); col = q === 255 ? NaN : q * 0.02 - 1; } else if (u.col) col = u.col[i];
+      V.push(x, y, z); M.push(g); C.push(col);
+    }
+  }
+  return { n: M.length, vec: Float64Array.from(V), mag: Float32Array.from(M), col: Float32Array.from(C), complete, sources };
+}

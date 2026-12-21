@@ -72,7 +72,9 @@ python3 -m http.server 8000
 `planetarium/` is a multi-file app (not a single-file sim): a Stellarium-style sky for any date and place, with
 planets and moons, deep-sky objects, coordinate grids, search, an angle tool, a Hubble's-law lab, a sky quiz and
 33 classic-measurement labs. See `planetarium/NOTES.md` (architecture, data sources and licences) and
-`planetarium/LABS.md` (instructor key).
+`planetarium/LABS.md` (instructor key). **Observe** (menu, or `?observe=1`) is a telescope simulator for the C14 and the
+observatory's ZWO cameras: see `planetarium/OBSERVE.md`. Its safety gate (`planetarium/js/observe/vendor/`) is a copy of
+files from the telescope-control repository; update it by copying them again, not by editing the copy.
 
 ### Galaxies & cosmology
 | Sim | What it shows |

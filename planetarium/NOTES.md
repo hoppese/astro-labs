@@ -15,6 +15,8 @@ Last updated 2026-11-24 (late): "Saturn's moons in front; the installed app" at 
   stated heights, the same on every build, and hiding exactly what is below them (exit code 1 on a failure).
 - `node tools/check-scope.mjs` checks the telescope frame (js/scope.js): the field of every built-in telescope and camera
   against hand-worked numbers, the corners of a turned frame, the frame at the poles, its URL parameters there and back.
+- `node tools/check-observe.mjs` checks Observe, the telescope simulator (`js/observe/`, see `OBSERVE.md`); its safety gate
+  is a vendored copy of telescope-control's, tested with `node --test tools/observe/tc-tests/*.test.mjs`.
 - `node tools/fit_saturn_moons.mjs` re-derives the Saturn-moon table and prints its error vs JPL Horizons.
 - `tools/frame-test.html?sizes=390x700,700x400` shows the app in same-origin iframes (phone / embed sizes)
   so layouts can be tested without resizing the browser window.
@@ -1727,3 +1729,10 @@ Overrides the Record and formula paragraphs above where they disagree.
   (kepler-orbit, venus-transit-2012/1769, barnard/proxima-parallax, sidereal-day, mercury-transit, 14 `>` steps on the Sun); Record closing the
   date box; an empty Hyades G (all 23 Hyades stars via Next, B G R clicked: the G exposure is there for the Gaia ones, 3313259… too; a blank
   optional reading is explained beside Record); Ganymede under the panels (jupiter-mass at 1440×900 and 1280×720).
+
+# Observe: the telescope simulator (stage 1, 2026-12-21)
+See `OBSERVE.md`. A mode loaded only when opened (menu item `#mObserve`, or `?observe=1`): main.js gains `initObserveEntry()`
+and nothing else; nothing loads at start-up. Shared-file edits: `deepstars.js` gains `fieldStars()` at the end (its own copies of
+tiles; the sky's queues, caches and arrays are not touched). `js/observe/vendor/` holds copies of telescope-control files
+(`server/astro.js`, `server/safety.js` unchanged; `server/image.js` without its PNG encoder; `telescope.config.json` inlined):
+change them there and copy again, never here.
