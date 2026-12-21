@@ -1,0 +1,7 @@
+/* The planetarium inside telescope-control's Sky page (js/scope-link/): the place and the clock are the telescope's, so the controls for them are put away,
+   and so is what leads out of the frame or would be mistaken for the telescope (the student simulator). */
+html.scope-linked .transport, html.scope-linked #timePop, html.scope-linked #secLocation, html.scope-linked #mObserve, html.scope-linked #menu > a, html.scope-linked #mBug { display: none; }
+html.scope-linked #placeBtn, html.scope-linked #clockBtn { pointer-events: none; }
+/* its "Tracking M 51" is about the view, and must not be read as the mount's tracking */
+html.scope-linked .tc-w { font-size: 0; }
+html.scope-linked .tc-w::before { content: 'View follows '; font-size: 12px; }

@@ -15,6 +15,7 @@ Last updated 2026-11-24 (late): "Saturn's moons in front; the installed app" at 
   stated heights, the same on every build, and hiding exactly what is below them (exit code 1 on a failure).
 - `node tools/check-scope.mjs` checks the telescope frame (js/scope.js): the field of every built-in telescope and camera
   against hand-worked numbers, the corners of a turned frame, the frame at the poles, its URL parameters there and back.
+- `node tools/check-scope-link.mjs` checks the telescope link (`js/scope-link/`): it draws the real telescope's state when telescope-control's Sky page shows this app in a frame (`?telescope=1`), and is not loaded otherwise.
 - `node tools/check-observe.mjs` checks Observe, the telescope simulator (`js/observe/`, see `OBSERVE.md`); its safety gate
   is a vendored copy of telescope-control's, tested with `node --test tools/observe/tc-tests/*.test.mjs`.
 - `node tools/fit_saturn_moons.mjs` re-derives the Saturn-moon table and prints its error vs JPL Horizons.

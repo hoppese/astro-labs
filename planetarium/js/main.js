@@ -33,6 +33,9 @@ import { drawScope } from './render/scope.js';
 
 // read before the labs suite tidies the address
 const OBSERVE_ASKED = /^(1|true|on)$/i.test(new URLSearchParams(location.search).get('observe') || '');
+// scope-link: the telescope link (js/scope-link/), only inside telescope-control's Sky page (?telescope=1)
+const TELESCOPE_ASKED = new URLSearchParams(location.search).get('telescope') === '1';
+let scopeLink = null;
 
 async function start() {
   const loading = document.getElementById('loading');
@@ -55,7 +58,7 @@ async function start() {
   initInfo(document.getElementById('infoPanel'));
   initUI({ search });
   initMeasure(canvas, document.getElementById('measurePanel'));
-  initInput(canvas, { onClickSky: (x, y, ref) => extrasClick(x, y, ref) || measureClick(x, y, ref) || clustersClick(x, y, ref) });
+  initInput(canvas, { onClickSky: (x, y, ref) => extrasClick(x, y, ref) || measureClick(x, y, ref) || clustersClick(x, y, ref) || !!(scopeLink && scopeLink.skyClick(x, y, ref)) });      // (scope-link: last)
   // keep grid labels clear of the top bar and the bottom bar
   const bar = document.querySelector('.bottombar');
   const inset = () => {
@@ -82,6 +85,7 @@ async function start() {
   addOverlay(drawScope);        // the telescope and camera frame (js/scope.js), under the angle tool's lines
   addOverlay(drawMeasures);     // last: over the Earth's shadow and the second observer's circles
   initObserveEntry();           // Observe, the telescope simulator (js/observe/): loaded only when it is opened
+  if (TELESCOPE_ASKED) import('./scope-link/index.js').then((m) => { if (m.initScopeLink()) scopeLink = m; }).catch((e) => console.error('The telescope link did not load', e));
 }
 /** The menu item for Observe, and ?observe=1 in the address. The simulator's code is fetched only when it is opened. */
 function initObserveEntry() {
