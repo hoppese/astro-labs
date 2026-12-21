@@ -63,30 +63,82 @@
 .obi-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; image-rendering: pixelated; }
 .obi-read { position: absolute; left: 8px; bottom: 6px; font: 600 11.5px var(--mono); color: #e4ebf3; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
 .obi-crop { position: absolute; border: 1px dashed var(--accent); background: rgba(232, 184, 106, 0.08); pointer-events: none; }
-.obi-tools { flex: none; padding: 6px 10px 8px; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(200px, 1.3fr); gap: 4px 12px; border-top: 1px solid var(--line); }
-.obi-hist { width: 100%; height: 64px; border-radius: 6px; grid-row: span 2; }
-.obi-sl { display: flex; flex-direction: column; gap: 1px; }
-.obi-sl label { display: grid; grid-template-columns: 54px 1fr 50px; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
-.obi-sl input { width: 100%; accent-color: var(--accent); margin: 0; }
-.obi-sl output { font: 11px var(--mono); color: #cdd7e3; text-align: right; }
-.obi-btns { display: flex; flex-wrap: wrap; gap: 5px; grid-column: 1 / -1; }
-.obi-color { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.obi-tools { flex: none; padding: 6px 10px 8px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 5px 14px; border-top: 1px solid var(--line); }
+/* the histogram with the stretch over it; nodes and triangles are elements on top of the canvas (stretchui.js) */
+.obi-plotbox { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.obi-plot { position: relative; flex: 1; min-height: 96px; margin-bottom: 11px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.obi-plot.pan { cursor: grabbing; }
+.obi-hist { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6px; }
+.obi-node { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #111a26; border: 2px solid #ffd58a; box-sizing: border-box; cursor: grab; touch-action: none; z-index: 2; }
+.obi-node.end { border-radius: 2px; cursor: ns-resize; }
+.obi-node.away { opacity: 0.35; border-style: dashed; }
+.obi-node::after, .obi-tri::after { content: ''; position: absolute; inset: -6px; }                /* easier to grab than it looks */
+.obi-node:hover, .obi-node:focus { background: #ffd58a; }
+.obi-node:focus-visible, .obi-tri:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.obi-tri { position: absolute; top: 100%; width: 12px; height: 10px; margin: 0 0 0 -6px; background: linear-gradient(#0b0f16, #0b0f16) padding-box; cursor: ew-resize; touch-action: none; }
+.obi-tri::before { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #7d8896; }
+.obi-tri[data-key="white"]::before { background: #fff; }
+.obi-tri::after { inset: 0 -5px -4px; }
+.obi-node[hidden], .obi-tri[hidden] { display: none; }
+.obi-plotbar { display: flex; align-items: center; gap: 4px 10px; font-size: 11.5px; color: var(--muted); }
+.obi-range { flex: 1; min-width: 0; font: 11px var(--mono); color: #cdd7e3; white-space: nowrap; }
+.obi-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.obi-chk input { margin: 0; accent-color: var(--accent); }
+.obi-zoom { display: flex; gap: 3px; }
+.obi-zoom .btn { padding: 1px 8px; min-width: 26px; justify-content: center; }
+.obi-sl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.obi-pick { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+.obi-pick select { flex: 1; min-width: 0; padding: 4px 6px; font-size: 12.5px; }
+.obi-pick .btn { white-space: nowrap; }
+.obi-row { display: grid; grid-template-columns: 66px minmax(0, 1fr) 58px; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+.obi-row[hidden] { display: none; }
+.obi-row.none { visibility: hidden; }
+.obi-row input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.obi-num { padding: 2px 5px; font: 11px var(--mono); text-align: right; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 6px; }
+.obi-hint { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.obi-link { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.obi-hint[hidden], .obi-link[hidden], .obi-link .obi-seg[hidden] { display: none; }
+.obi-link .btn { padding: 2px 8px; }
+.obi-tools:has(#obiHint:not([hidden])) .obi-plot { min-height: 140px; }
+.obi-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 14px; }
+.obi-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+.obi-color { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .obi-color[hidden], .obi-wb[hidden] { display: none; }
 .obi-seg { display: flex; gap: 3px; }
 .obi-wb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; flex: 1; min-width: 0; }
-.obi-wb label { display: grid; grid-template-columns: auto 74px 40px; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.obi-wb label { display: grid; grid-template-columns: auto 60px 40px; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
 .obi-wb input { width: 100%; margin: 0; accent-color: var(--accent); }
 .obi-wb output { font: 11px var(--mono); color: #cdd7e3; }
 .obi-facts { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.4; color: #cdd7e3; max-height: 72px; overflow: auto; }
 .obi-facts .ob-muted { font-size: 11.5px; }
 .btn.ob-small.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
+/* "Back to the sky": the frame as a small picture in the corner; the whole of it is one button */
+.obi-open { display: none; }
+.ob-image.mini { left: auto; top: auto; bottom: calc(var(--bar-h) + 92px); width: 190px; height: 146px; border-radius: 10px; }
+.ob-image.mini .obi-head, .ob-image.mini .obi-tools, .ob-image.mini .obi-read { display: none; }
+.ob-image.mini .obi-wrap { min-height: 0; }
+.ob-image.mini .obi-open { display: flex; align-items: flex-end; position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.obi-open span { width: 100%; padding: 4px 8px; background: rgba(8, 12, 19, 0.88); color: var(--accent); font: 600 12px system-ui, sans-serif; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obi-open:hover span { text-decoration: underline; }
+.obi-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (max-width: 860px) {
-  .obi-tools { grid-template-columns: 1fr; }
-  .obi-hist { grid-row: auto; height: 46px; }
+  .obi-tools { grid-template-columns: minmax(0, 1fr); overflow-y: auto; max-height: 64%; }
+  .obi-tools .obi-plot { min-height: 84px; }
+  .obi-tools:has(#obiHint:not([hidden])) .obi-plot { min-height: 120px; }
 }
 @media (max-width: 560px) {
   .ob-image { left: 0; right: 0; top: 52px; bottom: calc(var(--bar-h) + 53px); border-radius: 0; border-width: 1px 0; }
-  .obi-facts { max-height: 46px; }
+  .ob-image.mini { left: auto; right: 8px; top: 146px; bottom: auto; width: 132px; height: 112px; border-width: 1px; border-radius: 10px; }
+  .obi-facts { max-height: none; }
+  .obi-tools { padding: 6px 12px 8px; }
+  .obi-tools .btn.ob-small, .obi-pick select { min-height: 32px; }
+  .obi-row { min-height: 24px; }
+  .obi-num { font-size: 16px; padding: 1px 4px; }                  /* below 16px an iPhone zooms the page in on a box */
+  .obi-row { grid-template-columns: 66px minmax(0, 1fr) 72px; }
+  .obi-color { flex-basis: 100%; }
+  .obi-wb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex-basis: 100%; }
+  .obi-wb label { grid-template-columns: 1fr auto; } .obi-wb input { grid-column: 1 / -1; grid-row: 2; }
+  .obi-wb .btn { grid-column: 1 / -1; justify-content: center; }
   .ob-grid { grid-template-columns: 1fr 1fr; }
 }

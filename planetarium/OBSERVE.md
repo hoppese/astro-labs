@@ -1,4 +1,4 @@
-# Observe: the telescope simulator (stages 1 and 2: point and shoot, deep-sky objects, color)
+# Observe: the telescope simulator (stages 1 to 3a: point and shoot, deep-sky objects, color, stretch tools)
 
 A student picks a target, watches the C14 on its CGX-L mount slew there, sets the camera and takes a frame made from the real
 stars, galaxies, nebulae and clusters of that field, then debayers, balances and stretches it. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
@@ -9,11 +9,18 @@ no sign-in, and there is no path to real hardware.
 ## How to use (the text in the panel)
 Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there;
 **Go** moves the telescope, whose camera field is the orange rectangle. Then set the camera and press **Take frame**. The frame
-comes back as the camera's raw numbers, shown linear: use the histogram and the sliders under it to see what is there. Speed
-buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure.
+comes back as the camera's raw numbers, shown linear: use the histogram and the stretch under it to see what is there. **Back to the sky** shrinks the frame to a small
+picture in the corner (so do a search and **Go**); click it to open the frame again. Speed
+buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. After **Go** the view follows the
+telescope; drag or zoom the sky, or search for something, and it lets go. **View follows** shows on or off and brings the view back.
 
 A color camera's frame is its raw mosaic: each pixel saw red, green or blue light through its own filter (zoom in to see the
 pattern). **Debayer** makes a color picture from it; the color sliders then set the white balance before you stretch.
+
+A **stretch** decides how bright each number looks on the screen; it never changes the numbers. **Stretch** lists the usual ones, each
+with its own slider; **Black** and **White** set which numbers become black and white. **Edit by hand** turns the stretch in use into a
+curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it.
+**Save PNG** saves the picture as it looks; **Save FITS** saves the camera's own numbers.
 
 The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** stays at the foot of the panel on every tab.
 
@@ -21,6 +28,7 @@ The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** sta
 | File | What it is |
 |---|---|
 | `js/observe/index.js` | the panel, the session, the sky overlay (frame, limits), the view following the telescope, the exposure flow |
+| `js/observe/follow.js` | the view following the telescope, and letting go when a hand or a search wants the view |
 | `js/observe/model.js` | **the image model**: every assumption about light, sky, noise and the camera. Pure, no imports (runs in a worker) |
 | `js/observe/equipment.js` | telescope, reducer, mount and the five cameras, with sources; unverified numbers are marked |
 | `js/observe/mount.js` | the mount: axes, slews (trapezoid speed profile), tracking, pier side, the meridian limit, park |
@@ -29,12 +37,15 @@ The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** sta
 | `js/observe/color.js` | debayering (bilinear) and white balance |
 | `data/observe/` | the bundled fields: `fields.json`, two PNG files each, and `CREDITS.md` (sources, terms, acknowledgments) |
 | `tools/build_observe_fields.py` | makes `data/observe/` from the survey (rerunnable; run by hand, never by the page) |
-| `js/observe/viewer.js` | the frame window: preview, histogram, raw / debayered view, white balance, stretch, crop, pixel readout, FITS and PNG |
+| `js/imaging/stretch.js` | **the stretch mathematics**: presets, auto stretch, curve through nodes, lookup tables. No imports, no DOM; to be copied unchanged into telescope-control |
+| `js/observe/stretchui.js` | the stretch controls: menu, sliders, the histogram with its curve and nodes |
+| `js/observe/viewer.js` | the frame window: preview, raw / debayered view, white balance, crop, pixel readout, FITS and PNG |
 | `js/observe/fits.js` | the FITS writer (16-bit, ZWO/NINA keywords, TAN WCS) |
 | `js/observe/worker.js` | runs `makeFrame` off the page |
 | `js/observe/vendor/` | **copies** of telescope-control's `server/astro.js`, `server/safety.js` (unchanged), part of `server/image.js` and `telescope.config.json` (see the header of each file for the source commit) |
 | `css/observe.css` | styles, loaded only when Observe opens |
-| `tools/check-observe.mjs` | checks (95): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), reducers, color step, realism |
+| `tools/check-observe.mjs` | checks (100): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), reducers, color step, realism, the view following and letting go |
+| `tools/observe/stretch.test.mjs` | tests of `stretch.js`: `node --test tools/observe/stretch.test.mjs` (10) |
 | `tools/observe/tc-tests/` | telescope-control's own tests of the gate, run on the vendored copy: `node --test tools/observe/tc-tests/*.test.mjs` (54) |
 
 The safety gate is telescope-control's, byte for byte (`check-observe.mjs` compares the copies when that repository sits beside
@@ -67,6 +78,18 @@ this one). To update: copy the files again and change the commit in their header
    then are kept by the browser's cache; when it does not answer, the frame says from which magnitude stars are missing.
 
 Planets and the Moon are not in the picture (the frame's facts say so): they move, and need their own discs.
+
+## The stretch
+A stretch is a small JSON object, e.g. `{ "type": "asinh", "black": 1009, "white": 65535, "strength": 579 }`; the types (linear, asinh,
+atan, log, gamma, mtf, curve) and their formulas are at the top of `js/imaging/stretch.js`.
+- **Auto** is the usual one: black 2.8 σ below the background (σ = 1.4826 × MAD), and the midtone that puts the background at 25 %
+  of white (its slider changes the 25 %).
+- **Any other preset starts with the strength that gives the same 25 % background**, so the presets can be compared. A black or white
+  point already set is kept. Linear always goes back to 0 to 65,535.
+- **Curve** starts from the stretch in use (at most 9 nodes, placed where the shape needs them; within 0.03 of it). It is a monotone cubic, so it
+  never turns back. The end nodes move only up and down; the triangles under the plot move the black and white points.
+- **Color**: the same stretch for red, green and blue, or ("Same for all colors" off) one for each.
+- A new frame opens linear again. Stretches are not saved between frames yet.
 
 ## Deep-sky objects: the bundled fields
 Each of the fields in `data/observe/` is the real sky, a 44′ square at 1.5″ a pixel from the **Sloan Digital Sky Survey** (SDSS DR9; g,
@@ -106,5 +129,5 @@ side), the 15° altitude limit, the Dec limit, the meridian limit for the side t
 
 ## Left for later stages
 - Planets and the Moon in the picture; flats, darks and twilight sky as frames the student takes; targets outside SDSS.
-- Stage 3: mosaics (the planetarium's frame tool already plans panels: `js/scope.js`).
+- Stage 3, the rest: stacking, bias, dark and flat frames; mosaics (the planetarium's frame tool already plans panels: `js/scope.js`).
 - Stage 4: "bad night" events (clouds, wind, dew, a lost star, the meridian flip that fails).
