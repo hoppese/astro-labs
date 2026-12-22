@@ -37,7 +37,7 @@
   .slider-row .lbl .val { font-family:'JetBrains Mono',monospace; color:#883c67; }
   input[type=range] { width:100%; accent-color:#a8477e; }
   .chips { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
-  .chips button { border:1px solid #dfe3e7; background:#fff; border-radius:7px; padding:6px 2px; font:600 9px 'Source Sans 3',sans-serif; color:#5a636c; cursor:pointer; line-height:1.15; }
+  .chips button { border:1px solid #dfe3e7; background:#fff; border-radius:7px; padding:6px 2px; font:600 11px 'Source Sans 3',sans-serif; color:#5a636c; cursor:pointer; line-height:1.15; }
   .chips button:hover { border-color:#a8477e; }
   .chips button.on { background:#f3e6ee; border-color:#a8477e; color:#7a3459; }
   .results { display:flex; flex-direction:column; gap:7px; }
@@ -71,10 +71,22 @@
   .bugmodal .sendbtn { font:600 12.5px 'Source Sans 3',sans-serif; padding:9px 18px; border-radius:8px; border:1px solid #a8477e; background:#a8477e; color:#fff; cursor:pointer; }
   .bugmodal .sendbtn:disabled { opacity:0.5; cursor:default; }
   .bugmodal .result { font-size:12px; margin-top:8px; min-height:16px; }
+  .wrap { padding:8px 20px; } .canvasCol { padding:10px 14px; gap:8px; } .header { padding:10px 18px; } .footer-note { padding:7px 12px; }
+  .intro { font-size:13px; line-height:1.42; color:#37303a; background:#f3e8ef; border-radius:8px; padding:8px 11px; }
+  .toward { color:#2459b8; } .away { color:#b8322f; }
+  .ends { display:flex; justify-content:space-between; font-size:11px; color:#6b747c; margin-top:-2px; }
+  .resrow .k small, .expl { display:block; font-family:'Source Sans 3',sans-serif; font-style:normal; font-size:11.5px; line-height:1.3; color:#5d5560; }
+  .resrow .k:has(small) + .v { white-space:nowrap; }
+  .resrow.wide { display:block; } .resrow.wide .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .morebtn { width:100%; font-size:12.5px; font-weight:600; padding:8px 10px; border-radius:9px; cursor:pointer; border:1px solid #d3d8dd; background:#fff; color:#525a63; }
+  .morebtn:hover { border-color:#a8477e; } .morebtn.on { background:#883c67; border-color:#883c67; color:#fff; }
+  .moreBox { display:flex; flex-direction:column; gap:8px; } body:not(.more) .more-only { display:none !important; }
   /* shell consistency */
   button, select, textarea { font-family:inherit; line-height:1.2; }
   :focus-visible { outline:2px solid #a8477e; outline-offset:2px; }
   .modal .close { padding:0; font-size:17px; line-height:1; }
+  @media (max-width:680px){ .chips button { font-size:12px; padding:9px 2px; } }
+  @media (max-width:680px){ .grid2 { grid-template-columns:1fr; } .grid2 > div { padding:0 !important; border-left:0 !important; } }
   @media (max-width:520px){ .wrap { padding:8px; } .canvasCol { padding:10px; } }
 </style>
 <script>
@@ -147,6 +159,7 @@
     </div>
     <div class="body">
       <div class="canvasCol">
+        <div class="intro">A planet pulls on its star, so the star moves in a small circle too. The part of that motion <b class="toward">toward us</b> or <b class="away">away from us</b> is the star&rsquo;s <b>radial velocity</b>. Moving toward us shifts its light a little bluer; moving away, a little redder. We measure the speed from that shift.</div>
         <canvas id="orbit" width="520" height="210"></canvas>
         <canvas id="spectrum" width="520" height="60"></canvas>
         <canvas id="rv" width="520" height="170"></canvas>
@@ -154,7 +167,6 @@
           <button class="playbtn" id="playBtn">&#9654; Play</button>
           <button class="resetbtn" id="resetBtn">&#8635; Reset</button>
         </div>
-        <div class="note" id="note"></div>
       </div>
       <div class="ctlCol">
         <div class="section-label">Planet</div>
@@ -164,26 +176,32 @@
           <button data-m="0.003146" data-a="1">Earth<br>1 au</button>
         </div>
         <div class="slider-row">
-          <div class="lbl"><span>planet mass</span><span class="val" id="mpVal">1.000 M<sub>J</sub></span></div>
+          <div class="lbl"><span>planet mass</span><span class="val" id="mpVal"></span></div>
           <input type="range" id="mpSlider" min="-2.523" max="1.114" step="0.001" value="0" aria-label="planet mass (logarithmic)">
         </div>
         <div class="slider-row">
-          <div class="lbl"><span>orbit distance <i>a</i></span><span class="val" id="aVal">0.050 au</span></div>
+          <div class="lbl"><span>distance from its star</span><span class="val" id="aVal">0.050 au</span></div>
           <input type="range" id="aSlider" min="-1.699" max="0.778" step="0.001" value="-1.30103" aria-label="orbit distance (logarithmic)">
         </div>
         <div class="slider-row">
           <div class="lbl"><span>inclination <i>i</i></span><span class="val" id="incVal">90&deg; (edge-on)</span></div>
-          <input type="range" id="incSlider" min="0" max="90" step="1" value="90">
-        </div>
-        <div class="slider-row">
-          <div class="lbl"><span>star mass</span><span class="val" id="msVal">1.00 M<sub>☉</sub></span></div>
-          <input type="range" id="msSlider" min="0.3" max="2" step="0.05" value="1">
+          <input type="range" id="incSlider" min="0" max="90" step="1" value="90" aria-label="inclination, from face-on to edge-on">
+          <div class="ends"><span>face-on: from above</span><span>edge-on: from the side</span></div>
         </div>
         <div class="section-label" style="margin-top:4px;">Results</div>
         <div class="results" id="results"></div>
+        <button type="button" class="morebtn" id="moreBtn" aria-pressed="false" aria-controls="moreBox">More: star mass and other numbers</button>
+        <div class="moreBox more-only" id="moreBox">
+          <div class="slider-row">
+            <div class="lbl"><span>star mass</span><span class="val" id="msVal"></span></div>
+            <input type="range" id="msSlider" min="0.3" max="2" step="0.05" value="1" aria-label="star mass">
+            <div class="expl">With More off, the star has the Sun&rsquo;s mass.</div>
+          </div>
+          <div class="results" id="moreResults"></div>
+        </div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Circular orbit; the star&rsquo;s orbit and the spectral-line shift are drawn hugely enlarged (factors shown on the canvas).</div>
+    <div class="footer-note">Draft (astro-labs): Circular orbit; the star&rsquo;s orbit and the color shift are drawn hugely enlarged (how much is shown on the pictures).</div>
   </div>
 </div>
 
@@ -193,18 +211,18 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>A planet doesn&rsquo;t orbit a fixed star &mdash; both bodies circle their common center of mass. The star traces a small circle, so half of each orbit it moves slightly <b>toward</b> us and half slightly <b>away</b>. That back-and-forth Doppler-shifts its spectral lines blue then red, by a few meters per second. Measure the size of the wobble and you get the planet&rsquo;s mass (times sin i); measure its period and you get the orbit. This was how the first planet around a Sun-like star was found.</p>
+        <p>A planet doesn&rsquo;t orbit a fixed star &mdash; both circle the balance point between them. The star&rsquo;s circle is small. For half of each orbit the star moves <b>toward</b> us, and for half it moves <b>away</b>. Its light shifts bluer, then redder (the Doppler effect). The speed of this wobble tells us about the planet&rsquo;s mass, and the time for one wobble is the planet&rsquo;s year. This was how the first planet around a Sun-like star was found.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Hit Play. The top view is the system in 3D: star and planet circling the barycenter (&times;), the blue arrow pointing to Earth, and the angle <i>i</i> between the orbit&rsquo;s axis and our line of sight. The white arrow is the star&rsquo;s velocity; the red/blue arrow is the part of it along our line of sight, the only part the Doppler effect can see. The strip shows one spectral line sliding blue/red, and the graph is the radial-velocity curve. Make the planet heavier or closer and the wobble grows; tilt the orbit toward face-on (<i>i</i> &rarr; 0&deg;) and the red/blue arrow shrinks toward zero.</p>
+        <p>Hit Play. The top picture shows the star and planet circling their balance point (&times;). The long thin arrow points to the Earth. The white arrow on the star is its motion; the thick colored arrow is the part toward us (blue) or away from us (red). The strip shows one dark line in the star&rsquo;s light sliding bluer and redder, and the graph shows the same speed over one orbit. Change the planet&rsquo;s mass, its distance, or the inclination <i>i</i> (how the orbit is turned to us), and watch the arrow, the strip and the graph together. <b>More</b> adds the star&rsquo;s mass and three other numbers.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px;">
-          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">the star and planet balance about the barycenter.</div></div>
-          <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">radial-velocity semi-amplitude &mdash; the size of the wobble we measure.</div></div>
-          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">the Doppler shift: <i>v<sub>r</sub></i> is the star&rsquo;s speed along our line of sight. A 10&nbsp;m/s wobble shifts a 550&nbsp;nm line by only about 0.02&nbsp;pm.</div></div>
+          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">the star and planet balance: the star is far heavier, so its circle is far smaller.</div></div>
+          <div class="more-only"><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">the wobble amplitude <i>K</i>: the star&rsquo;s speed around its circle, times sin <i>i</i>, a number that goes from 0 (face-on) to 1 (edge-on).</div></div>
+          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">the light&rsquo;s wavelength &lambda; changes by the same fraction as the star&rsquo;s speed toward or away from us, <i>v<sub>r</sub></i>, is of the speed of light, <i>c</i>. A 10&nbsp;m/s wobble changes it by 1 part in 30 million.</div></div>
         </div>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
@@ -224,7 +242,7 @@
   <div class="modal">
     <h2>Worked example &mdash; the wobble from Jupiter <button type="button" class="close" id="exampleClose" aria-label="Close">&times;</button></h2>
     <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">Jupiter (mass 1/1047 of the Sun) orbits at 5.2 au with a period of 11.9 years. How fast does the Sun wobble, seen edge-on?</p>
-    <div class="step"><div class="h">1 &middot; The Sun&rsquo;s orbit around the barycenter</div><span class="formula" id="ex1"></span></div>
+    <div class="step"><div class="h">1 &middot; The Sun&rsquo;s small circle around the balance point</div><span class="formula" id="ex1"></span></div>
     <div class="step"><div class="h">2 &middot; Its speed</div><span class="formula" id="ex2"></span></div>
     <div class="step"><div class="h">3 &middot; Interpret</div><div style="font-size:11.5px;color:#e7d6e4;">About <b>12 m/s</b> &mdash; a walking pace, from 780 million km away. Earth would move the Sun just 0.09 m/s, which is near the current detection limit.</div></div>
   </div>
@@ -300,6 +318,7 @@ function arrow(ctx, x0, y0, x1, y1, col, lw, head) {
   ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * h - uy * h * 0.45, y1 - uy * h + ux * h * 0.45);
   ctx.lineTo(x1 - ux * h + uy * h * 0.45, y1 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill(); ctx.restore();
 }
+const TOWARD = '#7fb0ff', AWAY = '#ff7a7a';   // the star's motion toward us / away from us, the same on every picture
 function tex(s) { try { return katex.renderToString(s, { throwOnError: false }); } catch (e) { return s; } }
 
 // sliders are logarithmic for planet mass and orbit size (Earth-mass to 13 Jupiters, 0.02 to 6 AU)
@@ -388,14 +407,14 @@ function drawOrbit() {
   const drawStar = () => {
     starDisc(ctx, sp.x, sp.y, 13 * sp.s, '#fff6d6', '#ffc94a', 16);
     // star velocity (in the orbital plane) and its component along the line of sight
-    const vdir = { X: -Math.cos(ph), Y: -Math.sin(ph), N: 0 }, vl = 40;
+    const vdir = { X: -Math.cos(ph), Y: -Math.sin(ph), N: 0 }, vl = 58;
     const vt = P({ X: S.X + vdir.X * vl, Y: S.Y + vdir.Y * vl, N: 0 });
     arrow(ctx, sp.x, sp.y, vt.x, vt.y, 'rgba(255,255,255,0.9)', 2, 8);
     const vr = rvAt(phase) / Math.max(vStar(), 1e-9);          // −1..1, + = away from Earth
     if (Math.abs(vr) > 0.04) {
       const comp = -vr * vl;                                      // along d (toward Earth when +)
       const ct = P({ X: S.X + dE.X * comp, Y: S.Y + dE.Y * comp, N: S.N + dE.N * comp });
-      arrow(ctx, sp.x, sp.y, ct.x, ct.y, vr > 0 ? '#ff7a7a' : '#7fb0ff', 2.6, 8);
+      arrow(ctx, sp.x, sp.y, ct.x, ct.y, vr > 0 ? AWAY : TOWARD, 4.2, 11);
     }
   };
   const drawPlanet = () => {
@@ -405,19 +424,21 @@ function drawOrbit() {
   };
   if (pp.d < sp.d) { drawPlanet(); drawStar(); } else { drawStar(); drawPlanet(); }
 
-  // barycentre mark
+  // balance point (barycenter)
   ctx.strokeStyle = '#cfd8e2'; ctx.lineWidth = 1.2; ctx.beginPath();
   ctx.moveTo(O.x - 3.5, O.y - 3.5); ctx.lineTo(O.x + 3.5, O.y + 3.5); ctx.moveTo(O.x + 3.5, O.y - 3.5); ctx.lineTo(O.x - 3.5, O.y + 3.5); ctx.stroke(); ctx.lineWidth = 1;
 
   // legend (top-left) + scale note (bottom-left)
   const rv = rvAt(phase);
-  label(ctx, rv < -0.02 * K() ? 'star approaching us: blueshift' : rv > 0.02 * K() ? 'star receding from us: redshift' : 'star moving across our line of sight: no shift',
-    10, 13, rv < -0.02 * K() ? '#9cc2ff' : rv > 0.02 * K() ? '#ff9b9b' : 'rgba(255,255,255,0.7)', '600 10.5px "Source Sans 3",sans-serif', 'left');
+  const lim = 0.02 * vStar();
+  label(ctx, rv < -lim ? 'star moving toward us: light shifted bluer' : rv > lim ? 'star moving away from us: light shifted redder' : 'star moving across our view: no shift',
+    10, 13, rv < -lim ? '#9cc2ff' : rv > lim ? '#ff9b9b' : 'rgba(255,255,255,0.7)', '600 10.5px "Source Sans 3",sans-serif', 'left');
   ctx.save(); ctx.font = '9.5px "Source Sans 3",sans-serif'; ctx.textAlign = 'left';
-  const lg = [['rgba(255,255,255,0.9)', 'star’s velocity'], ['#ff7a7a', 'part along line of sight'], ['rgba(190,170,230,0.9)', 'planet’s orbit'], ['rgba(255,214,107,0.9)', 'star’s orbit (× ' + fmtExag(exag) + ')']];
+  const lg = [['rgba(255,255,255,0.9)', 'star’s motion'], [TOWARD, 'part toward or away from us', AWAY], ['rgba(190,170,230,0.9)', 'planet’s orbit'], ['rgba(255,214,107,0.9)', 'star’s orbit, drawn ' + fmtExag(exag) + '× bigger']];
   const gl = ctx.fontGrow(9.5), lh = 12.5 * gl, lx = Math.min(W - 142, W - 10 - 17 - Math.max(...lg.map(([, t]) => ctx.measureText(t).width)));   // phones: enlarged text, so wider and taller
-  lg.forEach(([c, t], k) => {
-    ctx.fillStyle = c; ctx.fillRect(lx, 30 + k * lh - 1, 12, 2.4); ctx.fillStyle = 'rgba(220,228,236,0.75)'; ctx.fillText(t, lx + 17, 33 + k * lh);
+  if (gl > 1.15) { lg.length = 2; label(ctx, 'star’s orbit drawn ' + fmtExag(exag) + '× bigger', 10, H - 9, 'rgba(255,214,107,0.85)', '9.5px "Source Sans 3",sans-serif', 'left'); }   // phones: keep the legend clear of the planet and the arrow to Earth
+  lg.forEach(([c, t, c2], k) => {
+    ctx.fillStyle = c; ctx.fillRect(lx, 30 + k * lh - 1, 12, 2.4); if (c2) { ctx.fillStyle = c2; ctx.fillRect(lx + 6, 30 + k * lh - 1, 6, 2.4); } ctx.fillStyle = 'rgba(220,228,236,0.75)'; ctx.fillText(t, lx + 17, 33 + k * lh);
   });
   ctx.restore();
 }
@@ -431,19 +452,18 @@ function drawSpectrum() {
   grad.addColorStop(0.72, '#f2d64a'); grad.addColorStop(0.88, '#f0913a'); grad.addColorStop(1, '#e0403a');
   ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
   const rv = rvAt(phase);
-  const x = W / 2 + (K() > 1e-9 ? rv / K() : 0) * 70;          // scaled up: the full wobble spans ±70 px
+  const x = W / 2 + rv / Math.max(vStar(), 1e-12) * 70;          // scaled up: seen edge-on the wobble spans ±70 px, tilted it spans less
   ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.setLineDash([3, 3]);
   ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = 'rgba(10,10,15,0.92)'; ctx.fillRect(x - 2.5, 0, 5, H);
-  const dl = rv / C * 550e3;                                      // pm, for a 550 nm line
-  label(ctx, 'rest λ', W / 2, H - 9, '#fff', '600 9.5px "Source Sans 3",sans-serif');
+  label(ctx, 'no motion', W / 2, H - 9, '#fff', '600 9.5px "Source Sans 3",sans-serif');
   label(ctx, '← bluer (toward us)', 8, 11, '#fff', '600 9.5px "Source Sans 3",sans-serif', 'left');
   label(ctx, 'redder (away) →', W - 8, 11, '#fff', '600 9.5px "Source Sans 3",sans-serif', 'right');
-  label(ctx, 'Δλ = ' + (dl >= 0 ? '+' : '−') + fmtPm(Math.abs(dl)) + (K() > 1e-4 ? '  (shift drawn ~' + fmtBig(70 / (K() / C * 550e3 * (W / 300e3))) + '× larger)' : '  (no shift at all)'), W - 8, H - 9, '#fff', '9.5px "Source Sans 3",sans-serif', 'right');
+  label(ctx, K() > 1e-9 ? 'shift drawn ' + fmtTimes(70 / (vStar() / C * 550 * (W / 300))) + '× bigger' : 'no shift at all', W - 8, H - 9, '#fff', '9.5px "Source Sans 3",sans-serif', 'right');
 }
 // strip spans ~300 nm (400–700 nm) across 520 px
-function fmtPm(pm) { return pm >= 1 ? pm.toFixed(2) + ' pm' : (pm * 1000).toFixed(pm * 1000 >= 10 ? 0 : 1) + ' fm'; }
-function fmtBig(x) { if (!isFinite(x)) return '∞'; const e = Math.floor(Math.log10(x)); return e >= 3 ? '10' + String(e).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) : Math.round(x) + ''; }
+function two(x) { const p = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; }   // two figures
+function fmtTimes(x) { x = two(x); const u = x >= 1e9 ? [1e9, ' billion'] : x >= 1e6 ? [1e6, ' million'] : [1, '']; return (+(x / u[0]).toPrecision(2)).toLocaleString('en-US') + u[1]; }
 
 // ---------- RV curve ----------
 function niceStep(span, n) { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
@@ -476,57 +496,65 @@ function drawRV() {
     ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y0 + 3); ctx.stroke();
   }
   ctx.font = '9.5px "Source Sans 3",sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.55)';
-  ctx.fillText('time (' + (useDays ? 'days' : 'years') + ');  one orbit = ' + (useDays ? Pu.toFixed(2) + ' d' : Pu.toFixed(2) + ' yr'), (x0 + x1) / 2, H - 5);
+  ctx.fillText('time (' + (useDays ? 'days' : 'years') + ');  one orbit = ' + Pu.toFixed(2) + (useDays ? ' days' : ' years'), (x0 + x1) / 2, H - 5);
 
   // edge-on comparison (dashed) when tilted
   if (inc() < 89.5) {
     ctx.beginPath();
     for (let ph = 0; ph <= 1.0001; ph += 0.004) { const v = Kedge * Math.sin(2 * Math.PI * ph); ph === 0 ? ctx.moveTo(X(ph), Y(v)) : ctx.lineTo(X(ph), Y(v)); }
-    ctx.strokeStyle = 'rgba(231,127,176,0.35)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(225,215,235,0.4)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
   }
-  ctx.beginPath();
-  for (let ph = 0; ph <= 1.0001; ph += 0.004) { const px = X(ph), py = Y(rvAt(ph)); ph === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
-  ctx.strokeStyle = '#e77fb0'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.lineWidth = 1;
+  for (const [p0, col] of [[0, AWAY], [0.5, TOWARD]]) {   // away for the first half of the orbit, toward us for the second
+    ctx.beginPath();
+    for (let k = 0; k <= 125; k++) { const ph = p0 + k * 0.004; k ? ctx.lineTo(X(ph), Y(rvAt(ph))) : ctx.moveTo(X(ph), Y(rvAt(ph))); }
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke(); ctx.lineWidth = 1;
+  }
 
   const f = phase % 1;
   ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.setLineDash([3, 2]);
   ctx.beginPath(); ctx.moveTo(X(f), y1); ctx.lineTo(X(f), y0); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(f), Y(rvAt(phase)), 3.5, 0, 7); ctx.fill();
 
-  label(ctx, 'radial velocity of the star', 8, 10, 'rgba(255,255,255,0.75)', '600 10px "Source Sans 3",sans-serif', 'left');
-  label(ctx, '+ away (red)   − toward (blue)', x1, 10, 'rgba(255,255,255,0.55)', '9.5px "Source Sans 3",sans-serif', 'right');
-  if (inc() < 89.5) label(ctx, '- - - if seen edge-on', x1, y0 - 8, 'rgba(231,127,176,0.7)', '9.5px "Source Sans 3",sans-serif', 'right');
+  label(ctx, g > 1 ? 'radial velocity' : 'radial velocity: the star’s speed toward or away from us', 8, 10, 'rgba(255,255,255,0.75)', '600 10px "Source Sans 3",sans-serif', 'left');
+  label(ctx, '+ away   − toward', x1, 10, 'rgba(255,255,255,0.55)', '9.5px "Source Sans 3",sans-serif', 'right');
+  if (inc() < 89.5) label(ctx, '- - - if seen edge-on', x1, y0 - 8, 'rgba(225,215,235,0.8)', '9.5px "Source Sans 3",sans-serif', 'right');
 }
-function fmtV(v) { return v >= 100 ? v.toFixed(0) + ' m/s' : v >= 1 ? v.toFixed(1) + ' m/s' : (v * 100).toFixed(v * 100 >= 10 ? 0 : 1) + ' cm/s'; }
-function fmtMass(m) { return m < 0.1 ? (m * 317.8).toFixed(m * 317.8 < 10 ? 2 : 1) + ' M<sub>⊕</sub>' : m.toFixed(m < 1 ? 3 : 2) + ' M<sub>J</sub>'; }
+function fmtV(v) { return (v >= 100 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v < 0.0005 ? '0' : v.toFixed(v >= 0.1 ? 2 : 3)) + ' m/s'; }   // always m/s, so two planets can be compared
+function fmtMass(m) { return m < 0.1 ? (m * 317.8).toFixed(m * 317.8 < 10 ? 2 : 1) + ' × Earth' : m.toFixed(m < 1 ? 3 : 2) + ' × Jupiter'; }
 
 function render() {
-  $('mpVal').innerHTML = fmtMass(mpMJ());
+  $('mpVal').textContent = fmtMass(mpMJ());
   $('aVal').textContent = (aAU() < 0.1 ? aAU().toFixed(3) : aAU().toFixed(2)) + ' au';
   $('incVal').innerHTML = inc() + '&deg;' + (inc() >= 90 ? ' (edge-on)' : inc() <= 0 ? ' (face-on)' : '');
-  $('msVal').innerHTML = msMsun().toFixed(2) + ' M<sub>☉</sub>';
+  $('msVal').innerHTML = msMsun().toFixed(2) + ' × the Sun';
   document.querySelectorAll('#chips button').forEach(b =>
     b.classList.toggle('on', Math.abs(Math.log10(+b.dataset.m) - +$('mpSlider').value) < 0.006 && Math.abs(Math.log10(+b.dataset.a) - +$('aSlider').value) < 0.006));
 
   const P = periodYr();
-  const dlam = K() / C * 550e3;   // pm, 550 nm line
-  const msini = mpMJ() * Math.sin(inc() * D);
-  const det = K() >= 1 ? 'yes' : K() >= 0.1 ? 'only with the best spectrographs' : 'not yet (< 0.1 m/s)';
+  const det = K() >= 1 ? 'yes' : K() >= 0.1 ? 'only with the best instruments' : 'not yet (below 0.1 m/s)';
   $('results').innerHTML =
-    row('wobble amplitude ' + tex('K'), fmtV(K())) +
-    row('star’s orbital speed', fmtV(vStar())) +
-    row('orbital period ' + tex('P'), P < 1.5 ? (P * 365.25).toFixed(P * 365.25 < 10 ? 2 : 1) + ' d' : P.toFixed(2) + ' yr') +
-    row('line shift at 550 nm', '±' + fmtPm(dlam)) +
-    row('measured ' + tex('m\\sin i'), inc() === 0 ? '0 (no signal)' : fmtMass(msini)) +
+    row('top speed toward or away from us', fmtV(K()), 'wobble amplitude ' + tex('K')) +
+    row('time for one orbit', P < 1.5 ? (P * 365.25).toFixed(P * 365.25 < 10 ? 2 : 1) + ' days' : P.toFixed(2) + ' years', 'orbital period ' + tex('P')) +
     row('detectable?', det);
-
-  $('note').innerHTML = inc() < 5
-    ? 'Nearly face-on: the star’s wobble is almost all across the sky, with almost no motion toward or away from us, so the spectral lines barely shift. Radial velocity only measures ' + tex('m\\sin i') + ', a lower limit on the planet’s mass.'
-    : 'The star circles the barycenter at ' + fmtV(vStar()) + '. Only the part along our line of sight (' + fmtV(K()) + ' at most, since ' + tex('K = v\\sin i') + ') shifts its spectral lines' + (inc() < 89.5 ? ', so we infer ' + tex('m\\sin i') + ' = ' + fmtMass(msini) + ' instead of the true ' + fmtMass(mpMJ()) + '.' : '.');
+  if (more) $('moreResults').innerHTML =
+    wide('star’s orbital speed', fmtV(vStar()), 'The star’s full speed around its small circle, whichever way we look at it.') +
+    wide('shift of its light', K() > 1e-9 ? '1 part in ' + fmtTimes(C / K()) : 'none', 'How much the wavelength changes, at most: the speed divided by the speed of light.') +
+    wide(tex('m\\sin i') + ', the minimum mass', inc() === 0 ? 'no signal' : fmtMass(mpMJ() * Math.sin(inc() * D)), 'The smallest mass the planet could have. If we do not see the orbit edge-on, the planet is heavier than this.');
 
   drawOrbit(); drawSpectrum(); drawRV();
 }
-function row(k, v) { return '<div class="resrow"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
+function row(k, v, small) { return '<div class="resrow"><span class="k">' + k + (small ? '<small>' + small + '</small>' : '') + '</span><span class="v">' + v + '</span></div>'; }
+function wide(k, v, why) { return '<div class="resrow wide"><div class="top"><span class="k">' + k + '</span><span class="v">' + v + '</span></div><span class="expl">' + why + '</span></div>'; }
+// More: the star's mass and the numbers a first look does not need. Off by default; turning it off puts the star back to the Sun's mass,
+// so nothing hidden changes what is on screen.
+let more = false;
+function setMore(on) {
+  more = on; document.body.classList.toggle('more', on);
+  $('moreBtn').classList.toggle('on', on); $('moreBtn').setAttribute('aria-pressed', on);
+  if (!on) $('msSlider').value = 1;
+  render();
+}
+$('moreBtn').addEventListener('click', () => setMore(!more));
 
 function tick(ts) {
   if (!playing) return;
@@ -606,7 +634,7 @@ if (RP_IDS.length) {
   $('randomBtn').hidden = false;
   $('randomBtn').addEventListener('click', () => {
     RP_IDS.forEach(id => {
-      const sl = $(id); if (!sl) return;
+      const sl = $(id); if (!sl || (id === 'msSlider' && !more)) return;
       const mn = +sl.min, mx = +sl.max, st = +sl.step || 1;
       const n = Math.max(1, Math.round((mx - mn) / st));
       let v = mn + Math.round(Math.random() * n) * st;
