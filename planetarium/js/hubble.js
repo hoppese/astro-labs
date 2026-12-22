@@ -241,7 +241,7 @@ function refreshResult() {
 function aboutHtml() {
   if (LAB()) return `<div class="hb-about">
     <h3>In this activity</h3>
-    <p><b>Velocities</b> you measure: select a galaxy, open the <b>Spectrograph</b> (Activities menu), find a line you know, such as calcium K (393.37 nm in the lab) or hydrogen α (656.28 nm, bright in spirals), pin where it is, and the velocity is the speed of light times the shift, divided by the rest wavelength. The catalogue’s redshifts are hidden.</p>
+    <p><b>Velocities</b> you measure: select a galaxy, open the <b>Spectrograph</b> (Activities menu), find a line you know, such as calcium K (393.37 nm in the lab) or hydrogen α (656.28 nm, bright in spirals), pin where it is, and the velocity is the speed of light times the shift, divided by the rest wavelength. The catalog’s redshifts are hidden.</p>
     <p><b>Distances</b> you work out: from a measured distance (the Cepheid and supernova activities), or from the angular size and a true diameter you assume, d = D / θ (the helper on the table does that arithmetic with the D you type).</p>
     <p>OpenNGC contains no distances, and this app does not make any up.</p></div>`;
   const gal = galaxies(), withZ = gal.filter((o) => o.z != null);
@@ -254,7 +254,7 @@ function aboutHtml() {
     <h3>What it does not give you: distance</h3>
     <p><b>OpenNGC contains no distances, and this app does not make any up.</b> The distance column in your table starts empty. Ways to fill it:</p>
     <ul>
-      <li><b>Angular size.</b> Assume all your galaxies have the same true diameter <i>D</i> (the Milky Way's disc is roughly 30 kpc across); then d = D / θ. It is crude, because real galaxies differ in size by a factor of ten or more, so expect scatter, and choose galaxies of one type (large spirals, say). The table has a helper that does the arithmetic with the <i>D</i> you type.</li>
+      <li><b>Angular size.</b> Assume all your galaxies have the same true diameter <i>D</i> (the Milky Way's disk is roughly 30 kpc across); then d = D / θ. It is crude, because real galaxies differ in size by a factor of ten or more, so expect scatter, and choose galaxies of one type (large spirals, say). The table has a helper that does the arithmetic with the <i>D</i> you type.</li>
       <li><b>Apparent brightness.</b> Assume one absolute magnitude <i>M</i> for all of them; then d = 10<sup>(m − M + 5)/5</sup> parsecs. Equally crude, for the same reason.</li>
       <li><b>Measured distances</b> from your instructor or the literature (Cepheids, Type Ia supernovae, Tully–Fisher, surface-brightness fluctuations). These are the honest way to get H<sub>0</sub>; type them in.</li>
     </ul>

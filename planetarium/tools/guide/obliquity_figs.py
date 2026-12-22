@@ -102,7 +102,7 @@ def orbit():
         s.append(k.label(x0, y0 + 60, lab, size='sm', anchor='middle', color='onsky', halo=False))
     s.append(k.label(10, H - 8, 'looking down on the North Pole · the oval and the size difference hugely exaggerated · not to scale', size='sm'))
     return k.svg(W, H, 'The Earth\'s oval orbit',
-                 'The Earth\'s orbit seen from above the North Pole, drawn far more oval than it really is, with the Sun off-centre at one focus; the Earth goes round it counterclockwise. The Earth is nearest the Sun, at perihelion, in early January, and farthest, at aphelion, in early July. Seen from the Earth the Sun looks a little bigger at perihelion than at aphelion.',
+                 'The Earth\'s orbit seen from above the North Pole, drawn far more oval than it really is, with the Sun off-center at one focus; the Earth goes round it counterclockwise. The Earth is nearest the Sun, at perihelion, in early January, and farthest, at aphelion, in early July. Seen from the Earth the Sun looks a little bigger at perihelion than at aphelion.',
                  '\n'.join(s))
 
 

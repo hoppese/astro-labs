@@ -9,7 +9,7 @@ const TERMS = [
   ['arcmin', /\barc ?min(?:ute)?s?\b/i, 'Arcminute (′): 1/60 of a degree. The full Moon is about 30′ (half a degree) across.'],
   ['arcsec', /\barc ?sec(?:ond)?s?\b/i, 'Arcsecond (″): 1/60 of an arcminute, 1/3600 of a degree. A coin seen from 4 km away.'],
   ['radian', /\bradians?\b/i, 'Radian: the angle at which an arc is as long as its radius, about 57.3°. For small angles, angle in radians = size ÷ distance.'],
-  ['limb', /\blimbs?\b/i, 'Limb: the edge of the disc of the Sun, the Moon or a planet as we see it.'],
+  ['limb', /\blimbs?\b/i, 'Limb: the edge of the disk of the Sun, the Moon or a planet as we see it.'],
   ['pa', /\bposition angle\b/i, 'Position angle: the direction from one point to another on the sky, counted from north (0°) through east (90°).'],
   ['parallax', /\bparallax(?:es)?\b/i, 'Parallax: the shift in an object’s direction when seen from two places. The nearer the object, the bigger the shift.'],
   ['elongation', /\belongation\b/i, 'Elongation: the angle on the sky between a planet (or the Moon) and the Sun.'],

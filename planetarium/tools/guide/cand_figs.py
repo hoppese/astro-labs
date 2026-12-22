@@ -199,7 +199,7 @@ def wd():
     s.append(lab(k, 520, 200, 'near 1.4 Suns: carbon ignites, the star blows apart', anchor='middle', color='ink'))
     s.append(k.note(W, H, 'not to scale'))
     return k.svg(W, H, 'A white dwarf gaining mass',
-                 'A large companion star on the left loses gas, which streams across to a small white dwarf on the right and swirls round it in a disc '
+                 'A large companion star on the left loses gas, which streams across to a small white dwarf on the right and swirls round it in a disk '
                  'before falling on. The white dwarf, about the size of the Earth but with roughly the Sun’s mass, grows until it nears 1.4 times the '
                  'Sun’s mass, the most a white dwarf can have.', '\n'.join(s))
 
@@ -284,7 +284,7 @@ def doppler():
         s.append(f'<line x1="{f(X(l))}" y1="170" x2="{f(X(l))}" y2="175" {C.stroke("ink", 1.2)}/>' + k.label(X(l), 189, f'{l} nm', size='xs', anchor='start' if l == 380 else 'end' if l == 420 else 'middle'))
     s.append(k.note(W, H, 'the shift is made up and exaggerated'))
     return k.svg(W, H, 'A redshift',
-                 'Two strips of spectrum from 380 to 420 nanometres. Top: in the laboratory, the dark calcium K and H lines at 393.37 and 396.85 nm. '
+                 'Two strips of spectrum from 380 to 420 nanometers. Top: in the laboratory, the dark calcium K and H lines at 393.37 and 396.85 nm. '
                  'Bottom: in the light of a galaxy moving away from us, the same pair of lines shifted to longer wavelengths, toward the red. '
                  'The shift of the K line is marked delta lambda.', '\n'.join(s))
 

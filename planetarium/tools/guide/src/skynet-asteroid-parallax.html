@@ -4,10 +4,10 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
 -->
 <section id="goal">
   <h2>What you will find out</h2>
-  <p>The distance to an asteroid in kilometres, from the class’s own images, and from it the length of the <b>astronomical unit</b> (AU), the Earth’s average distance from the Sun.</p>
-  <p>You need the images from both sites, Afterglow, a calculator, and two numbers given in class: the <b>baseline</b> between the telescopes, and the asteroid’s distance that night <b>in AU</b>. The planetarium’s <a href="mars-parallax.html">Mars, 1672</a> and <a href="venus-transit-1769.html">transits of Venus</a> activities are the practice run and the back-up.</p>
+  <p>The distance to an asteroid in kilometers, from the class’s own images, and from it the length of the <b>astronomical unit</b> (au), the Earth’s average distance from the Sun.</p>
+  <p>You need the images from both sites, Afterglow, a calculator, and two numbers given in class: the <b>baseline</b> between the telescopes, and the asteroid’s distance that night <b>in au</b>. The planetarium’s <a href="mars-parallax.html">Mars, 1672</a> and <a href="venus-transit-1769.html">transits of Venus</a> activities are the practice run and the back-up.</p>
   <aside class="dig" data-title="Where this project comes from: Skynet’s OPIS! curriculum">
-    <p>Measuring the distance to an asteroid with a parallax taken at the same time by Skynet telescopes in different hemispheres is Lab 4 of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021), which shows a near-Earth asteroid imaged at once from Chile and North Carolina. This version, with the same-instant reading of the two tracks and the step from kilometres to the AU, is written for this course; the text, figures and questions are this course’s own, and OPIS!’s materials are not reproduced.</p>
+    <p>Measuring the distance to an asteroid with a parallax taken at the same time by Skynet telescopes in different hemispheres is Lab 4 of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021), which shows a near-Earth asteroid imaged at once from Chile and North Carolina. This version, with the same-instant reading of the two tracks and the step from kilometers to the au, is written for this course; the text, figures and questions are this course’s own, and OPIS!’s materials are not reproduced.</p>
     <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>).</p>
   </aside>
 </section>
@@ -41,21 +41,21 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
 </section>
 
 <section id="au">
-  <h2>The step that is not obvious: kilometres from the parallax, AU from the orbit</h2>
-  <p>Parallax gives the asteroid’s distance in <b>kilometres</b>. The orbits give the same distance <b>in AU</b>: every orbit in the solar system has been known in AU since Kepler, from angles and times alone. A perfect map with no scale bar.</p>
-  <aside class="dig" data-title="How orbits are known in AU without a single kilometre">
-    <p>Kepler’s third law turns a period, timed in years, into the size of an orbit in AU. An orbit’s shape and tilt come from watching which way the planet or asteroid moves among the stars, night after night. So for any night, the asteroid’s orbit and the Earth’s give the distance between them in AU, as precisely as you like.</p>
+  <h2>The step that is not obvious: kilometers from the parallax, au from the orbit</h2>
+  <p>Parallax gives the asteroid’s distance in <b>kilometers</b>. The orbits give the same distance <b>in au</b>: every orbit in the solar system has been known in au since Kepler, from angles and times alone. A perfect map with no scale bar.</p>
+  <aside class="dig" data-title="How orbits are known in au without a single kilometer">
+    <p>Kepler’s third law turns a period, timed in years, into the size of an orbit in au. An orbit’s shape and tilt come from watching which way the planet or asteroid moves among the stars, night after night. So for any night, the asteroid’s orbit and the Earth’s give the distance between them in au, as precisely as you like.</p>
   </aside>
   <figure>
     <!--FIG:sk_apmap-->
-    <figcaption><b>The map and its scale.</b> The orbits give the distance in AU; the parallax gives it in kilometres.</figcaption>
+    <figcaption><b>The map and its scale.</b> The orbits give the distance in au; the parallax gives it in kilometers.</figcaption>
   </figure>
   <p>So you have the <i>same</i> distance <i>d</i> in two units. Their ratio is the size of the unit:</p>
   <div class="eq">
-    <div class="row"><span class="frac"><span><i>d</i> in km</span><span>1 AU in km</span></span> = <span class="frac"><span><i>d</i> in AU</span><span>1 AU</span></span></div>
-    <div class="row"><span class="so">so</span>1 AU in km = <span class="frac"><span><i>d</i> in km</span><span><i>d</i> in AU</span></span></div>
+    <div class="row"><span class="frac"><span><i>d</i> in km</span><span>1 au in km</span></span> = <span class="frac"><span><i>d</i> in au</span><span>1 au</span></span></div>
+    <div class="row"><span class="so">so</span>1 au in km = <span class="frac"><span><i>d</i> in km</span><span><i>d</i> in au</span></span></div>
   </div>
-  <p>The distance in AU is <b>given in class</b>. Any object with a known orbit would do. Before you go on, say in two sentences: which of your two numbers came from Kepler, and which from your images?</p>
+  <p>The distance in au is <b>given in class</b>. Any object with a known orbit would do. Before you go on, say in two sentences: which of your two numbers came from Kepler, and which from your images?</p>
 </section>
 
 <section id="request">
@@ -129,11 +129,11 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
   <h2>Work it out</h2>
   <ol>
     <li><b>The shift in radians:</b> <span class="frac"><span>shift in radians</span><span>π</span></span> = <span class="frac"><span>shift in degrees</span><span>180°</span></span>, and 1° = 3600″.</li>
-    <li><b>The distance in kilometres:</b> the square-on baseline divided by the shift in radians.</li>
-    <li><b>The AU in kilometres:</b> that distance divided by the distance in AU.</li>
-    <li><b>How sure are you?</b> Redo step 3 with your smallest and largest shift. Which way does too big a shift push the AU? Is your answer more sensitive to the shift or to the baseline?</li>
+    <li><b>The distance in kilometers:</b> the square-on baseline divided by the shift in radians.</li>
+    <li><b>The au in kilometers:</b> that distance divided by the distance in au.</li>
+    <li><b>How sure are you?</b> Redo step 3 with your smallest and largest shift. Which way does too big a shift push the au? Is your answer more sensitive to the shift or to the baseline?</li>
   </ol>
-  <p>Compare with the class’s values from the <a href="venus-transit-1769.html">transits of Venus</a> and <a href="mars-parallax.html">Mars in 1672</a>. Three targets, one AU?</p>
+  <p>Compare with the class’s values from the <a href="venus-transit-1769.html">transits of Venus</a> and <a href="mars-parallax.html">Mars in 1672</a>. Three targets, one au?</p>
 </section>
 
 <section id="handin">
@@ -141,14 +141,14 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
   <ul>
     <li>Your two sentences about Kepler and your images.</li>
     <li>Your table, and your shift with its uncertainty.</li>
-    <li>The distance and the AU in kilometres, and your answers to “Work it out”.</li>
+    <li>The distance and the au in kilometers, and your answers to “Work it out”.</li>
   </ul>
   <aside class="dig" data-title="What can go wrong">
     <ul>
       <li><b>Positions at different times.</b> The asteroid’s own motion in a few minutes can be bigger than the whole shift. Always compare the same instant.</li>
       <li><b>Frames not lined up.</b> If a star moves between the two sites’ frames, so does your “shift”. Check a star every time.</li>
       <li><b>The wrong dot.</b> A faint star, a hot pixel, a cosmic ray. The asteroid moves steadily along a straight line through the whole run.</li>
-      <li><b>The straight-line distance as the baseline.</b> It is longer than the square-on part, so the asteroid’s distance and the AU come out too big.</li>
+      <li><b>The straight-line distance as the baseline.</b> It is longer than the square-on part, so the asteroid’s distance and the au come out too big.</li>
       <li><b>Halving the shift.</b> For a star’s yearly parallax you halve the shift. Here the baseline is the whole distance between the telescopes: do not halve it.</li>
       <li><b>Radians.</b> The small-angle rule works only with the angle in radians.</li>
       <li><b>Low in the sky.</b> Near the horizon the air bends light upward by an amount that depends on the asteroid’s height, which differs at the two sites. Frames with the asteroid high at both sites are best.</li>
@@ -157,10 +157,10 @@ lede: Telescopes at Cerro Tololo in Chile and in Chapel Hill, North Carolina, ph
   </aside>
   <aside class="dig" data-title="Going further">
     <ul>
-      <li>With the AU in kilometres, turn your Venus measurement of θ × <i>d</i> (the <a href="skynet-venus-phases.html">Venus project</a>) into Venus’s true width in kilometres, and Jupiter’s width from your <a href="skynet-first-images.html">first images</a> too.</li>
-      <li>The <a href="romer.html">Rømer</a> activity times light across the Earth’s orbit. With your AU in kilometres, what speed of light does that give?</li>
+      <li>With the au in kilometers, turn your Venus measurement of θ × <i>d</i> (the <a href="skynet-venus-phases.html">Venus project</a>) into Venus’s true width in kilometers, and Jupiter’s width from your <a href="skynet-first-images.html">first images</a> too.</li>
+      <li>The <a href="romer.html">Rømer</a> activity times light across the Earth’s orbit. With your au in kilometers, what speed of light does that give?</li>
       <li>From your run, how fast does the asteroid move across the sky, in arcseconds per minute? If it were twice as far away, would it move faster or slower?</li>
-      <li>Today the AU is found by bouncing radar off planets and asteroids, and since 2012 it is defined as a fixed number of metres. Your measurement uses the same idea as the 1761 and 1769 expeditions: two places far apart, one moment.</li>
+      <li>Today the au is found by bouncing radar off planets and asteroids, and since 2012 it is defined as a fixed number of meters. Your measurement uses the same idea as the 1761 and 1769 expeditions: two places far apart, one moment.</li>
     </ul>
   </aside>
   <details class="instr">

@@ -76,7 +76,7 @@ SEMESTERS = [
     ('L', 'Matter in motion: momentum, energy, angular momentum', ['3.2', '3.4'], ['Matter In Motion'], [], 'Observing project begins: groups of three choose one kind of object (open clusters, spiral galaxies, nebulae) and two or three examples; a short proposal is due in a week'),
     ('A', 'Lab: Weighing Jupiter with your own 14 nights of images', ['3.3'], [], ['jupiter-mass', 'skynet-jupiter-moons'], 'Telescope: follow one moon back and forth, then Kepler’s third law. The planetarium lab is the practice run'),
     ('L', 'Tides', ['4.6'], ['Planets'], [], 'The tides part of Planets.key. Telescope: request the Moon and Jupiter through red, green and blue filters (used in classes 36 and 37). Telescope: second look at the Moon’s size with two months of class data'),
-    ('L', 'How big is the solar system? The astronomical unit', ['3.6', '19.1'], ['Distance'], [], 'Transits and radar. Sets up Friday: parallax gives km, Kepler gives AU, the ratio gives km per AU'),
+    ('L', 'How big is the solar system? The astronomical unit', ['3.6', '19.1'], ['Distance'], [], 'Transits and radar. Sets up Friday: parallax gives km, Kepler gives au, the ratio gives km per au'),
     ('A', 'Lab: The astronomical unit in km, from your asteroid seen from two continents', ['19.1'], [], ['venus-transit-1769', 'venus-transit-2012', 'mercury-transit', 'mars-parallax', 'skynet-asteroid-parallax'], 'Telescope: the asteroid’s shift between Chile and North America. The transit of Venus labs are the back-up if the images fail; Mars 1672 is Advanced'),
     ('L', 'A tour of the solar system', ['7.1-7.2'], ['Solar System'], [], 'No quiz from Spring 2027. Observing project: groups settle their kind of object and send their requests today'),
     ('L', 'How the solar system formed', ['7.4', '14.3-14.4'], ['Solar System'], [], 'Fix the "supernova remnant" claim (Ideas.txt)'),
@@ -98,7 +98,7 @@ SEMESTERS = [
        days=[
     ('L', 'Welcome back: everything we know about the stars comes in as light', ['5.1'], ['Light'], [], 'Telescope: accounts for new students; everyone requests a bright star cluster through blue and visual filters (used in class 6): M41 from Chile or M35 from North America, both high on January evenings, with the new Moon on Jan 26'),
     ('L', 'Light as a wave: the electromagnetic spectrum', ['5.1-5.2'], ['Light', 'ScientificNotation'], [], ''),
-    ('A', 'Lab: The speed of light from Io, and the aberration of starlight', ['5.1'], [], ['romer', 'aberration'], 'Uses the AU from semester 1'),
+    ('A', 'Lab: The speed of light from Io, and the aberration of starlight', ['5.1'], [], ['romer', 'aberration'], 'Uses the au from semester 1'),
     ('L', 'Blackbodies: color and temperature (Wien)', ['5.2', '17.2'], ['Blackbodies'], [], 'blackbody-spectrum sim'),
     ('L', 'Blackbodies: luminosity (Stefan-Boltzmann) and photons', ['5.2', '17.2'], ['Blackbodies'], [], ''),
     ('A', 'Lab: The colors of the stars and their temperatures, in your own images', ['17.2'], [], ['star-colors', 'skynet-star-colors'], 'Telescope: measure the same stars through two filters; the planetarium lab is the practice run'),

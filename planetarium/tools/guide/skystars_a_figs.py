@@ -86,7 +86,7 @@ def twofilter():
     s.append(k.note(W, H, 'made-up stars and numbers'))
     return k.svg(W, H, 'Two filters, one dot per star',
                  'Two dark frames of the same star field, one through the blue B filter and one through the visual V filter. Star a, a hot blue star, is brighter through B; '
-                 'star b, a cool red star, is brighter through V. On the right, a colour–magnitude diagram: B minus V across (bluer to the left, redder to the right), '
+                 'star b, a cool red star, is brighter through V. On the right, a color–magnitude diagram: B minus V across (bluer to the left, redder to the right), '
                  'the V magnitude up (brighter higher). Star a is a dot at the left, star b a dot at the right.', '\n'.join(s))
 
 
@@ -115,8 +115,8 @@ def redden():
     s.append(k.label(Xa - 12, Ya - 16, 'dust: redder and fainter', size='sm', color='ink', anchor='end'))
     s.append(k.note(W, H, 'made-up cluster; the shift exaggerated'))
     return k.svg(W, H, 'Dust moves the whole diagram',
-                 'A colour–magnitude diagram with a grey band, a cluster’s main sequence as it would look with no dust in the way, and an orange band, the same main sequence as measured through dust: '
-                 'every star shifted to the right (redder) and down (fainter). An arrow from a point on the grey band to the same star on the orange band is labelled: dust makes stars redder and fainter.', '\n'.join(s))
+                 'A color–magnitude diagram with a gray band, a cluster’s main sequence as it would look with no dust in the way, and an orange band, the same main sequence as measured through dust: '
+                 'every star shifted to the right (redder) and down (fainter). An arrow from a point on the gray band to the same star on the orange band is labeled: dust makes stars redder and fainter.', '\n'.join(s))
 
 
 # --------------------------------------------------------------------------- Alpha Centauri: three frames

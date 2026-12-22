@@ -742,7 +742,7 @@ function render() {
     row('noon Sun altitude', alt > 0 ? alt.toFixed(1) + '°' : 'below horizon') +
     row('hours of daylight', dhStr, true) +
     row('noon sunlight per m²', alt > 0 ? (100 * Math.sin(alt * Math.PI / 180)).toFixed(0) + '% of overhead' : 'none') +
-    row('Earth–Sun distance', au.toFixed(3) + ' AU');
+    row('Earth–Sun distance', au.toFixed(3) + ' au');
 
   $('note').textContent =
     Math.abs(dec) < 1.5

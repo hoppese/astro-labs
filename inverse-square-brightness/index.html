@@ -170,7 +170,7 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): No interstellar dimming by dust. Magnitudes treat every star as Sun-coloured (M<sub>☉</sub> = 4.83).</div>
+    <div class="footer-note">Draft (astro-labs): No interstellar dimming by dust. Magnitudes treat every star as Sun-colored (M<sub>☉</sub> = 4.83).</div>
   </div>
 </div>
 
@@ -180,7 +180,7 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>A star pours out a fixed amount of light per second: its <b>luminosity</b>. By the time that light reaches you it has spread over a sphere, and a sphere twice as big has four times the area, so the light you actually catch (the <b>flux</b>, in watts per square metre) drops as 1/distance&sup2;. That is why a nearby dim star can outshine a distant brilliant one, and why you can&rsquo;t tell a star&rsquo;s true power from how bright it looks without also knowing how far away it is.</p>
+        <p>A star pours out a fixed amount of light per second: its <b>luminosity</b>. By the time that light reaches you it has spread over a sphere, and a sphere twice as big has four times the area, so the light you actually catch (the <b>flux</b>, in watts per square meter) drops as 1/distance&sup2;. That is why a nearby dim star can outshine a distant brilliant one, and why you can&rsquo;t tell a star&rsquo;s true power from how bright it looks without also knowing how far away it is.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
@@ -210,7 +210,7 @@
 <div class="modal-backdrop" id="exampleModal">
   <div class="modal">
     <h2>Worked example &mdash; Sirius vs the Sun <button type="button" class="close" id="exampleClose" aria-label="Close">&times;</button></h2>
-    <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">Sirius is 25 times as luminous as the Sun and lies 2.6 pc away. The Sun is only 1 AU away. How does the Sun&rsquo;s flux at Earth compare with the flux we get from Sirius?</p>
+    <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">Sirius is 25 times as luminous as the Sun and lies 2.6 pc away. The Sun is only 1 au away. How does the Sun&rsquo;s flux at Earth compare with the flux we get from Sirius?</p>
     <div class="step"><div class="h">1 &middot; Put both distances in the same unit</div><span class="formula" id="ex1"></span><div style="font-size:11.5px;color:#e7d6e4;margin-top:4px;">1 AU = 4.85&times;10&#8315;&#8310; pc, so Sirius (2.6 pc) is about 540,000&times; farther away than the Sun.</div></div>
     <div class="step"><div class="h">2 &middot; Flux ratio</div><span class="formula" id="ex2"></span></div>
     <div class="step"><div class="h">3 &middot; Interpret</div><div style="font-size:11.5px;color:#e7d6e4;">The Sun looks about 10 billion times brighter than Sirius, even though Sirius is intrinsically 25&times; more powerful. Distance wins, overwhelmingly.</div></div>
@@ -431,7 +431,7 @@ function render() {
     row('naked-eye visible out to', dEye < 1000 ? fmtD(dEye) : sci(dEye / 1000, 2) + ' kpc');
 
   $('note').textContent = 'This star gives off ' + fmtL(Lsun) + ' times the Sun’s power. From ' + fmtD(dpc)
-    + ' only ' + sci(f, 2) + ' W lands on each square metre. '
+    + ' only ' + sci(f, 2) + ' W lands on each square meter. '
     + (m > 6 ? 'That is fainter than the naked-eye limit (m = 6): you would need a telescope.' : 'That is bright enough to see without a telescope.');
   drawScene(); drawGraph();
 }
@@ -448,7 +448,7 @@ function katexAll() {
     ['f1', "F = \\dfrac{L}{4\\pi d^{2}}"],
     ['f2', "m_1 - m_2 = -2.5\\log_{10}\\!\\dfrac{F_1}{F_2}"],
     ['f3', "m - M = 5\\log_{10}\\!\\left(\\dfrac{d}{10\\ \\text{pc}}\\right)"],
-    ['ex1', "d_\\odot = 1\\ \\text{AU} = 4.85\\times10^{-6}\\ \\text{pc}"],
+    ['ex1', "d_\\odot = 1\\ \\text{au} = 4.85\\times10^{-6}\\ \\text{pc}"],
     ['ex2', "\\dfrac{F_\\odot}{F_{\\text{Sirius}}} = \\dfrac{1}{25}\\left(\\dfrac{2.6}{4.85\\times10^{-6}}\\right)^{2} \\approx 10^{10}"],
   ];
   const has = typeof window.katex !== 'undefined';

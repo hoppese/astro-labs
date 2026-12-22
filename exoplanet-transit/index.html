@@ -158,17 +158,17 @@
       <div class="ctlCol">
         <div class="section-label">Planet</div>
         <div class="chips" id="chips">
-          <button data-r="11.2" data-a="0.05" class="on">hot Jupiter<br>0.05 AU</button>
-          <button data-r="3.9" data-a="0.05">hot Neptune<br>0.05 AU</button>
-          <button data-r="1" data-a="0.05">hot Earth<br>0.05 AU</button>
-          <button data-r="1" data-a="1">Earth<br>1 AU</button>
+          <button data-r="11.2" data-a="0.05" class="on">hot Jupiter<br>0.05 au</button>
+          <button data-r="3.9" data-a="0.05">hot Neptune<br>0.05 au</button>
+          <button data-r="1" data-a="0.05">hot Earth<br>0.05 au</button>
+          <button data-r="1" data-a="1">Earth<br>1 au</button>
         </div>
         <div class="slider-row">
           <div class="lbl"><span>planet radius</span><span class="val" id="rpVal">11.2 R⊕</span></div>
           <input type="range" id="rpSlider" min="0.5" max="13" step="0.1" value="11.2">
         </div>
         <div class="slider-row">
-          <div class="lbl"><span>orbit distance <i>a</i></span><span class="val" id="aVal">0.050 AU</span></div>
+          <div class="lbl"><span>orbit distance <i>a</i></span><span class="val" id="aVal">0.050 au</span></div>
           <input type="range" id="aSlider" min="0.02" max="1" step="0.005" value="0.05">
         </div>
         <div class="slider-row">
@@ -194,7 +194,7 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>If a planet&rsquo;s orbit is lined up edge-on to us, once per orbit it crosses in front of its star and blocks a sliver of light. The star dims by the ratio of the two discs&rsquo; areas &mdash; typically a fraction of a percent &mdash; then recovers. Measure the <b>depth</b> and you get the planet&rsquo;s size; measure the <b>spacing</b> of the dips and you get its orbital period; the shape of the ingress and egress tells you how centrally it crossed. This is how most known exoplanets were found.</p>
+        <p>If a planet&rsquo;s orbit is lined up edge-on to us, once per orbit it crosses in front of its star and blocks a sliver of light. The star dims by the ratio of the two disks&rsquo; areas &mdash; typically a fraction of a percent &mdash; then recovers. Measure the <b>depth</b> and you get the planet&rsquo;s size; measure the <b>spacing</b> of the dips and you get its orbital period; the shape of the ingress and egress tells you how centrally it crossed. This is how most known exoplanets were found.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
@@ -203,10 +203,10 @@
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px;">
-          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">transit depth = the disc-area ratio (uniform star).</div></div>
+          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">transit depth = the disk-area ratio (uniform star).</div></div>
           <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">period from Kepler&rsquo;s third law (star mass in solar units).</div></div>
           <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">transit duration (<i>k</i> = <i>R<sub>p</sub></i>/<i>R</i><sub>&#9733;</sub>): longer for a big star, a close orbit, and a central crossing.</div></div>
-          <div><span class="formula" id="f4"></span><div style="font-size:11.5px;color:#b7c2cd;">impact parameter: how far from the star&rsquo;s centre the planet crosses, in stellar radii, set by the inclination <i>i</i>.</div></div>
+          <div><span class="formula" id="f4"></span><div style="font-size:11.5px;color:#b7c2cd;">impact parameter: how far from the star&rsquo;s center the planet crosses, in stellar radii, set by the inclination <i>i</i>.</div></div>
         </div>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
@@ -404,7 +404,7 @@ function drawScene() {
       ctx.restore();
       if (pr < 4) label(ctx, 'planet', px, py + Math.max(pr, 2) + 9, 'rgba(255,255,255,0.75)', '9.5px "Source Sans 3",sans-serif');
     }
-    label(ctx, transits() ? '' : 'path misses the disc: no transit', cx, H - 14, '#ff9b9b', '600 10px "Source Sans 3",sans-serif');
+    label(ctx, transits() ? '' : 'path misses the disk: no transit', cx, H - 14, '#ff9b9b', '600 10px "Source Sans 3",sans-serif');
   }
 }
 
@@ -469,7 +469,7 @@ function fmtDepth(d) { return d >= 0.001 ? (d * 100).toFixed(2) + '%' : Math.rou
 
 function render() {
   $('rpVal').textContent = (+$('rpSlider').value).toFixed(1) + ' R⊕';
-  $('aVal').textContent = aAU().toFixed(3) + ' AU';
+  $('aVal').textContent = aAU().toFixed(3) + ' au';
   $('rsVal').textContent = rs().toFixed(2) + ' R☉';
   $('bVal').textContent = bImp().toFixed(2);
   document.querySelectorAll('#chips button').forEach(b =>
@@ -489,7 +489,7 @@ function render() {
 
   $('note').innerHTML = !transits()
     ? 'At this impact parameter the planet passes above or below the star as seen from Earth: no dip at all. Only orbits within about ' + (Math.asin(Math.min(1, 1 / aInStellarRadii())) * 180 / Math.PI).toFixed(2) + '° of edge-on transit, which is why surveys watch many thousands of stars.'
-    : (grazing ? 'Grazing transit: only part of the planet ever covers the star, so the dip (' + fmtDepth(observed) + ') is smaller than the full ' + tex('(R_p/R_\\star)^2') + ' = ' + fmtDepth(depth()) + ', and the light curve is V-shaped.' : 'Depth ≈ ' + tex('(R_p/R_\\star)^2') + ' = ' + fmtDepth(depth()) + ': the planet blocks that fraction of the star’s disc. Doubling the planet’s radius would quadruple the dip.') + (limb() ? ' With limb darkening the centre of the star is brighter than its edge, so the bottom is rounded and the centre is a little deeper.' : '');
+    : (grazing ? 'Grazing transit: only part of the planet ever covers the star, so the dip (' + fmtDepth(observed) + ') is smaller than the full ' + tex('(R_p/R_\\star)^2') + ' = ' + fmtDepth(depth()) + ', and the light curve is V-shaped.' : 'Depth ≈ ' + tex('(R_p/R_\\star)^2') + ' = ' + fmtDepth(depth()) + ': the planet blocks that fraction of the star’s disk. Doubling the planet’s radius would quadruple the dip.') + (limb() ? ' With limb darkening the center of the star is brighter than its edge, so the bottom is rounded and the center is a little deeper.' : '');
 
   drawScene(); drawLC();
 }

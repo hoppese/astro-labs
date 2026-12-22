@@ -154,7 +154,7 @@
           <button data-d="4.85e-6">the Sun</button>
           <button data-d="1.30">Proxima Cen</button>
           <button data-d="136" class="on">the Pleiades</button>
-          <button data-d="8.2e4">Galactic centre</button>
+          <button data-d="8.2e4">Galactic center</button>
           <button data-d="7.65e5">Andromeda</button>
           <button data-d="1.65e7">Virgo Cluster</button>
           <button data-d="3.0e9">a distant quasar</button>
@@ -167,7 +167,7 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Method ranges are approximate; beyond z &asymp; 0.1 the simple v = H&#8320;d is only a rough guide. Distances in parsecs: 1 pc = 3.26 ly = 206,265 AU.</div>
+    <div class="footer-note">Draft (astro-labs): Method ranges are approximate; beyond z &asymp; 0.1 the simple v = H&#8320;d is only a rough guide. Distances in parsecs: 1 pc = 3.26 ly = 206,265 au.</div>
   </div>
 </div>
 
@@ -213,7 +213,7 @@
     <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">A Cepheid in the Andromeda Galaxy has a pulsation period of 30 days and an apparent magnitude m = 19.5. The period&ndash;luminosity relation gives such a Cepheid an absolute magnitude M = &minus;5.0. How far away is Andromeda?</p>
     <div class="step"><div class="h">1 &middot; Distance modulus</div><span class="formula" id="ex1"></span></div>
     <div class="step"><div class="h">2 &middot; Solve for d</div><span class="formula" id="ex2"></span></div>
-    <div class="step"><div class="h">3 &middot; The chain behind it</div><div style="font-size:11.5px;color:#e7d6e4;">That M = &minus;5.0 came from the period&ndash;luminosity relation, calibrated on Milky Way Cepheids whose distances came from <b>parallax</b>, which itself rests on the <b>radar</b>-measured length of the AU. Three rungs to reach 800 kpc (the modern value is about 765 kpc).</div></div>
+    <div class="step"><div class="h">3 &middot; The chain behind it</div><div style="font-size:11.5px;color:#e7d6e4;">That M = &minus;5.0 came from the period&ndash;luminosity relation, calibrated on Milky Way Cepheids whose distances came from <b>parallax</b>, which itself rests on the <b>radar</b>-measured length of the au. Three rungs to reach 800 kpc (the modern value is about 765 kpc).</div></div>
   </div>
 </div>
 
@@ -239,14 +239,14 @@ const AU_PC = 4.848e-6;
 // rungs: [name, log10 dmin (pc), log10 dmax (pc), colour, calibrated by (index of the rung below), what it is calibrated by]
 const RUNGS = [
   ['Radar ranging', -9, -4.3, '#5ec2e0', -1, ''],
-  ['Parallax', -0.5, 4.0, '#7fd08a', 0, 'radar (which fixes the length of the AU)'],
+  ['Parallax', -0.5, 4.0, '#7fd08a', 0, 'radar (which fixes the length of the au)'],
   ['Main-sequence fitting', 1.5, 5.0, '#c9d06a', 1, 'parallaxes of nearby clusters'],
   ['Cepheid variables', 3.0, 7.6, '#e0b25e', 1, 'Cepheids with parallaxes'],
   ['Type Ia supernovae', 6.5, 9.5, '#e07f6a', 3, 'Cepheids in the same galaxies'],
   ["Hubble's law", 7.3, 10.15, '#c58ad0', 4, 'Type Ia supernovae (they fix H₀)'],
 ];
 const OBJ = [
-  ['Moon', 1.246e-8], ['Sun', AU_PC], ['Proxima Cen', 1.30], ['Pleiades', 136], ['Galactic centre', 8.2e3],
+  ['Moon', 1.246e-8], ['Sun', AU_PC], ['Proxima Cen', 1.30], ['Pleiades', 136], ['Galactic center', 8.2e3],
   ['Andromeda', 7.65e5], ['Virgo Cluster', 1.65e7], ['distant quasar', 3.0e9],
 ];
 function activeRung() {
@@ -261,7 +261,7 @@ function inRange(r) { const L = logD(); return L >= r[1] && L <= r[2]; }
 function fmtDist(pc) {
   const ly = pc * 3.262, au = pc / AU_PC, km = pc * 3.086e13;
   if (au < 0.02) return km < 1e6 ? Math.round(km).toLocaleString('en-US') + ' km' : (km / 1e6).toFixed(2) + ' million km';
-  if (pc < 0.05) return (au < 10 ? au.toFixed(2) : Math.round(au).toLocaleString('en-US')) + ' AU';
+  if (pc < 0.05) return (au < 10 ? au.toFixed(2) : Math.round(au).toLocaleString('en-US')) + ' au';
   if (pc < 1e3) return pc.toFixed(pc < 10 ? 2 : pc < 100 ? 1 : 0) + ' pc (' + (ly < 10 ? ly.toFixed(1) : Math.round(ly).toLocaleString('en-US')) + ' ly)';
   if (pc < 1e6) return (pc / 1e3).toFixed(pc < 1e4 ? 2 : 1) + ' kpc';
   if (pc < 1e9) return (pc / 1e6).toFixed(pc < 1e7 ? 2 : pc < 1e8 ? 1 : 0) + ' Mpc';
@@ -291,7 +291,7 @@ function draw() {
   const yTop = 26, rowH = 36, barH = 24, axisY = yTop + RUNGS.length * rowH + 2;
 
   // scale ticks (log10 of the distance in parsecs)
-  const ticks = [[Math.log10(AU_PC), '1 AU'], [Math.log10(1e3 * AU_PC), '1000 AU'], [0, '1 pc'], [3, '1 kpc'], [6, '1 Mpc'], [9, '1 Gpc']];
+  const ticks = [[Math.log10(AU_PC), '1 au'], [Math.log10(1e3 * AU_PC), '1000 au'], [0, '1 pc'], [3, '1 kpc'], [6, '1 Mpc'], [9, '1 Gpc']];
   ctx.font = '10px "JetBrains Mono",monospace';
   const g = ctx.fontGrow(10);   // > 1 on phones, where labels are enlarged
   let tickR = -1e9;
@@ -376,7 +376,7 @@ function render() {
   const ch = chain();
   if (!inRange(r)) $('chain').innerHTML = 'No standard method covers this gap. The nearest one is <b>' + r[0] + '</b>.';
   else if (ch.length === 1) $('chain').innerHTML = '<b>' + r[0] + '</b> is <b>direct geometry</b>: it measures the distance itself, with nothing below it to calibrate.';
-  else if (r[0] === 'Parallax') $('chain').innerHTML = '<b>Parallax</b> is direct geometry, but its baseline, the AU, was measured by <b>radar</b>.';
+  else if (r[0] === 'Parallax') $('chain').innerHTML = '<b>Parallax</b> is direct geometry, but its baseline, the au, was measured by <b>radar</b>.';
   else $('chain').innerHTML = 'How this distance is anchored: <b>' + ch.map(x => x[0]).join('</b> &larr; <b>') + '</b>. That is <b>' + (ch.length - 1) + ' calibration step' + (ch.length > 2 ? 's' : '') + '</b> down to radar, and each one adds uncertainty.';
   draw();
 }

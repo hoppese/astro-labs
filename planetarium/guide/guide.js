@@ -273,7 +273,7 @@ function legend(k, x, y, items, o = {}) {
 W['eclipse-contacts'] = {
   title: 'The Moon crossing the Earth’s shadow', w: 760, h: 280,
   state: { x: 730, b: 0 },
-  sliders: [{ key: 'b', label: 'The Moon’s path: distance from the shadow’s centre (Moon diameters)', min: 0, max: 1.6, step: 0.05, fmt: (v) => v ? `${f(v, 2)}` : '0 (through the centre)' }],
+  sliders: [{ key: 'b', label: 'The Moon’s path: distance from the shadow’s center (Moon diameters)', min: 0, max: 1.6, step: 0.05, fmt: (v) => v ? `${f(v, 2)}` : '0 (through the center)' }],
   md: 44,
   geom(s) {
     const md = this.md, rm = md / 2, cx = 380, cy = 130, Ru = 2.2 * md / 2, Rp = 3.9 * md / 2, b = s.b * md;
@@ -328,7 +328,7 @@ W['eclipse-contacts'] = {
     if (T.U1 != null && T.U2 != null && T.U3 != null) {
       const r = (T.U3 - T.U1) / (T.U2 - T.U1);
       o += `<p class="ix-eq">${frac('<i>t</i><sub>3</sub> − <i>t</i><sub>1</sub>', '<i>t</i><sub>2</sub> − <i>t</i><sub>1</sub>')} = ${frac(f(T.U3 - T.U1, 0) + ' min', f(T.U2 - T.U1, 0) + ' min')} = <b>${f(r, 2)}</b></p>`
-        + `<p>${s.b ? 'Off-centre, this is the length of a <i>chord</i> of the umbra in Moon diameters, not its full width. Slide the path back to the centre and compare.' : 'Through the centre this is the umbra’s width in Moon diameters (here, the drawing’s made-up size).'}</p>`;
+        + `<p>${s.b ? 'Off-center, this is the length of a <i>chord</i> of the umbra in Moon diameters, not its full width. Slide the path back to the center and compare.' : 'Through the center this is the umbra’s width in Moon diameters (here, the drawing’s made-up size).'}</p>`;
     }
     return o;
   },
@@ -491,11 +491,12 @@ W['parallax'] = {
 // map would put the real Alexandria at the real angle (the lab's answer).
 W['eratosthenes'] = {
   title: 'Parallel sunlight on a round Earth', w: 640, h: 360,
-  state: { R: 130, th: 18 },
-  sliders: [{ key: 'R', label: 'Size of the Earth: radius in drawing units', min: 70, max: 170, step: 1, fmt: (v) => `${v}` }],
+  state: { R: 130, th: 18, d: 130 * 18 * D2R },      // d: how far apart the cities are; the size slider keeps it, so the angle changes
+  onSlide(key, s) { s.th = clamp(s.d / s.R * R2D, 2, 60); },
+  sliders: [{ key: 'R', label: 'Size of the Earth: radius in drawing units (the cities stay the same distance apart)', min: 70, max: 170, step: 1, fmt: (v) => `${v}` }],
   C: [230, 200],
-  drag(h, p, s) { const [cx, cy] = this.C; s.th = clamp(Math.atan2(-(p.y - cy), p.x - cx) * R2D, 2, 60); },
-  key(h, d, s) { s.th = clamp(s.th + d * 0.5, 2, 60); },
+  drag(h, p, s) { const [cx, cy] = this.C; s.th = clamp(Math.atan2(-(p.y - cy), p.x - cx) * R2D, 2, 60); s.d = s.R * s.th * D2R; },
+  key(h, d, s) { s.th = clamp(s.th + d * 0.5, 2, 60); s.d = s.R * s.th * D2R; },
   render(s) {
     const k = s.$k || (s.$k = kit()); k.reset();
     const [cx, cy] = this.C, R = s.R, a = s.th * D2R, P = (r, ang) => [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
@@ -520,9 +521,9 @@ W['eratosthenes'] = {
   },
   readout(s) {
     const d = s.R * s.th * D2R, C = 2 * Math.PI * s.R;
-    return `<p>θ = <b>${f(s.th, 1)}°</b>: the shadow angle at Alexandria and the angle at the Earth’s centre are the same, because the sunlight is parallel.</p>` +
+    return `<p>θ = <b>${f(s.th, 1)}°</b>: the shadow angle at Alexandria and the angle at the Earth’s center are the same, because the sunlight is parallel.</p>` +
       `<p>The cities are ${f(d, 0)} drawing units apart, ${frac(f(s.th, 1) + '°', '360°')} of the way round, so the whole way round is ${frac('360°', f(s.th, 1) + '°')} × ${f(d, 0)} = <b>${f(360 / s.th * d, 0)}</b> units ` +
-      `(check: 2π × radius = ${f(C, 0)}). Make the Earth bigger with the cities the same distance apart: what happens to θ?</p>`;
+      `(check: 2π × radius = ${f(C, 0)}). Make the Earth wider with the slider, which keeps the cities the same distance apart: what happens to θ?</p>`;
   },
 };
 
@@ -1151,7 +1152,7 @@ W['transit-chords'] = {
   panes: [[106, 0, 380, 308], [484, 24, 271, 198]],     // the Sun; the key and notes (stacked on a narrow screen)
   state: { x: 140, b: 0.4, au: 1 },
   sliders: [
-    { key: 'b', label: 'Venus’s path: how far north of the Sun’s centre (Sun radii)', min: -0.8, max: 0.8, step: 0.02, fmt: (v) => v ? `${v > 0 ? '+' : '−'}${f(Math.abs(v), 2)}` : '0 (through the centre)' },
+    { key: 'b', label: 'Venus’s path: how far north of the Sun’s center (Sun radii)', min: -0.8, max: 0.8, step: 0.02, fmt: (v) => v ? `${v > 0 ? '+' : '−'}${f(Math.abs(v), 2)}` : '0 (through the center)' },
     { key: 'au', label: 'Size of the solar system (model: × the drawing’s)', min: 0.5, max: 2, step: 0.05, fmt: (v) => `× ${f(v, 2)}` },
   ],
   C: [300, 160], R: 130, r: 7,
@@ -1195,9 +1196,9 @@ W['transit-chords'] = {
     const fmt = (d) => d == null ? 'no second contact: Venus never gets wholly inside' : `<b>${f(d, 2)}</b> model hours`;
     let o = `<p>Second to third contact, seen from the north: ${fmt(dn)}; from the south: ${fmt(ds)}.</p>`;
     if (dn != null && ds != null) {
-      o += `<p>Difference: <b>${f(Math.abs(dn - ds) * 60, 1)}</b> model minutes${Math.abs(dn - ds) < 0.005 ? ' (the paths are equally far from the centre)' : `; the ${dn > ds ? 'northern' : 'southern'} observer sees the longer transit`}.</p>`;
+      o += `<p>Difference: <b>${f(Math.abs(dn - ds) * 60, 1)}</b> model minutes${Math.abs(dn - ds) < 0.005 ? ' (the paths are equally far from the center)' : `; the ${dn > ds ? 'northern' : 'southern'} observer sees the longer transit`}.</p>`;
       const h = (d) => Math.sqrt(Math.max(0, 1 - this.r / g.R) ** 2 - (d / 2) ** 2);
-      o += `<p>Halley’s way back: each duration gives its chord’s length, and Pythagoras gives how far that chord is from the centre (` +
+      o += `<p>Halley’s way back: each duration gives its chord’s length, and Pythagoras gives how far that chord is from the center (` +
         `${f(h(dn), 3)} and ${f(h(ds), 3)} Sun radii). The paths are ${f(g.sh / g.R, 3)} Sun radii apart: that gap is the shift. ` +
         `Make the solar system bigger: the gap, and the difference in time, both shrink.</p>`;
     }
@@ -1342,7 +1343,7 @@ W['aberration'] = {
     const a = Math.atan(s.v);
     return `<p>The light falls the tube’s length while the tube moves sideways, so tan α = ${frac('telescope’s speed', 'speed of light')} = ${f(s.v, 2)}, α = <b>${f(a * R2D, 1)}°</b>` +
       `${s.v > 0 ? ` (${f(a, 3)} radians; for a small angle α in radians is just ${frac('telescope’s speed', 'speed of light')})` : ''}.</p>` +
-      '<p>Drag the Earth round its orbit. The star seems pushed the way the Earth is moving (orange); parallax pushes it away from where the Earth is (grey), a quarter of a turn behind. The real Earth moves so slowly compared with light that the tilt is only seconds of arc.</p>';
+      '<p>Drag the Earth round its orbit. The star seems pushed the way the Earth is moving (orange); parallax pushes it away from where the Earth is (gray), a quarter of a turn behind. The real Earth moves so slowly compared with light that the tilt is only seconds of arc.</p>';
   },
 };
 // ================================================= end GROUP C
@@ -1442,7 +1443,7 @@ W['aberration'] = {
         o += `<rect x="${x}" y="${f(bb - h)}" width="40" height="${f(h)}" rx="3" fill="${BANDS[b][2]}" fill-opacity="0.85"/>` + k.label(x + 20, bb + 19, b, { anchor: 'middle', color: BANDS[b][2] });
       });
       o += k.ray(570, bb, 740, bb, 'line', { head: 'none' });
-      o += `<circle cx="640" cy="70" r="16" fill="${starRgb(T)}" stroke="#66717d" stroke-width="1"/>` + k.label(664, 75, 'its colour', { size: 'sm' });
+      o += `<circle cx="640" cy="70" r="16" fill="${starRgb(T)}" stroke="#66717d" stroke-width="1"/>` + k.label(664, 75, 'its color', { size: 'sm' });
       return o;
     },
     readout(s) {
@@ -1564,7 +1565,7 @@ W['aberration'] = {
     readout(s) {
       const v = this.light(s, s.ph), p = this.pos(s, s.ph);
       return `<p>Light now: <b>${Math.round(100 * v)}%</b> of full, so ${Math.round(100 * (1 - v))}% lost (1 − ${frac('now', 'full')}). ${1 - v > 0.005 ? (p.front ? 'The big dim star is covering the bright one: the deep eclipse.' : 'The bright star is covering part of the dim one: the shallow eclipse.') : 'No eclipse at this moment.'}</p>` +
-        `<p>Made up: the small star gives about ${Math.round(1 / this.SB)} times as much light per square metre of surface as the big one.</p>`;
+        `<p>Made up: the small star gives about ${Math.round(1 / this.SB)} times as much light per square meter of surface as the big one.</p>`;
     },
   };
 
@@ -1631,7 +1632,7 @@ W['aberration'] = {
     render(s) {
       const k = kk(s), g = this.g();
       const ch = chart(k, { x0: g.x0, x1: g.x1, y0: g.y0, y1: g.y1, x: [0, 1], y: [13, 0], yt: [0, 2, 4, 6, 8, 10, 12], grid: true,
-        xtitle: 'colour: bluer ←  → redder', ytitle: 'magnitude (brighter up)', ytx: 40 });
+        xtitle: 'color: bluer ←  → redder', ytitle: 'magnitude (brighter up)', ytx: 40 });
       let o = `<rect x="${this.X(0.4)}" y="${g.y1}" width="${this.X(1) - this.X(0.4)}" height="${g.y0 - g.y1}" fill="#d2691e" fill-opacity="0.08"/>` + ch.s;
       o += k.label(this.X(0.42), g.y0 - 9, 'fit here, where both clusters are still on the main sequence', { size: 'sm' });
       for (const [c, m] of NEAR) o += `<circle cx="${f(this.X(c))}" cy="${f(this.Y(m))}" r="4.5" ${sp('fill', 'a')}/>`;
@@ -1899,6 +1900,15 @@ W['hub-expand'] = {
 // ================================================= end GROUP E
 
 for (const fig of document.querySelectorAll('figure.ix[data-ix]')) mount(fig);
+
+// A link to something inside a closed fold (the Bridges link straight to a "Try it" figure, #try-…) opens the fold and goes there.
+const toFold = () => {
+  let t = null; try { t = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { /* not an id */ }
+  const d = t && t.closest('details'); if (!d) return;
+  for (let x = d; x; x = x.parentElement && x.parentElement.closest('details')) x.open = true;
+  requestAnimationFrame(() => d.scrollIntoView({ block: 'start' }));
+};
+toFold(); addEventListener('hashchange', toFold);
 
 // The book (guide/book/book.js) adds its own widgets to these and mounts them.
 export { W, mount, NS, D2R, R2D, f, clamp, frac, handle, kk, at, dirTo, skybox, starfield, grab, npTag, poly, legend, chart };

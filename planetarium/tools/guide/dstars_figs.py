@@ -88,7 +88,7 @@ def bb():
     s.append(lab(k, ch.x0 - 10, ch.y0 + 4, 'photons', anchor='end') + lab(k, ch.x0 - 10, ch.y0 + 20, 'per nm', anchor='end'))
     s.append(lab(k, ch.X(560), ch.y0 - 14, 'each curve scaled to the same height at 550 nm', anchor='middle'))
     return k.svg(W, H, 'Three glowing bodies through three filters',
-                 'Brightness, counted in photons, against wavelength from 300 to 1000 nanometres, for three blackbodies at 3,500, 6,000 and 15,000 kelvin, each scaled to the same height at 550 nanometres. Under them, the three filter bands of the photometer: B centred at 440, G at 550 and R at 640 nanometres. The hottest curve is highest in the B band and lowest in R; the coolest is the other way round.', '\n'.join(s))
+                 'Brightness, counted in photons, against wavelength from 300 to 1000 nanometers, for three blackbodies at 3,500, 6,000 and 15,000 kelvin, each scaled to the same height at 550 nanometers. Under them, the three filter bands of the photometer: B centered at 440, G at 550 and R at 640 nanometers. The hottest curve is highest in the B band and lowest in R; the coolest is the other way round.', '\n'.join(s))
 
 
 # --------------------------------------------------------------------------- spectra
@@ -118,7 +118,7 @@ def lines():
         s.append(k.label(X(l), 16, f'{l} nm', size='xs', anchor='middle'))
     s.append(k.note(W, H, 'every line in one strip: no real star shows them all · H = hydrogen (the Balmer lines)'))
     return k.svg(W, H, 'Where the lines are',
-                 'A strip of the visible spectrum from 380 to 700 nanometres with a dark line at each wavelength the Spectra activity asks about: hydrogen at 410, 434, 486 and 656; ionized calcium at 393 and 397; neutral calcium at 422.7; the G band near 430; neutral helium at 447 and 588; ionized helium at 468.6; magnesium near 517; iron at 527; sodium at 589. Titanium oxide bands begin at 476. No real star shows all of these at once.', '\n'.join(s))
+                 'A strip of the visible spectrum from 380 to 700 nanometers with a dark line at each wavelength the Spectra activity asks about: hydrogen at 410, 434, 486 and 656; ionized calcium at 393 and 397; neutral calcium at 422.7; the G band near 430; neutral helium at 447 and 588; ionized helium at 468.6; magnesium near 517; iron at 527; sodium at 589. Titanium oxide bands begin at 476. No real star shows all of these at once.', '\n'.join(s))
 
 
 def rect():
@@ -230,7 +230,7 @@ def com():
     k = B.Kit('dscm')
     cx, cy, a1, a2 = 170, 150, 40, 100
     s = [k.orbit(cx, cy, a1), k.orbit(cx, cy, a2)]
-    s.append(f'<path d="M{cx - 5},{cy}h10M{cx},{cy - 5}v10" {C.stroke("ink", 1.4)}/>' + lab(k, cx + 8, cy + 18, 'centre of mass', color='ink'))
+    s.append(f'<path d="M{cx - 5},{cy}h10M{cx},{cy - 5}v10" {C.stroke("ink", 1.4)}/>' + lab(k, cx + 8, cy + 18, 'center of mass', color='ink'))
     s.append(C.star_disc(k, cx - a1, cy, 16, 9000) + k.label(cx - a1, cy + 5, '1', anchor='middle', color='dark', halo=False))
     s.append(C.star_disc(k, cx + a2, cy, 10, 5200) + k.label(cx + a2, cy + 4, '2', size='sm', anchor='middle', color='dark', halo=False))
     s.append(f'<line x1="{cx - a1}" y1="{cy - 18}" x2="{cx - a1}" y2="{cy - 40}" {C.stroke(BLUE, 2.4)}/><path d="M{cx - a1},{cy - 48}l-4.5,10h9z" {C.fill(BLUE)}/>')
@@ -248,8 +248,8 @@ def com():
     s.append(f'<path d="M{f(ch.X(55) - 14)},{f(ch.Y(0))}h-6V{f(ch.Y(100))}h6" {C.stroke("key", 1.4)}/>' + k.label(ch.X(55) - 26, ch.Y(50) + 5, 'K₂', anchor='end', color='key'))
     s.append(lab(k, ch.x1, 276, 'dotted: the speed of the pair as a whole', anchor='end'))
     s.append(lab(k, ch.x1, 293, 'velocity along the line of sight, against time · made up', anchor='end'))
-    return k.svg(W, H, 'Two stars round their centre of mass',
-                 'Left, seen from above: a heavy star on a small circle and a light star on a big circle, both round the centre of mass, always on opposite sides of it. The heavy star moves slower. Right: their velocities along our line of sight against time: two waves in opposite step, the light star’s taller. Their heights are K1 and K2.', '\n'.join(s))
+    return k.svg(W, H, 'Two stars round their center of mass',
+                 'Left, seen from above: a heavy star on a small circle and a light star on a big circle, both round the center of mass, always on opposite sides of it. The heavy star moves slower. Right: their velocities along our line of sight against time: two waves in opposite step, the light star’s taller. Their heights are K1 and K2.', '\n'.join(s))
 
 
 # --------------------------------------------------------------------------- clusters
@@ -269,7 +269,7 @@ def msfit():
     ch = C.Chart(k, 90, 30, 700, 300, (0, 1), (14, 0))
     cs = [0.1 + i * 0.8 / 60 for i in range(61)]
     s = [ch.axes(arrows=True)]
-    s.append(ch.xtitle('colour: bluer ←   → redder', dy=24))
+    s.append(ch.xtitle('color: bluer ←   → redder', dy=24))
     s.append(ch.ytitle('magnitude: brighter up', dx=26))
     s.append(ch.line([(c, ms(c)) for c in cs], BLUE, 10, op=0.25) + ch.line([(c, ms(c) + 3) for c in cs], KEY, 10, op=0.25))
     for i in range(9):
@@ -281,9 +281,9 @@ def msfit():
     c = 0.62
     s.append(k.ray(ch.X(c), ch.Y(ms(c)) + 6, ch.X(c), ch.Y(ms(c) + 3) - 6, 'ink', head='both', width=1.6))
     s.append(k.label(ch.X(c) + 10, (ch.Y(ms(c)) + ch.Y(ms(c) + 3)) / 2 + 5, 'Δm'))
-    s.append(k.note(W, H, 'made-up clusters · no real colours or magnitudes'))
+    s.append(k.note(W, H, 'made-up clusters · no real colors or magnitudes'))
     return k.svg(W, H, 'Sliding one main sequence onto another',
-                 'A colour–magnitude diagram: colour across (redder to the right), magnitude up (brighter up). Two clusters’ main sequences have the same shape, but the farther cluster’s lies lower, fainter by the same amount at every colour. That vertical gap, delta m, is the extra distance in magnitudes.', '\n'.join(s))
+                 'A color–magnitude diagram: color across (redder to the right), magnitude up (brighter up). Two clusters’ main sequences have the same shape, but the farther cluster’s lies lower, fainter by the same amount at every color. That vertical gap, delta m, is the extra distance in magnitudes.', '\n'.join(s))
 
 
 def cmd():
@@ -293,7 +293,7 @@ def cmd():
     for i, (x0, title, cut) in enumerate(((60, 'a younger cluster', 0.12), (420, 'an older cluster', 0.45))):
         ch = C.Chart(k, x0, 40, x0 + 290, 270, (0, 1), (14, 0))
         s.append(ch.axes(arrows=True) + k.label(x0 + 6, 26, title))
-        s.append(ch.xtitle('bluer ←  colour  → redder', dy=24))
+        s.append(ch.xtitle('bluer ←  color  → redder', dy=24))
         cols = [0.06 + j * 0.056 for j in range(16)]
         for c in cols:
             if c < cut: continue
@@ -309,7 +309,7 @@ def cmd():
             s.append(lab(k, ch.X(0.18), ch.Y(ms(0.18) - 0.6) - 12, 'bright blue stars still there', color='ink'))
     s.append(k.note(W, H, 'made-up clusters · magnitude: brighter up'))
     return k.svg(W, H, 'A young and an old cluster',
-                 'Two made-up colour–magnitude diagrams side by side, colour across and magnitude up. In the young cluster the main sequence runs all the way up to bright blue stars. In the old cluster the top of the main sequence is gone: the band stops at a redder, fainter point, the turnoff, and a few bright red giants sit above and to the right of it.', '\n'.join(s))
+                 'Two made-up color–magnitude diagrams side by side, color across and magnitude up. In the young cluster the main sequence runs all the way up to bright blue stars. In the old cluster the top of the main sequence is gone: the band stops at a redder, fainter point, the turnoff, and a few bright red giants sit above and to the right of it.', '\n'.join(s))
 
 
 for name, fn in (('dstar_pm', pm), ('dstar_bb', bb), ('dstar_lines', lines), ('dstar_rect', rect), ('dstar_hraxes', hraxes),

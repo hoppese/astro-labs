@@ -159,16 +159,16 @@
       <div class="ctlCol">
         <div class="section-label">Planet</div>
         <div class="chips" id="chips">
-          <button data-m="1" data-a="0.05" class="on">hot Jupiter<br>0.05 AU</button>
-          <button data-m="1" data-a="5.2">Jupiter<br>5.2 AU</button>
-          <button data-m="0.003146" data-a="1">Earth<br>1 AU</button>
+          <button data-m="1" data-a="0.05" class="on">hot Jupiter<br>0.05 au</button>
+          <button data-m="1" data-a="5.2">Jupiter<br>5.2 au</button>
+          <button data-m="0.003146" data-a="1">Earth<br>1 au</button>
         </div>
         <div class="slider-row">
           <div class="lbl"><span>planet mass</span><span class="val" id="mpVal">1.000 M<sub>J</sub></span></div>
           <input type="range" id="mpSlider" min="-2.523" max="1.114" step="0.001" value="0" aria-label="planet mass (logarithmic)">
         </div>
         <div class="slider-row">
-          <div class="lbl"><span>orbit distance <i>a</i></span><span class="val" id="aVal">0.050 AU</span></div>
+          <div class="lbl"><span>orbit distance <i>a</i></span><span class="val" id="aVal">0.050 au</span></div>
           <input type="range" id="aSlider" min="-1.699" max="0.778" step="0.001" value="-1.30103" aria-label="orbit distance (logarithmic)">
         </div>
         <div class="slider-row">
@@ -193,16 +193,16 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>A planet doesn&rsquo;t orbit a fixed star &mdash; both bodies circle their common centre of mass. The star traces a small circle, so half of each orbit it moves slightly <b>toward</b> us and half slightly <b>away</b>. That back-and-forth Doppler-shifts its spectral lines blue then red, by a few metres per second. Measure the size of the wobble and you get the planet&rsquo;s mass (times sin i); measure its period and you get the orbit. This was how the first planet around a Sun-like star was found.</p>
+        <p>A planet doesn&rsquo;t orbit a fixed star &mdash; both bodies circle their common center of mass. The star traces a small circle, so half of each orbit it moves slightly <b>toward</b> us and half slightly <b>away</b>. That back-and-forth Doppler-shifts its spectral lines blue then red, by a few meters per second. Measure the size of the wobble and you get the planet&rsquo;s mass (times sin i); measure its period and you get the orbit. This was how the first planet around a Sun-like star was found.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Hit Play. The top view is the system in 3D: star and planet circling the barycentre (&times;), the blue arrow pointing to Earth, and the angle <i>i</i> between the orbit&rsquo;s axis and our line of sight. The white arrow is the star&rsquo;s velocity; the red/blue arrow is the part of it along our line of sight, the only part the Doppler effect can see. The strip shows one spectral line sliding blue/red, and the graph is the radial-velocity curve. Make the planet heavier or closer and the wobble grows; tilt the orbit toward face-on (<i>i</i> &rarr; 0&deg;) and the red/blue arrow shrinks toward zero.</p>
+        <p>Hit Play. The top view is the system in 3D: star and planet circling the barycenter (&times;), the blue arrow pointing to Earth, and the angle <i>i</i> between the orbit&rsquo;s axis and our line of sight. The white arrow is the star&rsquo;s velocity; the red/blue arrow is the part of it along our line of sight, the only part the Doppler effect can see. The strip shows one spectral line sliding blue/red, and the graph is the radial-velocity curve. Make the planet heavier or closer and the wobble grows; tilt the orbit toward face-on (<i>i</i> &rarr; 0&deg;) and the red/blue arrow shrinks toward zero.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px;">
-          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">the star and planet balance about the barycentre.</div></div>
+          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">the star and planet balance about the barycenter.</div></div>
           <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">radial-velocity semi-amplitude &mdash; the size of the wobble we measure.</div></div>
           <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">the Doppler shift: <i>v<sub>r</sub></i> is the star&rsquo;s speed along our line of sight. A 10&nbsp;m/s wobble shifts a 550&nbsp;nm line by only about 0.02&nbsp;pm.</div></div>
         </div>
@@ -223,8 +223,8 @@
 <div class="modal-backdrop" id="exampleModal">
   <div class="modal">
     <h2>Worked example &mdash; the wobble from Jupiter <button type="button" class="close" id="exampleClose" aria-label="Close">&times;</button></h2>
-    <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">Jupiter (mass 1/1047 of the Sun) orbits at 5.2 AU with a period of 11.9 years. How fast does the Sun wobble, seen edge-on?</p>
-    <div class="step"><div class="h">1 &middot; The Sun&rsquo;s orbit around the barycentre</div><span class="formula" id="ex1"></span></div>
+    <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">Jupiter (mass 1/1047 of the Sun) orbits at 5.2 au with a period of 11.9 years. How fast does the Sun wobble, seen edge-on?</p>
+    <div class="step"><div class="h">1 &middot; The Sun&rsquo;s orbit around the barycenter</div><span class="formula" id="ex1"></span></div>
     <div class="step"><div class="h">2 &middot; Its speed</div><span class="formula" id="ex2"></span></div>
     <div class="step"><div class="h">3 &middot; Interpret</div><div style="font-size:11.5px;color:#e7d6e4;">About <b>12 m/s</b> &mdash; a walking pace, from 780 million km away. Earth would move the Sun just 0.09 m/s, which is near the current detection limit.</div></div>
   </div>
@@ -502,7 +502,7 @@ function fmtMass(m) { return m < 0.1 ? (m * 317.8).toFixed(m * 317.8 < 10 ? 2 : 
 
 function render() {
   $('mpVal').innerHTML = fmtMass(mpMJ());
-  $('aVal').textContent = (aAU() < 0.1 ? aAU().toFixed(3) : aAU().toFixed(2)) + ' AU';
+  $('aVal').textContent = (aAU() < 0.1 ? aAU().toFixed(3) : aAU().toFixed(2)) + ' au';
   $('incVal').innerHTML = inc() + '&deg;' + (inc() >= 90 ? ' (edge-on)' : inc() <= 0 ? ' (face-on)' : '');
   $('msVal').innerHTML = msMsun().toFixed(2) + ' M<sub>☉</sub>';
   document.querySelectorAll('#chips button').forEach(b =>
@@ -522,7 +522,7 @@ function render() {
 
   $('note').innerHTML = inc() < 5
     ? 'Nearly face-on: the star’s wobble is almost all across the sky, with almost no motion toward or away from us, so the spectral lines barely shift. Radial velocity only measures ' + tex('m\\sin i') + ', a lower limit on the planet’s mass.'
-    : 'The star circles the barycentre at ' + fmtV(vStar()) + '. Only the part along our line of sight (' + fmtV(K()) + ' at most, since ' + tex('K = v\\sin i') + ') shifts its spectral lines' + (inc() < 89.5 ? ', so we infer ' + tex('m\\sin i') + ' = ' + fmtMass(msini) + ' instead of the true ' + fmtMass(mpMJ()) + '.' : '.');
+    : 'The star circles the barycenter at ' + fmtV(vStar()) + '. Only the part along our line of sight (' + fmtV(K()) + ' at most, since ' + tex('K = v\\sin i') + ') shifts its spectral lines' + (inc() < 89.5 ? ', so we infer ' + tex('m\\sin i') + ' = ' + fmtMass(msini) + ' instead of the true ' + fmtMass(mpMJ()) + '.' : '.');
 
   drawOrbit(); drawSpectrum(); drawRV();
 }
@@ -558,8 +558,8 @@ function katexAll() {
     ['f1', "M_\\star\\,a_\\star = M_p\\,a_p"],
     ['f2', "K = \\dfrac{2\\pi a_\\star \\sin i}{P}"],
     ['f3', "\\dfrac{\\Delta\\lambda}{\\lambda} = \\dfrac{v_r}{c}"],
-    ['ex1', "a_\\odot = 5.2\\,\\text{AU}\\times\\dfrac{1}{1047} \\approx 0.005\\,\\text{AU}"],
-    ['ex2', "v = \\dfrac{2\\pi (0.005\\,\\text{AU})}{11.9\\,\\text{yr}} \\approx 12\\ \\text{m/s}"],
+    ['ex1', "a_\\odot = 5.2\\,\\text{au}\\times\\dfrac{1}{1047} \\approx 0.005\\,\\text{au}"],
+    ['ex2', "v = \\dfrac{2\\pi (0.005\\,\\text{au})}{11.9\\,\\text{yr}} \\approx 12\\ \\text{m/s}"],
   ];
   const has = typeof window.katex !== 'undefined';
   for (const [id, tex] of specs) {

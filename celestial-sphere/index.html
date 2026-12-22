@@ -832,7 +832,7 @@ function results() {
   const rows = [];
   const row = (k, v, s) => rows.push('<div class="resrow"><span class="k">' + k + '</span><span class="v">' + v + '</span>' + (s ? '<span class="s">' + s + '</span>' : '') + '</div>');
   row('Right now', now.alt >= 0 ? Math.round(now.alt) + '° up, in the ' + dirWord(now.az) : 'below the horizon (' + Math.round(-now.alt) + '° down)');
-  if (st === 'circumpolar') row('This star', 'never sets (circumpolar)', 'lowest: ' + altaz(phi, d, 180).alt.toFixed(1) + '° up, below the pole');
+  if (st === 'circumpolar') row('This star', 'never sets (circumpolar)', 'lowest: ' + Math.abs(altaz(phi, d, 180).alt).toFixed(1) + '° up, below the pole');
   else if (st === 'never rises') row('This star', 'never rises', 'from here it stays below the horizon all day');
   else { const A = riseAz(phi, d); row('This star', 'rises and sets', 'rises in the ' + dirWord(A) + ', sets in the ' + dirWord(360 - A)); }
   const up = altaz(phi, d, 0);

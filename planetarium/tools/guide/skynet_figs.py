@@ -141,10 +141,10 @@ def cusps():
         s.append(k.label(cx, H - 28, nm, anchor='middle'))
     s.append(k.label(380, 70, 'measure this:', anchor='middle', color='key') + k.label(380, 90, 'cusp to cusp', anchor='middle', color='key'))
     s.append(k.label(380, 190, 'not this: the lit edge', size='sm', anchor='middle') + k.label(380, 207, 'to the terminator', size='sm', anchor='middle'))
-    s.append(k.note(W, H, 'orange dots: the cusps, the tips of the lit part · grey dashed line: the wrong one · dashed circle: the dark part'))
+    s.append(k.note(W, H, 'orange dots: the cusps, the tips of the lit part · gray dashed line: the wrong one · dashed circle: the dark part'))
     return k.svg(W, H, 'Where to measure a Moon that is not full',
                  'Two Moons that are partly lit: a crescent and a gibbous Moon, both tilted. On each, an orange line joins the two cusps, the tips of the lit part: '
-                 'that line is a full diameter of the Moon. A grey dashed line crossed out runs from the lit edge to the terminator, the line between day and night on the Moon: '
+                 'that line is a full diameter of the Moon. A gray dashed line crossed out runs from the lit edge to the terminator, the line between day and night on the Moon: '
                  'that line is shorter than the Moon and changes with the phase.', '\n'.join(s))
 
 
@@ -268,11 +268,11 @@ def venuslit():
     s.append(f'<g transform="translate({cx2},{cy}) rotate({tilt})"><g filter="url(#{b1})"><path transform="translate(-10,0) scale(1.14)" d="{shp}" fill="#fff"/></g>'
              f'<g filter="url(#{b2})"><path d="{shp}" fill="#fbfaf5"/></g></g>')
     s.append(f'<circle cx="{cx2}" cy="{cy}" r="{r}" fill="none" stroke="#5b6678" stroke-width="1" stroke-dasharray="4 4"/>')
-    s.append(k.note(W, H, 'dashed: the true edge of the disc · the phase is made up'))
+    s.append(k.note(W, H, 'dashed: the true edge of the disk · the phase is made up'))
     return k.svg(W, H, 'Measuring Venus: its width and its lit width',
-                 'Two pictures of the same gibbous Venus. Left, well exposed: an orange line joins the two cusps, the tips of the lit part; it is the full width of the disc. '
+                 'Two pictures of the same gibbous Venus. Left, well exposed: an orange line joins the two cusps, the tips of the lit part; it is the full width of the disk. '
                  'A blue line at right angles to it, through the middle, runs from the lit edge to the terminator: that is the lit width. '
-                 'Right, overexposed: the disc is a white blob with a glow round it, wider than the real edge, and the terminator is smeared, so neither width can be measured well.', '\n'.join(s))
+                 'Right, overexposed: the disk is a white blob with a glow round it, wider than the real edge, and the terminator is smeared, so neither width can be measured well.', '\n'.join(s))
 
 
 def jmeasure():
@@ -291,8 +291,8 @@ def jmeasure():
         s.append(k.star(cx + dx, cy - dx * 3 / 688, 2.6, temp=T, glow=2.6))
     mx, my = cx - 262, cy + 262 * 3 / 688
     s.append(f'<line x1="{cx}" y1="{cy}" x2="{f(mx + 4)}" y2="{f(my)}" stroke="#f08a32" stroke-width="2.4"/><circle cx="{cx}" cy="{cy}" r="3" fill="#f08a32"/>')
-    s.append(k.label(cx - 130, cy - 18, 'centre to centre', anchor='middle', color='#f08a32', halo='dark'))
-    s.append(L(k, cx, cy + 58, 'Jupiter, overexposed', anchor='middle') + L(k, cx, cy + 76, '(its centre is still the middle of the glow)', anchor='middle'))
+    s.append(k.label(cx - 130, cy - 18, 'center to center', anchor='middle', color='#f08a32', halo='dark'))
+    s.append(L(k, cx, cy + 58, 'Jupiter, overexposed', anchor='middle') + L(k, cx, cy + 76, '(its center is still the middle of the glow)', anchor='middle'))
     s.append(L(k, mx, cy + 26, 'a moon', anchor='middle'))
     s.append(k.arrow(cx - 30, 242, 120, 242, 'ink') + k.arrow(cx + 30, 242, 640, 242, 'ink'))
     s.append(k.label(cx - 40, 268, '−: this side', anchor='end') + k.label(cx + 40, 268, '+: this side'))
@@ -300,7 +300,7 @@ def jmeasure():
     s.append(k.note(W, H, 'positions made up · not to scale'))
     return k.svg(W, H, 'Measuring a moon’s distance from Jupiter',
                  'A dark strip of sky. In the middle, Jupiter is a white blob with a glow round it: an exposure long enough to show the moons overexposes the planet. '
-                 'Four faint dots, the moons, lie close to a straight line through Jupiter, one on one side and three on the other. An orange line runs from the centre of Jupiter to the centre of one moon: '
+                 'Four faint dots, the moons, lie close to a straight line through Jupiter, one on one side and three on the other. An orange line runs from the center of Jupiter to the center of one moon: '
                  'that length is the moon’s distance from Jupiter. Below, one side of Jupiter is marked plus and the other minus.', '\n'.join(s))
 
 
@@ -389,7 +389,7 @@ def aptracks():
     s.append(k.note(W, H, 'minutes made up · the shift and the motion hugely exaggerated'))
     return k.svg(W, H, 'Two tracks, one instant',
                  'The two sites’ frames, lined up on the stars, drawn on top of each other. The asteroid crawls across both in the same direction, so each site gives a track of dots, '
-                 'one per frame, each labelled with the minute it was taken. The two tracks are parallel and a little apart. The frames from the two sites were not taken at exactly '
+                 'one per frame, each labeled with the minute it was taken. The two tracks are parallel and a little apart. The frames from the two sites were not taken at exactly '
                  'the same minutes, so to compare the same instant, a point is marked on the second track between its two nearest frames, in proportion to the time. '
                  'The shift is the short line between that point and the first site’s dot at the same instant.', '\n'.join(s))
 
@@ -407,23 +407,23 @@ def apmap():
     s = [k.orbit(cx, cy, rE), k.orbit(cx - 22, cy + 6, 150, ry=128)]
     s.append(k.sun(cx, cy, 15) + k.label(cx, cy + 33, 'Sun', size='sm', anchor='middle', color='ink'))
     s.append(k.ray(cx, cy, *E, 'guide'))
-    s.append(k.label((cx + E[0]) / 2 - 4, (cy + E[1]) / 2 - 10, '1 AU', size='sm', anchor='middle', color='ink'))
+    s.append(k.label((cx + E[0]) / 2 - 4, (cy + E[1]) / 2 - 10, '1 au', size='sm', anchor='middle', color='ink'))
     s.append(k.ray(*E, *A, 'key', head='none', width=3))
     s.append(k.earth(*E, 8, lat=90, sun=C.deg(E, (cx, cy))) + k.asteroid(*A, 5, sun=C.deg(A, (cx, cy))))
     s.append(k.label(E[0] + 10, E[1] + 24, 'Earth', size='sm', color='ink') + k.label(A[0] - 12, A[1] - 6, 'asteroid', size='sm', anchor='end', color='ink'))
     tx = 468
     s.append(k.label(tx, 62, 'Earth to the asteroid, that night:'))
-    s.append(k.label(tx, 88, 'in AU: from its orbit (given in class)', size='sm', color='ink'))
+    s.append(k.label(tx, 88, 'in au: from its orbit (given in class)', size='sm', color='ink'))
     s.append(k.label(tx, 112, 'in km: from the parallax (you measure it)', size='sm', color='ink'))
-    s.append(k.label(tx, 162, 'so one AU in km is'))
-    s.append(k.label(tx, 188, 'the same distance in km,', size='sm', color='ink') + k.label(tx, 210, 'divided by the same distance in AU', size='sm', color='ink'))
+    s.append(k.label(tx, 162, 'so one au in km is'))
+    s.append(k.label(tx, 188, 'the same distance in km,', size='sm', color='ink') + k.label(tx, 210, 'divided by the same distance in au', size='sm', color='ink'))
     c2 = ((E[0] + A[0]) / 2 + 60, (E[1] + A[1]) / 2 + 20); e = ((E[0] + A[0]) / 2 + 8, (E[1] + A[1]) / 2 + 4)
     s.append(k.path(f'M{tx - 10},140 C{tx - 70},140 {f(c2[0])},{f(c2[1])} {f(e[0])},{f(e[1])}', 'ink', end=(e[0], e[1], C.deg(c2, e))))
     s.append(k.label(10, H - 9, 'seen from above the North Pole · not to scale · orbits simplified', size='sm'))
     return k.svg(W, H, 'A map of the solar system without a scale bar',
                  'Seen from above: the Sun, the Earth’s orbit, and the oval orbit of an asteroid outside it, with the Earth and the asteroid near each other. '
-                 'The asteroid’s orbit gives the Earth-to-asteroid distance on any night in astronomical units, but not in kilometres. '
-                 'The parallax gives the same distance in kilometres. Dividing the one by the other gives the length of one astronomical unit in kilometres.', '\n'.join(s))
+                 'The asteroid’s orbit gives the Earth-to-asteroid distance on any night in astronomical units, but not in kilometers. '
+                 'The parallax gives the same distance in kilometers. Dividing the one by the other gives the length of one astronomical unit in kilometers.', '\n'.join(s))
 
 
 def filters():

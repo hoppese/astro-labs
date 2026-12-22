@@ -73,8 +73,8 @@ def mapfig():
     s.append(k.label(10, H - 9, 'seen from above the North Pole · not to scale · orbits simplified', size='sm'))
     return k.svg(W, H, 'A map of the solar system without a scale bar',
                  'Seen from above: the Sun, the Earth’s orbit and Mars’s orbit, with the Earth and Mars lined up at opposition. '
-                 'Kepler’s laws give every distance on this map in astronomical units, as fractions and multiples of the Earth’s distance from the Sun, but not in kilometres. '
-                 'Measuring one distance in kilometres, Earth to Mars, sets the scale of the whole map.', '\n'.join(s))
+                 'Kepler’s laws give every distance on this map in astronomical units, as fractions and multiples of the Earth’s distance from the Sun, but not in kilometers. '
+                 'Measuring one distance in kilometers, Earth to Mars, sets the scale of the whole map.', '\n'.join(s))
 
 
 if __name__ == '__main__':

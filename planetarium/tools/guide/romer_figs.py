@@ -125,7 +125,7 @@ def compare():
     s.append(k.note(W, H, 'from above · arrows show directions only, not sizes · not to scale'))
     return k.svg(W, H, 'Parallax and aberration push a star different ways',
                  'Seen from above, looking down on a star far above the plane of the Earth’s orbit. The Earth is drawn at four places round the Sun. '
-                 'At each, a grey arrow shows the parallax shift, which points straight away from the Earth’s side of the Sun (opposite to the Earth’s position), and an orange arrow shows the aberration shift, which points the way the Earth is moving. '
+                 'At each, a gray arrow shows the parallax shift, which points straight away from the Earth’s side of the Sun (opposite to the Earth’s position), and an orange arrow shows the aberration shift, which points the way the Earth is moving. '
                  'The two arrows are always at right angles: aberration reaches its greatest shift in each direction a quarter of a year before or after parallax does.', '\n'.join(s))
 
 

@@ -257,7 +257,7 @@ function buildDrawer() {
     const id = landId(state.land) || LAND_DEFAULT;
     if (![...ls.options].some((o) => o.value === id)) ls.insertAdjacentHTML('beforeend', `<option value="${id}">${LAND_LABELS[id] || id}</option>`);      // a landscape defined from data
     ls.value = id;
-    $('landHint').textContent = eff.onSurface ? (id === 'flat' ? 'Standing on another world: flat ground on the mathematical horizon.' : 'Standing on another world: bare ground in its own colour, low rises and no plants (choose None for a flat horizon).')
+    $('landHint').textContent = eff.onSurface ? (id === 'flat' ? 'Standing on another world: flat ground on the mathematical horizon.' : 'Standing on another world: bare ground in its own color, low rises and no plants (choose None for a flat horizon).')
       : 'Hills and trees only hide what is behind them: altitudes and rising and setting times are always for the flat, mathematical horizon.';
   };
   on('land', syncLand); on('loc', syncLand); on('lab', syncLand); syncLand();

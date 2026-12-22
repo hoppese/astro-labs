@@ -177,7 +177,7 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>Many binaries are too tight to split apart in any telescope: they look like a single point. But split their light into a spectrum and you see <b>two sets of spectral lines</b> sliding back and forth past each other as the stars swing toward and away from us. The size of each star&rsquo;s line shift is its orbital speed; the <b>heavier star moves slower</b> and stays closer to the centre of mass, so the speed ratio hands you the mass ratio directly.</p>
+        <p>Many binaries are too tight to split apart in any telescope: they look like a single point. But split their light into a spectrum and you see <b>two sets of spectral lines</b> sliding back and forth past each other as the stars swing toward and away from us. The size of each star&rsquo;s line shift is its orbital speed; the <b>heavier star moves slower</b> and stays closer to the center of mass, so the speed ratio hands you the mass ratio directly.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
@@ -209,7 +209,7 @@
     <h2>Worked example &mdash; mass ratio from line shifts <button type="button" class="close" id="exampleClose" aria-label="Close">&times;</button></h2>
     <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">In a double-lined spectroscopic binary, star A&rsquo;s lines swing by &plusmn;40 km/s and star B&rsquo;s by &plusmn;120 km/s over a 4-day period. What is the mass ratio?</p>
     <div class="step"><div class="h">1 &middot; Speed ratio → mass ratio</div><span class="formula" id="ex1"></span></div>
-    <div class="step"><div class="h">2 &middot; Which is heavier?</div><div style="font-size:11.5px;color:#e7d6e4;">Star A moves slower, so it is the heavier one: <span class="formula" id="ex2" style="display:inline;"></span>. The heavy star stays close to the centre of mass while the light one swings around it.</div></div>
+    <div class="step"><div class="h">2 &middot; Which is heavier?</div><div style="font-size:11.5px;color:#e7d6e4;">Star A moves slower, so it is the heavier one: <span class="formula" id="ex2" style="display:inline;"></span>. The heavy star stays close to the center of mass while the light one swings around it.</div></div>
     <div class="step"><div class="h">3 &middot; Orbit size from the speeds</div><span class="formula" id="ex3"></span><div style="font-size:11.5px;color:#e7d6e4;margin-top:4px;">The two stars together cover a circle of radius <i>a</i> = <i>a</i><sub>A</sub> + <i>a</i><sub>B</sub> at a combined speed of 160 km/s.</div></div>
     <div class="step"><div class="h">4 &middot; Total mass from Kepler&rsquo;s third law</div><span class="formula" id="ex4"></span><div style="font-size:11.5px;color:#e7d6e4;margin-top:4px;">Split 3 : 1, that is 1.27 M&#8857; for A and 0.42 M&#8857; for B. This assumes an edge-on orbit; if it is tilted, these are lower limits. Set A = 1.3, B = 0.4, P = 4 days to check.</div></div>
   </div>
@@ -274,7 +274,7 @@ function readControls() {
     row('measured speed of A, <i>K</i><sub>A</sub>', S.K1.toFixed(1) + ' km/s') +
     row('measured speed of B, <i>K</i><sub>B</sub>', S.K2.toFixed(1) + ' km/s') +
     row('<i>K</i><sub>A</sub> / <i>K</i><sub>B</sub> = <i>M</i><sub>B</sub> / <i>M</i><sub>A</sub>', (S.K1 / S.K2).toFixed(2)) +
-    row('orbit size <i>a</i> (A to B)', S.aAU < 0.1 ? (S.aAU * 215).toFixed(1) + ' R☉' : S.aAU.toFixed(3) + ' AU') +
+    row('orbit size <i>a</i> (A to B)', S.aAU < 0.1 ? (S.aAU * 215).toFixed(1) + ' R☉' : S.aAU.toFixed(3) + ' au') +
     row('mass from Kepler, (<i>M</i><sub>A</sub>+<i>M</i><sub>B</sub>) sin³<i>i</i>', minM.toFixed(2) + ' M☉') +
     '<div class="resrow"><span class="k">Hα shift now, A / B</span><span class="v" id="shiftNow"></span></div>';
 
@@ -341,7 +341,7 @@ function drawOrbit() {
     if (dd > bd) { bd = dd; bc = c; }
   }
   if (bd > 3 && (bc === cands[4] || bc === cands[5])) { ctx.strokeStyle = 'rgba(160,170,195,0.5)'; ctx.beginPath(); ctx.moveTo(bc[0], bc[1] - 4); ctx.lineTo(cm.x, cm.y); ctx.stroke(); }
-  if (bd > 3) label(ctx, 'centre of mass', bc[0], bc[1], 'rgba(160,170,195,0.85)', '9.5px "Source Sans 3",sans-serif', bc[2]);
+  if (bd > 3) label(ctx, 'center of mass', bc[0], bc[1], 'rgba(160,170,195,0.85)', '9.5px "Source Sans 3",sans-serif', bc[2]);
   label(ctx, 'the orbit in 3D (not to scale with the stars)', 10, 15, 'rgba(255,255,255,0.5)', '10px "Source Sans 3",sans-serif', 'left');
   label(ctx, 'arrows: orbital velocity', 10, H - 9, 'rgba(255,255,255,0.45)', '10px "Source Sans 3",sans-serif', 'left');
 }
@@ -455,10 +455,10 @@ function katexAll() {
   const specs = [
     ['f1', "\\dfrac{K_A}{K_B} = \\dfrac{M_B}{M_A}"],
     ['f2', "\\dfrac{\\Delta\\lambda}{\\lambda} = \\dfrac{v_r}{c}"],
-    ['f3', "M_A + M_B = \\dfrac{a^{3}}{P^{2}}\\ \\ (M_\\odot,\\,\\text{AU},\\,\\text{yr})"],
+    ['f3', "M_A + M_B = \\dfrac{a^{3}}{P^{2}}\\ \\ (M_\\odot,\\,\\text{au},\\,\\text{yr})"],
     ['ex1', "\\dfrac{K_A}{K_B} = \\dfrac{40}{120} = \\dfrac{1}{3} = \\dfrac{M_B}{M_A}"],
     ['ex2', "M_A = 3\\,M_B"],
-    ['ex3', "a = \\dfrac{(K_A + K_B)\\,P}{2\\pi} = \\dfrac{(160\\ \\text{km/s})(4 \\times 86400\\ \\text{s})}{2\\pi} = 8.80\\times10^{6}\\ \\text{km} = 0.0588\\ \\text{AU}"],
+    ['ex3', "a = \\dfrac{(K_A + K_B)\\,P}{2\\pi} = \\dfrac{(160\\ \\text{km/s})(4 \\times 86400\\ \\text{s})}{2\\pi} = 8.80\\times10^{6}\\ \\text{km} = 0.0588\\ \\text{au}"],
     ['ex4', "M_A + M_B = \\dfrac{a^{3}}{P^{2}} = \\dfrac{(0.0588)^{3}}{(4/365.25)^{2}} \\approx 1.70\\ M_\\odot"],
   ];
   const has = typeof window.katex !== 'undefined';

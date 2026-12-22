@@ -122,7 +122,7 @@ function sunRows(b, row, e) {
     const src = kind === 'recorded' ? (tt < -8400 ? 'Royal Greenwich Observatory' : 'USAF/NOAA') : f.basis === 'forecast' ? 'forecast' : f.basis === 'monthly' ? 'monthly number' : f.basis === 'yearly' ? 'yearly number' : f.basis === 'group' ? 'yearly group number' : 'average cycle';
     row('Sunspots', `<b>${k}</b> (${src})`);
     const A = L.reduce((s, g) => s + g.rec, 0), day = Math.floor(tt + 0.5), gap = kind === 'recorded' && sun.numbers.missSet.has(day);
-    row('On the disc', L.length ? `${L.length} group${L.length > 1 ? 's' : ''}, ${Math.round(A).toLocaleString('en-US')} millionths of a hemisphere` : 'no spots');
+    row('On the disk', L.length ? `${L.length} group${L.length > 1 ? 's' : ''}, ${Math.round(A).toLocaleString('en-US')} millionths of a hemisphere` : 'no spots');
     if (gap) row('That day', '<span class="nodata">no observation: interpolated</span>');
   }
   row('Sunspot number', `about ${Math.round(f.sn)} (${f.basis === 'monthly' ? 'monthly, smoothed' : f.basis === 'yearly' ? 'yearly mean' : f.basis === 'group' ? 'from the group number' : f.basis === 'forecast' ? 'forecast' : 'average cycle'})`);
@@ -138,7 +138,7 @@ function faceRows(b, row, frame) {
   const pa = mod(Math.atan2(ax.z[0] * E[0] + ax.z[1] * E[1], ax.z[0] * N[0] + ax.z[1] * N[1] + ax.z[2] * N[2]) * RAD, 360);
   if (b.id === 'Sun') {
     // the Sun's axis is given against the true north of date
-    row('Center of the disc', 'L<sub>0</sub> ' + e.lon.toFixed(1) + '°, B<sub>0</sub> ' + sgn(e.lat)); row('Axis', 'P ' + sgn(pa > 180 ? pa - 360 : pa));
+    row('Center of the disk', 'L<sub>0</sub> ' + e.lon.toFixed(1) + '°, B<sub>0</sub> ' + sgn(e.lat)); row('Axis', 'P ' + sgn(pa > 180 ? pa - 360 : pa));
     if (state.show.sunspots && !running.id) sunRows(b, row, e);
     return;
   }
@@ -282,7 +282,7 @@ function render(force) {
     if (b.kind === 'moon' || (state.vantage && b.dist < 0.02)) row('Distance', Math.round(b.dist * AU_KM).toLocaleString('en-US') + ' km');
     else row('Distance', b.dist.toFixed(b.dist < 2 ? 4 : 3) + ' au');
     if (b.kind !== 'satellite') row('Angular diameter', fmtAngle(2 * b.angRadius));
-    else { row('From ' + b.parent, fmtAngle(b.sepDeg) + (b.occulted ? ' (behind the disc)' : b.light < 0.5 ? ' (in the planet’s shadow)' : b.transit ? ' (in front of the disc)' : b.behind ? ' (far side)' : ' (near side)')); row('Angular diameter', fmtAngle(2 * b.angRadius)); }
+    else { row('From ' + b.parent, fmtAngle(b.sepDeg) + (b.occulted ? ' (behind the disk)' : b.light < 0.5 ? ' (in the planet’s shadow)' : b.transit ? ' (in front of the disk)' : b.behind ? ' (far side)' : ' (near side)')); row('Angular diameter', fmtAngle(2 * b.angRadius)); }
     if (b.kind !== 'sun') {
       row('Illuminated', (b.phaseFrac * 100).toFixed(b.kind === 'moon' ? 2 : 1) + '%' + (b.kind === 'moon' && !state.vantage ? ' · ' + moonPhaseName(A.MoonPhase(frame.time)) : ''));
       if (b.kind !== 'satellite' && state.vantage !== 'Sun' && b.elong != null) row('Elongation', b.elong.toFixed(1) + '° from the Sun');
@@ -303,8 +303,8 @@ function render(force) {
     const art = BODY_ART[b.id];
     if (art) { if (art.note && !(b.id === 'Sun' && (!state.show.sunspots || running.id))) note += (note ? ' ' : '') + art.note + (b.id === 'Sun' ? ' Each group is drawn with an SDO/HMI photograph of a real group of about the recorded area, not of that very group; its place and size are the record’s.' : ''); pic = art.credit; }
     else if (b.kind === 'comet') note += 'Magnitude: the whole comet, from JPL’s parameters, very uncertain. Its nucleus (about 15 × 8 km, photographed by Giotto in 1986) is far too small to see, and no tail is drawn.';
-    else if (SMALL.some((x) => x.id === b.id) && b.kind === 'dwarf') note += 'Never imaged as more than a point or a few blurred pixels: drawn as a plain disc of its measured size' + (b.id === 'Haumea' ? ' (an ellipsoid 2,322 × 1,704 × 1,026 km; which way it is turned is not modelled).' : '.');
-    if (b.kind === 'satellite') note += (note ? ' ' : '') + 'Magnitude ignores the phase and any eclipse by the planet’s shadow.' + (b.transit && b.angRadius * pxPerDeg() < 1.6 ? ' The dot on the disc is larger than the moon would look at this scale, so that it can be followed.' : '');
+    else if (SMALL.some((x) => x.id === b.id) && b.kind === 'dwarf') note += 'Never imaged as more than a point or a few blurred pixels: drawn as a plain disk of its measured size' + (b.id === 'Haumea' ? ' (an ellipsoid 2,322 × 1,704 × 1,026 km; which way it is turned is not modeled).' : '.');
+    if (b.kind === 'satellite') note += (note ? ' ' : '') + 'Magnitude ignores the phase and any eclipse by the planet’s shadow.' + (b.transit && b.angRadius * pxPerDeg() < 1.6 ? ' The dot on the disk is larger than the moon would look at this scale, so that it can be followed.' : '');
   } else if (ref.kind === 'dso') {
     const o = dso.rows[ref.idx];
     const ids = [];

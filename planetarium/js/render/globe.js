@@ -21,7 +21,7 @@ uniform int uLight, uKind, uNSh, uRings;
 uniform vec3 uTint, uAmb, uBody;
 uniform vec4 uSh[8];                      // shadows of moons: position (equatorial radii, body frame), radius
 uniform float uAlphaSun, uEclDim, uMinSh;
-uniform sampler2D uSpot; uniform int uNSp; uniform vec4 uSp[160]; uniform vec2 uSpSize;      // sunspot groups: 4 vec4 each (direction + strength; tile x, y, w, h; centre x, y, px per radius, flip; cos, sin)
+uniform sampler2D uSpot; uniform int uNSp; uniform vec4 uSp[160]; uniform vec2 uSpSize;      // sunspot groups: 4 vec4 each (direction + strength; tile x, y, w, h; center x, y, px per radius, flip; cos, sin)
 const float PI = 3.14159265359;
 vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
 float ringTau(float r){ float u = (r*60268. - 74000.)/63000.; if(u<0.||u>1.) return 0.; float t = texture(uRing, vec2(u,0.75)).r; return t*t*3.5; }
@@ -93,14 +93,14 @@ void main(){
         vec2 gx = rot*vec2(dot(Px,eW), dot(Px,eN)*c0.w)*c0.z, gy = rot*vec2(dot(Py,eW), dot(Py,eN)*c0.w)*c0.z;
         float T = textureGrad(uSpot, (b0.xy + t)/uSpSize, vec2(gx.x,-gx.y)/uSpSize, vec2(gy.x,-gy.y)/uSpSize).r;
         T = mix(1., T, a0.w);
-        lin *= pow(vec3(T), vec3(1.40, 1.5, 1.68));                        // a spot is cooler (redder); the power gives the contrast of the published pictures on a disc that fills the screen's range
+        lin *= pow(vec3(T), vec3(1.40, 1.5, 1.68));                        // a spot is cooler (redder); the power gives the contrast of the published pictures on a disk that fills the screen's range
       }
       lin = max(lin, 0.);
       // redder toward the limb
       lin *= vec3(1., 1. - 0.22*(1.-mu)*(1.-mu), 1. - 0.50*(1.-mu)*(1.-mu));
     } else {
       float lit = smoothstep(-term, term, mu0), m = max(mu0, 0.);
-      if (uLight == 0) L = 2.*m/(m + mu)*lit;                              // Lommel-Seeliger (dark, rough surfaces: the full disc is flat)
+      if (uLight == 0) L = 2.*m/(m + mu)*lit;                              // Lommel-Seeliger (dark, rough surfaces: the full disk is flat)
       else if (uLight == 1) L = pow(m, 0.94)*pow(mu, -0.06)*lit;           // Minnaert (clouds)
       else if (uLight == 4) L = mix(2.*m/(m+mu), m, 0.55)*lit;             // Mars: dust and thin air
       else L = mix(2.*m/(m + mu), m, 0.6)*lit;                             // bright ice

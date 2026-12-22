@@ -208,7 +208,7 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Ideal optics, ray diagram not to scale. Limiting magnitude and the 1&prime; eye limit are rules of thumb; seeing modelled as a Gaussian blur.</div>
+    <div class="footer-note">Draft (astro-labs): Ideal optics, ray diagram not to scale. Limiting magnitude and the 1&prime; eye limit are rules of thumb; seeing modeled as a Gaussian blur.</div>
   </div>
 </div>
 
@@ -613,7 +613,7 @@ function drawImage() {
   ctx.font = '700 12px ' + SANS;   // short title when the full one would run into the verdict (phones)
   const tFull = eye ? 'Through the eyepiece' : 'Camera image', tFits = 8 + ctx.measureText(tFull).width + 22 + ctx.measureText(v.txt).width < W - 8;
   plateText(ctx, tFits ? tFull : (eye ? 'Eyepiece' : 'Camera'), 8, 17, '#fff', '700 12px ' + SANS, 'left');
-  if (p.lam > 750 || p.lam < 380) plateText(ctx, (p.lam > 750 ? 'infrared' : 'ultraviolet') + ': false colour', ix0 + 6, iy0 + 18, 'rgba(255,255,255,0.8)', '11px ' + SANS, 'left');
+  if (p.lam > 750 || p.lam < 380) plateText(ctx, (p.lam > 750 ? 'infrared' : 'ultraviolet') + ': false color', ix0 + 6, iy0 + 18, 'rgba(255,255,255,0.8)', '11px ' + SANS, 'left');
   plateText(ctx, v.txt, W - 8, 17, v.ok ? '#a8e07a' : '#ff9a8a', '700 12px ' + SANS, 'right');
   // scale bar (in sky arcsec, or apparent arcmin for the eyepiece)
   const pxPerAs = side / im.fovSky;

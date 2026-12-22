@@ -107,10 +107,10 @@ def gnomon():
     s.append(f'<rect x="{ix - 70}" y="{iy - 58}" width="140" height="120" rx="8" fill="{WOOD}" stroke="{WOOD_LINE}" stroke-width="1.2"/>')
     s.append(spot_mark(ix, iy, 34, 21))
     s.append(f'<path d="M{ix - 7},{iy}H{ix + 7}M{ix},{iy - 7}V{iy + 7}" stroke="#2a323d" stroke-width="1.6"/>')
-    s.append(k.label(ix, iy + 84, 'the spot from above:', size='sm', anchor='middle') + k.label(ix, iy + 100, 'mark its centre', size='sm', anchor='middle'))
+    s.append(k.label(ix, iy + 84, 'the spot from above:', size='sm', anchor='middle') + k.label(ix, iy + 100, 'mark its center', size='sm', anchor='middle'))
     s.append(k.note(W, H, 'side view, looking west · the cone and the spot exaggerated · not to scale'))
     return k.svg(W, H, 'A pinhole gnomon',
-                 'Side view looking west, south on the left. A level board. A stick, leaning a little, holds a card with a small hole at height h above the board. A plumb line hangs from the hole to the foot, the point on the board straight under the hole. Sunlight from the upper left passes through the hole and makes a round image of the Sun, the spot, on the board, a distance r from the foot. The Sun\'s altitude a, in orange, is the angle at the spot between the board and the line back to the hole. An inset shows the spot from above, an oval with a cross at its centre.',
+                 'Side view looking west, south on the left. A level board. A stick, leaning a little, holds a card with a small hole at height h above the board. A plumb line hangs from the hole to the foot, the point on the board straight under the hole. Sunlight from the upper left passes through the hole and makes a round image of the Sun, the spot, on the board, a distance r from the foot. The Sun\'s altitude a, in orange, is the angle at the spot between the board and the line back to the hole. An inset shows the spot from above, an oval with a cross at its center.',
                  '\n'.join(s))
 
 
@@ -159,7 +159,7 @@ def board_top():
     s.append(k.label(52, 452, 'west', size='sm') + k.label(708, 452, 'east', size='sm', anchor='end'))
     s.append(k.note(W, H + 24, 'seen from above · schematic · not to scale'))
     return k.svg(W, H + 24, 'The board from above: equal altitudes',
-                 'The board seen from above, north at the top. Circles are drawn round the foot. The spot\'s path through one day is a dashed curve. A dot marks where the spot crosses each circle in the morning (west side) and in the afternoon (east side). For one circle the morning mark is labelled clock time t1 and the afternoon mark clock time t2. A dotted line joins them, and the line from the foot that cuts it in half at a right angle, in orange, is true north.',
+                 'The board seen from above, north at the top. Circles are drawn round the foot. The spot\'s path through one day is a dashed curve. A dot marks where the spot crosses each circle in the morning (west side) and in the afternoon (east side). For one circle the morning mark is labeled clock time t1 and the afternoon mark clock time t2. A dotted line joins them, and the line from the foot that cuts it in half at a right angle, in orange, is true north.',
                  '\n'.join(s))
 
 
@@ -298,7 +298,7 @@ def window():
     s.append(k.ray(hx, hy, spx, fy, 'light', head='none') + k.head(hx + 0.5 * dist * ux, hy + 0.5 * dist * uy, -alt * D, 'light'))
     s.append(spot_mark(spx, fy - 1, 15, 3))
     s.append(f'<path d="M{f(spx - 6)},{fy - 12}l12,12M{f(spx + 6)},{fy - 12}l-12,12" stroke="#2a323d" stroke-width="1.6"/>')
-    s.append(k.label(spx + 22, fy - 34, 'the spot: mark its centre,', size='sm') + k.label(spx + 22, fy - 18, 'write the date and clock time', size='sm'))
+    s.append(k.label(spx + 22, fy - 34, 'the spot: mark its center,', size='sm') + k.label(spx + 22, fy - 18, 'write the date and clock time', size='sm'))
     s.append(k.ray(hx + 6, hy, hx + 6, fy - 12, 'guide'))
     s.append(f'<path d="M{hx + 1},{fy - 14}L{hx + 11},{fy - 14}L{hx + 6},{fy - 3}Z" {B.paint("fill", "muted")}/>')
     s.append(k.marker(hx + 6, fy, 3.5))
@@ -306,7 +306,7 @@ def window():
     s.append(k.bracket(hx + 6, fy + 16, spx, fy + 16, off=-10, label='distance into the room', lo=-16))
     s.append(k.note(W, H, 'side view, looking west · not to scale'))
     return k.svg(W, H, 'A window analemma: the set-up',
-                 'Side view of a room, south on the left. A card with a small hole is taped high on a south-facing window. Sunlight passes through the hole and makes a spot on the floor; its centre is marked with a cross, with the date and clock time written beside it. A plumb line from the hole marks a reference point on the floor under the hole, and a bracket shows the spot\'s distance into the room.',
+                 'Side view of a room, south on the left. A card with a small hole is taped high on a south-facing window. Sunlight passes through the hole and makes a spot on the floor; its center is marked with a cross, with the date and clock time written beside it. A plumb line from the hole marks a reference point on the floor under the hole, and a bracket shows the spot\'s distance into the room.',
                  '\n'.join(s))
 
 
@@ -320,7 +320,7 @@ def spots():
     steps = [-72, -54, -36, -18, 0, 18, 36, 54, 72]
     by = 400
     s.append(k.ray(cx - R, by, cx + R, by, 'line').replace('stroke-width="1.2"', 'stroke-width="3"'))
-    s.append(k.label(cx + R + 12, by + 5, 'the disc on your image (its middle row)', size='sm'))
+    s.append(k.label(cx + R + 12, by + 5, 'the disk on your image (its middle row)', size='sm'))
     for L in steps:
         px, py = cx + R * math.sin(L * D), cy + R * math.cos(L * D)      # near side is toward the bottom (the Earth)
         s.append(k.ray(px, py + 6, px, by - 6, 'guide'))
@@ -341,7 +341,7 @@ def spots():
     s.append(k.label(20, H - 12, 'to the Earth ↓', size='sm'))
     s.append(k.note(W, H, 'the Sun seen from above its pole · not to scale'))
     return k.svg(W, H, 'Sunspots: equal turns, unequal steps',
-                 'Above, the Sun seen from above its pole, with a spot drawn at nine positions an equal angle apart, as if one a day. Dotted lines drop from each to a line below that stands for the middle row of the disc on an image taken from the Earth, which is further down. On that line the spots are bunched near the edges and spread out in the middle. For one spot the angle L from the line toward the Earth is marked in orange, with its distance x from the middle of the disc and the radius R: x = R sin L.',
+                 'Above, the Sun seen from above its pole, with a spot drawn at nine positions an equal angle apart, as if one a day. Dotted lines drop from each to a line below that stands for the middle row of the disk on an image taken from the Earth, which is further down. On that line the spots are bunched near the edges and spread out in the middle. For one spot the angle L from the line toward the Earth is marked in orange, with its distance x from the middle of the disk and the radius R: x = R sin L.',
                  '\n'.join(s))
 
 
@@ -366,7 +366,7 @@ def two_sites():
         s.append(k.ray(cx, cy, *P(R, a), 'oncut'))
     s.append(k.arc(cx, cy, 52, aS, aN, kind='key'))
     s.append(k.label(*P(66, (aS + aN) / 2), 'θ', color='key', halo=False))
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#2a323d"/>' + k.label(cx - 8, cy + 20, 'centre of the Earth', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
+    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#2a323d"/>' + k.label(cx - 8, cy + 20, 'center of the Earth', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
     s.append(k.ray(cx, cy, cx + R, cy, 'oncut').replace('stroke-width="1.2"', 'stroke-width="1" stroke-dasharray="3 3"'))
     s.append(k.label(cx + R - 6, cy + 16, 'equator', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
     s.append(k.arc(cx, cy, R + 10, aS, aN).replace('stroke-width="1.2"', 'stroke-width="3"'))
@@ -386,7 +386,7 @@ def two_sites():
     s.append(k.label(W - 12, H - 40, 'z = 90° − the noon altitude;  θ = z₂ − z₁', size='md', color='key', anchor='end'))
     s.append(k.note(W, H, 'cut through the Earth, north up · angles hugely exaggerated · not to scale'))
     return k.svg(W, H, 'Two places, one noon Sun',
-                 'A cut through the Earth with two places on nearly the same meridian: Richmond to the north and a partner to the south, each with a stick standing straight up. Sunlight arrives from the right in parallel rays. At each place the angle between straight up and the sunlight is marked, z1 at the partner and z2 at Richmond; each is 90 degrees minus that place\'s noon altitude. Their difference theta, in orange, is the angle between the two places at the centre of the Earth, and the arc between them on the surface is their north-south distance.',
+                 'A cut through the Earth with two places on nearly the same meridian: Richmond to the north and a partner to the south, each with a stick standing straight up. Sunlight arrives from the right in parallel rays. At each place the angle between straight up and the sunlight is marked, z1 at the partner and z2 at Richmond; each is 90 degrees minus that place\'s noon altitude. Their difference theta, in orange, is the angle between the two places at the center of the Earth, and the arc between them on the surface is their north-south distance.',
                  '\n'.join(s))
 
 
@@ -423,7 +423,7 @@ def polaris():
              + k.label(W - 40, gy + 42, 'and a string with a weight', size='sm', color='white', halo=False, anchor='end'))
     s.append(k.note(W, H, 'side view · angles not to scale'))
     return k.svg(W, H, 'Measuring Polaris\'s altitude by hand',
-                 'Two ways to measure how high Polaris stands, against a night sky. Left: a phone tilted up with a drinking straw taped along its long edge, sighted on Polaris; a level app on the phone reads its tilt, which is the star\'s altitude, marked in orange between the horizontal and the line of sight. Right: a quadrant, a protractor with a straw along its straight edge and a weighted string hanging from its centre; the string hangs straight down across the scale.',
+                 'Two ways to measure how high Polaris stands, against a night sky. Left: a phone tilted up with a drinking straw taped along its long edge, sighted on Polaris; a level app on the phone reads its tilt, which is the star\'s altitude, marked in orange between the horizontal and the line of sight. Right: a quadrant, a protractor with a straw along its straight edge and a weighted string hanging from its center; the string hangs straight down across the scale.',
                  '\n'.join(s))
 
 

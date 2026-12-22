@@ -80,7 +80,7 @@ function readings() {
     out.push({ key: 'sunlon', group: 'Ecliptic longitudes (J2000)' + (err ? `, as measured: about ${err}′ of error` : ''), label: 'The Sun', unit: 'deg', kind: 'data', value: lonOf({ kind: 'body', id: 'Sun' }, 1), sig: 0 });
     out.push({ key: 'elon', group: 'Ecliptic longitudes (J2000)' + (err ? `, as measured: about ${err}′ of error` : ''), label: 'The selected object', unit: 'deg', kind: 'data', value: ref && ref.kind !== 'con' ? lonOf(ref, 2) : null, sig: 0, why: why3 }); }
   { const f = phot.filter, n = ref ? photoCounts(ref, bodies) : null;
-    out.push({ key: 'counts', group: 'Photometer (selected object)', label: 'Counts in one exposure' + (f === 'clear' ? ' (no filter)' : ` (${f} filter)`), unit: 'counts', kind: 'data', value: n, sig: 0, why: ref ? (f === 'clear' ? 'nothing to measure there' : filterWaiting(ref) ? 'measuring… (the catalogue of star types is loading; try again in a moment)' : 'nothing in the catalog to model its color from') : why3 });
+    out.push({ key: 'counts', group: 'Photometer (selected object)', label: 'Counts in one exposure' + (f === 'clear' ? ' (no filter)' : ` (${f} filter)`), unit: 'counts', kind: 'data', value: n, sig: 0, why: ref ? (f === 'clear' ? 'nothing to measure there' : filterWaiting(ref) ? 'measuring… (the catalog of star types is loading; try again in a moment)' : 'nothing in the catalog to model its color from') : why3 });
     // the last exposure through each filter, of this object: select a star, take B, then R (its panel's filter buttons), then Record both
     const k = ref ? refKey(ref) : null;
     for (const [x, name] of [['B', 'blue'], ['G', 'green'], ['R', 'red']]) {
@@ -114,7 +114,7 @@ function applyObs(obs) {
 function conditionsDialog() {
   const nb = api.nb, o = nb.obs || { seeing: 0, noise: 0 };
   const b = api.dialog('Observing conditions', `<div class="nb-obs">
-    <p class="nb-lead">A real telescope never shows a star as a point. These settings make the zoomed-in sky behave like real exposures, so that a measurement is a judgement and no two people get exactly the same number.</p>
+    <p class="nb-lead">A real telescope never shows a star as a point. These settings make the zoomed-in sky behave like real exposures, so that a measurement is a judgment and no two people get exactly the same number.</p>
     <label class="nb-f">Seeing: the width of a star’s blurred image <output data-o="seeing"></output><input type="range" name="seeing" min="0" max="3" step="0.1" value="${o.seeing}"></label>
     <p class="nb-def">0.5″ is a superb mountain night, 1″ a good one, 2–3″ an ordinary sea-level site. 0 = sharp points.</p>
     <label class="nb-f">Simulated measurement noise, per star image <output data-o="noise"></output><input type="range" name="noise" min="0" max="0.2" step="0.005" value="${o.noise}"></label>

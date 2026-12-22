@@ -37,11 +37,11 @@ function pick() {
     if (ref.id === 'Sun') return { name: 'Sun', info: { type: 'G2V', rv: 0, key: 1 } };
     return { why: 'Planets and moons shine by reflected sunlight: select a star.' };
   }
-  if (ref.kind === 'gaia') return { why: 'This Gaia star has no catalogued spectral type yet. Try a brighter star (one with a name or a Hipparcos number).' };
+  if (ref.kind === 'gaia') return { why: 'This Gaia star has no cataloged spectral type yet. Try a brighter star (one with a name or a Hipparcos number).' };
   if (ref.kind === 'dso') {      // a galaxy: the light of all its stars together (js/spectro.js makeGalaxy)
     const o = dso.rows[ref.idx];
     if (!o || !GALAXY.has(o.type)) return { why: 'Select a star or a galaxy: a nebula or a cluster has no single spectrum here.' };
-    if (o.z == null) return { why: 'The catalogue has no redshift for this galaxy, so there is no model of its spectrum.' };
+    if (o.z == null) return { why: 'The catalog has no redshift for this galaxy, so there is no model of its spectrum.' };
     return { name: (o.names && o.names[0]) || (o.m ? 'M ' + o.m : o.id), galaxy: { z: o.z, hubble: o.hubble, key: 7e6 + ref.idx } };
   }
   if (ref.kind !== 'star') return { why: 'Select a star to see its spectrum.' };
@@ -61,14 +61,14 @@ function rebuild() {
   }
   if (c.galaxy) {
     sp.star = makeGalaxy({ ...c.galaxy, seed: see.seed }); sp.name = c.name;
-    sp.note = (c.kept ? 'Still the last galaxy you selected: click or search for another galaxy to change it. ' : '') + `A galaxy: the light of all its stars${sp.star.spiral ? ' and glowing gas' : ''}. ` + (redshiftHidden() ? 'Its redshift is hidden during this activity: measure it.' : `Catalogued redshift z = ${c.galaxy.z} (OpenNGC).`);
+    sp.note = (c.kept ? 'Still the last galaxy you selected: click or search for another galaxy to change it. ' : '') + `A galaxy: the light of all its stars${sp.star.spiral ? ' and glowing gas' : ''}. ` + (redshiftHidden() ? 'Its redshift is hidden during this activity: measure it.' : `Cataloged redshift z = ${c.galaxy.z} (OpenNGC).`);
     return;
   }
   sp.star = makeStar({ ...c.info, seed: see.seed });
   sp.name = c.name;
-  if (!sp.star) { sp.note = 'No spectral type or colour is catalogued for this star.'; return; }
+  if (!sp.star) { sp.note = 'No spectral type or color is cataloged for this star.'; return; }
   const hide = spectroHidden();
-  sp.note = sp.star.fromColour ? 'No catalogued type: the model is a main-sequence star of this star’s color.' : hide ? 'Spectral type hidden during this activity.' : `Catalogued type ${esc(sp.star.typeText)} (Hipparcos).`;
+  sp.note = sp.star.fromColour ? 'No cataloged type: the model is a main-sequence star of this star’s color.' : hide ? 'Spectral type hidden during this activity.' : `Cataloged type ${esc(sp.star.typeText)} (Hipparcos).`;
 }
 
 // ---- drawing ----
@@ -175,8 +175,8 @@ function build() {
     `<label class="chk"><input type="checkbox" data-k="labels"${sp.labels ? ' checked' : ''}${hide ? ' disabled' : ''}><span>Label the lines${hide ? '<small>Not during this activity: identifying them is the task.</small>' : ''}</span></label>`);
   const pinRow = el('div', { class: 'row' }, '<button class="btn" data-act="clear" type="button">Clear pins</button>');
   const foot = el('p', { class: 'hint' }, sp.star && sp.star.galaxy
-    ? 'A <b>model</b> galaxy spectrum built from the galaxy’s catalogued redshift and Hubble type (OpenNGC), not an observed one.'
-    : 'A <b>model</b> spectrum built from the star’s catalogued spectral type and radial velocity, not an observed one.');
+    ? 'A <b>model</b> galaxy spectrum built from the galaxy’s cataloged redshift and Hubble type (OpenNGC), not an observed one.'
+    : 'A <b>model</b> spectrum built from the star’s cataloged spectral type and radial velocity, not an observed one.');
   card.body.append(head, plot, strip, read, opts, chks, pinRow, foot);
   draw(); readout();
 }

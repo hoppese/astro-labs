@@ -37,7 +37,7 @@ def axes():
     s.append(lab(k, (ch.x0 + ch.x1) / 2, (ch.y0 + ch.y1) / 2 + 5, 'one dot per star', anchor='middle'))
     s.append(k.note(W, H, 'an empty frame: the scales are yours to choose'))
     return k.svg(W, H, 'The frame of your cluster’s diagram',
-                 'An empty plot box with no stars and no numbers. Across: the colour, B minus V, bluer to the left and redder to the right. Up: the brightness '
+                 'An empty plot box with no stars and no numbers. Across: the color, B minus V, bluer to the left and redder to the right. Up: the brightness '
                  'through the V filter, brighter higher. The corners are named: blue and bright at top left, red and bright at top right, blue and faint at '
                  'bottom left, red and faint at bottom right. Along the top edge, four orange tick marks with blank spaces: a temperature scale for the student '
                  'to add from the star-colors table.', '\n'.join(s))

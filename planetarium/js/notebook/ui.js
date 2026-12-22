@@ -62,7 +62,7 @@ export function createNotebook(root, opts = {}) {
       </div>
     </div>
     <div class="nb-foot"><button class="nb-fb" data-act="undo" title="Undo (Ctrl/Cmd + Z)" >Undo</button><button class="nb-fb" data-act="redo" title="Redo (Ctrl/Cmd + Shift + Z)" >Redo</button>
-      <span class="nb-practice" hidden title="These numbers were made up by the notebook, to practise on">practice data</span><div class="nb-status" role="status" aria-live="polite"></div></div>
+      <span class="nb-practice" hidden title="These numbers were made up by the notebook, to practice on">practice data</span><div class="nb-status" role="status" aria-live="polite"></div></div>
     <div class="nb-pop" hidden></div>
     <div class="nb-modal" hidden><div class="nb-dialog" role="dialog" aria-modal="true"></div></div>
     <input type="file" class="nb-file" accept=".csv,.tsv,.txt,text/csv" hidden>`;
@@ -513,7 +513,7 @@ export function createNotebook(root, opts = {}) {
     b.addEventListener('click', (e) => { const m = e.target.closest('[data-move]'); const n = e.target.closest('.nb-node[data-col]'); if (n && n.dataset.col !== col.id) { columnDialog(S.colById(nb, n.dataset.col)); return; } if (m && S.moveColumn(nb, col.id, +m.dataset.move)) { changed({ structure: true }); columnDialog(col); } });
     const f = b.querySelector('[data-formula]'); if (f) f.addEventListener('click', () => calcDialog(col));
     b.querySelectorAll('[data-sort]').forEach((x) => x.addEventListener('click', () => {
-      if (S.usesRowOrder(nb)) { const e = b.querySelector('[data-err]'); e.textContent = 'A formula here uses next( ) or prev( ), which pair each row with its neighbour: sorting would pair the wrong rows. Sort a copy of the table in a spreadsheet instead (⋯ → Export CSV).'; e.hidden = false; return; }
+      if (S.usesRowOrder(nb)) { const e = b.querySelector('[data-err]'); e.textContent = 'A formula here uses next( ) or prev( ), which pair each row with its neighbor: sorting would pair the wrong rows. Sort a copy of the table in a spreadsheet instead (⋯ → Export CSV).'; e.hidden = false; return; }
       S.sortRows(nb, col.id, +x.dataset.sort); closeDialog(); changed({ structure: true }); status(`Rows sorted by column ${S.letterOf(nb, col.id)}, ${+x.dataset.sort > 0 ? 'smallest' : 'largest'} first.`, '', true);
     }));
     b.querySelector('[data-del]').addEventListener('click', () => {

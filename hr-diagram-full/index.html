@@ -359,7 +359,7 @@ function update() {
   });
   const temp = teffFor(activeId, t), tRound = temp >= 10000 ? Math.round(temp / 100) * 100 : Math.round(temp / 10) * 10;
   const fullType = activeId === 'WD' ? 'DA' + (50400 / temp).toFixed(1) : typeLabel(t) + ' ' + activeId;
-  $('typeVal').textContent = activeId === 'WD' ? typeLabel(t) + ' colour' : typeLabel(t) + ' ' + activeId;
+  $('typeVal').textContent = activeId === 'WD' ? typeLabel(t) + ' color' : typeLabel(t) + ' ' + activeId;
   if (!inRange) {
     [rangeBar, tickU, tickL].forEach(e => e.setAttribute('visibility', 'hidden'));
     noStars.textContent = 'no white dwarfs this cool';
@@ -368,7 +368,7 @@ function update() {
       '<div class="resrow big"><span class="k">full type</span><span class="v">—</span></div>' +
       '<div class="resrow"><span class="k">temperature</span><span class="v">' + tRound.toLocaleString() + ' K</span></div>' +
       '<div class="resrow"><span class="k">absolute magnitude M</span><span class="v">—</span></div>';
-    $('note').textContent = 'The coolest white dwarfs in the Galaxy are only about 4,000 K (a K7 colour): the Universe is not old enough for any to have cooled further. Pick a hotter type.';
+    $('note').textContent = 'The coolest white dwarfs in the Galaxy are only about 4,000 K (a K7 color): the Universe is not old enough for any to have cooled further. Pick a hotter type.';
     return;
   }
   noStars.textContent = '';
@@ -391,7 +391,7 @@ function update() {
   $('note').textContent = activeId === 'V'
     ? (aOrAn(t) === 'an' ? 'An ' : 'A ') + typeLabel(t) + ' V star: a main-sequence star fusing hydrogen in its core. Its place along the sequence is set by its mass: earlier (hotter) types are more massive and more luminous.'
     : activeId === 'WD'
-    ? 'A white dwarf as hot as ' + aOrAn(t) + ' ' + typeLabel(t) + ' star (white dwarfs get their own types: DA plus 50,400 K / T). Same colour as ' + aOrAn(t) + ' ' + typeLabel(t) + ' V dwarf but ' + ratioText(vMid - mMid).replace('≈ ', 'about ') + ', because it is only about Earth-sized.'
+    ? 'A white dwarf as hot as ' + aOrAn(t) + ' ' + typeLabel(t) + ' star (white dwarfs get their own types: DA plus 50,400 K / T). Same color as ' + aOrAn(t) + ' ' + typeLabel(t) + ' V dwarf but ' + ratioText(vMid - mMid).replace('≈ ', 'about ') + ', because it is only about Earth-sized.'
     : 'A ' + CLASS_NAME[activeId] + ' of type ' + typeLabel(t) + ': ' + ratioText(vMid - mMid).replace('≈ ', 'about ') + ' than a main-sequence star of the same type' + (t >= 40 ? ' (and a bit cooler)' : '') + ', so it must be ' + (vMid - mMid > 2.5 ? 'much larger' : 'somewhat larger') + '. An evolved star' + (t < 20 ? ': for the hottest types the classes crowd together, because these stars are already very luminous on the main sequence.' : '.');
 }
 $('slider').addEventListener('input', update);

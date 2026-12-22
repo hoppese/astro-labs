@@ -191,7 +191,7 @@
         <div class="note" id="note"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Circular orbits, v&sup2; = GM(&lt;r)/r with the mass treated as spherically arranged; bulge + exponential disc + cored dark halo, Milky-Way-like numbers.</div>
+    <div class="footer-note">Draft (astro-labs): Circular orbits, v&sup2; = GM(&lt;r)/r with the mass treated as spherically arranged; bulge + exponential disk + cored dark halo, Milky-Way-like numbers.</div>
   </div>
 </div>
 
@@ -201,7 +201,7 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>Every star and gas cloud in a spiral galaxy orbits the centre, and its speed is set by how much mass lies <em>inside</em> its orbit. Most of the light comes from the inner few kiloparsecs, so if the light were all the mass, speeds would fall off beyond it (like the planets around the Sun). Instead, measured speeds stay nearly <b>flat</b> (about 220&ndash;230 km/s for the Milky Way) far beyond the visible disc. The extra, unseen mass is the <b>dark matter halo</b>; it outweighs the stars and gas several times over.</p>
+        <p>Every star and gas cloud in a spiral galaxy orbits the center, and its speed is set by how much mass lies <em>inside</em> its orbit. Most of the light comes from the inner few kiloparsecs, so if the light were all the mass, speeds would fall off beyond it (like the planets around the Sun). Instead, measured speeds stay nearly <b>flat</b> (about 220&ndash;230 km/s for the Milky Way) far beyond the visible disk. The extra, unseen mass is the <b>dark matter halo</b>; it outweighs the stars and gas several times over.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
@@ -233,7 +233,7 @@
 <div class="modal-backdrop" id="exampleModal">
   <div class="modal">
     <h2>Worked example &mdash; weighing the Milky Way with the Sun <button type="button" class="close" id="exampleClose" aria-label="Close">&times;</button></h2>
-    <p style="font-size:11.5px;line-height:1.5;color:#d5cdf0;margin-bottom:12px;">The Sun orbits the centre of the Galaxy at r = 8.0 kpc with speed v = 220 km/s. (a) How long is one orbit? (b) How much mass lies inside the Sun&rsquo;s orbit? (c) Stars at 16 kpc move at about the same speed. How much mass lies inside 16 kpc, and how does that compare with the roughly 7 &times; 10<sup>10</sup> M<sub>&#9737;</sub> of stars and gas we can see?</p>
+    <p style="font-size:11.5px;line-height:1.5;color:#d5cdf0;margin-bottom:12px;">The Sun orbits the center of the Galaxy at r = 8.0 kpc with speed v = 220 km/s. (a) How long is one orbit? (b) How much mass lies inside the Sun&rsquo;s orbit? (c) Stars at 16 kpc move at about the same speed. How much mass lies inside 16 kpc, and how does that compare with the roughly 7 &times; 10<sup>10</sup> M<sub>&#9737;</sub> of stars and gas we can see?</p>
     <div class="step"><div class="h">1 &middot; Convert to SI (1 kpc = 3.086 &times; 10<sup>19</sup> m)</div><span class="formula" id="ex1"></span></div>
     <div class="step"><div class="h">2 &middot; (a) Period = circumference / speed</div><span class="formula" id="ex2"></span></div>
     <div class="step"><div class="h">3 &middot; (b) Mass inside the orbit</div><span class="formula" id="ex3"></span><span class="formula" id="ex4"></span></div>
@@ -394,7 +394,7 @@ function drawGalaxy() {
   ctx.font = '10px "Source Sans 3",sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   let lx = 10; const ly = GH - 11;
   const leg = (col, txt) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lx + 3, ly, 3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(220,228,236,0.75)'; ctx.fillText(txt, lx + 10, ly); lx += 18 + ctx.measureText(txt).width; };
-  leg('#ffe0a0', 'bulge stars'); leg('#bed6ff', 'disc stars'); leg('#78d7ff', 'gas clouds (21-cm radio)');
+  leg('#ffe0a0', 'bulge stars'); leg('#bed6ff', 'disk stars'); leg('#78d7ff', 'gas clouds (21-cm radio)');
   if ($('haloChk').checked && hf > 0) leg('#8c6eff', 'dark halo (drawn; not visible)');
 }
 
@@ -478,12 +478,12 @@ function drawSolar(ctx) {
   const lx0 = Math.log10(0.3), lx1 = Math.log10(40);
   const sx = a => GX0 + (Math.log10(a) - lx0) / (lx1 - lx0) * (GX1 - GX0);
   const ymax = 60;
-  axes(ctx, ymax, 10, 'v (km/s)', [0.3, 1, 3, 10, 30], sx, 'distance from the Sun (AU, log scale)');
+  axes(ctx, ymax, 10, 'v (km/s)', [0.3, 1, 3, 10, 30], sx, 'distance from the Sun (au, log scale)');
   ctx.strokeStyle = COL_VIS; ctx.lineWidth = 2; ctx.beginPath();
   for (let i = 0; i <= 200; i++) { const a = Math.pow(10, lx0 + i / 200 * (lx1 - lx0)); const v = Math.min(29.78 / Math.sqrt(a), ymax); const px = sx(a), py = GY0 - v / ymax * (GY0 - GY1); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
   ctx.stroke(); ctx.lineWidth = 1;
   label(ctx, 'speeds in km/s', GX1 - 4, GY1 + 10, { align: 'right', col: 'rgba(220,228,236,0.6)', font: '9.5px "Source Sans 3",sans-serif' });
-  legendRow(ctx, [['solid', COL_VIS, 'Kepler: v = 29.8 km/s / √(a in AU)'], ['dot', '#fff', 'planets']]);
+  legendRow(ctx, [['solid', COL_VIS, 'Kepler: v = 29.8 km/s / √(a in au)'], ['dot', '#fff', 'planets']]);
   label(ctx, 'v²r/G = 1.00 solar mass at every planet:', GX1 - 4, GY1 + 32, { align: 'right', col: '#ffe0a0', font: '600 10.5px "Source Sans 3",sans-serif' });
   label(ctx, 'all the mass is in the middle, so v falls as 1/√r', GX1 - 4, GY1 + 46, { align: 'right', col: '#ffe0a0', font: '10.5px "Source Sans 3",sans-serif' });
   // planet labels: try a few spots around each dot and keep the first that clears the notes above and earlier labels

@@ -184,7 +184,7 @@
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Drop one of the named stars, drag the sliders, or click anywhere on the diagram. The dashed diagonals are lines of constant radius (labelled in solar radii, R&#9737;). Watch where your star lands: on the main sequence you also get a rough mass and lifetime; off it, the label tells you what kind of object has that temperature and luminosity. White dwarfs get their own spectral types: DA plus a number equal to 50,400&nbsp;K&nbsp;/&nbsp;T (Sirius&nbsp;B is DA2). <b>Random problem</b> drops a realistic star from one of the groups.</p>
+        <p>Drop one of the named stars, drag the sliders, or click anywhere on the diagram. The dashed diagonals are lines of constant radius (labeled in solar radii, R&#9737;). Watch where your star lands: on the main sequence you also get a rough mass and lifetime; off it, the label tells you what kind of object has that temperature and luminosity. White dwarfs get their own spectral types: DA plus a number equal to 50,400&nbsp;K&nbsp;/&nbsp;T (Sirius&nbsp;B is DA2). <b>Random problem</b> drops a realistic star from one of the groups.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
@@ -213,7 +213,7 @@
     <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">Betelgeuse has a surface temperature of ~3600 K and a luminosity of about 90,000 L&#8857;. What is its radius?</p>
     <div class="step"><div class="h">1 &middot; Rearrange L = 4&pi;R&sup2;&sigma;T&#8308;</div><span class="formula" id="ex1"></span></div>
     <div class="step"><div class="h">2 &middot; Plug in (relative to the Sun)</div><span class="formula" id="ex2"></span></div>
-    <div class="step"><div class="h">3 &middot; Interpret</div><div style="font-size:11.5px;color:#e7d6e4;">About 770 solar radii (3.6&nbsp;AU): if it replaced the Sun, its surface would reach past the orbit of Mars and most of the way to Jupiter. That is what puts it in the supergiant corner of the diagram.</div></div>
+    <div class="step"><div class="h">3 &middot; Interpret</div><div style="font-size:11.5px;color:#e7d6e4;">About 770 solar radii (3.6&nbsp;au): if it replaced the Sun, its surface would reach past the orbit of Mars and most of the way to Jupiter. That is what puts it in the supergiant corner of the diagram.</div></div>
   </div>
 </div>
 
@@ -455,7 +455,7 @@ function render() {
   $('note').textContent = cls.k === 'main sequence'
     ? 'On the main sequence: this star is fusing hydrogen in its core and will stay near this spot for most of its life. Hotter, brighter stars up the sequence are more massive and shorter-lived.'
     : cls.k === 'white dwarf'
-    ? 'A white dwarf: the exposed core left after a Sun-like star died. It is hot but tiny (' + Rtxt + '), so it is faint despite its colour.'
+    ? 'A white dwarf: the exposed core left after a Sun-like star died. It is hot but tiny (' + Rtxt + '), so it is faint despite its color.'
     : cls.k === 'below the main sequence'
     ? 'Below the main sequence: smaller than a normal star of this temperature (' + Rtxt + ') but too big for a white dwarf. Very few stars sit here.'
     : 'A ' + cls.k + ': much more luminous than a main-sequence star of the same temperature, so by L = 4πR²σT⁴ it must be large (' + Rtxt + '). An evolved star that has left the main sequence.';

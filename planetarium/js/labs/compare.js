@@ -100,7 +100,7 @@ function draw() {
   if (!o) html += place + coords;
   else {
     html += `<div class="row"><button class="btn" data-act="swap" title="Stand at the other place">Swap observers</button><button class="btn" data-act="off">Remove</button></div><div class="row"><span>Line up on:</span><button class="btn${cmp.align === 'stars' ? ' on' : ''}" data-act="stars" aria-pressed="${cmp.align === 'stars'}" title="Ghosts against the same stars">the stars</button>` +
-      `<button class="btn${cmp.align === 'sun' ? ' on' : ''}" data-act="sun" aria-pressed="${cmp.align === 'sun'}" title="Both observers' Suns drawn on top of each other">the Sun's disc</button></div>` +
+      `<button class="btn${cmp.align === 'sun' ? ' on' : ''}" data-act="sun" aria-pressed="${cmp.align === 'sun'}" title="Both observers' Suns drawn on top of each other">the Sun's disk</button></div>` +
       `<div class="row"><button class="btn" data-act="square" title="The Earth as the Moon or the Sun sees it, with a ruler in km">Earth seen square-on…</button></div><div class="cmp-alt" id="cmpAlt"></div><p class="hint">Dashed circles (the Sun’s is yellow, the others blue) show where the second observer sees the Sun, Moon and planets at this same instant. The angle tool snaps to them.</p>` +
       `<details class="cmp-other"><summary>Choose another second place</summary>${place}${coords}</details>`;
   }

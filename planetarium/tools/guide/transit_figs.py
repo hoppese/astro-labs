@@ -95,7 +95,7 @@ def chords():
              + k.label(ix, iy + iR + 38, 'on top of each other', size='sm', anchor='middle', color='onsky', halo=False))
     s.append(k.note(W, H, 'made-up paths · the big Sun: the gap drawn several times too big'))
     return k.svg(W, H, 'The Sun’s face: two paths, two durations',
-                 'The Sun’s face, north up. Venus, a small black disc, crosses it from left to right along two close, parallel chords: a lower one seen by the northern observer and a higher one seen by the southern observer. '
+                 'The Sun’s face, north up. Venus, a small black disk, crosses it from left to right along two close, parallel chords: a lower one seen by the northern observer and a higher one seen by the southern observer. '
                  'Venus is drawn at second and third contact on each chord. The two chords have slightly different lengths, so the transit lasts a slightly different time at each place. '
                  'The gap between the chords is drawn several times too big. A small Sun beside it shows the same at true scale: the two paths, and the two views of Venus, almost on top of each other.', '\n'.join(s))
 

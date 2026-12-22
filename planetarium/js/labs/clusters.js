@@ -68,7 +68,7 @@ export function memberOf(ref) {
 }
 
 function readings(ref) {
-  const m = memberOf(ref), why = ref ? 'not one of the ringed cluster stars: click a star inside a coloured ring' : 'no object is selected';
+  const m = memberOf(ref), why = ref ? 'not one of the ringed cluster stars: click a star inside a colored ring' : 'no object is selected';
   const out = [{ key: 'cluster', group: 'Cluster (this activity)', label: 'Cluster the star belongs to', kind: 'text', value: m ? m.cl.name : null, why }];
   const e = lastExp.G, ok = m && e && e.key === refKey(ref);
   for (const c of (CL.data ? CL.data.clusters : [])) {

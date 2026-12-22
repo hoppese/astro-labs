@@ -60,7 +60,7 @@ def orbit():
     cx, cy, R = 130, 165, 78
     xs, ys = 470, 165
     s = [k.orbit(cx, cy, R), k.arc(cx, cy, R + 12, 200, 235, kind='ink', head=True)]
-    s.append(k.ray(cx, cy, cx, cy - R, 'line') + k.label(cx - 6, cy - R / 2 + 4, '1 AU', size='sm', anchor='end', color='ink'))
+    s.append(k.ray(cx, cy, cx, cy - R, 'line') + k.label(cx - 6, cy - R / 2 + 4, '1 au', size='sm', anchor='end', color='ink'))
     for (x, y) in [(700, 30), (735, 70), (690, 112), (728, 150), (705, 196), (740, 236), (690, 276), (725, 306)]:
         s.append(k.star(x, y, 2.4, temp=7000, glow=0))
     s.append(k.note(W, H, 'far stars: the background'))
@@ -75,7 +75,7 @@ def orbit():
         s.append(k.earth(ex, ey, 11, lat=90, sun=C.deg((ex, ey), (cx, cy))) + k.label(ex, ey + 3.5, 'NP', size=10, anchor='middle', color='white', halo='dark', weight=700))
         s.append(k.label(ex, ey + dy, nm, size='sm', anchor='middle', color='ink'))
     s.append(k.star(xs, ys, 5, temp=5200) + k.label(xs, ys + 24, 'nearby star', size='sm', anchor='middle', color='ink'))
-    s.append(k.label(10, H - 9, 'looking down on the North Pole (NP) · not to scale: the star is really hundreds of thousands of AU away', size='sm'))
+    s.append(k.label(10, H - 9, 'looking down on the North Pole (NP) · not to scale: the star is really hundreds of thousands of au away', size='sm'))
     return k.svg(W, H, 'The same picture in the sky',
                  "Seen from above the North Pole. The Sun in the middle of the Earth's orbit, the Earth at two places six months apart, square-on to a nearby star. Lines of sight from the two Earths run past the star to different places among the far stars. The angle at the star between the line to the Sun and the line to the Earth is the parallax p.", '\n'.join(s))
 
@@ -93,7 +93,7 @@ def triangle():
     s.append(k.arc(xs, y0, 120, a1, 180, kind='key') + k.label(xs - 134, y0 - 6, 'p', color='key', italic=True))
     s.append(k.star(xs, y0, 4.5, temp=5200) + k.label(xs + 12, y0 + 5, 'cone (or star)', size='sm', color='ink'))
     s.append(k.note(W, H, 'the angle drawn far wider than it really is · not to scale'))
-    return k.svg(W, H, 'The thin triangle', 'A long thin right triangle. The short side is the baseline: one field AU, the radius of the circle, or 1 AU. The long side is the distance d to the cone or the star. The small angle at the far corner is the parallax p.', '\n'.join(s))
+    return k.svg(W, H, 'The thin triangle', 'A long thin right triangle. The short side is the baseline: one field au, the radius of the circle, or 1 au. The long side is the distance d to the cone or the star. The small angle at the far corner is the parallax p.', '\n'.join(s))
 
 
 def ellipse():

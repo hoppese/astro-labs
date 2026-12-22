@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phases of Venus</title>
+<title>Planetary Configurations</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -140,7 +140,7 @@
     <div class="header">
       <div class="title">
         <span class="dot"></span>
-        <span class="name">Phases of Venus <span class="sub">— planetary configurations, elongation; Galileo vs. Ptolemy</span></span>
+        <span class="name">Planetary Configurations <span class="sub">— elongation and the phases of Venus; Galileo vs. Ptolemy</span></span>
       </div>
       <div class="hdr-actions">
         <button class="headbtn" id="randomBtn" hidden>&#127922; Random problem</button>
@@ -196,12 +196,12 @@
 
 <div class="modal-backdrop" id="infoModal">
   <div class="modal">
-    <h2>Phases of Venus &amp; Planetary Configurations <button type="button" class="close" id="infoClose" aria-label="Close">&times;</button></h2>
+    <h2>Planetary Configurations and the Phases of Venus <button type="button" class="close" id="infoClose" aria-label="Close">&times;</button></h2>
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
         <p>Venus and Mercury orbit inside Earth&rsquo;s orbit, so from Earth they never stray far from the Sun: at most about 46&ndash;47&deg; for Venus and 18&ndash;28&deg; for Mercury (its orbit is quite elliptical). That farthest angle is the <b>greatest elongation</b>. East of the Sun the planet is an <b>evening star</b>; west of it, a <b>morning star</b>. Passing between Earth and the Sun is <b>inferior conjunction</b>; passing behind the Sun, <b>superior conjunction</b>.</p>
-        <p>Because the planet&rsquo;s distance from us changes so much, its <b>phase and apparent size change together</b>: a big thin crescent near inferior conjunction, a small nearly full disc near superior conjunction.</p>
+        <p>Because the planet&rsquo;s distance from us changes so much, its <b>phase and apparent size change together</b>: a big thin crescent near inferior conjunction, a small nearly full disk near superior conjunction.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
@@ -212,7 +212,7 @@
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px;">
-          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">greatest elongation for circular orbits (a in AU): the sight line is tangent to the orbit.</div></div>
+          <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">greatest elongation for circular orbits (a in au): the sight line is tangent to the orbit.</div></div>
           <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">synodic period S (one full cycle of phases as seen from Earth) from the sidereal periods.</div></div>
           <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">illuminated fraction from the phase angle &alpha; (Sun&ndash;planet&ndash;Earth): &alpha; &lt; 90&deg; is gibbous, &alpha; &gt; 90&deg; crescent.</div></div>
           <div><span class="formula" id="f4"></span><div style="font-size:11.5px;color:#b7c2cd;">angular diameter of a planet of radius R at distance d (small-angle formula).</div></div>
@@ -237,7 +237,7 @@
     <p style="font-size:11.5px;line-height:1.5;color:#dfe6c8;margin-bottom:12px;">At greatest elongation Venus is 46.3&deg; from the Sun. (a) How far is Venus from the Sun? (b) How big does Venus look (radius 6052 km) at inferior and at superior conjunction? (c) Venus takes 224.7 days to orbit the Sun. How often does it return to the same phase as seen from Earth?</p>
     <div class="step"><div class="h">1 &middot; (a) At greatest elongation the Earth&ndash;Venus line is tangent to Venus&rsquo;s orbit</div><span class="formula" id="ex1"></span></div>
     <div class="step"><div class="h">2 &middot; (b) Distances at the two conjunctions</div><span class="formula" id="ex2"></span></div>
-    <div class="step"><div class="h">3 &middot; (b) Angular diameters (1 AU = 1.496 &times; 10<sup>8</sup> km, 1 rad = 206 265&Prime;)</div><span class="formula" id="ex3"></span><span class="formula" id="ex4"></span><div style="font-size:11.5px;color:#e6ebd6;margin-top:4px;">Venus looks about 6&times; wider as a thin crescent than as a nearly full disc.</div></div>
+    <div class="step"><div class="h">3 &middot; (b) Angular diameters (1 AU = 1.496 &times; 10<sup>8</sup> km, 1 rad = 206 265&Prime;)</div><span class="formula" id="ex3"></span><span class="formula" id="ex4"></span><div style="font-size:11.5px;color:#e6ebd6;margin-top:4px;">Venus looks about 6&times; wider as a thin crescent than as a nearly full disk.</div></div>
     <div class="step"><div class="h">4 &middot; (c) Synodic period</div><span class="formula" id="ex5"></span><div style="font-size:11.5px;color:#e6ebd6;margin-top:4px;">Venus laps Earth once every 1.6 years, so each evening-star or morning-star season comes round about every 19 months. (Check: inferior conjunctions on 2026 Oct 24 and 2028 Jun 1 in the sim.)</div></div>
   </div>
 </div>
@@ -590,7 +590,7 @@ function render() {
     row('phase', phaseName(S) + ', ' + Math.round(100 * S.k) + '% lit') +
     row('phase angle α', (S.alpha / DEG).toFixed(0) + '°') +
     row('apparent diameter', S.thetaAs.toFixed(1) + '″') +
-    row('distance from Earth', MODEL === 'cop' ? S.dist.toFixed(3) + ' AU' : S.dist.toFixed(3) + ' × d(Sun)') +
+    row('distance from Earth', MODEL === 'cop' ? S.dist.toFixed(3) + ' au' : S.dist.toFixed(3) + ' × d(Sun)') +
     row('greatest elongation', mxTxt) +
     row('synodic period', synodic(PL).toFixed(1) + ' d');
   let note;
@@ -641,12 +641,12 @@ document.querySelectorAll('#modelSeg button').forEach(b => b.addEventListener('c
 
 function katexAll() {
   const specs = [
-    ['f1', "\\sin \\varepsilon_{\\max} = \\dfrac{a}{a_\\oplus} = \\dfrac{a}{1\\ \\text{AU}}"],
+    ['f1', "\\sin \\varepsilon_{\\max} = \\dfrac{a}{a_\\oplus} = \\dfrac{a}{1\\ \\text{au}}"],
     ['f2', "\\dfrac{1}{S} = \\dfrac{1}{P} - \\dfrac{1}{P_\\oplus}"],
     ['f3', "k = \\dfrac{1 + \\cos\\alpha}{2}"],
     ['f4', "\\theta = \\dfrac{2R}{d}\\ \\text{rad}, \\qquad \\theta\\,('') = 206\\,265 \\times \\dfrac{2R}{d}"],
-    ['ex1', "a = (1\\ \\text{AU})\\sin 46.3^\\circ = 0.723\\ \\text{AU}"],
-    ['ex2', "d_{\\text{inf}} = 1 - 0.723 = 0.277\\ \\text{AU}, \\qquad d_{\\text{sup}} = 1 + 0.723 = 1.723\\ \\text{AU}"],
+    ['ex1', "a = (1\\ \\text{au})\\sin 46.3^\\circ = 0.723\\ \\text{au}"],
+    ['ex2', "d_{\\text{inf}} = 1 - 0.723 = 0.277\\ \\text{au}, \\qquad d_{\\text{sup}} = 1 + 0.723 = 1.723\\ \\text{au}"],
     ['ex3', "\\theta_{\\text{inf}} = \\dfrac{2(6052\\ \\text{km})}{0.277 \\times 1.496\\times10^{8}\\ \\text{km}} \\times 206\\,265'' = 60''"],
     ['ex4', "\\theta_{\\text{sup}} = \\dfrac{2(6052\\ \\text{km})}{1.723 \\times 1.496\\times10^{8}\\ \\text{km}} \\times 206\\,265'' = 9.7''"],
     ['ex5', "\\dfrac{1}{S} = \\dfrac{1}{224.7\\ \\text{d}} - \\dfrac{1}{365.25\\ \\text{d}} = \\dfrac{1}{583.9\\ \\text{d}} \\quad\\Rightarrow\\quad S = 584\\ \\text{d} \\approx 1.6\\ \\text{yr}"],

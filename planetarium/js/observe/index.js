@@ -291,7 +291,7 @@ function cancelFrame() {
   const e = S.exp; if (!e || e.done) return;
   const n = e.ready ? seriesAt(e.plan, state.timeMs).done : 0;
   if (n > 0 && n < e.set.frames.length) { e.set.frames.length = n; S.note = `Stopped: ${n} frame${n === 1 ? '' : 's'} kept.`; deliver(); return; }
-  e.done = true; S.exp = null; S.note = 'Exposure cancelled.'; render();
+  e.done = true; S.exp = null; S.note = 'Exposure canceled.'; render();
 }
 /** The facts of frame k of a set, for the viewer and the FITS file. st: what the image model counted (whole frames only). */
 function metaOf(F, k, st = {}) {

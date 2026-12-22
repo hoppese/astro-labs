@@ -59,7 +59,7 @@ def skim():
     s.append(k.label(cx + R + 40, 40, 'gold lines at each place: toward the star', size='sm'))
     s.append(k.label(14, H - 8, 'cut through the Earth, north up · made-up angles, exaggerated · not to scale', size='sm'))
     return k.svg(W, H, 'A southern star seen from two places',
-                 'A cut through the Earth, north up. Light from a very distant star far to the south arrives in parallel rays. At the northern place the star only grazes the southern horizon; at the southern place it stands some way above it. Because the rays are parallel, the difference between the two altitudes equals the angle theta, in orange, between the two places at the centre of the Earth, which is their difference in latitude.',
+                 'A cut through the Earth, north up. Light from a very distant star far to the south arrives in parallel rays. At the northern place the star only grazes the southern horizon; at the southern place it stands some way above it. Because the rays are parallel, the difference between the two altitudes equals the angle theta, in orange, between the two places at the center of the Earth, which is their difference in latitude.',
                  '\n'.join(s))
 
 

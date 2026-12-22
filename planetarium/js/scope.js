@@ -207,7 +207,7 @@ function planHead(P) {
 /** "Copy as text": a plain list to print or keep in notes. */
 export function planText(P) {
   const h = planHead(P), L = [h.title, h.gear, h.field, h.angle];
-  if (P.cols * P.rows > 1) L.push(`Centre: RA ${raHMS(P.ra)}, Dec ${decDMS(P.dec)}.`);
+  if (P.cols * P.rows > 1) L.push(`Center: RA ${raHMS(P.ra)}, Dec ${decDMS(P.dec)}.`);
   L.push(`Positions J2000${P.when ? ', worked out for ' + P.when : ''}. Panels row by row from the top left as the camera sees it.`, '');
   L.push('Panel  RA (J2000)      Dec (J2000)     Angle');
   for (const p of P.panels) L.push(`${String(p.n).padEnd(5)}  ${raHMS(p.ra)}   ${decDMS(p.dec)}   ${paTxt(p.pa).padStart(5)}°`);
@@ -232,7 +232,7 @@ export function planScript(P) {
     `// ${asciiOnly(h.angle)}`,
     '//',
     '// For TheSkyX Professional: Tools > Run Java Script, paste this in, then Run.',
-    '// As it stands it only centres the star chart on panel SHOW and lists the panels.',
+    '// As it stands it only centers the star chart on panel SHOW and lists the panels.',
     '// It does NOT move the telescope or the camera rotator (see the end).',
     '//',
     '// Each panel: name, RA (J2000, hours), Dec (J2000, degrees), position angle (degrees, north through east).',
@@ -243,7 +243,7 @@ export function planScript(P) {
     L.push(`  [${jsStr(nm)}, ${(mod(p.ra, 360) / 15).toFixed(6)}, ${p.dec.toFixed(5)}, ${paTxt(p.pa)}]${i < N - 1 ? ',' : ''}   // ${raHMS(p.ra, true)} ${decDMS(p.dec, true)}`);
   });
   L.push('];',
-    `var SHOW = 1;        // the panel to centre the chart on (1 to ${N})`,
+    `var SHOW = 1;        // the panel to center the chart on (1 to ${N})`,
     `var FOV = ${fovChart};      // the chart's field of view in degrees`,
     '',
     'var p = PANELS[SHOW - 1];',
@@ -262,7 +262,7 @@ export function planScript(P) {
     '',
     'var list = "";',
     'for (var i = 0; i < PANELS.length; i++) list += PANELS[i][0] + ": RA " + PANELS[i][1] + " h, Dec " + PANELS[i][2] + " deg, PA " + PANELS[i][3] + " deg\\n";',
-    'out = "Chart centred on " + p[0] + "\\n" + list;',
+    'out = "Chart centered on " + p[0] + "\\n" + list;',
     '');
   return L.join('\n');
 }

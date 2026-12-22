@@ -58,9 +58,9 @@ def filters():
     s.append(lab(k, (ch.x0 + ch.x1) / 2, ch.y0 - 16, 'both curves scaled to the same height in the V filter', anchor='middle'))
     s.append(k.note(W, H, 'blackbody shapes for illustration · filter shapes approximate'))
     return k.svg(W, H, 'What the B and V filters let through',
-                 'Brightness per nanometre against wavelength from 350 to 700 nanometres, for two glowing bodies, a hotter one in blue and a cooler one in red, '
-                 'scaled to the same height in the V filter. Under them, two humps: the B filter, blue, centred near 440 nanometres, and the V filter, green, '
-                 'centred near 550 nanometres. The hotter body’s curve rises toward the blue, so it is higher in the B band than in the V band; the cooler body’s '
+                 'Brightness per nanometre against wavelength from 350 to 700 nanometers, for two glowing bodies, a hotter one in blue and a cooler one in red, '
+                 'scaled to the same height in the V filter. Under them, two humps: the B filter, blue, centered near 440 nanometers, and the V filter, green, '
+                 'centered near 550 nanometers. The hotter body’s curve rises toward the blue, so it is higher in the B band than in the V band; the cooler body’s '
                  'curve falls toward the blue, so it is lower in B than in V.', '\n'.join(s))
 
 

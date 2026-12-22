@@ -786,7 +786,7 @@ function render() {
   $('results').innerHTML =
     rowc('apparent motion', retro ? 'retrograde (west)' : 'prograde (east)', retro) +
     row('motion against stars', (rate >= 0 ? '+' : '−') + Math.abs(rate).toFixed(2) + '° / day') +
-    row('Earth–' + p.name + ' distance', ap.dist.toFixed(2) + ' AU') +
+    row('Earth–' + p.name + ' distance', ap.dist.toFixed(2) + ' au') +
     (inner ? row('elongation', ael.toFixed(0) + '° ' + (el > 0 ? 'E (evening)' : 'W (morning)')) + row('greatest elongation', maxElong().toFixed(0) + '° (real ' + p.real[2] + ')')
            : row('angle from opposition', (180 - ael).toFixed(0) + '°')) +
     row('synodic period', synodic() < 1 ? (synodic() * YD).toFixed(0) + ' days' : synodic().toFixed(2) + ' yr') +
@@ -840,7 +840,7 @@ function pageText() {
   $('exIntro').textContent = p.name + ' orbits the Sun once every ' + per + ', Earth once per year. How long between one ' + p.name + ' retrograde loop and the next?';
   const synT = syn.toFixed(2) + ' years (' + (syn * YD).toFixed(0) + ' days)', d = 'about ' + retroSpan().toFixed(0) + ' days';
   $('exEnd').textContent = inner
-    ? p.name + ' laps Earth every ' + synT + ', so it goes retrograde that often, for ' + d + ' each time, around inferior conjunction. Its greatest elongation follows from sin ε = ' + p.a.toFixed(3) + ' AU / 1 AU, so ε ≈ ' + (Math.asin(p.a) / DEG).toFixed(0) + '°: it is always close to the Sun in the sky.'
+    ? p.name + ' laps Earth every ' + synT + ', so it goes retrograde that often, for ' + d + ' each time, around inferior conjunction. Its greatest elongation follows from sin ε = ' + p.a.toFixed(3) + ' au / 1 au, so ε ≈ ' + (Math.asin(p.a) / DEG).toFixed(0) + '°: it is always close to the Sun in the sky.'
     : 'Earth laps ' + p.name + ' every ' + synT + ', so it goes retrograde that often, for ' + d + ' each time, around opposition.' + (planet === 'mars' ? ' Jupiter, much slower, gets lapped every 1.09 years: almost annually.' : ' The slower the planet, the closer this comes to once a year.');
   // model-vs-real table for the Info overlay
   const keep = planet; let h = '<tr><th>Planet</th><th>Synodic period, model</th><th>real</th><th>Retrograde, model</th><th>real (typical)</th><th>Greatest elongation, model</th><th>real</th></tr>';

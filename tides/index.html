@@ -188,7 +188,7 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>The Moon pulls hardest on the ocean facing it, less hard on the solid Earth, and least of all on the ocean on the far side. Subtract the pull on Earth&rsquo;s centre and what&rsquo;s left &mdash; the <b>tidal force</b> &mdash; stretches the oceans into two bulges, one toward the Moon and one directly away. Earth rotates through both, so most coasts get <b>two high tides a day</b>. The Sun raises its own smaller pair of bulges; when Sun and Moon line up (new or full Moon) the bulges add for big <b>spring tides</b>, and when they&rsquo;re at right angles (quarter Moon) they partly cancel for weak <b>neap tides</b>.</p>
+        <p>The Moon pulls hardest on the ocean facing it, less hard on the solid Earth, and least of all on the ocean on the far side. Subtract the pull on Earth&rsquo;s center and what&rsquo;s left &mdash; the <b>tidal force</b> &mdash; stretches the oceans into two bulges, one toward the Moon and one directly away. Earth rotates through both, so most coasts get <b>two high tides a day</b>. The Sun raises its own smaller pair of bulges; when Sun and Moon line up (new or full Moon) the bulges add for big <b>spring tides</b>, and when they&rsquo;re at right angles (quarter Moon) they partly cancel for weak <b>neap tides</b>.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
@@ -436,18 +436,20 @@ function render() {
   const nh = nextHigh(t);
   const sn = springNeap(moonElon(t));
   $('results').innerHTML =
-    rowB('tide state', sn) +
+    rowB('tide state', useSun() ? sn : 'the Moon’s tide alone') +
     row('water level now', (hYou(t) * H_MOON >= 0 ? '+' : '−') + Math.abs(hYou(t) * H_MOON).toFixed(2) + ' m') +
     row('next high tide', nh == null ? '—' : clock(nh) + (nh >= 24 ? ' tomorrow' : '')) +
     row('time between highs', '≈ 12 h 25 min') +
     row('range today (high − low)', (st.range * H_MOON).toFixed(2) + ' m') +
     row('vs. Moon alone', useSun() ? (st.range >= moonOnly.range ? '+' : '−') + Math.abs(100 * (st.range - moonOnly.range) / moonOnly.range).toFixed(0) + '%' : 'Sun off');
 
-  $('note').textContent = sn === 'spring tides'
+  $('note').textContent = !useSun()
+    ? 'The Sun’s tide is off: the Moon alone still makes two bulges, and the same range all month. Spring and neap tides need the Sun’s bulges too.'
+    : sn === 'spring tides'
     ? 'New or full Moon: the Sun’s bulges line up with the Moon’s, so high tides are higher and low tides lower (spring tides).'
     : sn === 'neap tides'
     ? 'Quarter Moon: the Sun’s bulges sit where the Moon’s low tides are, partly filling them in, so the tide range is small (neap tides).'
-    : 'The Moon is between alignment and right angles with the Sun, so the tide range is in between. Heights are the open-ocean equilibrium tide; coastlines and bays can amplify it to several metres.';
+    : 'The Moon is between alignment and right angles with the Sun, so the tide range is in between. Heights are the open-ocean equilibrium tide; coastlines and bays can amplify it to several meters.';
 
   drawEarth(); drawCurve();
 }

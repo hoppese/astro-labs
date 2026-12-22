@@ -58,10 +58,10 @@ def lines():
         s.append(k.label(X(l), sy - 6, str(l), size='xs', anchor='middle'))
     s.append(k.note(W, H, 'wavelengths in nm · filter edges approximate'))
     return k.svg(W, H, 'A nebula’s bright lines and the filters that catch them',
-                 'A strip of the visible spectrum from 380 to 720 nanometres, dark except for the bright lines a glowing nebula gives out: '
+                 'A strip of the visible spectrum from 380 to 720 nanometers, dark except for the bright lines a glowing nebula gives out: '
                  'hydrogen beta at 486, oxygen [O III] at 496 and 501, hydrogen alpha at 656 with nitrogen [N II] at 658 beside it, and sulfur [S II] at 672 and 673. '
                  'Above, the approximate ranges of the broad B, V and R filters: hydrogen beta falls in B, the oxygen lines at the blue edge of V, hydrogen alpha, '
-                 'nitrogen and sulfur all in R. Below, narrow filters a few nanometres wide, one on each of [O III], hydrogen alpha and [S II].', '\n'.join(s))
+                 'nitrogen and sulfur all in R. Below, narrow filters a few nanometers wide, one on each of [O III], hydrogen alpha and [S II].', '\n'.join(s))
 
 
 # --------------------------------------------------------------------------- a spiral, face-on and tilted
@@ -105,7 +105,7 @@ def tilt():
     s.append(k.label(640, 70, 'short axis', size='sm', color='onsky', halo=False) + k.leader(636, 74, 545, 98))
     s.append(k.note(W, H, 'a made-up spiral · the arms drawn simply'))
     return k.svg(W, H, 'A spiral galaxy face-on and tilted',
-                 'Two copies of the same made-up spiral galaxy on a dark sky: on the left seen face-on, a round disc with two arms; on the right tilted, '
+                 'Two copies of the same made-up spiral galaxy on a dark sky: on the left seen face-on, a round disk with two arms; on the right tilted, '
                  'squashed into an oval. An orange arrow across each shows the long axis, which has the same length in both: tilting shortens only the short axis.', '\n'.join(s))
 
 
@@ -122,7 +122,7 @@ def tangent():
     Rt = R0 * math.sin(math.radians(l))
     s.append(f'<circle cx="{gx}" cy="{gy}" r="{f(Rt)}" {C.stroke("muted", 1.1, "4 5")}/>')
     s.append(f'<circle cx="{gx}" cy="{gy}" r="9" fill="#f0d9a8" stroke="#000" stroke-opacity="0.25"/>')
-    s.append(lab(k, gx + 14, gy - 12, 'centre of the Milky Way', color='ink'))
+    s.append(lab(k, gx + 14, gy - 12, 'center of the Milky Way', color='ink'))
     # seen from the north: the direction to the centre is up, and longitude l turns to the left (the way the Sun moves)
     a = math.radians(90 + l)
     L = 330
@@ -148,8 +148,8 @@ def tangent():
     s.append(k.label(150, 380, 'R = R₀ × sin l', size='md', anchor='middle', color='key'))
     s.append(k.note(W, H, 'seen from the north · the galaxy turns clockwise · not to scale'))
     return k.svg(W, H, 'The tangent point',
-                 'The Milky Way seen from the north, turning clockwise, with its centre in the middle and the Sun on a circle of radius R-nought below it. A dashed line of sight leaves the Sun '
-                 'at an angle l to the left of the direction to the centre. The point on that line nearest the centre is the tangent point, at a distance R from the centre, '
+                 'The Milky Way seen from the north, turning clockwise, with its center in the middle and the Sun on a circle of radius R-nought below it. A dashed line of sight leaves the Sun '
+                 'at an angle l to the left of the direction to the center. The point on that line nearest the center is the tangent point, at a distance R from the center, '
                  'with a right angle between R and the line of sight, so R equals R-nought times sine l. An orange arrow at the tangent point shows that gas on a circular '
                  'orbit there moves straight along the line of sight, away from us.', '\n'.join(s))
 
@@ -178,7 +178,7 @@ def hi():
     s.append(lab(k, ch.x0 - 10, ch.y0 + 4, 'signal', anchor='end'))
     s.append(k.note(W, H, 'a made-up spectrum'))
     return k.svg(W, H, 'Reading the far edge of a hydrogen line',
-                 'A made-up 21 centimetre spectrum: signal against velocity away from us, from minus 40 to 160 kilometres per second. A tall hump near zero is gas near the Sun; '
+                 'A made-up 21 centimetre spectrum: signal against velocity away from us, from minus 40 to 160 kilometers per second. A tall hump near zero is gas near the Sun; '
                  'smaller humps at higher velocities are gas farther along the line of sight. The last hump falls to the noise at about 120; an orange dotted line marks where it '
                  'has fallen halfway, the place to read the far edge.', '\n'.join(s))
 
@@ -221,8 +221,8 @@ def m31():
     s.append(k.note(W, H, 'made-up spectra · the galaxy drawn simply'))
     return k.svg(W, H, 'Three pointings along a tilted spiral',
                  'Left: a tilted spiral galaxy on a dark sky, with three dashed circles showing where the radio telescope points: at one end of the long axis (A), '
-                 'at the centre, and at the other end (B). Right: three made-up spectra, one for each pointing. Each has a tall line from our own Milky Way’s gas at the '
-                 'same place, and the galaxy’s line, which sits at a different velocity at A, at the centre and at B: one end is shifted one way from the centre, '
+                 'at the center, and at the other end (B). Right: three made-up spectra, one for each pointing. Each has a tall line from our own Milky Way’s gas at the '
+                 'same place, and the galaxy’s line, which sits at a different velocity at A, at the center and at B: one end is shifted one way from the center, '
                  'the other end the other way.', '\n'.join(s))
 
 

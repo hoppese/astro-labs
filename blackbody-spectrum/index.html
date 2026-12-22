@@ -147,7 +147,7 @@
     <div class="body">
       <div class="canvasCol">
         <canvas id="plot" width="520" height="330"></canvas>
-        <div class="swatch" id="swatch"><span id="swatchTxt">the star&rsquo;s colour as the eye sees it</span></div>
+        <div class="swatch" id="swatch"><span id="swatchTxt">the star&rsquo;s color as the eye sees it</span></div>
         <div class="note" id="note"></div>
       </div>
       <div class="ctlCol">
@@ -173,7 +173,7 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Ideal blackbody; real stars have absorption lines and only roughly follow it. On-screen colours are sRGB approximations.</div>
+    <div class="footer-note">Draft (astro-labs): Ideal blackbody; real stars have absorption lines and only roughly follow it. On-screen colors are sRGB approximations.</div>
   </div>
 </div>
 
@@ -187,14 +187,14 @@
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Drag the temperature and watch the curve. The coloured band is the visible range, and the part of the curve inside it is filled with the colours the star emits there; the dashed line marks the peak (Wien&rsquo;s law). Keep the Sun&rsquo;s dashed curve on for comparison: a modest temperature change makes a huge difference in output, because the area under the curve goes as <i>T</i>&#8308;. Scale each curve to its own peak to compare only <i>shapes</i>, or switch on the logarithmic axis to see a cool star and a hot star on one graph.</p>
+        <p>Drag the temperature and watch the curve. The colored band is the visible range, and the part of the curve inside it is filled with the colors the star emits there; the dashed line marks the peak (Wien&rsquo;s law). Keep the Sun&rsquo;s dashed curve on for comparison: a modest temperature change makes a huge difference in output, because the area under the curve goes as <i>T</i>&#8308;. Scale each curve to its own peak to compare only <i>shapes</i>, or switch on the logarithmic axis to see a cool star and a hot star on one graph.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px;">
           <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">the Planck function: brightness per wavelength at temperature <i>T</i>.</div></div>
-          <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">Wien&rsquo;s law: the peak wavelength, in nanometres, from the temperature in kelvin.</div></div>
-          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">Stefan&ndash;Boltzmann: power radiated per square metre of surface, <i>&sigma;</i> = 5.67&times;10&#8315;&#8312; W&nbsp;m&#8315;&sup2;&nbsp;K&#8315;&#8308;.</div></div>
+          <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">Wien&rsquo;s law: the peak wavelength, in nanometers, from the temperature in kelvin.</div></div>
+          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">Stefan&ndash;Boltzmann: power radiated per square meter of surface, <i>&sigma;</i> = 5.67&times;10&#8315;&#8312; W&nbsp;m&#8315;&sup2;&nbsp;K&#8315;&#8308;.</div></div>
         </div>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
@@ -212,11 +212,11 @@
 
 <div class="modal-backdrop" id="exampleModal">
   <div class="modal">
-    <h2>Worked example &mdash; the colour of Betelgeuse <button type="button" class="close" id="exampleClose" aria-label="Close">&times;</button></h2>
+    <h2>Worked example &mdash; the color of Betelgeuse <button type="button" class="close" id="exampleClose" aria-label="Close">&times;</button></h2>
     <p style="font-size:11.5px;line-height:1.5;color:#d9c7d6;margin-bottom:12px;">Betelgeuse has a surface temperature of about 3500 K. Where does its spectrum peak, and how does its per-area output compare with the Sun&rsquo;s 5772 K?</p>
     <div class="step"><div class="h">1 &middot; Wien&rsquo;s law</div><span class="formula" id="ex1"></span><div style="font-size:11.5px;color:#e7d6e4;margin-top:4px;">828 nm is in the near infrared, past the red end of what the eye sees. Its visible light is weighted to the red, so it looks orange-red.</div></div>
     <div class="step"><div class="h">2 &middot; Output per area, &prop; <i>T</i>&#8308;</div><span class="formula" id="ex2"></span></div>
-    <div class="step"><div class="h">3 &middot; Interpret</div><div style="font-size:11.5px;color:#e7d6e4;">Each square metre of Betelgeuse radiates only about 14% as much as the Sun&rsquo;s. It is luminous overall (roughly 100,000 times the Sun) only because it is enormous: hundreds of times the Sun&rsquo;s radius. Set the slider to 3,500 K to check both numbers.</div></div>
+    <div class="step"><div class="h">3 &middot; Interpret</div><div style="font-size:11.5px;color:#e7d6e4;">Each square meter of Betelgeuse radiates only about 14% as much as the Sun&rsquo;s. It is luminous overall (roughly 100,000 times the Sun) only because it is enormous: hundreds of times the Sun&rsquo;s radius. Set the slider to 3,500 K to check both numbers.</div></div>
   </div>
 </div>
 
@@ -407,7 +407,7 @@ function render() {
   const t4 = Math.pow(T / TSUN, 4), F = SIGMA * Math.pow(T, 4);
   $('results').innerHTML =
     row('peak wavelength', pnm.toFixed(0) + ' nm (' + bandName(pnm).replace('ultraviolet', 'UV').replace('infrared', 'IR') + ')') +
-    row('colour to the eye', T < 3900 ? 'orange-red' : T < 5300 ? 'orange' : T < 6000 ? 'yellow-white' : T < 7500 ? 'white' : T < 10000 ? 'blue-white' : 'blue') +
+    row('color to the eye', T < 3900 ? 'orange-red' : T < 5300 ? 'orange' : T < 6000 ? 'yellow-white' : T < 7500 ? 'white' : T < 10000 ? 'blue-white' : 'blue') +
     row('power per m² (σ<i>T</i>⁴)', (F / 1e6 < 10 ? (F / 1e6).toFixed(2) : Math.round(F / 1e6).toLocaleString('en-US')) + ' MW/m²') +
     row('… compared with the Sun', (t4 < 0.1 ? t4.toFixed(3) : t4 < 10 ? t4.toFixed(2) : t4.toFixed(0)) + ' ×') +
     row('spectral class', specClass(T)) +
@@ -417,7 +417,7 @@ function render() {
     ? 'The spectrum peaks in the ultraviolet: a very hot star pours out most of its energy where the eye cannot see. It still looks blue-white, because within the visible band its curve slopes up toward the blue end.'
     : pnm > 750
     ? 'The peak is in the infrared: a cool star radiates mostly as heat, and the little visible light it gives off is weighted toward red.'
-    : 'The peak falls inside the visible band. Even so the star looks ' + (T > 5300 && T < 7500 ? 'white-ish, not ' + bandName(pnm) + ': the eye blends all the colours under the curve.' : 'tinted: the eye blends all the colours under the curve.');
+    : 'The peak falls inside the visible band. Even so the star looks ' + (T > 5300 && T < 7500 ? 'white-ish, not ' + bandName(pnm) + ': the eye blends all the colors under the curve.' : 'tinted: the eye blends all the colors under the curve.');
   drawPlot();
 }
 function row(k, v) { return '<div class="resrow"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }

@@ -57,7 +57,7 @@ def earth():
     s.append(k.label(ox - 32, oy + 22, 'you', anchor='end', color='dark', halo='#e6d6b9'))
     s.append(k.note(W, H, 'cut through the Earth, north up · latitude drawn at a made-up value · not to scale'))
     return k.svg(W, H, 'Why the pole’s altitude is your latitude',
-                 'A cut through the Earth with north at the top. An observer stands at latitude phi: the angle at the centre between the equator and the observer. The horizon there, in green, is the line touching the Earth at the observer. The celestial pole is so far away that the direction to it, seen from anywhere, is parallel to the Earth\'s axis, straight up the page (in orange). The angle between the northern horizon and that direction, the pole\'s altitude, is the same angle phi.',
+                 'A cut through the Earth with north at the top. An observer stands at latitude phi: the angle at the center between the equator and the observer. The horizon there, in green, is the line touching the Earth at the observer. The celestial pole is so far away that the direction to it, seen from anywhere, is parallel to the Earth\'s axis, straight up the page (in orange). The angle between the northern horizon and that direction, the pole\'s altitude, is the same angle phi.',
                  '\n'.join(s))
 
 

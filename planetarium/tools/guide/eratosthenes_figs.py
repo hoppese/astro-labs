@@ -37,7 +37,7 @@ def sunlight():
         s.append(k.ray(cx, cy, *P(R, a), 'oncut'))
     s.append(k.arc(cx, cy, 46, 0, math.degrees(aA), kind='key'))
     s.append(k.label(*P(60, (aS + aA) / 2), 'θ', color='key', halo=False))
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#2a323d"/>' + k.label(cx - 8, cy + 20, 'centre of the Earth', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
+    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#2a323d"/>' + k.label(cx - 8, cy + 20, 'center of the Earth', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
     # the arc between the cities on the surface
     s.append(k.arc(cx, cy, R + 10, 0, math.degrees(aA)).replace('stroke-width="1.2"', 'stroke-width="3"'))
     # cities: a stick (gnomon) standing straight up at each
@@ -59,7 +59,7 @@ def sunlight():
     s.append(k.label(cx + R + 94, cy - 34, 'the arc between the cities:', size='sm') + k.label(cx + R + 94, cy - 17, '5000 stadia', size='sm'))
     s.append(k.note(W, H, 'cut through the Earth, north up · the angle θ hugely exaggerated · not to scale'))
     return k.svg(W, H, 'Parallel sunlight on Syene and Alexandria',
-                 'A cut through the Earth. Sunlight arrives from the right in parallel rays. At Syene the Sun is overhead, so its ray points straight at the Earth\'s centre. At Alexandria, farther north, the vertical (the line to the centre) makes an angle theta, in orange, with the sunlight. Because the rays are parallel, that angle is the same as the angle between the two cities measured at the centre of the Earth.',
+                 'A cut through the Earth. Sunlight arrives from the right in parallel rays. At Syene the Sun is overhead, so its ray points straight at the Earth\'s center. At Alexandria, farther north, the vertical (the line to the center) makes an angle theta, in orange, with the sunlight. Because the rays are parallel, that angle is the same as the angle between the two cities measured at the center of the Earth.',
                  '\n'.join(s))
 
 

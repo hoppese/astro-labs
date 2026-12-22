@@ -201,7 +201,7 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): The space view is not to scale (the nearest star is 270,000 AU away, the background stars far beyond it). The view from Earth has a scale bar.</div>
+    <div class="footer-note">Draft (astro-labs): The space view is not to scale (the nearest star is 270,000 au away, the background stars far beyond it). The view from Earth has a scale bar.</div>
   </div>
 </div>
 
@@ -211,18 +211,18 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p>Hold up a finger and blink between your eyes: it jumps against the background. Do the same with a nearby star using the two ends of Earth&rsquo;s orbit (six months apart, 2 AU apart) as your two eyes, and the star appears to trace a tiny ellipse against the far more distant background stars over a year (the star itself has not moved; your viewpoint has). Half the full swing is the <b>parallax angle</b> <i>p</i>: the angle 1&nbsp;AU subtends as seen from the star. The distance in parsecs is simply <b>1/<i>p</i></b> with <i>p</i> in arcseconds; that is what &ldquo;parsec&rdquo; (<b>par</b>allax <b>sec</b>ond) means. This is the one direct rung on the whole cosmic distance ladder.</p>
+        <p>Hold up a finger and blink between your eyes: it jumps against the background. Do the same with a nearby star using the two ends of Earth&rsquo;s orbit (six months apart, 2 au apart) as your two eyes, and the star appears to trace a tiny ellipse against the far more distant background stars over a year (the star itself has not moved; your viewpoint has). Half the full swing is the <b>parallax angle</b> <i>p</i>: the angle 1&nbsp;au subtends as seen from the star. The distance in parsecs is simply <b>1/<i>p</i></b> with <i>p</i> in arcseconds; that is what &ldquo;parsec&rdquo; (<b>par</b>allax <b>sec</b>ond) means. This is the one direct rung on the whole cosmic distance ladder.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Pick a star or set a distance, then run the year. <b>In space</b> (top, not to scale) the star never moves: Earth goes round the Sun, so the sight line from Earth through the star pivots about the star and its far end sweeps over the far-away background stars. The two dashed sight lines, six months apart, are the extremes; the angle between them at the star is 2<i>p</i>, and the triangle Sun, Earth, star (right angle at the Sun, base 1&nbsp;AU) defines <i>p</i>. <b>From Earth</b> (bottom; north up, east left, as on the sky) the same thing is seen as the star shifting against the fixed background stars, always toward the side of the sky the Sun is on. With <i>auto-zoom</i> the view magnifies in steps as the path shrinks (watch the scale bar); untick it to see how small the shift of a distant star really is. The angle &beta; is the star&rsquo;s ecliptic latitude (negative = south of Earth&rsquo;s orbit plane) and sets the path&rsquo;s shape: a circle at the pole of the orbit (&beta; = &plusmn;90&deg;), a back-and-forth line in its plane (&beta; = 0), and an ellipse <i>p</i> by <i>p</i>&nbsp;sin&nbsp;&beta; in between. The dates are real for the named stars. <b>Turn the space view:</b> drag it to look from any direction (scroll or pinch to zoom; double-click or <i>reset view</i> to go back). <i>From above</i> looks straight down on Earth&rsquo;s orbit, <i>edge-on</i> looks along its plane, and <i>toward the star</i> looks past the Sun at the star, so the figure on the screen is the very path drawn in the lower panel. Wherever you look from, the star stays put; only Earth moves. In the automatic view of a star north of the orbit plane you see the background screen from its far side (it says so), so east and west are mirrored compared with the view from Earth: follow the E and N arrows.</p>
+        <p>Pick a star or set a distance, then run the year. <b>In space</b> (top, not to scale) the star never moves: Earth goes round the Sun, so the sight line from Earth through the star pivots about the star and its far end sweeps over the far-away background stars. The two dashed sight lines, six months apart, are the extremes; the angle between them at the star is 2<i>p</i>, and the triangle Sun, Earth, star (right angle at the Sun, base 1&nbsp;au) defines <i>p</i>. <b>From Earth</b> (bottom; north up, east left, as on the sky) the same thing is seen as the star shifting against the fixed background stars, always toward the side of the sky the Sun is on. With <i>auto-zoom</i> the view magnifies in steps as the path shrinks (watch the scale bar); untick it to see how small the shift of a distant star really is. The angle &beta; is the star&rsquo;s ecliptic latitude (negative = south of Earth&rsquo;s orbit plane) and sets the path&rsquo;s shape: a circle at the pole of the orbit (&beta; = &plusmn;90&deg;), a back-and-forth line in its plane (&beta; = 0), and an ellipse <i>p</i> by <i>p</i>&nbsp;sin&nbsp;&beta; in between. The dates are real for the named stars. <b>Turn the space view:</b> drag it to look from any direction (scroll or pinch to zoom; double-click or <i>reset view</i> to go back). <i>From above</i> looks straight down on Earth&rsquo;s orbit, <i>edge-on</i> looks along its plane, and <i>toward the star</i> looks past the Sun at the star, so the figure on the screen is the very path drawn in the lower panel. Wherever you look from, the star stays put; only Earth moves. In the automatic view of a star north of the orbit plane you see the background screen from its far side (it says so), so east and west are mirrored compared with the view from Earth: follow the E and N arrows.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px;">
           <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">distance in parsecs = 1 over the parallax angle in arcseconds.</div></div>
-          <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">the small-angle geometry it comes from: baseline 1 AU, angle <i>p</i>.</div></div>
-          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">1 parsec in other units: about 3.26 light-years, or 206,265 AU.</div></div>
+          <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">the small-angle geometry it comes from: baseline 1 au, angle <i>p</i>.</div></div>
+          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">1 parsec in other units: about 3.26 light-years, or 206,265 au.</div></div>
         </div>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
@@ -613,7 +613,7 @@ function drawGeom() {
   if (show2P) { const m = unit(stP, { x: (wA.x + wB.x) / 2, y: (wA.y + wB.y) / 2 }); put('2p', { x: stP.x + m.x * 30, y: stP.y + m.y * 30 }, m, 3, '#ffe08a', 'italic 600 13px ' + SERIF, true); }
   if (sep(sP, stP) > 40) put('d', { x: sP.x + (stP.x - sP.x) * 0.56, y: sP.y + (stP.y - sP.y) * 0.56 }, nS, 9, '#fff', 'italic 600 13px ' + SERIF, true);
   if (showP) put('p', { x: stP.x + uA.x * 36, y: stP.y + uA.y * 36 }, { x: -nS.x, y: -nS.y }, 9, '#ffe08a', 'italic 600 13px ' + SERIF, true);
-  if (sep(sP, qaP) > 26) put('1 AU', { x: (sP.x + qaP.x) / 2, y: (sP.y + qaP.y) / 2 }, nQ, 8, '#fff', '600 10px ' + SANS, true);
+  if (sep(sP, qaP) > 26) put('1 au', { x: (sP.x + qaP.x) / 2, y: (sP.y + qaP.y) / 2 }, nQ, 8, '#fff', '600 10px ' + SANS, true);
   const nearE = q => Math.hypot(q.x - eP.x, q.y - eP.y) < 14;
   if (!nearE(qaP)) put(dA, qaP, uQ, 9, 'rgba(169,200,230,0.8)', '9.5px ' + SANS, true);
   if (!nearE(qbP)) put(dB, qbP, { x: -uQ.x, y: -uQ.y }, 9, 'rgba(169,200,230,0.8)', '9.5px ' + SANS, true);
@@ -812,7 +812,7 @@ function render() {
     row('parallax angle <i>p</i>', fmtArc(p)) +
     row('distance <i>d</i> = 1/<i>p</i>', fmtD(d)) +
     row('in light-years', (d * 3.2616).toFixed(d < 30 ? 1 : 0) + ' ly') +
-    row('in AU', fmtNum(d * 206265) + ' AU') +
+    row('in au', fmtNum(d * 206265) + ' au') +
     row('path half-axes', BETA === 0 ? fmtArc(p) + ' (a line)' : fmtArc(p) + ' × ' + fmtArc(p * sb)) +
     row('10% accuracy needs', p >= 0.0999 ? 'ground telescope' : p >= 0.00999 ? 'Hipparcos' : 'Gaia');
 
@@ -859,7 +859,7 @@ function rpAfter() { LAM = Math.floor(Math.random() * 360); PRESET = -1; render(
 function katexAll() {
   const specs = [
     ['f1', "d\\,[\\text{pc}] = \\dfrac{1}{p\\,[\\text{arcsec}]}"],
-    ['f2', "\\tan p = \\dfrac{1\\ \\text{AU}}{d} \\approx p \\ \\text{(small angle)}"],
+    ['f2', "\\tan p = \\dfrac{1\\ \\text{au}}{d} \\approx p \\ \\text{(small angle)}"],
     ['f3', "1\\ \\text{pc} = 3.086\\times10^{13}\\ \\text{km} = 3.26\\ \\text{ly}"],
     ['ex1', "d = \\dfrac{1}{0.314} \\approx 3.18\\ \\text{pc}"],
     ['ex2', "3.18\\ \\text{pc} \\times 3.26 \\approx 10.4\\ \\text{ly}"],

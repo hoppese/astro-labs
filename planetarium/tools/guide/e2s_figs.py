@@ -40,7 +40,7 @@ def cone():
     s.append(k.label(xa - 20, cy - pw(xa - 20) - 8, 'penumbra', size='sm', anchor='middle'))
     s.append(k.label(10, H - 10, 'side view · the Sun far too close, the Moon far too big · not to scale', size='sm'))
     return k.svg(W, H, 'The Moon’s shadow on the Earth',
-                 'Side view, not to scale. Lines touching the edges of the Sun and of the Moon outline the Moon’s shadow. The dark umbra narrows to a point that just reaches the Earth’s surface at Richmond, where the eclipse is total. Around it the pale penumbra spreads out; Atlanta, a few hundred kilometres away, is inside the penumbra, where only part of the Sun is covered.',
+                 'Side view, not to scale. Lines touching the edges of the Sun and of the Moon outline the Moon’s shadow. The dark umbra narrows to a point that just reaches the Earth’s surface at Richmond, where the eclipse is total. Around it the pale penumbra spreads out; Atlanta, a few hundred kilometers away, is inside the penumbra, where only part of the Sun is covered.',
                  '\n'.join(s))
 
 
@@ -74,7 +74,7 @@ def sky():
         s.append(k.label(kx + 18, y + 5, txt, size='sm', color='onsky', halo=False))
     s.append(k.label(W - 12, H - 12, 'the shift drawn far bigger than it is · not to scale', size='sm', anchor='end', color='onsky', halo=False))
     return k.svg(W, H, 'The Moon shifted against the Sun',
-                 'A dark sky. From Richmond the Moon, a dark disc, covers the Sun exactly; only the Sun’s glow shows round it. The dashed yellow circle is the Sun as seen from Atlanta at the same instant, in practically the same place. The dashed blue circle is the Moon as seen from Atlanta, shifted, so that part of the Sun shows. The shift between the two Moons is marked with an orange arrow, and the Sun’s width across the dashed yellow circle.',
+                 'A dark sky. From Richmond the Moon, a dark disk, covers the Sun exactly; only the Sun’s glow shows round it. The dashed yellow circle is the Sun as seen from Atlanta at the same instant, in practically the same place. The dashed blue circle is the Moon as seen from Atlanta, shifted, so that part of the Sun shows. The shift between the two Moons is marked with an orange arrow, and the Sun’s width across the dashed yellow circle.',
                  '\n'.join(s))
 
 

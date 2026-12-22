@@ -104,7 +104,7 @@ function render() {
     `<div class="row"><label for="trFrame">drawn</label>${sel('trFrame', [['against the stars', 'stars'], ['in the sky here, same clock time (analemma)', 'horizon']], trail.frame)}</div>` +
     `<div class="row"><button class="btn primary" data-act="start">${trail.on ? 'Redraw from the clock time' : 'Draw path'}</button>${trail.on ? '<button class="btn" data-act="stop">Remove</button>' : ''}</div>` +
     `<div class="row" id="trOff"${trail.on && offScreen ? '' : ' hidden'}><span class="hint" style="margin:0;flex:1 1 60%">The path is drawn, but it is outside this view.</span><button class="btn" data-act="go">Go to it</button></div>` +
-    `<p class="hint">${trail.on ? 'The large dot is the start. Dates are local. The angle tool snaps to the ticks.' : 'Ticks are labelled with their dates. For the analemma choose the Sun, 5 or 10 days, and “in the sky here”.'}</p>`;
+    `<p class="hint">${trail.on ? 'The large dot is the start. Dates are local. The angle tool snaps to the ticks.' : 'Ticks are labeled with their dates. For the analemma choose the Sun, 5 or 10 days, and “in the sky here”.'}</p>`;
 }
 function readForm() {
   const g = (id) => card.body.querySelector('#' + id), n = ['trBefore', 'trAfter'].map((id) => readNumber(g(id).value).v);
