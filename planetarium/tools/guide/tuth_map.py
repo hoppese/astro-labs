@@ -23,7 +23,7 @@ CLASSES = [
   (11, '2027-03-02', 'The wanderers: Ptolemy and Copernicus; The wandering planets'),
   (12, '2027-03-04', 'Venus and Galileo; Flex block'),
   (13, '2027-03-16', 'Kepler’s laws; Your Venus images'),
-  (14, '2027-03-18', 'Kepler’s triangulation of Mars; Spring-break Eratosthenes: the results'),
+  (14, '2027-03-18', 'Kepler’s laws at work; Spring-break Eratosthenes: the results'),
   (15, '2027-03-23', 'Newton’s gravity and the ratio method; Flex block'),
   (16, '2027-03-25', 'Kepler’s third law weighs the Sun; Midterm review'),
   (17, '2027-03-30', 'Midterm exam'),
