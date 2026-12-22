@@ -2,7 +2,7 @@
 // marks are switched on. Pure. The state is a small JSON object kept with the page's settings; trainOf() makes of it what the image model reads
 // (model.js dustOnSensor). A frame keeps the train it was taken with, so a flat stays what it was when the dust has since moved.
 import { rng, mixSeed, dustOnSensor } from './model.js';
-import { TELESCOPE, AMP_GLOW, DUST_PLACES, cameraById, optics } from './equipment.js';
+import { AMP_GLOW, DUST_PLACES, cameraById, optics } from './equipment.js';
 
 export const MAX_DUST = 16;
 /** This camera's own number: the same camera always has the same hot pixels, sensitivities and pattern. */
@@ -31,7 +31,7 @@ export function refocus(s) { const r = rng(mixSeed(s.n + 1, 8191)), a = 2 * Math
 export function trainOf(s, camId, reducer, angle) {
   const cam = cameraById(camId), o = optics(camId, reducer, 1), hw = cam.w * cam.pix / 2000, hh = cam.h * cam.pix / 2000;
   const dust = s.dust.map((d) => ({ where: d.where, x: d.u * hw, y: d.v * hh, size: d.size, dist: DUST_PLACES.find((p) => p.id === d.where).dist(o.reducer.id) }));
-  return { seed: cameraSeed(camId), dust, axis: [...s.axis], angle: +angle || 0, fRatio: o.fRatio, obstruction: TELESCOPE.obstruction / TELESCOPE.aperture, glow: s.glow ? AMP_GLOW[camId] || null : null, hot: s.hot };
+  return { seed: cameraSeed(camId), dust, axis: [...s.axis], angle: +angle || 0, fRatio: o.fRatio, obstruction: o.tel.obstruction / o.tel.aperture, glow: s.glow ? AMP_GLOW[camId] || null : null, hot: s.hot };
 }
 /** The shadow of a typical speck at each place: diameter in mm and in (unbinned) pixels, for the panel. */
 export function shadowSizes(camId, reducer) {

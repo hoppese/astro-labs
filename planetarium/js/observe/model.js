@@ -98,7 +98,7 @@ function bbRel(lam, T) {
 // Relative response of a pixel (peak 1; times the camera's peak QE). ASSUMED shapes, typical of the Sony sensors' published curves.
 const gauss = (l, c, s) => Math.exp(-0.5 * ((l - c) / s) ** 2);
 export function response(cam, channel, lam) {
-  if (!cam.color) return lam < MODEL.MONO_RANGE[0] || lam > MODEL.MONO_RANGE[1] ? 0 : Math.exp(-(((lam - 560) / 190) ** 2));
+  if (!cam.color) return lam < MODEL.MONO_RANGE[0] || lam > MODEL.MONO_RANGE[1] || (cam.filter && (lam < cam.filter.band[0] || lam > cam.filter.band[1])) ? 0 : (cam.filter ? cam.filter.peak : 1) * Math.exp(-(((lam - 560) / 190) ** 2));      // cam.filter: { id, band: [from, to] nm, peak } in front of a mono camera
   if (lam < MODEL.IR_CUT[0] || lam > MODEL.IR_CUT[1]) return 0;
   if (channel === 0) return 0.90 * gauss(lam, 605, 38);       // red
   if (channel === 1) return 1.00 * gauss(lam, 535, 40);       // green
@@ -107,13 +107,13 @@ export function response(cam, channel, lam) {
 /** nm-weighted response of each channel to a star of color bv: integral of QE x spectrum (relative to 550 nm) d lambda, nm. */
 const BAND_CACHE = new Map();
 export function bandIntegrals(cam, bv) {
-  const key = cam.id + ':' + Math.round(bv * 20);
+  const step = cam.filter ? 0.5 : 5, key = cam.id + ':' + (cam.filter ? cam.filter.id : '') + ':' + Math.round(bv * 20);
   let r = BAND_CACHE.get(key);
   if (r) return r;
   const b = Math.round(bv * 20) / 20, T = tempFromBV(Math.max(-0.4, Math.min(2.2, b)));
   r = [0, 0, 0];
-  for (let lam = 350; lam <= 1000; lam += 5) {
-    const s = bbRel(lam, T) * 5;
+  for (let lam = 350; lam <= 1000; lam += step) {
+    const s = bbRel(lam, T) * step;
     if (cam.color) for (let ch = 0; ch < 3; ch++) r[ch] += cam.qePeak * response(cam, ch, lam) * s;
     else r[0] += cam.qePeak * response(cam, 0, lam) * s;
   }
@@ -139,7 +139,7 @@ export const REFL_NM = [438, 545, 641, 798];
 export function planetRate(cam, v, refl, { tel, reducerT = 1, airmass = 1 }) {
   const at = (l) => { if (l <= REFL_NM[0]) return refl[0]; for (let i = 1; i < 4; i++) if (l <= REFL_NM[i]) return refl[i - 1] + (refl[i] - refl[i - 1]) * (l - REFL_NM[i - 1]) / (REFL_NM[i] - REFL_NM[i - 1]); return refl[3]; };
   const I = [0, 0, 0], ref = at(MODEL.LAMBDA_REF);
-  for (let l = 350; l <= 1000; l += 5) { const s = bbRel(l, 5772) * at(l) / ref * 5 * cam.qePeak; for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) I[ch] += response(cam, ch, l) * s; }
+  const dl = cam.filter ? 0.5 : 5; for (let l = 350; l <= 1000; l += dl) { const s = bbRel(l, 5772) * at(l) / ref * dl * cam.qePeak; for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) I[ch] += response(cam, ch, l) * s; }
   if (!cam.color) I[1] = I[2] = I[0];
   const k = MODEL.N0 * Math.pow(10, -0.4 * (v + MODEL.EXTINCTION_K * Math.max(1, airmass))) * collectingArea(tel) * MODEL.OPTICS_T * reducerT;
   return I.map((x) => k * x);
@@ -213,7 +213,7 @@ export function inField(meta, v, margin = 3) { const p = fieldXY(meta, v); retur
 const LINE_BANDS = [[500, 139], [656, 137]];      // widths: SDSS g and r, Fukugita et al. 1996
 const W_CACHE = new Map();
 export function bandWeights(cam, nm, lines = false) {
-  const key = cam.id + ':' + nm.join(',') + (lines ? ':lines' : '');
+  const dl = cam.filter ? 0.5 : 1, key = cam.id + ':' + (cam.filter ? cam.filter.id : '') + ':' + nm.join(',') + (lines ? ':lines' : '');
   let W = W_CACHE.get(key);
   if (W) return W;
   W = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -222,7 +222,7 @@ export function bandWeights(cam, nm, lines = false) {
     if (b === 2) return l >= nm[2] ? 1 : l <= nm[1] ? 0 : (l - nm[1]) / (nm[2] - nm[1]);
     return l <= nm[0] || l >= nm[2] ? 0 : l <= nm[1] ? (l - nm[0]) / (nm[1] - nm[0]) : (nm[2] - l) / (nm[2] - nm[1]);
   };
-  for (let l = 350; l <= 1000; l += 1) for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) { const q = cam.qePeak * response(cam, ch, l); if (q) for (let b = 0; b < 3; b++) W[ch][b] += q * hat(b, l) * NMGY / nm[b]; }
+  for (let l = 350; l <= 1000; l += dl) for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) { const q = cam.qePeak * response(cam, ch, l); if (q) for (let b = 0; b < 3; b++) W[ch][b] += q * hat(b, l) * NMGY / nm[b] * dl; }
   if (lines) for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) {
     const all = W[ch][0] + W[ch][1] + W[ch][2], [g, r] = LINE_BANDS.map(([l, w], b) => cam.qePeak * response(cam, ch, l) * NMGY / nm[b] * w);
     W[ch] = [g, r, all - g - r];

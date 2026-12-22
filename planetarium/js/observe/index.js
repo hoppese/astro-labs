@@ -1,7 +1,7 @@
 // observe/index.js: "Observe", the observing simulator. A student picks a target on the sky, the simulated mount (the CGX-L
 // with the C14) slews to it in its own time while its camera frame moves across the sky, then the camera takes a frame made
 // from the real stars of that field (observe/model.js), which comes back as raw numbers to stretch (observe/viewer.js).
-// Loaded only when Observe is opened (menu, or ?observe=1 in the address). Nothing is sent anywhere; settings stay in the browser.
+// Loaded only when Observe is opened (menu, or ?observe=1 in the address). Settings stay in the browser; the only thing sent out is a site's coordinates, for its forecast.
 // See OBSERVE.md. It is a tool, not a tutor: it says what the mount and camera would do, never what to choose.
 
 import { state, on, emit } from '../state.js';
@@ -23,7 +23,7 @@ import { loadConfig } from './vendor/config.js';
 import { evaluate, sunInfo } from './vendor/safety.js';
 import { sunRaDec, pointing, formatHA } from './vendor/astro.js';
 import * as MT from './mount.js';
-import { CAMERAS, cameraById, optics, TELESCOPE, REDUCERS, reducerById, unityGain, readNoise, ePerAdu, DARK, DUST_PLACES } from './equipment.js';
+import { CAMERAS, cameraById, optics, REDUCERS, reducerById, unityGain, readNoise, ePerAdu, DARK, DUST_PLACES } from './equipment.js';
 import { faintestUseful, fwhmArcsec, truthFwhm, darkRate, cameraBasis } from './model.js';
 import { gatherStars } from './stars.js';
 import { loadFieldIndex, fieldsNear, loadTruth, onField } from './fields.js';
@@ -35,9 +35,11 @@ import { createFrames, framesHtml, combineHtml, TYPES } from './frames.js';
 import { planSeries, seriesAt, DITHER_PX } from './series.js';
 import { createPlanner, planHtml, jobHtml } from './planui.js';
 import { createNightTab, nightHtml, nightFoot } from './nightui.js';
+import { SITES, siteById, telescopeById, filterById } from '../imaging/sites.js';
+import { configFor } from './planmount.js';
 import { newTrain, cleanTrain, addDust, moveDust, refocus, trainOf, shadowSizes, MAX_DUST } from './train.js';
 
-export const OBSERVATORY = { name: 'Earlham Observatory', region: 'Richmond, Indiana, USA', lat: 39.8244, lon: -84.9142, elev: 300, tz: 'America/Indiana/Indianapolis' };
+export const OBSERVATORY = (({ name, region, lat, lon, elev, tz }) => ({ name, region, lat, lon, elev, tz }))(SITES[0]);
 const KEY = 'astro-labs.planetarium.observe.v1';
 const SKIES = [[21.7, 'Dark site'], [21.0, 'Rural'], [19.5, 'Suburban'], [18.5, 'Small town center'], [17.5, 'City']];
 const EXPOSURES = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 450, 600];
@@ -52,6 +54,7 @@ const $ = (sel) => S.panel.body.querySelector(sel);
 const save = () => saveJSON(KEY, S.set);
 function settings() {
   const s = { ...DEFAULTS, ...loadJSON(KEY, {}) };
+  if (s.home) { Object.assign(s, s.home); delete s.home; }          // the page was closed at another observatory: back to Earlham's telescope
   s.reducer = reducerById(s.reducer).id;                    // stage 1 saved true / false
   if (!s.temp || typeof s.temp !== 'object') s.temp = {};
   s.train = cleanTrain(s.train); if (!TYPES[s.type]) s.type = 'light'; if (!(s.count >= 1 && s.count <= MAX_COUNT)) s.count = 1;
@@ -63,7 +66,19 @@ const tempOf = (c) => (Number.isFinite(S.set.temp[c.id]) ? S.set.temp[c.id] : c.
 
 // ---------------------------------------------------------------- site, config, mount
 function siteOf(loc) { return { name: loc.name, latitude: loc.lat, longitude: loc.lon, elevationM: loc.elev || 0 }; }
-function makeConfig() { S.config = loadConfig({ overrides: { site: siteOf(state.loc) } }); }
+function makeConfig() { S.config = atPlace() ? configFor(siteById(S.place.site), telescopeById(S.place.tel), loadConfig) : loadConfig({ overrides: { site: siteOf(state.loc) } }); }
+// ---- another observatory and its telescope (the Night tab; imaging/sites.js). S.place: { site, tel }, or null at home or anywhere else
+const same = (a) => Math.abs(state.loc.lat - a.lat) < 0.01 && Math.abs(state.loc.lon - a.lon) < 0.01, atPlace = () => !!S.place && same(siteById(S.place.site));
+/** Go to a site's telescope. Earlham's own camera settings are kept, and come back with it. */
+function goPlace(siteId, telId) {
+  const site = siteById(siteId), tel = telescopeById(telId), home = tel.home, HOME = ['cam', 'reducer', 'bin', 'gain', 'sky', 'seeing', 'angle'];
+  if (home) { if (S.set.home) { Object.assign(S.set, S.set.home); delete S.set.home; } S.place = null; }
+  else { if (!S.set.home) S.set.home = Object.fromEntries(HOME.map((k) => [k, S.set[k]])); S.place = { site: site.id, tel: tel.id }; Object.assign(S.set, { cam: tel.camera.id, reducer: tel.id, bin: 1, gain: 0, sky: site.sky, seeing: site.seeing }); }
+  MT.fitMount(home ? {} : { south: site.lat < 0, rate: tel.mount.rate });
+  if (!same(site)) { const { name, region, lat, lon, elev, tz } = site; setLocation({ name, region, lat, lon, elev, tz }); } makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.note = '';
+  S.panel.sub.textContent = home ? 'C14 telescope simulator' : `${site.name}: ${tel.label}`; if (S.target) judge(); fill(); save();
+}
+const leavePlace = () => { if (S.place) { const tel = telescopeById('c14'); Object.assign(S.set, S.set.home || {}); delete S.set.home; S.place = null; MT.fitMount({}); S.panel.sub.textContent = 'C14 telescope simulator'; if (tel && S.fmtNum) fill(); save(); } };
 const site = () => S.config.site;
 function syncMount() {
   if (nightBusy()) { S.night.step(); return; }          // a night plays back: the mount stands where the night's record says (observe/nightui.js)
@@ -201,10 +216,10 @@ async function makeFrameAsync(job, fieldMetas) {
 }
 
 /** A set of frames to come, all with the same settings: what they share, for the frames list and the darkroom. */
-function newSet({ type, exposure, gain, bin, camId = S.set.cam, reducer = S.set.reducer, name = '', dither = false, parked = false }, no = ++S.setNo) {
+function newSet({ type, exposure, gain, bin, camId = S.set.cam, reducer = S.set.reducer, filter = null, name = '', dither = false, parked = false }, no = ++S.setNo) {
   const camera = cameraById(camId), o = optics(camId, reducer, 1), skyMu = type === 'light' && parked ? 99 : +S.set.sky;
-  const setup = { cam: camera, tel: TELESCOPE, focal: o.focal, reducerT: o.reducer.transmission, skyMu, seeing: +S.set.seeing, dark: DARK, stars: { n: 0, vec: [], v: [], bv: [] } };
-  return { id: 's' + no, no, type, camId, reducer, exposure, gain, bin, tempC: tempOf(camera), sky: skyMu, seeing: setup.seeing, name, parked: type === 'light' && parked, dither, frames: [], setup, fields: [], starInfo: { n: 0, vLim: 0, complete: null, sources: [] }, seen: {} };
+  const glass = filter && filterById(filter), setup = { cam: glass && glass.band && !camera.color ? { ...camera, filter: { id: glass.id, band: glass.band, peak: glass.peak } } : camera, tel: o.tel, focal: o.focal, reducerT: o.reducer.transmission, skyMu, seeing: +S.set.seeing, dark: DARK, stars: { n: 0, vec: [], v: [], bv: [] } };
+  return { id: 's' + no, no, type, camId, reducer, filter: glass ? glass.label : '', place: { lat: site().latitude, lon: site().longitude }, exposure, gain, bin, tempC: tempOf(camera), sky: skyMu, seeing: setup.seeing, name, parked: type === 'light' && parked, dither, frames: [], setup, fields: [], starInfo: { n: 0, vLim: 0, complete: null, sources: [] }, seen: {} };
 }
 /** One frame of set F, written down: f = its line of the timetable (series.js), m = the mount as it stands at f.start, turn = the camera angle, crop = where a satellite may cross. */
 function describe(F, f, m, turn, crop) {
@@ -301,10 +316,10 @@ function metaOf(F, k, st = {}) {
   const d = F.frames[k], cam0 = cameraById(F.camId), o = optics(F.camId, F.reducer, F.bin);
   return {
     n: F.firstNo + k, type: F.type, imageType: `${TYPES[F.type][0]} Frame`, noSky: F.type !== 'light', object: F.type === 'light' ? F.name || 'no target' : TYPES[F.type][0], dateObs: new Date(d.t0).toISOString().slice(0, 23), exposure: F.exposure, gain: F.gain, bin: F.bin,
-    pixUm: cam0.pix, focal: o.focal, aperture: TELESCOPE.aperture, camera: 'ZWO ' + cam0.label, telescope: TELESCOPE.label + (o.reducer.id !== 'none' ? ' + ' + o.reducer.short : ''),
-    raJ: d.p.raJ * 15, decJ: d.p.decJ, adcTop: F.bin > 1 ? 65535 : (2 ** cam0.bits - 1) * 2 ** (16 - cam0.bits), pa: d.pa, scale: o.scale, pierSide: d.p.pierSide === MT.PIER_EAST ? 'EAST' : 'WEST', lat: site().latitude, lon: site().longitude,
+    pixUm: cam0.pix, focal: o.focal, aperture: o.tel.aperture, camera: `${cam0.maker ?? 'ZWO '}${cam0.label}`, telescope: o.tel.label + (o.reducer.id !== 'none' && !o.reducer.tel ? ' + ' + o.reducer.short : ''), filter: F.filter || '',
+    raJ: d.p.raJ * 15, decJ: d.p.decJ, adcTop: F.bin > 1 ? 65535 : (2 ** cam0.bits - 1) * 2 ** (16 - cam0.bits), pa: d.pa, scale: o.scale, pierSide: d.p.pierSide === MT.PIER_EAST ? 'EAST' : 'WEST', lat: F.place.lat, lon: F.place.lon,
     ePerAdu16: ePerAdu(cam0, F.gain) / 2 ** (16 - cam0.bits), wDeg: o.wDeg, hDeg: o.hDeg, tracking: d.tracking, parked: F.parked,
-    stars: F.starInfo, fwhm: Math.hypot(fwhmArcsec(F.seeing, TELESCOPE), d.blurArc || 0), sky: d.skyMu === undefined ? F.sky : +d.skyMu.toFixed(1), seeing: F.seeing, alt: d.p.alt, airmass: d.airmass,
+    stars: F.starInfo, fwhm: Math.hypot(fwhmArcsec(F.seeing, o.tel), d.blurArc || 0), sky: d.skyMu === undefined ? F.sky : +d.skyMu.toFixed(1), seeing: F.seeing, alt: d.p.alt, airmass: d.airmass,
     crval1: MT.raDecFromVec(d.centre).ra * 15, crval2: MT.raDecFromVec(d.centre).dec, crpix1: cam0.w / (2 * F.bin) + 0.5, crpix2: cam0.h / (2 * F.bin) + 0.5,
     bodies: (st.discs || []).filter((x) => x.touches).map((x) => ({ id: x.id, ...F.seen[x.id] })),
     fwhmUsed: st.fwhmArcsec, truthCover: st.truthCover || 0, fields: (F.fields || []).map((f) => ({ label: f.label, credit: f.credit, fwhm: truthFwhm(f) })),
@@ -374,7 +389,7 @@ function drawObserve(ctx, R) {
   const sa = projectPolyline(alt, 2, true); stroke(ctx, sa, LIM, 1.3, [7, 5]);
   const pa = firstOnScreen(sa); if (pa) label(ctx, `${L.altitudeFloorDeg}° altitude limit`, pa[0] + 6, pa[1] - 9, LIM);
   const dl = []; for (let ra = 0; ra <= 24.001; ra += 0.1) dl.push(...mulMV(Mdh, eqdVec(ra, L.decMinDeg)));
-  const sd = projectPolyline(dl, 2, true); stroke(ctx, sd, LIM, 1.1, [2, 5]);
+  const sd = L.decMinDeg <= -90 ? [] : projectPolyline(dl, 2, true); stroke(ctx, sd, LIM, 1.1, [2, 5]);
   const pd = firstOnScreen(sd); if (pd) label(ctx, `Dec ${L.decMinDeg}° limit`, pd[0] + 6, pd[1] + 10, LIM);
   const p = pointNow(), lst = frame.lst;
   if (!S.mount.parked) {
@@ -451,13 +466,13 @@ function build() {
   S.panel = makePanel({ id: 'obsPanel', title: 'Observe', cls: 'ob-panel', onClose: () => closeObserve(true) });
   S.panel.sub.textContent = 'C14 telescope simulator';
   S.panel.body.innerHTML = `
-  <div class="ob-helps"><details class="ob-how" id="obHow"><summary>How to use</summary><p>Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there; <b>Go</b> moves the telescope, whose camera field is the orange rectangle. Then set the camera and press <b>Take frame</b>. The frame comes back as the camera's raw numbers, shown linear: use the histogram and the stretch under it to see what is there. <b>Back to the sky</b> shrinks the frame to a small picture in the corner; click that to open it again. Speed buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. After <b>Go</b> the view follows the telescope; drag or zoom the sky, or search for something, and it lets go. <b>View follows</b> (Telescope tab) shows on or off and brings the view back. Nothing here is graded or sent anywhere.</p>
+  <div class="ob-helps"><details class="ob-how" id="obHow"><summary>How to use</summary><p>Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there; <b>Go</b> moves the telescope, whose camera field is the orange rectangle. Then set the camera and press <b>Take frame</b>. The frame comes back as the camera's raw numbers, shown linear: use the histogram and the stretch under it to see what is there. <b>Back to the sky</b> shrinks the frame to a small picture in the corner; click that to open it again. Speed buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. After <b>Go</b> the view follows the telescope; drag or zoom the sky, or search for something, and it lets go. <b>View follows</b> (Telescope tab) shows on or off and brings the view back. Nothing here is graded, and nothing about you is sent anywhere.</p>
   <p>A color camera's frame is its raw mosaic: each pixel saw red, green or blue light through its own filter (zoom in to see the pattern). <b>Debayer</b> makes a color picture from it; the color sliders then set the white balance before you stretch.</p>
   <p>A <b>stretch</b> decides how bright each number looks on the screen; it never changes the numbers. <b>Stretch</b> lists the usual ones, each with its own slider, and <b>Black</b> and <b>White</b> set which numbers become black and white. <b>Edit by hand</b> turns the stretch in use into a curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it. With the keyboard, Tab to a node and use the arrow keys. Zoom the histogram with − and +. <b>Save picture</b> saves it as it looks (a JPEG of the whole frame; the arrow beside it has PNG files); <b>Save FITS</b> saves the numbers themselves.</p>
   <p><b>Four kinds of frame.</b> Beside the button, choose what to take and how many. A <b>light</b> is the sky. A <b>dark</b> has the cap on, for the exposure time set. A <b>flat</b> looks at an evenly lit panel. A <b>bias</b> has the cap on and the shortest exposure. <b>Skip</b> moves the clock to the end of a series. <b>Frames</b> lists what you have taken; drag the square on its map to choose which part to look at.</p>
   <p><b>Combine</b> makes master frames, calibrates a light one step at a time, and stacks lights. <b>Compare</b> puts two pictures side by side with a line you can drag. <b>Measure</b>, under a frame, gives the mean and standard deviation in boxes you draw, and plots the points you add. <b>Sky</b> has switches for dust, vignetting and the rest.</p>
   <p><b>Plan</b> lays a mosaic of up to 6 × 6 panels on the sky around the target, at the true size and turn of the camera's field. Drag ✥ to move it and ↻ to turn the camera. The plan says how long it takes, when it ends, and what stands in the way. <b>Run the job</b> carries it out with the telescope: ×1 is real time, ×10, ×100 and ×1000 run the clock faster, <b>End</b> goes to the last frame, <b>Pause</b> holds the clock, <b>Stop</b> ends the job and keeps the lights finished so far. Panels are numbered in the order they are taken and fill in with a small picture. <b>Open</b> shows a panel's lights; <b>Frames</b> and <b>Combine</b> work with them. <b>Show mosaic</b> puts the panels together as a preview.</p>
-  <p><b>Night</b> is for leaving the telescope alone. Choose a night, read its forecast and the altitude chart, work through the checklist, and press <b>Start and leave it</b>. The night runs by in under half a minute; the morning report says what happened. The same number is always the same night.</p></details>
+  <p><b>Night</b> is for leaving the telescope alone. Choose an observatory, a telescope and a night, read the forecast and the altitude chart, work through the checklist, and press <b>Start and leave it</b>. The night runs by in under half a minute; the morning report says what happened. The same number is always the same night. <b>Tonight, real forecast</b> asks Open-Meteo.com for the forecast at the observatory; only the observatory’s coordinates are sent.</p></details>
   <details class="ob-how" id="obPics"><summary>What has a picture?</summary><div id="obPicList"></div></details></div>
   <div class="ob-tabs" role="tablist" aria-label="Observe settings">
     <button type="button" role="tab" class="ob-tab" data-tab="scope" id="obTabScope">Telescope</button>
@@ -525,8 +540,8 @@ function build() {
   S.planner = createPlanner({ S, body: b, canvas: document.getElementById('sky'), site, save, render, number: bindNumber, newSet, newSetFor: (j) => { const f = j.panels[0].frames; return newSet({ type: 'light', ...f, camId: j.camera.id, reducer: j.camera.reducer }, 0); },
     describe, gatherSky, giveSky, fieldRadius, regionMiddle, exposureProblems, openFull, aim: aimAt, nightOn: () => !!(S.night && S.night.on()), toNight: () => { S.set.tab = 'night'; save(); showTab(); }, fieldsOf: (v, w, h, pa) => { if (!S.fieldIndex) return null; const c = frameCorners(v, w, h, pa).corners; return { around: S.fieldIndex.fields.find((f) => onField(f, v)) || null, all: (f) => c.every((x) => onField(f, x)) }; }, stroke, label, redraw: () => emit('render') });
   S.night = createNightTab({ S, body: b, site, render, save, showTab, newSet, describe, gatherSky, giveSky, fieldRadius, regionMiddle, exposureProblems, openFull, tempOf, narrow: isNarrow, redraw: () => emit('render'),
-    /** The observatory at time t, everything parked. */
-    arrive(t) { if (Math.abs(state.loc.lat - OBSERVATORY.lat) > 0.01 || Math.abs(state.loc.lon - OBSERVATORY.lon) > 0.01) setLocation({ ...OBSERVATORY }); setTime(t); state.playing = false; emit('rate'); makeConfig(); S.mount = MT.createMount(t); S.mount.rule = S.set.rule; S.note = ''; if (S.target) judge(); } , config: () => loadConfig({ overrides: { site: siteOf(OBSERVATORY) } }), tz: OBSERVATORY.tz });
+    /** The site's telescope at time t, everything parked. */
+    arrive(t, siteId, telId) { if ((S.place ? S.place.site !== siteId || S.place.tel !== telId : siteId !== 'earlham') || !same(siteById(siteId))) goPlace(siteId, telId); setTime(t); state.playing = false; emit('rate'); makeConfig(); S.mount = MT.createMount(t); S.mount.rule = S.set.rule; S.note = ''; if (S.target) judge(); } , goPlace, config: () => S.config });
   S.fill = fill;
   selectAllOnFocus(b, 'input.field');
   $('#obPics').addEventListener('toggle', (e) => { if (!e.target.open) return; const fill = () => { $('#obPicList').innerHTML = pictureList(); }; fill(); if (!S.fieldIndex) loadFieldIndex().then((ix) => { S.fieldIndex = ix; fill(); }, () => { $('#obPicList').textContent = 'The list could not be read.'; }); });
@@ -608,8 +623,10 @@ function showTab() {
   render(); emit('render');
 }
 function fill() {
+  // another observatory's camera, tube and sky are not on the lists: they are added while they are in use
+  const far = S.place && telescopeById(S.place.tel); for (const [id, v, words] of [['obCam', S.set.cam, far && far.camera.label + ' (mono)'], ['obRed', S.set.reducer, 'None'], ['obSky', String(+S.set.sky), `This site: ${+S.set.sky} mag/arcsec²`]]) { const e = $('#' + id); for (const x of e.querySelectorAll('[data-far]')) x.remove(); if (far && ![...e.options].some((x) => x.value === v)) { const x = new Option(words, v); x.dataset.far = '1'; e.add(x); } }
   $('#obCam').value = S.set.cam; $('#obRed').value = S.set.reducer; $('#obBin').value = String(S.set.bin); $('#obRule').value = S.set.rule;
-  const sky = SKIES.find(([m]) => m === +S.set.sky) ? S.set.sky : 19.5; $('#obSky').value = String(sky);
+  const sky = far || SKIES.find(([m]) => m === +S.set.sky) ? +S.set.sky : 19.5; $('#obSky').value = String(sky);
   for (const [id, n] of Object.entries(S.fmtNum)) { const inp = $('#' + id); if (document.activeElement !== inp) inp.value = n.fmt(n.get()); }
   S.planner.fill(); showTab();
 }
@@ -641,7 +658,7 @@ function render() {
   }
   $('#obGo').disabled = !S.target || !S.verdict || !S.verdict.allowed || !!S.mount.target || !!(S.exp && !S.exp.done) || jobBusy();
   $('#obPark').disabled = S.mount.parked || !!(S.exp && !S.exp.done) || jobBusy(); $('#obTonight').disabled = jobBusy();
-  for (const id of ['obCam', 'obRed', 'obBin', 'obAngle']) $('#' + id).disabled = jobBusy();             // a job keeps the camera it was planned for
+  for (const id of ['obCam', 'obRed', 'obBin', 'obAngle']) $('#' + id).disabled = jobBusy() || (!!S.place && (id === 'obCam' || id === 'obRed'));             // a job keeps the camera it was planned for
   $('#obTrack').checked = S.mount.tracking; $('#obTrack').disabled = S.mount.parked || !!S.mount.target || jobBusy();
   // status
   const p = pointNow();
@@ -669,8 +686,8 @@ function render() {
   $('#obDustAdd').disabled = T.dust.length >= MAX_DUST; $('#obDustLess').disabled = !at(S.set.dustAt); $('#obDustNone').disabled = $('#obDustMove').disabled = !T.dust.length;
   setHtml('obDig', `Light reaches each pixel in a cone from the whole aperture. A speck blocks a little of the cones of all the pixels within a circle, and the C14’s central obstruction leaves a hole in it: a ring. Its diameter is the speck’s distance from the sensor divided by the focal ratio, whatever the speck’s size. At f/${o.fRatio.toFixed(1)}: ` +
     shadowSizes(S.set.cam, S.set.reducer).filter((x) => x.dist).map((x) => `${x.label.toLowerCase()}, ${x.dist} mm ÷ ${x.fRatio.toFixed(1)} = ${x.mm.toFixed(x.mm < 1 ? 2 : 1)} mm, ${Math.round(x.px).toLocaleString('en-US')} pixels`).join('; ') + '. (Only the EdgeHD reducer’s distance is the maker’s; the others are assumed.)');
-  setHtml('obOptics', `${TELESCOPE.label}${o.reducer.id !== 'none' ? ' + ' + esc(o.reducer.short) : ''}: ${o.focal.toFixed(0)} mm, f/${o.fRatio.toFixed(1)} · field ${(o.wDeg * 60).toFixed(1)}′ × ${(o.hDeg * 60).toFixed(1)}′ · ${o.wPx} × ${o.hPx} px at ${o.scale.toFixed(2)}″/px<br>` +
-    `<span class="ob-muted">${c.color ? 'Color' : 'Mono'}, ${c.bits}-bit, full well ${(c.fullWell / 1000).toFixed(1)}k e⁻ · gain ${Math.round(S.set.gain)}: ${ePerAdu(c, S.set.gain).toFixed(2)} e⁻/ADU (${c.bits}-bit), read noise ${readNoise(c, S.set.gain).toFixed(1)} e⁻ · unity gain ≈ ${Math.round(unityGain(c))}</span>`);
+  setHtml('obOptics', `${esc(o.tel.label)}${o.reducer.id !== 'none' && !o.reducer.tel ? ' + ' + esc(o.reducer.short) : ''}: ${o.focal.toFixed(0)} mm, f/${o.fRatio.toFixed(1)} · field ${(o.wDeg * 60).toFixed(1)}′ × ${(o.hDeg * 60).toFixed(1)}′ · ${o.wPx} × ${o.hPx} px at ${o.scale.toFixed(2)}″/px<br>` +
+    `<span class="ob-muted">${c.color ? 'Color' : 'Mono'}, ${c.bits}-bit, full well ${(c.fullWell / 1000).toFixed(1)}k e⁻ · gain ${Math.round(S.set.gain)}: ${ePerAdu(c, S.set.gain).toFixed(2)} e⁻/ADU (${c.bits}-bit), read noise ${readNoise(c, S.set.gain).toFixed(1)} e⁻ ${c.gainMax ? `· unity gain ≈ ${Math.round(unityGain(c))}` : ''}</span>`);
   const tC = tempOf(c);
   setHtml('obSensor', `${c.cooled ? 'Cooled camera: it holds the temperature set.' : 'Not cooled: the sensor runs at about the air temperature plus a few degrees.'} Dark current at ${Math.round(tC)} °C: ${fmtSig(darkRate(c, tC, DARK))} e⁻/s per pixel, plus a few hot pixels.`);
   setHtml('obSum', `${esc(c.label)} · ${S.set.type === 'bias' ? 'shortest exposure' : +S.set.exposure + ' s'} · gain ${Math.round(S.set.gain)} · bin ${S.set.bin}`);
@@ -695,7 +712,7 @@ function goObservatory() {
   if (jobBusy()) return;
   const here = Math.abs(state.loc.lat - OBSERVATORY.lat) < 0.01 && Math.abs(state.loc.lon - OBSERVATORY.lon) < 0.01;
   if (!here) setLocation({ ...OBSERVATORY });
-  if (S.night) S.night.forget(); setTime(tonight(Date.now())); setRate(1);
+  if (S.night) S.night.forget(); leavePlace(); setTime(tonight(Date.now())); setRate(1);
   makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.target && judge(); render();
 }
 let built = false, ticker = 0;
@@ -713,7 +730,7 @@ export function openObserve() {
       if (key && key !== S.selKey) S.viewer.shrink();
       S.selKey = key; setTargetFromSelection();
     });
-    on('loc', () => { if (!S.open) return; S.planner.forget(); if (state.loc.lat !== OBSERVATORY.lat) S.night.forget(); makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.note = 'A new place: the mount starts parked.'; judge(); render(); });
+    on('loc', () => { if (!S.open) return; S.planner.forget(); if (S.place && !atPlace()) { leavePlace(); S.night.forget(); } else if (!S.place && state.loc.lat !== OBSERVATORY.lat) S.night.forget(); makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.note = 'A new place: the mount starts parked.'; judge(); render(); });
     on('time', () => { if (S.open) { if (!jobBusy() && S.mount.t > state.timeMs + 3600e3) S.mount.t = state.timeMs; render(); } });
   }
   if (S.open) { S.panel.open(); return; }
@@ -726,6 +743,7 @@ export function openObserve() {
   // begin by looking where the telescope points (parked at the pole, in the north), so it is on screen from the first moment
   requestAnimationFrame(() => { if (S.open && S.mount) flyTo(telescopeHor(getFrame()), { fov: Math.max(cam.fov, 60) }); });
   if (state.selected) setTargetFromSelection();
+  if (S.night.begin()) { S.set.tab = 'night'; showTab(); }            // ?night=... or ?site=... in the address
   clearInterval(ticker);
   ticker = setInterval(() => {
     if (!S.open) return;
@@ -738,7 +756,7 @@ export function openObserve() {
 }
 export function closeObserve(fromPanel = false) {
   if (!S.open) return;
-  S.night.leave(); S.planner.stop(); S.open = false; clearInterval(ticker);
+  S.night.leave(); S.planner.stop(); leavePlace(); S.open = false; clearInterval(ticker);
   follow.stop(); follow.wanted = true;
   S.viewer.close();
   document.documentElement.classList.remove('observing');

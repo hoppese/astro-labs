@@ -41,6 +41,7 @@ export function fitsBytes(f) {
   H.push(card('XBINNING', m.bin), card('YBINNING', m.bin), card('XPIXSZ', +(m.pixUm * m.bin).toPrecision(6), 'microns, binned'), card('YPIXSZ', +(m.pixUm * m.bin).toPrecision(6), 'microns, binned'));
   if (f.bayer) H.push(card('BAYERPAT', f.bayer, 'color filter pattern of the top-left pixels'), card('XBAYROFF', 0), card('YBAYROFF', 0));
   H.push(card('INSTRUME', m.camera), card('TELESCOP', m.telescope), card('FOCALLEN', +m.focal.toFixed(1), 'mm'), card('APTDIA', m.aperture, 'mm'));
+  if (m.filter) H.push(card('FILTER', m.filter));
   if (!m.noSky) H.push(card('RA', +m.raJ.toFixed(6), 'J2000 degrees, frame center'), card('DEC', +m.decJ.toFixed(6), 'J2000 degrees, frame center'));
   if (!m.noSky) H.push(card('OBJCTRA', hms(m.raJ / 15)), card('OBJCTDEC', dms(m.decJ)), card('EQUINOX', 2000.0));
   if (m.pierSide) H.push(card('PIERSIDE', m.pierSide, 'tube side of the pier'));

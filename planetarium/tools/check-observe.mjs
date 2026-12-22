@@ -475,6 +475,9 @@ await (await import('./observe/frames-checks.mjs')).checkFrames(ok, near);
 // ---- planning a job, its time budget, carrying it out; the mosaic preview
 await (await import('./observe/plan-checks.mjs')).checkPlan(ok, near);
 
+// ---- a night left to itself: forecast, weather, failures and their causes, sites and telescopes
+await (await import('./observe/night-checks.mjs')).checkNight(ok, near);
+
 // ---- the view follows the telescope, and lets go
 {
   await import('./check-env.mjs');

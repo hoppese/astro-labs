@@ -84,7 +84,7 @@ export function createPlanner(ctx) {
     if (!P.target) return null; const key = keyNow(); if (loaded && loaded.key !== key) loaded = null; if (loaded) return { ...loaded.job, start: startTime() };
     const o = optics(S.set.cam, S.set.reducer, 1);
     return makeJob({ target: P.target, camera: { id: S.set.cam, reducer: S.set.reducer, label: o.cam.label, field: [o.wDeg, o.hDeg] }, angle: +S.set.angle, cols: P.cols, rows: P.rows, overlap: P.overlap, frames: { count: P.count, exposure: P.exposure, gain: Math.round(S.set.gain), bin: S.set.bin },
-      calibration: { dark: P.dark, flat: P.flat, bias: P.bias, flatExposure: P.flatExposure }, dither: P.dither, refocus: { rule: P.focus, every: P.every }, start: startTime(), overheads: P.overheads });
+      calibration: { dark: P.dark, flat: P.flat, bias: P.bias, flatExposure: P.flatExposure }, dither: P.dither, refocus: { rule: P.focus, every: P.every }, start: startTime(), overheads: { ...o.reducer.overheads, ...P.overheads } });
   }
   /** The mount brought to time t; it says so when it stops at the meridian limit (after the lights: during them the plan keeps clear of it). */
   const carry = (t) => { if (MT.advance(S.mount, ctx.site(), t, { cwLimitDeg: S.config.limits.counterweightUpLimitDeg }) === 'meridian') S.note = AT_LIMIT; };

@@ -5,6 +5,11 @@ import { precessFromJ2000, hourAngle, lstHours, altAz, normalPierSide, mechanica
 import { createMount, checkSlew, startSlew, park, arrivalTime, PARK } from './mount.js';
 
 const D2R = Math.PI / 180, SIDEREAL_HOUR_MS = 3600e3 * 86164.0905 / 86400;      // an hour of hour angle, in clock time
+/** The settings of the safety gate for a site and a telescope of imaging/sites.js. A fork mount has no meridian limit; in the south the declination limit is the north's, mirrored. */
+export function configFor(site, tel, loadConfig) {
+  const south = site.lat < 0, c = loadConfig({ overrides: { site: { name: site.name, latitude: site.lat, longitude: site.lon, elevationM: site.elev }, limits: { altitudeFloorDeg: tel.mount.floor, ...(south ? { decMinDeg: -90, decMaxDeg: 35 } : {}) } } });
+  if (tel.mount.fork) { c.fork = true; c.limits.counterweightUpLimitDeg = 200; } return c;
+}
 export function createPlanMount(config) {
   const site = config.site, floor = config.limits.altitudeFloorDeg, cw = config.limits.counterweightUpLimitDeg;
   const ofDate = (to, t) => { const d = precessFromJ2000(to.ra, to.dec, t); return { ...d, ha: hourAngle(lstHours(t, site.longitude), d.ra) }; };
@@ -24,7 +29,8 @@ export function createPlanMount(config) {
     kept = { from: t, at: b }; return b;
   }
   return {
-    sides: (to, t) => { const s = normalPierSide(ofDate(to, t).ha); return [s, s === PIER_EAST ? PIER_WEST : PIER_EAST]; },
+    floor, fork: !!config.fork,
+    sides: (to, t) => { if (config.fork) return [PIER_WEST]; const s = normalPierSide(ofDate(to, t).ha); return [s, s === PIER_EAST ? PIER_WEST : PIER_EAST]; },
     check(from, to, t) {
       return checkSlew(at(from, t), config, to.ra, to.dec, t, to.side);
     },

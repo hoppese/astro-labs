@@ -3,6 +3,8 @@
 // Every number says where it comes from. "UNVERIFIED" = not found in the maker's own text (an assumption, a graph read by
 // eye, or a third-party page): check it before anyone relies on it. Looked up 2026-12-21. No DOM: tools/check-observe.mjs loads it.
 
+import { TELESCOPES } from '../imaging/sites.js';
+
 // ZWO manuals (official PDFs):
 const SRC = {
   zwo071: 'ZWO ASI071MC Pro manual V1.5, https://i.zwoastro.com/zwo-website/manuals/ASI071MC_Pro_Manual_EN_V1.5.pdf',
@@ -41,16 +43,20 @@ export const REDUCERS = [
     sources: ['Celestron Reducer/Corrector f/6.3 for Celestron SCTs, item #94175, https://www.celestron.com/products/reducer-corrector-f-6-3-for-celestron-sct-telescopes'] },
 ];
 export const DEFAULT_REDUCER = 'edge07';
+// The telescopes of the other observatories (imaging/sites.js): each is one fixed set of tube and camera, so it is kept as one more "reducer" that carries its own tube
+// (`tel`), under the telescope's id. A set of frames that knows its reducer so knows its telescope. Not offered on the Camera tab.
+const TUBES = TELESCOPES.filter((t) => !t.home).map((t) => ({ id: t.id, label: 'none', short: 'no reducer', factor: 1, transmission: 1, vignetteCorner: t.vignetteCorner, tel: { id: t.id, label: t.label, aperture: t.aperture, focal: t.focal, obstruction: t.obstruction }, overheads: t.overheads, sources: [] }));
+const FAR_CAMERAS = TELESCOPES.filter((t) => !t.home).map((t) => t.camera);
 /** A reducer by id. Also takes stage 1's saved setting (true = the 0.7× reducer, false = none). */
 export function reducerById(id) {
   if (id === true) id = 'edge07'; else if (id === false || id == null) id = 'none';
-  return REDUCERS.find((r) => r.id === id) || REDUCERS.find((r) => r.id === DEFAULT_REDUCER);
+  return REDUCERS.find((r) => r.id === id) || TUBES.find((r) => r.id === id) || REDUCERS.find((r) => r.id === DEFAULT_REDUCER);
 }
 /** Stage 1's one reducer, kept for code that asks for it (the 0.7× EdgeHD reducer). */
 export const REDUCER = reducerById('edge07');
 
 /** Focal length (mm) with a reducer (an id; true / false as in stage 1). */
-export const focalLength = (reducer) => TELESCOPE.focal * reducerById(reducer).factor;
+export const focalLength = (reducer) => { const r = reducerById(reducer); return (r.tel || TELESCOPE).focal * r.factor; };
 
 export const MOUNT = {
   label: 'Celestron CGX-L (German equatorial)',
@@ -111,7 +117,7 @@ export const DUST_PLACES = [
   { id: 'filter', label: 'Filter', dist: () => 40, size: [0.4, 1.1] },
   { id: 'reducer', label: 'Reducer', dist: (red) => ({ edge07: 146, f63: 105 })[red] || 0, size: [2, 4] },      // (no reducer, no dust on it)
 ];
-export const cameraById = (id) => CAMERAS.find((c) => c.id === id) || CAMERAS.find((c) => c.id === DEFAULT_CAMERA);
+export const cameraById = (id) => CAMERAS.find((c) => c.id === id) || FAR_CAMERAS.find((c) => c.id === id) || CAMERAS.find((c) => c.id === DEFAULT_CAMERA);
 
 /** Electrons per ADU of the camera's own ADC at a ZWO gain (0.1 dB units). */
 export const ePerAdu = (cam, gain) => cam.fullWell / (2 ** cam.bits - 1) * Math.pow(10, -gain / 200);
@@ -131,7 +137,8 @@ export function optics(camId, reducer, bin = 1) {
   const cam = cameraById(camId), f = focalLength(reducer);
   const side = (n) => 2 * Math.atan(n * cam.pix / 1000 / (2 * f)) * 180 / Math.PI;
   const scale = 2 * Math.atan(cam.pix * bin / 1000 / (2 * f)) * 180 / Math.PI * 3600;
-  return { cam, reducer: reducerById(reducer), focal: f, fRatio: f / TELESCOPE.aperture, wDeg: side(cam.w), hDeg: side(cam.h), scale, wPx: binnedSize(cam, cam.w, bin), hPx: binnedSize(cam, cam.h, bin) };
+  const red = reducerById(reducer), tel = red.tel || TELESCOPE;
+  return { cam, reducer: red, tel, focal: f, fRatio: f / tel.aperture, wDeg: side(cam.w), hDeg: side(cam.h), scale, wPx: binnedSize(cam, cam.w, bin), hPx: binnedSize(cam, cam.h, bin) };
 }
 /** Pixels along a side after binning: a color camera bins pixels of the same color, keeping its 2 x 2 Bayer cell. */
 export function binnedSize(cam, n, bin) { return cam.color ? 2 * Math.floor(n / (2 * bin)) : Math.floor(n / bin); }

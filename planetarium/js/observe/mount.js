@@ -16,6 +16,9 @@ import { MOUNT } from './equipment.js';
 
 export { PIER_EAST, PIER_WEST };
 export const PARK = { phi: 0, psi: 90 };        // counterweight down, tube along the polar axis (Celestron's "index" position)
+/** The mount in use: its top speed, and the pole it parks at (the south one in the south). The planetarium has one telescope at a time. */
+let rate = MOUNT.maxRateDegPerSec;
+export function fitMount({ south = false, rate: r = MOUNT.maxRateDegPerSec } = {}) { PARK.psi = south ? -90 : 90; rate = r; }
 const D2R = Math.PI / 180;
 
 /** J2000 RA (h), Dec (deg) from RA/Dec of the date: precessFromJ2000 inverted by iteration (exact to 1e-9 degree). */
@@ -98,7 +101,7 @@ export function advance(m, site, t, { snapAfterSec = 300, cwLimitDeg = Infinity 
   if (dt <= 0) { if (m.tracking && !m.target) m.phi += SIDEREAL_RATE_DEG_PER_SEC * dt; m.t = t; return null; }      // the clock run backwards: a tracked target stays put
   let event = null;
   if (m.target && dt > snapAfterSec) { const g = goalOf(m, site, t); m.phi = g.phi; m.psi = g.psi; arrive(m); dt = 0; }
-  const vmax = MOUNT.maxRateDegPerSec, acc = MOUNT.accelDegPerSec2;
+  const vmax = rate, acc = MOUNT.accelDegPerSec2;
   let now = m.t;
   while (dt > 0) {
     const h = Math.min(dt, m.target ? 0.02 : 60);
@@ -132,7 +135,7 @@ function axisStep(x, v, goal, glide, vmax, acc, h) {
 }
 
 /** Time (s) a slew of `deg` degrees on one axis takes from rest to rest: accelerate, coast, slow down. */
-export function axisTime(deg, vmax = MOUNT.maxRateDegPerSec, acc = MOUNT.accelDegPerSec2) {
+export function axisTime(deg, vmax = rate, acc = MOUNT.accelDegPerSec2) {
   const d = Math.abs(deg);
   return d > vmax * vmax / acc ? d / vmax + vmax / acc : 2 * Math.sqrt(d / acc);
 }

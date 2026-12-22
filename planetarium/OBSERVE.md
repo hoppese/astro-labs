@@ -1,4 +1,4 @@
-# Observe: the telescope simulator (stages 1 to 3, and planets: point and shoot, deep-sky objects, color, stretch tools, calibration and stacking, mosaics)
+# Observe: the telescope simulator (stages 1 to 4, and planets: point and shoot, deep-sky objects, color, stretch tools, calibration and stacking, mosaics, nights left to themselves)
 
 A student picks a target, watches the C14 on its CGX-L mount slew there, sets the camera and takes a frame made from the real
 stars, galaxies, nebulae, clusters, planets and the Moon of that field, then debayers, balances and stretches it. With series of lights, darks, flats and biases they make master frames, calibrate and stack. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
@@ -36,7 +36,10 @@ the camera. The plan says how long it takes, when it ends, and what stands in th
 Panels are numbered in the order they are taken and fill in with a small picture. **Open** shows a panel's first light whole; **Frames** and **Combine** work with all of them.
 **Show mosaic** puts the panels together as a preview. **Save** and **Load** keep a job as a small file.
 
-The panel has six tabs (Telescope, Camera, Sky, Plan, Frames, Combine); **Take frame** stays at the foot of the panel on every tab.
+**Night** is for leaving the telescope alone: choose an observatory, a telescope and a night, read the forecast and the altitude chart, work through the checklist,
+press **Start and leave it**. The night runs by in 24 seconds; the morning report says what happened. See "A night left to itself" below.
+
+The panel has seven tabs (Telescope, Camera, Sky, Plan, Night, Frames, Combine); **Take frame** stays at the foot of the panel on every tab but Night.
 
 ## Files
 | File | What it is |
@@ -67,12 +70,17 @@ The panel has six tabs (Telescope, Camera, Sky, Plan, Frames, Combine); **Take f
 | `js/imaging/plan.js` | **the job planner**: panels on the sphere, their order, the job as a file, its steps one by one, the time budget. No imports, no DOM; to be copied unchanged into telescope-control |
 | `js/imaging/mosaic.js` | the mosaic preview: pictures laid on one canvas by their coordinates. No imports, no DOM; the same |
 | `js/observe/planmount.js` | the simulated mount as the planner sees it: the vendored gate's answers, the limits, the length of a slew |
+| `js/imaging/night.js` | **a night left to itself**: forecast and weather, the sky's brightness, the run, the two checklists, the morning report, the log. All assumed numbers are in `RULES`. No DOM; to be copied into telescope-control |
+| `js/imaging/sites.js` | the observatories, telescopes and filters, one table each: **to add one, add a line**. Also the field test and the instructor's link |
+| `js/observe/weather.js` | the real forecast from Open-Meteo.com |
+| `js/observe/nightsky.js` | the Moon and the clock as `night.js` wants them |
+| `js/observe/nightui.js` | the Night tab, its charts, the playback, the report |
 | `js/observe/jobrun.js` | carries out a job against any clock, one step at a time; knows no mount and no page |
 | `js/observe/planui.js` | the Plan tab, the panels and handles on the sky, and what each step does to the simulated mount and camera |
 | `js/observe/worker.js` | runs `makeFrame` off the page |
 | `js/observe/vendor/` | **copies** of telescope-control's `server/astro.js`, `server/safety.js` (unchanged), part of `server/image.js` and `telescope.config.json` (see the header of each file for the source commit) |
 | `css/observe.css` | styles, loaded only when Observe opens |
-| `tools/check-observe.mjs` | checks (207; 39 are in `tools/observe/frames-checks.mjs`: the four kinds of frame, calibration, the noise laws, stacking, memory; 30 in `plan-checks.mjs`: panels, order, time budget, refusals, the run, saving, the mosaic): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), planets and the Moon (size, light, phase, ring tilt, moons, saturation, never the Sun), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
+| `tools/check-observe.mjs` | checks (292; 85 are in `tools/observe/night-checks.mjs`: nights, their failures and causes, sites, telescopes, the forecast; 39 in `tools/observe/frames-checks.mjs`: the four kinds of frame, calibration, the noise laws, stacking, memory; 30 in `plan-checks.mjs`: panels, order, time budget, refusals, the run, saving, the mosaic): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), planets and the Moon (size, light, phase, ring tilt, moons, saturation, never the Sun), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
 | `tools/observe/stretch.test.mjs` | tests of `stretch.js`: `node --test tools/observe/stretch.test.mjs` (10) |
 | `tools/observe/calibrate.test.mjs`, `stack.test.mjs` | tests of the calibration and stacking mathematics (14) |
 | `tools/observe/tc-tests/` | telescope-control's own tests of the gate, run on the vendored copy: `node --test tools/observe/tc-tests/*.test.mjs` (54) |
@@ -164,6 +172,28 @@ A bundled survey picture is 44′ wide: a larger mosaic (M 31, 3 × 2) shows its
 **The earlier freezes** (0.1 to 1.8 s in the first lights of a series) came from the test browser's emulated graphics card: they happened with no frame being taken, and with plain software drawing the longest
 block was about 60 ms. Not tried on a computer with a real graphics card.
 
+## A night left to itself
+**Rule:** nothing goes wrong that the forecast, the altitude chart, the field box or a setting did not show beforehand, and the page never says beforehand what will go wrong.
+A careful student is never punished by bad luck: with Weather watch on, rain costs frames, never the telescope. No surprise breakdowns.
+
+**Choosing the night.** *Tonight, real forecast*: Open-Meteo.com's hourly cloud, rain chance, wind, temperature, dew point and humidity for the observatory; only its coordinates are sent. If the
+service does not answer in 8 seconds the page says so and makes up the weather. *Eight teaching nights* (`NIGHTS`), each with its own job at Earlham: clear and easy; clouds at 1 a.m.; rain before
+dawn; windy evening; dewy; bright Moon; over the top (meridian); low in the west. *A number* up to 99999: a drawn night, the same for everybody who types it.
+
+**The instructor's link** goes before the student's choice: `?observe=1&night=clear` (tonight, clear, at every site), `night=3` (a named or numbered night), `night=real`,
+or by site: `night=ctio:clear,real` (clear at Cerro Tololo, the real forecast elsewhere). `&site=ctio` opens at that site. Site names: `earlham`, `ctio`, `lapalma`, `kittpeak`, `sutherland`, `sso`.
+It is a convenience, not a lock: a student can edit the address.
+
+**From forecast to weather.** Clouds come up to 25 minutes early or late and within 10 % of the forecast; 10 % or less is clear. Rain is one spell or none, with the chance of its likeliest hour, within
+half an hour of the hours forecast (a teaching night's rain always falls). Gusts are 1.5 times the wind.
+
+**What the sky does to a frame** (`model.js` takes these as fields of a frame's description): light lost in cloud or dew (`dimMag`), the sky's brightness with moonlight (Krisciunas and Schaefer 1991), twilight
+(Patat et al. 2006) and lit clouds (`skyMu`), a wide halo in dew (`haloFrac`), blur when the focus has moved (`blurArc`), trails, and trees (`tree`). All of it is light, so the noise follows by itself.
+Filters are plain boxes in wavelength in front of a mono camera (`cam.filter`); O III also takes in the H-beta light, which the survey's g band cannot tell apart, and S II shows no glowing gas.
+
+**Good, flawed, lost** and every other threshold: `RULES` and `FIELD_RULES`. ASSUMED, among others: trees 2° below the mount's limit, the pier met 25° past horizontal, 0.8″ of blur per °C, one hour to fog over, 9′ off after a flip,
+2 minutes to calibrate the guider (Seth's figure). The telescopes away from Earlham are examples, not the instruments at those sites. Weather watch and a roof that closes itself do not exist at Earlham; the page says so.
+
 ## Planets and the Moon
 - **Where, how large, how bright, how turned:** the planetarium's own numbers (`ephem.js`, `orient.js`) at the start and the end of the
   exposure, so a frame agrees with the sky behind it. The mount tracks the stars, so the Moon slides about 0.5″ a second, as in life.
@@ -238,4 +268,5 @@ side), the 15° altitude limit, the Dec limit, the meridian limit for the side t
 - Twilight flats; targets outside SDSS.
 - Guiding (an off-axis guider or a guide scope): the mount tracks perfectly now.
 - Mosaics at full resolution, with their backgrounds matched and blended; different exposures for different panels (the job's file can hold them, the panel cannot set them).
-- Stage 4: "bad night" events (clouds, wind, dew, a lost star, the meridian flip that fails).
+- Nights: weather for frames taken by hand (it holds only for a night left to itself), waiting for a gap in the clouds, a guide star lost behind them, plate solving or focusing that fails in clouds, doughnut-shaped stars out of focus, separate flats for each filter.
+- Survey pictures south of the Sloan survey: at the southern sites most targets show stars only.
