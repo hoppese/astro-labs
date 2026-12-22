@@ -135,7 +135,7 @@ export function createViewer({ onChange }) {
   /** What lies over the picture: the measuring boxes, the line between two pictures. */
   function overlay() {
     if (!F) return;
-    const r = cv.getBoundingClientRect(), list = isMini() ? [] : meas.boxes(), html = list.map((b) => `<i style="left:${((b.x - view.cx) * view.z + r.width / 2).toFixed(1)}px;top:${((b.y - view.cy) * view.z + r.height / 2).toFixed(1)}px;width:${(b.w * view.z).toFixed(1)}px;height:${(b.h * view.z).toFixed(1)}px;border-color:${b.color}"><b style="color:${b.color}">${b.label}</b></i>`).join('');
+    const r = cv.getBoundingClientRect(), list = isMini() ? [] : meas.boxes(), html = list.map((b) => `<i style="left:${((b.x - view.cx) * view.z + r.width / 2).toFixed(1)}px;top:${((b.y - view.cy) * view.z + r.height / 2).toFixed(1)}px;width:${(b.w * view.z).toFixed(1)}px;height:${(b.h * view.z).toFixed(1)}px;border-color:${b.color}"><b style="color:${b.color}${(b.y - view.cy) * view.z + r.height / 2 < 16 ? ';bottom:auto;top:100%' : ''}">${b.label}</b></i>`).join('');
     if ($('obiBoxes').dataset.html !== html) { $('obiBoxes').dataset.html = html; $('obiBoxes').innerHTML = html; }
     const two = !!C && !isMini(); for (const id of ['obiCmp', 'obiCmpA', 'obiCmpB']) $(id).hidden = !two;
     if (two) { $('obiCmp').style.left = 100 * split + '%'; $('obiCmp').setAttribute('aria-valuenow', Math.round(100 * split)); $('obiCmpA').textContent = C.label; $('obiCmpB').textContent = C.mine; }

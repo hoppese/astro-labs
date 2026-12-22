@@ -21,7 +21,7 @@ export function createMeasure(view) {
     <div class="obm-row"><select class="field" id="obmY" aria-label="Up the plot">${Object.entries(YS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select><span class="obi-hint">against</span><select class="field" id="obmX" aria-label="Along the plot">${Object.entries(XS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select><label class="obi-chk"><input type="checkbox" id="obmLog"> Log axes</label></div>
     <div class="obm-row"><button type="button" class="btn ob-small" id="obmAdd">Add this point</button><button type="button" class="btn quiet ob-small" id="obmUndo">Remove last</button><button type="button" class="btn quiet ob-small" id="obmClear">Clear</button><button type="button" class="btn quiet ob-small" id="obmCopy" title="Copy the points as a table for a spreadsheet">Copy table</button></div>`);
   const $ = (id) => left.querySelector('#' + id) || right.querySelector('#' + id);
-  const boxes = { object: null, background: null }, points = []; let drawing = null, ch = 1, now = null, on = false;
+  const boxes = { object: null, background: null }, points = []; let drawing = null, next = false, ch = 1, now = null, on = false;
   $('obmCh').value = '1'; $('obmY').value = 'snr';
 
   function measure() {
@@ -60,7 +60,7 @@ export function createMeasure(view) {
     g.textAlign = 'right'; g.textBaseline = 'middle'; for (const t of ty) g.fillText(lab(t), L - 5, Y(t));
     for (const p of pts) { g.beginPath(); g.arc(X(p[xk]), Y(p[yk]), 4, 0, 2 * Math.PI); g.fillStyle = p === points[points.length - 1] ? '#ffd58a' : '#e8b86a'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#0b0f16'; g.stroke(); }
   }
-  left.addEventListener('click', (e) => { const b = e.target.closest('[data-draw]'); if (!b) return; drawing = drawing === b.dataset.draw ? null : b.dataset.draw; show(); view.redraw(); });
+  left.addEventListener('click', (e) => { const b = e.target.closest('[data-draw]'); if (!b) return; drawing = drawing === b.dataset.draw && !next ? null : b.dataset.draw; next = false; show(); view.redraw(); });
   $('obmCh').addEventListener('change', (e) => { ch = +e.target.value; show(); });
   for (const id of ['obmX', 'obmY', 'obmLog']) $(id).addEventListener('change', plot);
   $('obmAdd').addEventListener('click', () => { const m = view.meta(), k = m.frames || 1; points.push({ exposure: m.exposure, frames: k, total: +(m.exposure * k).toPrecision(8), signal: now.signal, noise: now.noise, snr: now.snr, what: m.title || `Frame ${m.n}`, color: view.frame().bayer ? CH[ch] : '' }); show(); });
@@ -75,7 +75,7 @@ export function createMeasure(view) {
     set on(v) { on = v; if (!v) drawing = null; show(); }, get on() { return on; },
     drawing: () => (on ? drawing : null),
     /** A box dragged out, in the frame's pixels. */
-    take(b) { if (b.w < 4 || b.h < 4) return; boxes[drawing] = b; drawing = drawing === 'object' && !boxes.background ? 'background' : null; show(); view.redraw(); },
+    take(b) { if (b.w < 4 || b.h < 4) return; boxes[drawing] = b; drawing = drawing === 'object' && !boxes.background ? 'background' : null; next = !!drawing; show(); view.redraw(); },
     /** The boxes over the picture: [{ x, y, w, h, color, label }]. */
     boxes: () => (on ? KINDS.filter(([k]) => boxes[k]).map(([k, label, color]) => ({ ...boxes[k], color, label })) : []),
     _state: () => ({ boxes, points, now }),

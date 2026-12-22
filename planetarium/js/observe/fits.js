@@ -3,7 +3,10 @@
 // Pure (no DOM). Rows are written top row first with ROWORDER = 'TOP-DOWN', as ZWO's and NINA's files are; the WCS describes
 // exactly those pixel numbers, so tools that follow the WCS put north and east in the right places whatever they do with rows.
 
+/** Headers hold plain ASCII only. */
+const plain = (t) => String(t).replace(/×/g, 'x').replace(/ ?°C/g, ' C').replace(/−/g, '-').replace(/ · /g, ', ').replace(/′/g, "'").replace(/″/g, '"').replace(/[^\x20-\x7e]/g, '?');
 const card = (key, value, comment = '') => {
+  if (typeof value === 'string') value = plain(value);
   let v;
   if (typeof value === 'string') v = ("'" + value.replace(/'/g, "''").padEnd(8) + "'").padEnd(20);
   else if (typeof value === 'boolean') v = (value ? 'T' : 'F').padStart(20);
@@ -46,7 +49,7 @@ export function fitsBytes(f) {
   if (cd) H.push(card('CTYPE1', 'RA---TAN'), card('CTYPE2', 'DEC--TAN'), card('CUNIT1', 'deg'), card('CUNIT2', 'deg'));
   if (cd) H.push(card('CRVAL1', +m.crval1.toFixed(8)), card('CRVAL2', +m.crval2.toFixed(8)), card('CRPIX1', +m.crpix1.toFixed(3)), card('CRPIX2', +m.crpix2.toFixed(3)));
   if (cd) H.push(card('CD1_1', cd.cd11), card('CD1_2', cd.cd12), card('CD2_1', cd.cd21), card('CD2_2', cd.cd22));
-  for (const line of m.history || []) for (let k = 0; k < line.length; k += 70) H.push(text('HISTORY', '  ' + line.slice(k, k + 70).replace(/[^\x20-\x7e]/g, '-')));
+  for (const line of (m.history || []).map(plain)) for (let k = 0; k < line.length; k += 70) H.push(text('HISTORY', '  ' + line.slice(k, k + 70)));
   H.push(text('COMMENT', '  SYNTHETIC IMAGE made by the astro-labs planetarium observing simulator.'));
   H.push(text('COMMENT', '  Not a real observation: stars from Gaia DR3 and HYG, camera and sky modeled.'));
   if (m.truthCover) H.push(text('COMMENT', '  Deep-sky light redrawn from the Sloan Digital Sky Survey (SDSS DR9 g r i).'));

@@ -90,7 +90,11 @@ export function shrink({ data, w, h, bayer }, cells, { cx, cy, z }, Wc, Hc, into
     }
     return [A, B, Math.min(i0, i1), i1];
   };
-  const [XA, XB, i0, i1] = span(x0, Wc, w), [YA, YB, j0, j1] = span(y0, Hc, h), out = { nc, px, Wc, Hc, i0, i1, j0, j1, copy };
+  const [XA, XB, i0, i1] = span(x0, Wc, w), [YA, YB, j0, j1] = span(y0, Hc, h);
+  if (bayer && !cells && z < 1) {                      // a mosaic shrunk: whole 2 x 2 cells only, or uneven shares of the colors draw a grid that is not there
+    for (const [A, B, a, b, size] of [[XA, XB, i0, i1, w], [YA, YB, j0, j1, h]]) for (let i = a; i < b; i++) { A[i] &= ~1; B[i] = Math.min(size, (B[i] + 1) & ~1); }
+  }
+  const out = { nc, px, Wc, Hc, i0, i1, j0, j1, copy };
   if (i0 >= i1 || j0 >= j1) return out;
   const xa = XA[i0], xb = XB[i1 - 1];                  // the camera columns in view
   const line = cells ? new Uint16Array(3 * (xb - xa)) : null, ca = xa >> 1, cb = cells ? (xb + 1) >> 1 : 0;

@@ -1,7 +1,7 @@
-# Observe: the telescope simulator (stages 1 to 3a, and planets: point and shoot, deep-sky objects, color, stretch tools)
+# Observe: the telescope simulator (stages 1 to 3, and planets: point and shoot, deep-sky objects, color, stretch tools, calibration and stacking)
 
 A student picks a target, watches the C14 on its CGX-L mount slew there, sets the camera and takes a frame made from the real
-stars, galaxies, nebulae, clusters, planets and the Moon of that field, then debayers, balances and stretches it. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
+stars, galaxies, nebulae, clusters, planets and the Moon of that field, then debayers, balances and stretches it. With series of lights, darks, flats and biases they make master frames, calibrate and stack. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
 no sign-in, and there is no path to real hardware.
 
 **Open it:** the planetarium's menu (☰) → "Observe: telescope simulator", or `planetarium/index.html?observe=1`.
@@ -21,12 +21,16 @@ A **stretch** decides how bright each number looks on the screen; it never chang
 with its own slider; **Black** and **White** set which numbers become black and white. **Edit by hand** turns the stretch in use into a
 curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it.
 **Save picture** saves the picture as it looks, the whole frame as a JPEG file; the arrow beside it offers a PNG at full size (up to about
-45 MB for a noisy frame; the menu says how big) and a PNG of what is on screen. **Save FITS** saves the camera's own numbers.
+45 MB for a noisy frame; the menu says how big) and a PNG of what is on screen. **Save FITS** saves the numbers themselves.
+
+**Four kinds of frame.** Beside the button, choose what to take (light, dark, flat, bias) and how many (up to 60); **Skip** moves the clock to the end.
+**Frames** lists the sets; a map there places the part being worked on. **Combine** makes master frames, calibrates a light one step at a time, and stacks.
+**Compare** puts two pictures side by side with a line to drag. **Measure** gives the mean and standard deviation in boxes and plots the points the student adds.
 
 Under the target's name the panel says whether it has a picture or a frame of it will show stars only; **What has a picture?** at the top
 lists the planets, the Moon and the bundled deep-sky objects.
 
-The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** stays at the foot of the panel on every tab.
+The panel has five tabs (Telescope, Camera, Sky and sensor, Frames, Combine); **Take frame** stays at the foot of the panel on every tab.
 
 ## Files
 | File | What it is |
@@ -48,12 +52,18 @@ The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** sta
 | `js/observe/viewer.js` | the frame window: preview, raw / debayered view, white balance, crop, pixel readout, saving |
 | `js/observe/picture.js` | frame numbers to picture pixels, quickly: 2 × 2 cells made once per frame, the view shrunk from them, one table for balance and stretch, strips for saved files. Pure |
 | `js/observe/saveworker.js` | makes a full-size JPEG or PNG off the page's main thread |
-| `js/observe/fits.js` | the FITS writer (16-bit, ZWO/NINA keywords, TAN WCS) |
+| `js/observe/fits.js` | the FITS writer (16-bit, or 32-bit floating point for masters, calibrated lights and stacks; ZWO/NINA keywords, TAN WCS, `HISTORY` of what was done) |
+| `js/imaging/calibrate.js`, `js/imaging/stack.js` | **the calibration and stacking mathematics**: masters, dark, bias and flat corrections, finding stars, lining up, mean, median and sigma clip, noise in a box. No DOM, nothing about the simulator; to be copied unchanged into telescope-control |
+| `js/observe/series.js` | when each frame of a series is taken, its seed, dither and satellite. Pure: a fast-forward demonstration can use it as it is |
+| `js/observe/train.js` | the dust, the mirror's lean and the switches of the optical train |
+| `js/observe/lab.js`, `labworker.js` | the darkroom: makes frames again from their descriptions, keeps to its memory budget, runs the mathematics in a worker |
+| `js/observe/frames.js`, `measure.js` | the Frames and Combine tabs; the measuring boxes and the student's plot |
 | `js/observe/worker.js` | runs `makeFrame` off the page |
 | `js/observe/vendor/` | **copies** of telescope-control's `server/astro.js`, `server/safety.js` (unchanged), part of `server/image.js` and `telescope.config.json` (see the header of each file for the source commit) |
 | `css/observe.css` | styles, loaded only when Observe opens |
-| `tools/check-observe.mjs` | checks (138): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), planets and the Moon (size, light, phase, ring tilt, moons, saturation, never the Sun), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
+| `tools/check-observe.mjs` | checks (176; the 38 new ones are in `tools/observe/frames-checks.mjs`: the four kinds of frame, calibration, the noise laws, stacking, memory): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), planets and the Moon (size, light, phase, ring tilt, moons, saturation, never the Sun), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
 | `tools/observe/stretch.test.mjs` | tests of `stretch.js`: `node --test tools/observe/stretch.test.mjs` (10) |
+| `tools/observe/calibrate.test.mjs`, `stack.test.mjs` | tests of the calibration and stacking mathematics (14) |
 | `tools/observe/tc-tests/` | telescope-control's own tests of the gate, run on the vendored copy: `node --test tools/observe/tc-tests/*.test.mjs` (54) |
 
 The safety gate is telescope-control's, byte for byte (`check-observe.mjs` compares the copies when that repository sits beside
@@ -70,7 +80,7 @@ this one). To update: copy the files again and change the commit in their header
    turned 180° after a meridian flip). Moffat profile (β 4.765) with FWHM = seeing ⊕ diffraction. With tracking off a star is a
    streak along its true path.
 4. **Camera.** Poisson photon noise, full-well clip (no blooming), read noise from ZWO's curve, e⁻/ADU = full well / ADC range ×
-   10^(−gain/200), a bias of 512 (16-bit), ADC clip, then scaled to 16 bits as ZWO cameras deliver. No dust shadows, no amp glow. Binning sums pixels (same color on a color sensor), clipped at 65535.
+   10^(−gain/200), a bias of 512 (16-bit), ADC clip, then scaled to 16 bits as ZWO cameras deliver. Dust, amplifier glow and fixed patterns: see the next section. Binning sums pixels (same color on a color sensor), clipped at 65535.
 5. **Color.** Color cameras record the RGGB mosaic, and the frame opens as that ("Raw (mosaic)", gray). **Debayer** is bilinear;
    the three sliders multiply each channel's height above the offset, and "Balance on the background" sets red and blue so that the
    three medians agree. The FITS file always holds the raw mosaic with `BAYERPAT`; a saved picture is what is on the screen.
@@ -84,6 +94,35 @@ this one). To update: copy the files again and change the commit in their header
      temperature is a setting: −10 °C for the cooled ASI071, 10 °C (a little above the night air) for the others.
 8. **Faint stars outside the bundled fields** come from the online Gaia service while the exposure runs (12 s at least, 90 s at most),
    then are kept by the browser's cache; when it does not answer, the frame says from which magnitude stars are missing.
+
+## Bias, dark, flat and light frames
+Every frame is: (light × vignetting × dust × each pixel's sensitivity) + dark current + bias, with noise added where nature adds it: the count of
+electrons (light and dark together) is a Poisson number, then read noise is added. A pixel's noise comes from the frame's seed and the pixel's number, so any part of a frame can be made
+again exactly, alone.
+
+| Part | In the model | Source |
+|---|---|---|
+| Bias | 512 ADU (16-bit), read noise, a fixed pattern of columns (0.25 e⁻) and rows (0.12 e⁻) | read noise: ZWO's range; pattern ASSUMED |
+| Dark | grows with time, doubles every 6 °C; hot pixels, the same ones for a camera every time | amounts ASSUMED (ZWO gives graphs only) |
+| Amplifier glow | brightest at one place on the edge, grows with time, not with temperature | ASSUMED, amounts and places |
+| Flat | an even panel that half fills the ASI071 in about 3 s (f/7.7, gain 90); overexposed, it clips | panel ASSUMED |
+| Pixel sensitivity | 1 % scatter, fixed for a camera | ASSUMED |
+| Vignetting | as under Realism; **Refocus** moves its middle a little (the mirror leans) | ASSUMED |
+| Dust | shadow diameter = distance from the sensor ÷ focal ratio, with a hole for the central obstruction | geometry. Distances: reducer 146 mm (Celestron's back focus for the 14-inch EdgeHD); f/6.3 105 mm UNVERIFIED; window 3 mm, filter 40 mm and speck sizes ASSUMED |
+| Satellites | about one light in eight, at least one in a series of three | ASSUMED |
+| Cosmic rays | 1 per cm² per minute, 400 to 4,000 e⁻ | ASSUMED; in darks too |
+
+Turning the camera (Camera angle) turns dust on the reducer and the vignetting against the sensor; dust on the filter and the window turns with the camera.
+
+- **Wrong choices are allowed.** A dark of another time or temperature, a flat from before the dust moved, an overexposed flat: the result shows it. Only frames of different
+  sizes (another camera or binning) are refused.
+- **Color.** Everything is done on the raw mosaic, each color by itself; debayering comes last. Lining up moves by whole 2 × 2 cells, or (option) between pixels, which smooths the noise.
+- **Not modeled:** flats at twilight, a panel that is uneven, light leaks, non-linearity, field rotation in a series, walking noise from flexure, bad columns.
+
+## Memory
+A frame in the session is a description of a few hundred bytes, made into pixels when it is looked at. The work is done on 1,024 × 1,024 pixels (2 MB a frame) or on the
+whole frame averaged (4 × 4 for the ASI071, 2 MB); every pixel of the whole frame is a choice with a warning. The worker keeps at most 130 MB of frames, 48 MB of masters and stacks, and 48 MB
+of numbers being combined (`lab.js`), and makes again what it dropped.
 
 ## Planets and the Moon
 - **Where, how large, how bright, how turned:** the planetarium's own numbers (`ephem.js`, `orient.js`) at the start and the end of the
@@ -156,6 +195,7 @@ once at 3°/s with 1.5°/s² acceleration; tracking stops at the meridian limit.
 side), the 15° altitude limit, the Dec limit, the meridian limit for the side the tube is on, and the Sun's zone when it applies.
 
 ## Left for later stages
-- Flats, darks and twilight sky as frames the student takes; targets outside SDSS.
-- Stage 3, the rest: stacking, bias, dark and flat frames; mosaics (the planetarium's frame tool already plans panels: `js/scope.js`).
+- Twilight flats; targets outside SDSS.
+- Guiding (an off-axis guider or a guide scope): the mount tracks perfectly now.
+- Stage 3, the rest: mosaics (the planetarium's frame tool already plans panels: `js/scope.js`).
 - Stage 4: "bad night" events (clouds, wind, dew, a lost star, the meridian flip that fails).
