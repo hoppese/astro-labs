@@ -2,6 +2,7 @@
 // the sliders, and the histogram with the stretch drawn over it, whose nodes can be pulled about by hand ("Curve").
 //  * Presets: picking one sets its number so that the background comes out equally bright (25 % of white) in each, so the
 //    presets can be compared. The black point goes just below the background unless it was already set.
+//  * "Linear, darkest to brightest" is a straight line over the numbers the frame has (all but the lowest and highest thousandth): for flats.
 //  * Curve: starts from the shape of the stretch that was in use. Nodes: drag; click the curve to add one; double-click, or
 //    drag well outside the plot, to remove one. With the keyboard: Tab to a node, arrows to nudge (Shift: finer), Delete.
 //    The two end nodes only go up and down: the triangles under the plot are the black and white points.
@@ -11,7 +12,7 @@
 import { STRETCHES, MAX16, MIN_GAP, cleanStretch, autoStretch, toCurve, stretchFunction, colorLuts, pooledStats, percentile } from '../imaging/stretch.js';
 import { el, readNumber, selectAllOnFocus } from '../xui.js';
 
-const MENU = [['linear', 'Linear'], ['auto', 'Auto'], ['asinh', 'Arcsinh'], ['atan', 'Arctangent'], ['log', 'Logarithm'], ['gamma', 'Square root (gamma)'], ['mtf', 'Midtone'], ['curve', 'Curve (by hand)']];
+const MENU = [['linear', 'Linear'], ['auto', 'Auto'], ['fit', 'Linear, darkest to brightest'], ['asinh', 'Arcsinh'], ['atan', 'Arctangent'], ['log', 'Logarithm'], ['gamma', 'Square root (gamma)'], ['mtf', 'Midtone'], ['curve', 'Curve (by hand)']];
 const TARGET = { key: 'target', label: 'Background', min: 0.02, max: 0.7, scale: 'linear' };      // Auto's own number: how bright the background becomes
 const TARGET0 = 0.25, SLIDER = 1000, OFF = 40;                                                     // OFF: px outside the plot that remove a node
 const COLORS = ['#f08a7c', '#8fdc9a', '#86b4ff'], NAMES = ['red', 'green', 'blue'], PADX = 9, PADY = 8;
@@ -62,6 +63,7 @@ export function createStretchUI({ onChange }) {
   const untouched = (s) => s.black === 0 && s.white === MAX16;
   function solve(kind, s, c, fresh = false) {
     if (kind === 'linear') return linear();
+    if (kind === 'fit') { const L = split() ? [D.counts[c]] : D.counts; return cleanStretch({ type: 'linear', black: Math.min(...L.map((x) => percentile(x, 0.001))) - 1, white: Math.max(...L.map((x) => percentile(x, 0.999))) + 1 }); }
     if (kind === 'auto') return autoStretch(statsFor(c), { target: U.target });
     const keep = !fresh && !untouched(s);
     return autoStretch(statsFor(c), { type: kind, black: keep ? s.black : null, white: keep ? s.white : MAX16 });
@@ -75,6 +77,8 @@ export function createStretchUI({ onChange }) {
     if (kind === 'linear') U.view = [0, MAX16]; else fitView();
     changed();
   }
+  /** Auto and "darkest to brightest" are worked out again for every frame. */
+  const self = () => U.preset === 'auto' || U.preset === 'fit';
   function reset() {
     if (U.preset === 'curve') { put((s, c) => U.from[c]); fitView(); } else { U.target = TARGET0; put((s, c) => solve(U.preset, s, c, true)); if (U.preset === 'linear') U.view = [0, MAX16]; else fitView(); }
     changed();
@@ -166,7 +170,7 @@ export function createStretchUI({ onChange }) {
   const dropNode = (i) => put((s) => ({ ...s, nodes: s.nodes.filter((p, k) => k !== i) }));
   const inner = (i) => i > 0 && i < act().nodes.length - 1;
   function setPoint(key, v) {
-    if (U.preset === 'auto') U.preset = 'mtf';                  // no longer what Auto chose
+    if (U.preset === 'auto') U.preset = 'mtf'; else if (U.preset === 'fit') U.preset = 'linear';          // no longer what it chose
     put((s) => ({ ...s, [key]: key === 'black' ? clamp(v, 0, s.white - 1) : clamp(v, s.black + 1, MAX16) }));
   }
 
@@ -267,8 +271,8 @@ export function createStretchUI({ onChange }) {
   const middle = () => { const m = statsFor(U.cur).median; return m >= U.view[0] && m <= U.view[1] ? m : (U.view[0] + U.view[1]) / 2; };
   $('obiZIn').addEventListener('click', () => zoom(0.5, middle())); $('obiZOut').addEventListener('click', () => zoom(2, middle())); $('obiZAll').addEventListener('click', () => { U.view = [0, MAX16]; draw(); });
   $('obiLinked').addEventListener('change', (e) => {
-    if (e.target.checked) { const s = act(); U.linked = true; U.ch = [s, s, s]; if (U.from) U.from = [U.from[U.cur], U.from[U.cur], U.from[U.cur]]; if (U.preset === 'auto') put((x, c) => solve('auto', x, c)); }
-    else { U.linked = false; if (U.preset === 'auto') { put((x, c) => solve('auto', x, c), true); fitView(); } }
+    if (e.target.checked) { const s = act(); U.linked = true; U.ch = [s, s, s]; if (U.from) U.from = [U.from[U.cur], U.from[U.cur], U.from[U.cur]]; if (self()) put((x, c) => solve(U.preset, x, c)); }
+    else { U.linked = false; if (self()) { put((x, c) => solve(U.preset, x, c), true); fitView(); } }
     changed();
   });
   $('obiCh').addEventListener('click', (e) => { const b = e.target.closest('[data-ch]'); if (b) { U.cur = +b.dataset.ch; controls(true); draw(); } });
@@ -285,7 +289,7 @@ export function createStretchUI({ onChange }) {
       if (!color && !U.linked) { U.linked = true; U.ch = [U.ch[1], U.ch[1], U.ch[1]]; if (U.from) U.from = [U.from[1], U.from[1], U.from[1]]; }
       if (!color) U.cur = 1;
       D = { counts, stats, color, step: counts.map(spacing) };
-      if (U.preset === 'auto') { put((s, c) => solve('auto', s, c), true); fitView(); }
+      if (self()) { put((s, c) => solve(U.preset, s, c), true); fitView(); }
       controls(); draw();
     },
     /** A new frame: linear, the whole range, one stretch for all colors. */
@@ -293,6 +297,8 @@ export function createStretchUI({ onChange }) {
     /** The stretch in use as JSON (imaging/stretch.js colorLuts reads it), and its three tables. */
     get: () => (split() ? { linked: false, channels: U.ch } : { linked: true, stretch: act() }),
     luts() { return colorLuts(this.get()); },
+    /** Choose a preset, as from the menu. */
+    preset: pick,
     redraw: draw, _state: U,
   };
 }

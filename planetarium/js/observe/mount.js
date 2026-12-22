@@ -68,10 +68,11 @@ export function statusOf(m, site, t) {
 
 /** Ask the safety gate whether the mount may slew to J2000 (raJ hours, decJ degrees) at time t. The parked mount is
  *  treated as unparked at its park position (the simulator unparks it with the slew, as the control panel's Go does).
+ *  want: a pier side, when the caller (a job, imaging/plan.js) has chosen one; the gate judges it all the same.
  *  Returns the gate's {allowed, reasons, warnings, details} plus side (the pier side) and the target of date. */
-export function checkSlew(m, config, raJ, decJ, t) {
+export function checkSlew(m, config, raJ, decJ, t, want = null) {
   const d = precessFromJ2000(raJ, decJ, t), ha = hourAngle(lstHours(t, config.site.longitude), d.ra);
-  const side = chooseSide(m, ha);
+  const side = want === null ? chooseSide(m, ha) : want;
   const r = evaluate({ type: 'slew', ra: d.ra, dec: d.dec, destinationSideOfPier: side },
     { config, now: t, status: statusOf(m, config.site, t), lockout: null, connection: 'connected' });
   return { ...r, side, raD: d.ra, decD: d.dec };
@@ -140,6 +141,11 @@ export function axisTime(deg, vmax = MOUNT.maxRateDegPerSec, acc = MOUNT.accelDe
 export function slewEstimate(m, site, raD, decD, side, t) {
   const g = mechanicalFromPointing(hourAngle(lstHours(t, site.longitude), raD), decD, side);
   return Math.max(axisTime(g.phi - m.phi), axisTime(g.psi - m.psi));
+}
+
+/** When the slew under way will have arrived, from the mount as it stands at time t (ms): a copy of it is run ahead, by quarters of a second. */
+export function arrivalTime(m, site, t) {
+  const c = { ...m, target: { ...m.target } }; let at = t; while (c.target && at < t + 600e3) { at += 250; advance(c, site, at); } return at;
 }
 
 /** Where the tube and counterweight point, in alt-az (unit vectors: x north, y east, z up), for the side-view drawing. */

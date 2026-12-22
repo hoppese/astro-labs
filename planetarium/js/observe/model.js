@@ -1,5 +1,5 @@
 // observe/model.js: THE IMAGE MODEL of the observing simulator. Every assumption is in this one file (OBSERVE.md lists them).
-// Pure: no DOM, no imports, so the page, a Web Worker (observe/worker.js) and tools/check-observe.mjs all run the same code.
+// Pure: no DOM (its one import, discs.js, is as pure), so the page, a Web Worker (observe/worker.js) and tools/check-observe.mjs all run the same code.
 //
 // What a frame is, in order:
 //  1. Each star's light: photons per second per square meter per nanometer at 550 nm from its V magnitude (a V = 0 star gives
@@ -20,8 +20,24 @@
 //     Stars brighter than G 14 were cut out of those pictures and are drawn from Gaia like every other star.
 //  7. Realism (stage 2, each switched in REALISM below): a faint halo round every star (scattered light and the far wings of
 //     diffraction), vignetting (a gentle falloff to the corners), dark current and hot pixels (set by the sensor's temperature).
-// Not modeled: amp glow, flat-field dust, cosmic rays, tracking errors, wind, clouds, focus, the Moon's light, satellites,
-// planets and the Moon in the picture.
+//  8. Planets and the Moon (observe/bodies.js gives them, observe/discs.js draws their discs): sunlight (a black body of 5772 K) times the body's
+//     measured reflectance in four bands, scaled to its magnitude, through the same chain; that light is spread over the disc as the
+//     body's own picture has it, then blurred by the same profile as the stars. Their moons are points. The Sun is never drawn.
+//  9. The four kinds of frame (stage 3; job.type). Whatever the kind, one pixel's number is made in this order, and every random part is drawn
+//     where it arises in a camera, so calibration frames work here for the reason they work at a telescope:
+//       light on the pixel   = (stars + objects + sky, or the flat's light panel) x vignetting x dust shadows x the pixel's own sensitivity
+//       made in the sensor   = dark current (x the pixel's hot-pixel factor) + amplifier glow, both growing with time
+//       electrons            = Poisson(light + sensor) + cosmic-ray hits, held at the full well
+//       number               = electrons / (e- per ADU) + read noise + offset + the fixed column and row pattern, rounded, held at the ADC's top
+//     light: all of it. flat: the light panel instead of the sky. dark: no light. bias: no light and no time.
+//     The fixed parts (dust, sensitivity, hot pixels, glow, pattern) come from job.train, the optical train as it was when the frame was
+//     taken: the same train gives the same ones in every frame. Without job.train there are none of them (hot pixels excepted).
+// 10. Every pixel's randomness is worked out from the frame's seed and the pixel's own place, not from a running sequence: so a frame can be
+//     made again from its seed, whole or any part of it (job.roi), and always comes out the same. A series of frames costs no memory.
+// Not modeled: tracking errors, wind, clouds, focus, moonlight on the rest of the sky (only the glare round the Moon itself, from the
+// same halo as a star's), dark current that differs a little from pixel to pixel, light leaks, stray reflections.
+
+import { addDiscs } from './discs.js';
 
 export const MODEL = {
   N0: 1.0e8,              // photons s^-1 m^-2 nm^-1 at 550 nm from a V = 0 star (Vega: 3.63e-11 W m^-2 nm^-1, Bessell 1998, / 3.61e-19 J per photon)
@@ -38,6 +54,16 @@ export const MODEL = {
   // A Schmidt-Cassegrain has no spider, so no diffraction spikes; its central obstruction and mirror roughness put a few per cent
   // of the light into wings that fall as 1 / r^3. ASSUMED (typical of published SCT and seeing-aureole profiles).
   HALO_FRAC: 0.02, HALO_BETA: 1.5, HALO_FWHM: 4,
+  // the light panel for flat frames: an evenly lit screen over the whole aperture. ASSUMED brightness (V magnitudes per square arcsecond) and
+  // color: chosen so that the ASI071 at f/7.7 and gain 90 is about half full after 3 s
+  PANEL_MU: 10.6, PANEL_BV: 0.6,
+  PRNU: 0.01,             // pixels differ in sensitivity by this much (standard deviation), always the same ones. ASSUMED (typical of CMOS sensors)
+  // the fixed pattern in the offset, column by column and row by row, as fractions of the read noise. ASSUMED
+  PATTERN_COL: 0.25, PATTERN_ROW: 0.12,
+  // a satellite trail: a satellite of this V magnitude (a bright one) crossing at this speed (degrees per second). ASSUMED, typical of low orbits
+  SAT_V: 3, SAT_SPEED: 0.5,
+  // cosmic rays: hits per square centimeter of sensor per minute (about the sea-level muon rate), electrons each. ASSUMED
+  COSMIC_RATE: 1, COSMIC_E: [400, 4000],
   VIGNETTE_REF_MM: 14.2,  // the corner of the ASI071 (half its 28.4 mm diagonal): equipment.js gives each reducer's light there
 };
 /** The realism switches (each one small). The page may turn vignetting off; the others are always on unless changed here. */
@@ -100,6 +126,17 @@ export function starRate(cam, v, bv, { tel, reducerT = 1, airmass = 1 }) {
   const I = bandIntegrals(cam, bv === bv ? bv : MODEL.FIELD_BV);
   return [k * I[0], k * I[1], k * I[2]];
 }
+/** The same for a body that shines by reflected sunlight: `refl` = its reflectance at REFL_NM (any common factor; straight lines between, level
+ *  beyond the ends), `v` its V magnitude. */
+export const REFL_NM = [438, 545, 641, 798];
+export function planetRate(cam, v, refl, { tel, reducerT = 1, airmass = 1 }) {
+  const at = (l) => { if (l <= REFL_NM[0]) return refl[0]; for (let i = 1; i < 4; i++) if (l <= REFL_NM[i]) return refl[i - 1] + (refl[i] - refl[i - 1]) * (l - REFL_NM[i - 1]) / (REFL_NM[i] - REFL_NM[i - 1]); return refl[3]; };
+  const I = [0, 0, 0], ref = at(MODEL.LAMBDA_REF);
+  for (let l = 350; l <= 1000; l += 5) { const s = bbRel(l, 5772) * at(l) / ref * 5 * cam.qePeak; for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) I[ch] += response(cam, ch, l) * s; }
+  if (!cam.color) I[1] = I[2] = I[0];
+  const k = MODEL.N0 * Math.pow(10, -0.4 * (v + MODEL.EXTINCTION_K * Math.max(1, airmass))) * collectingArea(tel) * MODEL.OPTICS_T * reducerT;
+  return I.map((x) => k * x);
+}
 /** Electrons per second per (unbinned) pixel from the sky, in each channel: surface brightness `mu` (V mag per square arcsec). */
 export function skyRate(cam, mu, scaleArcsec, { tel, reducerT = 1 }) {
   return starRate(cam, mu, MODEL.SKY_BV, { tel, reducerT, airmass: 1 }).map((x) => x * Math.pow(10, 0.4 * MODEL.EXTINCTION_K) * scaleArcsec * scaleArcsec);
@@ -111,23 +148,6 @@ export const fwhmArcsec = (seeing, tel) => Math.hypot(seeing, 1.03 * 550e-9 / (t
 export function rng(seed) {
   let a = seed >>> 0 || 1;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-function normals(r) {
-  let spare = NaN;
-  return () => {
-    if (spare === spare) { const s = spare; spare = NaN; return s; }
-    let u = r(); while (u <= 1e-300) u = r();
-    const m = Math.sqrt(-2 * Math.log(u)), th = 2 * Math.PI * r();
-    spare = m * Math.sin(th); return m * Math.cos(th);
-  };
-}
-/** A Poisson count of mean lam (exact below 30, the normal approximation above). */
-function poisson(lam, r, n) {
-  if (lam <= 0) return 0;
-  if (lam >= 30) { const v = Math.round(lam + Math.sqrt(lam) * n()); return v < 0 ? 0 : v; }
-  let k = 0, p = Math.exp(-lam), s = p; const u = r();
-  while (u > s && k < 200) { k++; p *= lam / k; s += p; }
-  return k;
 }
 
 // ---------------------------------------------------------------- the frame
@@ -227,7 +247,7 @@ function blur(a, w, h, sig) {
 }
 
 /** Electrons from the bundled fields' light added to e (unbinned, W x H, each pixel its own Bayer color). ctx: {cam, pattern,
- *  W, H, k (pixels per radian), basis0, basis1 (camera axes at the start and end of the exposure), c0, c1 (centres), kk (electrons
+ *  W, H (of the part wanted), midX, midY (the frame's middle, in that part's pixels), k (pixels per radian), basis0, basis1 (camera axes at the start and end of the exposure), c0, c1 (centres), kk (electrons
  *  per (photon s^-1 m^-2 nm^-1 per nmgy ... ) unit: area x optics x air x exposure x pixel area), fw (target FWHM, arcsec)}.
  *  Returns the fraction of the frame's pixels the fields covered. */
 function addTruth(e, truth, ctx) {
@@ -239,7 +259,7 @@ function addTruth(e, truth, ctx) {
     const m = T.meta, n = m.n, s = m.scale / 206264.8, cf = vecRaDec(m.ra, m.dec), bf = cameraBasis(cf, 0);
     // camera pixel (X, Y) -> field pixel: a ratio of linear forms in X and Y (one gnomonic projection seen through another)
     const forms = (c, b) => {
-      const A = [0, 1, 2].map((i) => c[i] + ((0.5 - W / 2) * b.right[i] - (0.5 - H / 2) * b.up[i]) / ctx.k), dX = b.right.map((x) => x / ctx.k), dY = b.up.map((x) => -x / ctx.k);
+      const A = [0, 1, 2].map((i) => c[i] + ((0.5 - ctx.midX) * b.right[i] - (0.5 - ctx.midY) * b.up[i]) / ctx.k), dX = b.right.map((x) => x / ctx.k), dY = b.up.map((x) => -x / ctx.k);
       const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
       const f = (axis) => [dot(A, axis), dot(dX, axis), dot(dY, axis)];
       return { d: f(cf), e: f(bf.east), n: f(bf.north) };
@@ -314,6 +334,8 @@ export function hotPixels(cam, fraction) {
   const r = rng(seed ^ 0x5bd1e995), n = Math.round(cam.w * cam.h * fraction);
   h = { idx: new Uint32Array(n), mult: new Float32Array(n) };
   for (let k = 0; k < n; k++) { h.idx[k] = Math.floor(r() * cam.w * cam.h); h.mult[k] = Math.exp(Math.log(30) + r() * Math.log(100)); }
+  const order = Array.from(h.idx.keys()).sort((a, b) => h.idx[a] - h.idx[b]);       // in pixel order, to be met as the rows go by
+  h = { idx: Uint32Array.from(order, (k) => h.idx[k]), mult: Float32Array.from(order, (k) => h.mult[k]) };
   HOT.set(key, h);
   return h;
 }
@@ -321,39 +343,120 @@ export function hotPixels(cam, fraction) {
  *  the sensor's center (mm). corner: equipment.js reducer.vignetteCorner. */
 export const vignette = (rMm, corner) => Math.max(0.2, 1 - (1 - corner) * (rMm / MODEL.VIGNETTE_REF_MM) ** 2);
 
+// ---------------------------------------------------------------- the optical train's own marks: dust, sensitivity, glow, pattern
+/** The shadow of a dust speck: light comes to each pixel from the whole aperture in a cone, so a speck `distMm` in front of the sensor blocks
+ *  a small part of the cones of all the pixels within a disc of diameter distMm / (focal ratio): an image of the aperture, with the hole of the
+ *  central obstruction. Returns { outer, inner: diameters in mm, depth: the part of the light missing in the ring } for a speck `sizeMm` across. */
+export function dustShadow(distMm, fRatio, sizeMm, obstruction) {
+  const outer = Math.max(distMm / fRatio, 1e-6), inner = outer * obstruction;
+  return { outer, inner, depth: Math.min(1, sizeMm * sizeMm / (outer * outer - inner * inner)) };
+}
+/** Where each speck's shadow falls on the sensor (mm from its middle, x right, y down) and its shape. train: { dust: [{ where: 'window' (on the
+ *  sensor's window: turns with the camera) or 'reducer' (in the tube: stays put when the camera is turned), x, y (mm, at camera angle 0), size
+ *  (mm), dist (mm to the sensor) }], angle (the camera's, degrees), axis: [x, y] mm (where the tube's axis meets the sensor: it moves a little when the
+ *  mirror is moved to focus), fRatio, obstruction }. */
+export function dustOnSensor(train) {
+  const a = (train.angle || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), [ax, ay] = train.axis || [0, 0];
+  const turn = (x, y) => [x * c - y * s, x * s + y * c];
+  return (train.dust || []).filter((d) => d.dist > 0).map((d) => { const [x, y] = d.where === 'window' ? [d.x, d.y] : turn(d.x + ax, d.y + ay); return { x, y, size: d.size, where: d.where, ...dustShadow(d.dist, train.fRatio, d.size, train.obstruction) }; });
+}
+/** Where the middle of the vignetting falls on the sensor (mm from its middle). */
+export function axisOnSensor(train) { const a = ((train && train.angle) || 0) * Math.PI / 180, [x, y] = (train && train.axis) || [0, 0]; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; }
+const ramp = (x) => (x <= -1 ? 0 : x >= 1 ? 1 : 0.5 + 0.25 * x * (3 - x * x));     // a soft edge, as wide as the speck
+
+// noise that belongs to a place: a whole number well mixed from (seed, pixel), and the standard normal numbers it picks from (65,536 even steps
+// of the distribution, so their mean is 0 exactly and their spread 1)
+const mix = (a) => { a = Math.imul(a ^ (a >>> 16), 0x7feb352d); a = Math.imul(a ^ (a >>> 15), 0x846ca68b); return (a ^ (a >>> 16)) >>> 0; };
+export const mixSeed = (a, b) => mix(Math.imul(a, 0x9e3779b1) + b | 0);
+let NORMAL = null;
+/** z with a fraction p of the standard normal distribution below it (Acklam's approximation, error under 1.2e-9 relative). */
+function normalQuantile(p) {
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239], b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  if (p > 0.5) return -normalQuantile(1 - p);
+  if (p < 0.02425) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+function normalTable() {
+  if (!NORMAL) { NORMAL = new Float32Array(65536); let q = 0; for (let k = 0; k < 65536; k++) { NORMAL[k] = normalQuantile((k + 0.5) / 65536); q += NORMAL[k] ** 2; } const s = Math.sqrt(65536 / q); for (let k = 0; k < 65536; k++) NORMAL[k] *= s; }
+  return NORMAL;
+}
+// Poisson distributions of small means, in steps of 1/64 electron (a mean between two steps takes one or the other at random, in proportion)
+const CDFS = [];
+function poissonCdf(key) {
+  let c = CDFS[key]; if (c) return c;
+  const l = key / 64, a = []; let pp = Math.exp(-l), s = pp; a.push(s);
+  for (let k = 1; s < 1 - 1e-12 && k < 200; k++) { pp *= l / k; s += pp; a.push(s); }
+  return (CDFS[key] = Float64Array.from(a));
+}
+
+/** One row of pixels, from light to numbers (step 9 at the top), on its own so that the browser can make it fast. Returns how many pixels were full. */
+function sensorRow(e, out, i, W, i0, thru, made, colP, skyA, skyB, prnu, s1, sP, fwell, ig, rnA, rowP, top, up16, NT, hits) {
+  let full = 0;
+  for (let x = 0; x < W; x++, i++) {
+    const j = Math.imul(i0 + x, 0x9e3779b1), h1 = mix(j + s1 | 0), h2 = mix(h1 + 0x6d2b79f5 | 0);
+    let light = (e[i] + (x & 1 ? skyB : skyA)) * thru[x], el = 0;
+    if (prnu !== 0 && light > 0) light *= 1 + prnu * NT[mix(j + sP | 0) >>> 16];
+    const lam = light + made[x];
+    if (lam >= 30) { el = Math.floor(lam + Math.sqrt(lam) * NT[h1 >>> 16] + 0.5); if (el < 0) el = 0; }
+    else if (lam > 0) { const c = poissonCdf(Math.floor(lam * 64 + (h2 & 0xffff) / 65536)), u = h1 / 4294967296, n = c.length - 1; while (el < n && u > c[el]) el++; }
+    if (hits !== null) { const c = hits.get(i0 + x); if (c) el += c; }
+    if (el >= fwell) { el = fwell; full++; }
+    const adu = Math.floor(el * ig + rnA * NT[h2 >>> 16] + rowP + colP[x] + 0.5);
+    out[i] = (adu < 0 ? 0 : adu > top ? top : adu) * up16;
+  }
+  return full;
+}
+
 /**
  * Make a frame. job = {
  *   cam (equipment.js camera), tel (TELESCOPE), focal (mm), reducerT, bin, gain, exposure (s), pa (deg, top of frame),
  *   centre (J2000 unit vector at the start), centreEnd (where the frame's centre has drifted to by the end; = centre when tracking),
  *   stars: {n, vec (3n), v (V mag), bv}, skyMu (mag/arcsec^2), seeing (arcsec), airmass, seed,
  *   truth: [{meta (fields.json entry), q (Uint16Array n x n), color (Uint8Array)}] (optional: the bundled fields in view, nearest first),
+ *   bodies: [planets and the Moon, observe/bodies.js discs, with their maps read (discs.js loadMaps)] (optional), points: {n, vec0, vec1, v, bv}
+ *   (optional: moons and small bodies, at the start and the end of the exposure),
+ *   type: 'light' (or absent), 'dark', 'flat', 'bias'; train (optional: the optical train's marks: see dustOnSensor, and { seed: this camera's
+ *   own number, prnu, glow, pattern, hot: true or false }, glow: { rate (e- s^-1 at its brightest), at: [x, y] (fractions of the frame), reach (fraction
+ *   of the width) } from equipment.js), sat: { x, y, angle } (a satellite's trail through that pixel; optional), cosmics: true for cosmic-ray hits,
+ *   roi: { x, y, w, h } (optional: only this part of the sensor, in unbinned pixels; x and y even multiples of the binning),
  *   vignetteCorner (light at the ASI071's corner; 1 or absent = none), tempC (sensor, deg C), dark (equipment.js DARK; absent = none) }
  * Returns { w, h, data: Uint16Array (16-bit ADU, row 0 at the top), bayer (pattern of the binned frame or null), stats }.
  */
 export function makeFrame(job) {
   const { cam, tel, bin, gain, exposure: T } = job;
-  const W = cam.w, H = cam.h, N = W * H;
+  const type = job.type || 'light', lit = type === 'light', train = job.train || null;
+  const FW = cam.w, FH = cam.h, roi = job.roi || { x: 0, y: 0, w: FW, h: FH }, X0 = roi.x, Y0 = roi.y;       // the sensor, and the part of it wanted
+  const W = roi.w, H = roi.h, N = W * H;
   const scale = 2 * Math.atan(cam.pix / 1000 / (2 * job.focal)) * 206264.8;        // arcsec per unbinned pixel
   // inside a bundled field the picture can be no sharper than the survey's own: everything (stars too) takes the wider blur
-  const truth = job.truth || [];
+  const truth = (lit && job.truth) || [];
   const fwSeeing = fwhmArcsec(job.seeing, tel), fwArc = truth.length ? Math.max(fwSeeing, ...truth.map((t) => truthFwhm(t.meta))) : fwSeeing;
   const fw = fwArc / scale, beta = MODEL.MOFFAT_BETA;
   const alpha = fw / (2 * Math.sqrt(Math.pow(2, 1 / beta) - 1)), norm = (beta - 1) / (Math.PI * alpha * alpha);
   const sig = fw / 2.3548;
   const sub = fw < 1.5 ? 5 : fw < 3 ? 3 : 1;
   const e = new Float32Array(N);
-  const P0 = makeProjector(job.centre, job.pa, job.focal, cam.pix, W, H);
-  const P1 = makeProjector(job.centreEnd || job.centre, job.pa, job.focal, cam.pix, W, H);
+  const part = (P) => (v, out) => { if (!P(v, out)) return null; out[0] -= X0; out[1] -= Y0; return out; };
+  const P0 = lit ? part(makeProjector(job.centre, job.pa, job.focal, cam.pix, FW, FH)) : null;
+  const P1 = lit ? part(makeProjector(job.centreEnd || job.centre, job.pa, job.focal, cam.pix, FW, FH)) : null;
   const pattern = cam.color ? cam.bayer : null;
   const opts = { tel, reducerT: job.reducerT, airmass: job.airmass };
   const p = [0, 0], q = [0, 0], v = [0, 0, 0];
   const halo = REALISM.halo, hb = MODEL.HALO_BETA, hAlpha = MODEL.HALO_FWHM * fw / (2 * Math.sqrt(Math.pow(2, 1 / hb) - 1)), hNorm = (hb - 1) / (Math.PI * hAlpha * hAlpha);
   let drawn = 0, haloed = 0;
-  const S = job.stars;
-  for (let i = 0; i < S.n; i++) {
-    v[0] = S.vec[3 * i]; v[1] = S.vec[3 * i + 1]; v[2] = S.vec[3 * i + 2];
-    if (!P0(v, p) || !P1(v, q)) continue;
-    const rate = starRate(cam, S.v[i], S.bv[i], opts);
+  const none = { n: 0 }, S = lit ? job.stars : none, Pt = (lit && job.points) || none, kRad = job.focal / (cam.pix / 1000);
+  const bodies = ((lit && job.bodies) || []).filter((b) => b.id !== 'Sun');        // the Sun is refused by the safety gate, and never drawn
+  const hides = bodies.map((b) => { const m = P0(b.vec0, [0, 0]); return m && [m[0], m[1], (b.angR * kRad * Math.min(...b.ratio)) ** 2]; }).filter(Boolean);
+  for (let i = 0; i < S.n + Pt.n; i++) {
+    const star = i < S.n, j = star ? i : i - S.n, L = star ? S : Pt, from = star ? S.vec : Pt.vec0;
+    v[0] = from[3 * j]; v[1] = from[3 * j + 1]; v[2] = from[3 * j + 2];
+    if (!P0(v, p)) continue;
+    if (!star) { v[0] = Pt.vec1[3 * j]; v[1] = Pt.vec1[3 * j + 1]; v[2] = Pt.vec1[3 * j + 2]; }
+    if (!P1(v, q)) continue;
+    if (star && hides.some((h) => (p[0] - h[0]) ** 2 + (p[1] - h[1]) ** 2 < h[2])) continue;      // a star behind a planet or the Moon
+    const rate = starRate(cam, L.v[j], L.bv[j], opts);
     const F = [rate[0] * T, rate[1] * T, rate[2] * T], Fmax = Math.max(F[0], F[1], F[2]);
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     // the halo: only where it would hold more than a twentieth of an electron in some pixel beyond the star's core
@@ -416,46 +519,59 @@ export function makeFrame(job) {
   if (truth.length) {
     const kk = collectingArea(tel) * MODEL.OPTICS_T * (job.reducerT || 1) * Math.pow(10, -0.4 * MODEL.EXTINCTION_K * Math.max(1, job.airmass)) * T * scale * scale;
     const c0 = job.centre, c1 = job.centreEnd || job.centre;
-    truthCover = addTruth(e, truth, { cam, pattern, W, H, k: job.focal / (cam.pix / 1000), c0, c1, basis0: cameraBasis(c0, job.pa), basis1: cameraBasis(c1, job.pa), kk, fw: fwArc });
+    truthCover = addTruth(e, truth, { cam, pattern, W, H, midX: FW / 2 - X0, midY: FH / 2 - Y0, k: job.focal / (cam.pix / 1000), c0, c1, basis0: cameraBasis(c0, job.pa), basis1: cameraBasis(c1, job.pa), kk, fw: fwArc });
   }
-  // sky, dark current, photon noise, full well, read noise, gain, offset, ADC: written in place as 16-bit numbers
-  const sky = skyRate(cam, job.skyMu, scale, opts).map((x) => x * T);
-  const dark = REALISM.dark && job.dark ? darkRate(cam, job.tempC, job.dark) * T : 0;
-  const vig = REALISM.vignetting && job.vignetteCorner && job.vignetteCorner < 1 ? (1 - job.vignetteCorner) / (MODEL.VIGNETTE_REF_MM / (cam.pix / 1000)) ** 2 : 0;
-  const r = rng(job.seed || 1), nrm = normals(r);
-  // fast standard normals for the per-pixel noise: a table of 65536 (Box-Muller), picked by a fast random 16-bit index
-  const NT = new Float32Array(65536); for (let k = 0; k < 65536; k++) NT[k] = nrm();
-  let xs = (job.seed * 2654435761 >>> 0) || 0x9e3779b9;
-  const fastN = () => { xs ^= xs << 13; xs ^= xs >>> 17; xs ^= xs << 5; return NT[(xs >>> 8) & 65535]; };
-  const fastU = () => { xs ^= xs << 13; xs ^= xs >>> 17; xs ^= xs << 5; return (xs >>> 0) / 4294967296; };
+  // planets and the Moon
+  let discs = [];
+  if (bodies.length) {
+    const el = (b) => planetRate(cam, b.mag, b.refl, opts).map((x) => x * T), basis = cameraBasis(job.centre, job.pa);
+    for (const b of bodies) { b.F = el(b); for (const m of b.front || []) m.F = starRate(cam, m.mag, m.bv, opts).map((x) => x * T); }
+    discs = addDiscs(e, bodies, { W, H, k: kRad, right: basis.right, up: basis.up, project0: P0, project1: P1, fw, alpha, pattern, channel: bayerChannel, blur, halo: halo ? { frac: MODEL.HALO_FRAC, alpha: hAlpha } : null });
+  }
+  // a satellite's trail: its light spread along its path, as wide as a star
+  if (lit && job.sat) {
+    const F = starRate(cam, MODEL.SAT_V, 0.65, opts).map((x) => x * scale / (MODEL.SAT_SPEED * 3600)), a = job.sat.angle * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), R = 4.5 * sig, g0 = 1 / (Math.sqrt(2 * Math.PI) * sig);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = (y + Y0 + 0.5 - job.sat.y) * ux - (x + X0 + 0.5 - job.sat.x) * uy; if (d < R && d > -R) e[y * W + x] += F[pattern ? bayerChannel(pattern, x, y) : 0] * g0 * Math.exp(-0.5 * d * d / (sig * sig)); }
+  }
+  // sky (or the light panel), the optical train, dark current, photon noise, full well, read noise, gain, offset, ADC: written in place as 16-bit numbers
+  const mu = lit ? skyRate(cam, job.skyMu, scale, opts) : type === 'flat' ? panelRate(cam, scale, opts) : [0, 0, 0];
+  const sky = mu.map((x) => x * T);
+  const mm = cam.pix / 1000, dark = REALISM.dark && job.dark ? darkRate(cam, job.tempC, job.dark) * T : 0;
+  const vig = REALISM.vignetting && job.vignetteCorner && job.vignetteCorner < 1 ? (1 - job.vignetteCorner) / (MODEL.VIGNETTE_REF_MM / mm) ** 2 : 0;
+  const axis = axisOnSensor(train), vx = FW / 2 + axis[0] / mm - X0, vy = FH / 2 + axis[1] / mm - Y0;
+  // the dust's shadows, in this part's pixels
+  const shadows = train ? dustOnSensor(train).map((d) => ({ x: FW / 2 + d.x / mm - X0, y: FH / 2 + d.y / mm - Y0, ro: d.outer / 2 / mm, ri: d.inner / 2 / mm, soft: Math.max(0.7, d.size / 2 / mm), depth: d.depth })) : [];
+  const prnu = train && train.prnu !== false ? MODEL.PRNU : 0, own = train ? train.seed >>> 0 : 0, glow = train && train.glow ? train.glow : null, gAt = glow ? [glow.at[0] * FW, glow.at[1] * FH, 1 / (glow.reach * FW)] : null;
+  const NT = normalTable(), s1 = mix((job.seed || 1) ^ 0x2545f491), sP = mix(own ^ 0x71c9b9d3);
   const g = ePerAdu(cam, gain), rn = readNoise(cam, gain), fwell = cam.fullWell, top = 2 ** cam.bits - 1, up16 = 2 ** (16 - cam.bits);
-  const bias = MODEL.BIAS16 / up16, rnA = rn / g, ig = 1 / g;
-  // a pixel with only sky and dark current (most of them): its Poisson distribution from a table, kept for each mean (to 1/64 e-)
-  const cdfs = new Map();
-  const cdfOf = (lam) => { const key = Math.round(lam * 64); let c = cdfs.get(key); if (c) return c; const l = key / 64, a = []; let pp = Math.exp(-l), s = pp; a.push(s); for (let k = 1; s < 1 - 1e-12 && k < 200; k++) { pp *= l / k; s += pp; a.push(s); } c = Float64Array.from(a); cdfs.set(key, c); return c; };
-  // hot pixels: their extra dark current (not vignetted: it is made in the pixel), in pixel order, met as the rows go by
-  const hot = dark ? hotPixels(cam, job.dark.hotFraction) : null;
-  const hotOrder = hot ? Array.from(hot.idx.keys()).sort((a, b) => hot.idx[a] - hot.idx[b]) : [];
-  let hk = 0, nextHot = hotOrder.length ? hot.idx[hotOrder[0]] : -1;
+  const bias = MODEL.BIAS16 / up16, rnA = rn / g, ig = 1 / g, fixed = train && train.pattern !== false;
+  const colP = new Float32Array(W); if (fixed) for (let x = 0; x < W; x++) colP[x] = MODEL.PATTERN_COL * rnA * NT[mix(own + 7 * (x + X0) + 0x1b873593 | 0) >>> 16];
+  // hot pixels: their extra dark current (not vignetted: it is made in the pixel)
+  const hot = dark && !(train && train.hot === false) ? hotPixels(cam, job.dark.hotFraction) : null;
+  let hk = 0; if (hot) { let lo = 0, hi = hot.idx.length; while (lo < hi) { const m = (lo + hi) >> 1; if (hot.idx[m] < Y0 * FW) lo = m + 1; else hi = m; } hk = lo; }
+  const hits = job.cosmics && T > 0 ? cosmicHits(cam, T, job.seed || 1) : null;
   const chan = pattern ? [0, 1, 2, 3].map((k) => bayerChannel(pattern, k & 1, k >> 1)) : [0, 0, 0, 0];
   const out = new Uint16Array(e.buffer, 0, N);        // the same memory, read ahead of where it is written
+  const thru = new Float32Array(W), made = new Float32Array(W);
   let saturated = 0;
   for (let y = 0, i = 0; y < H; y++) {
-    const row = (y & 1) * 2, dy2 = (y + 0.5 - H / 2) ** 2;
-    for (let x = 0; x < W; x++, i++) {
-      const ch = chan[row + (x & 1)], star = e[i];
-      const V = vig ? Math.max(0.2, 1 - vig * ((x + 0.5 - W / 2) ** 2 + dy2)) : 1;
-      let lam = (star + sky[ch]) * V + dark;
-      while (i === nextHot) { lam += hot.mult[hotOrder[hk]] * dark; hk++; nextHot = hk < hotOrder.length ? hot.idx[hotOrder[hk]] : -1; }
-      let el;
-      if (lam >= 30) { el = Math.round(lam + Math.sqrt(lam) * fastN()); if (el < 0) el = 0; }
-      else if (star === 0) { const c = cdfOf(lam), u = fastU(); el = 0; while (el < c.length - 1 && u > c[el]) el++; }
-      else el = poisson(lam, fastU, fastN);
-      if (el >= fwell) { el = fwell; saturated++; }
-      let adu = Math.round(el * ig + rnA * fastN() + bias);
-      adu = adu < 0 ? 0 : adu > top ? top : adu;
-      out[i] = adu * up16;
+    const row = (y & 1) * 2, dy2 = (y + 0.5 - vy) ** 2, i0 = (y + Y0) * FW + X0;
+    // this row's light getting through (vignetting, dust) and what the sensor itself makes (dark current, hot pixels, glow)
+    if (vig) for (let x = 0; x < W; x++) thru[x] = Math.max(0.2, 1 - vig * ((x + 0.5 - vx) ** 2 + dy2)); else thru.fill(1);
+    for (const d of shadows) {
+      const dy = y + 0.5 - d.y, R = d.ro + d.soft; if (dy > R || dy < -R) continue;
+      const half = Math.sqrt(R * R - dy * dy), xa = Math.max(0, Math.floor(d.x - half)), xb = Math.min(W - 1, Math.ceil(d.x + half));
+      for (let x = xa; x <= xb; x++) { const r = Math.sqrt((x + 0.5 - d.x) ** 2 + dy * dy); thru[x] *= 1 - d.depth * ramp((d.ro - r) / d.soft) * ramp((r - d.ri) / d.soft); }
     }
+    made.fill(dark);
+    if (hot) { while (hk < hot.idx.length && hot.idx[hk] < i0) hk++; while (hk < hot.idx.length && hot.idx[hk] < i0 + W) { made[hot.idx[hk] - i0] += hot.mult[hk] * dark; hk++; } }
+    if (glow && T > 0) {
+      const dy = (y + Y0 + 0.5 - gAt[1]) ** 2, at = (x) => glow.rate * T * Math.exp(-Math.sqrt((x + X0 + 0.5 - gAt[0]) ** 2 + dy) * gAt[2]);
+      for (let x = 0; x < W; x += 16) { const a = at(x), b = (at(x + 16) - a) / 16, n = Math.min(16, W - x); for (let k = 0; k < n; k++) made[x + k] += a + b * k; }
+    }
+    const rowP = bias + (fixed ? MODEL.PATTERN_ROW * rnA * NT[mix(own + 11 * (y + Y0) + 0x52dce729 | 0) >>> 16] : 0);
+    saturated += sensorRow(e, out, i, W, i0, thru, made, colP, sky[chan[row]], sky[chan[row + 1]], prnu, s1, sP, fwell, ig, rnA, rowP, top, up16, NT, hits && hits.size ? hits : null);
+    i += W;
   }
   // binning: sums (of one color on a color camera), clipped at 65535
   let w = W, h = H, data = out;
@@ -474,8 +590,24 @@ export function makeFrame(job) {
       }
     }
   } else data = out.slice(0, N);       // its own buffer (the float buffer behind `out` is twice as long)
-  return { w, h, data, bayer: pattern, stats: { starsDrawn: drawn, haloStars: haloed, saturatedPixels: saturated, skyE: sky, darkE: dark, ePerAdu: g, readNoise: rn, fwhmPx: fw, fwhmArcsec: fwArc, fwhmSeeing: fwSeeing, scale, truthCover } };
+  return { w, h, data, bayer: pattern, stats: { starsDrawn: drawn, haloStars: haloed, saturatedPixels: saturated, pixels: N, skyE: sky, darkE: dark, ePerAdu: g, readNoise: rn, fwhmPx: fw, fwhmArcsec: fwArc, fwhmSeeing: fwSeeing, scale, truthCover, discs } };
 }
+
+/** Electrons per second and pixel in each channel from the light panel that flat frames are taken of. */
+export function panelRate(cam, scaleArcsec, { tel, reducerT = 1 }) {
+  return starRate(cam, MODEL.PANEL_MU, MODEL.PANEL_BV, { tel, reducerT, airmass: 1 }).map((x) => x * Math.pow(10, 0.4 * MODEL.EXTINCTION_K) * scaleArcsec * scaleArcsec);
+}
+/** The cosmic-ray hits of an exposure over the whole sensor: pixel number -> electrons (short straight tracks, always the same for the seed). */
+export function cosmicHits(cam, T, seed) {
+  const r = rng(mixSeed(seed, 0x3c6ef372)), out = new Map(), W = cam.w, H = cam.h, mean = MODEL.COSMIC_RATE * W * H * (cam.pix * 1e-4) ** 2 * T / 60;
+  let n = 0; if (mean < 50) { let p = Math.exp(-mean), s = p; const u = r(); while (u > s && n < 400) { n++; p *= mean / n; s += p; } } else n = Math.round(mean + Math.sqrt(mean) * NORMALS(r));
+  for (let k = 0; k < n; k++) {
+    let x = r() * W, y = r() * H; const a = 2 * Math.PI * r(), len = 1 + Math.floor(7 * r() ** 2), E = MODEL.COSMIC_E[0] * (MODEL.COSMIC_E[1] / MODEL.COSMIC_E[0]) ** r();
+    for (let t = 0; t < len; t++, x += Math.cos(a), y += Math.sin(a)) if (x >= 0 && y >= 0 && x < W && y < H) { const i = Math.floor(y) * W + Math.floor(x); out.set(i, (out.get(i) || 0) + Math.round(E * (0.6 + 0.8 * r()))); }
+  }
+  return out;
+}
+const NORMALS = (r) => normalTable()[Math.floor(r() * 65536)];
 
 // the standard normal distribution function (Abramowitz and Stegun 7.1.26 for erf; error under 1.5e-7)
 function Phi(z) {
