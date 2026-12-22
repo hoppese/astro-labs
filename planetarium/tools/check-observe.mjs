@@ -316,6 +316,32 @@ console.log('== debayer and white balance ==');
   ok(C2.balance(512, 3, 512) === 512 && C2.balance(65000, 3, 512) === 65535, 'a gain leaves the camera\'s offset where it is and stops at the top value');
 }
 
+console.log('== the viewer\'s quick picture (picture.js) against debayering every pixel and shrinking ==');
+{
+  const P = await import('../js/observe/picture.js');
+  for (const [pat, w, h] of [['RGGB', 200, 150], ['BGGR', 200, 150], ['GRBG', 201, 151], ['GBRG', 201, 151]]) {
+    const f = M.makeFrame(job({ cam: { ...color, w: 200, h: 150 }, gain: 90, skyMu: 19.5, exposure: 60, stars: one(9) })), d = new Uint16Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = f.data[Math.min(y, 149) * 200 + Math.min(x, 199)];
+    const F = { data: d, w, h, bayer: pat }, full = C2.demosaic(d, w, h, pat), ch = [full.r, full.g, full.b], cells = P.cellsOf(d, w, h, pat); let e1 = 0;
+    const line = new Uint16Array(3 * w); for (let y = 0; y < h; y++) { P.demosaicRow(d, w, h, pat, y, 0, w, line); for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) e1 = Math.max(e1, Math.abs(line[3 * x + c] - ch[c][y * w + x])); }
+    ok(e1 <= 0.5, `${pat} ${w} × ${h}: a row debayered quickly is demosaicAt's, to the nearest whole number (largest difference ${e1.toFixed(2)})`);
+    // shrunk 10 times: the mean of the debayered pixels of each block (blocks away from the edges and the star)
+    const z = 0.1, v = P.shrink(F, cells, { cx: 100, cy: 75, z }, 20, 15), sky = []; let q = 0;
+    for (let j = 1; j < 14; j++) for (let i = 1; i < 19; i++) { if (Math.hypot(i - 9.5, j - 7) < 4) continue; for (let c = 0; c < 3; c++) { let s = 0; for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) s += ch[c][(10 * j + y) * w + 10 * i + x]; const e = v.px[3 * (j * 20 + i) + c] - s / 100; sky.push(e); q += e * e; } }
+    const noise = Math.sqrt(meanVar(Float64Array.from({ length: 1500 }, (_, k) => ch[1][15 * w + 10 + (k % 180) + w * Math.floor(k / 180)]))[1]), rms = Math.sqrt(q / sky.length), mean = sky.reduce((a, b) => a + b) / sky.length;
+    ok(rms < noise / 8 && Math.abs(mean) < noise / 40, `${pat}: shrunk 10 times, it is debayer-then-shrink: mean difference ${mean.toFixed(2)}, rms ${rms.toFixed(2)} (one pixel's noise ${noise.toFixed(0)})`);
+  }
+  const f = M.makeFrame(job({ cam: { ...color, w: 200, h: 150 }, gain: 90, skyMu: 19.5, exposure: 60 })), F = { ...f, bayer: 'RGGB' }, raw = P.shrink(F, null, { cx: 100, cy: 75, z: 3 }, 90, 60);
+  let same = true; for (let j = 0; j < 60; j++) for (let i = 0; i < 90; i++) same = same && raw.px[j * 90 + i] === f.data[Math.floor(65 + (j + 0.5) / 3) * 200 + Math.floor(85 + (i + 0.5) / 3)];
+  ok(same && raw.nc === 1, 'raw, zoomed in 3 times: every screen pixel is one camera pixel\'s own number (the checkerboard)');
+  const lut = Uint8Array.from({ length: 65536 }, (_, k) => k >> 8), t = P.balancedTable(lut, 1.7, 512), cc = P.cellCounts(P.cellsOf(f.data, 200, 150, 'RGGB')), b = P.balanceCounts(cc[0], 1.7, 512);
+  ok([0, 512, 900, 20000, 65535].every((k) => t[k] === lut[Math.round(C2.balance(k, 1.7, 512))]) && b.reduce((x, y) => x + y) === 7500 && b[Math.round(C2.balance(f.data[0], 1.7, 512))] > 0, 'white balance folded into the table and the histogram: same values, no pixel lost');
+  // files: strips give the same picture as one pixel at a time
+  const id = [0, 1, 2].map(() => lut), out = new Uint32Array(200 * 150), px = [0, 0, 0]; P.renderRows(F, true, id, [0, 0, 200, 150], out); let bad = 0;
+  for (let y = 0; y < 150; y++) for (let x = 0; x < 200; x++) { C2.demosaicAt(f.data, 200, 150, 'RGGB', x, y, px); const o = out[y * 200 + x]; for (let c = 0; c < 3; c++) if (((o >>> (8 * c)) & 255) !== lut[Math.floor(px[c] + 0.5)]) bad++; }
+  ok(bad === 0, 'a saved picture is every camera pixel debayered, balanced and stretched');
+}
+
 console.log('== realism: halo, vignetting, dark current, hot pixels ==');
 {
   const cam = { ...EQ.cameraById('asi174'), w: 900, h: 900, fullWell: 6.5535e7, bits: 16, readNoiseMin: 0.01, readNoiseMax: 0.01 }, o = { cam, stars: one(4), exposure: 1 };

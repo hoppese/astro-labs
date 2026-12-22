@@ -20,7 +20,8 @@ pattern). **Debayer** makes a color picture from it; the color sliders then set 
 A **stretch** decides how bright each number looks on the screen; it never changes the numbers. **Stretch** lists the usual ones, each
 with its own slider; **Black** and **White** set which numbers become black and white. **Edit by hand** turns the stretch in use into a
 curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it.
-**Save PNG** saves the picture as it looks; **Save FITS** saves the camera's own numbers.
+**Save picture** saves the picture as it looks, the whole frame as a JPEG file; the arrow beside it offers a PNG at full size (up to about
+45 MB for a noisy frame; the menu says how big) and a PNG of what is on screen. **Save FITS** saves the camera's own numbers.
 
 The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** stays at the foot of the panel on every tab.
 
@@ -39,12 +40,14 @@ The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** sta
 | `tools/build_observe_fields.py` | makes `data/observe/` from the survey (rerunnable; run by hand, never by the page) |
 | `js/imaging/stretch.js` | **the stretch mathematics**: presets, auto stretch, curve through nodes, lookup tables. No imports, no DOM; to be copied unchanged into telescope-control |
 | `js/observe/stretchui.js` | the stretch controls: menu, sliders, the histogram with its curve and nodes |
-| `js/observe/viewer.js` | the frame window: preview, raw / debayered view, white balance, crop, pixel readout, FITS and PNG |
+| `js/observe/viewer.js` | the frame window: preview, raw / debayered view, white balance, crop, pixel readout, saving |
+| `js/observe/picture.js` | frame numbers to picture pixels, quickly: 2 × 2 cells made once per frame, the view shrunk from them, one table for balance and stretch, strips for saved files. Pure |
+| `js/observe/saveworker.js` | makes a full-size JPEG or PNG off the page's main thread |
 | `js/observe/fits.js` | the FITS writer (16-bit, ZWO/NINA keywords, TAN WCS) |
 | `js/observe/worker.js` | runs `makeFrame` off the page |
 | `js/observe/vendor/` | **copies** of telescope-control's `server/astro.js`, `server/safety.js` (unchanged), part of `server/image.js` and `telescope.config.json` (see the header of each file for the source commit) |
 | `css/observe.css` | styles, loaded only when Observe opens |
-| `tools/check-observe.mjs` | checks (100): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), reducers, color step, realism, the view following and letting go |
+| `tools/check-observe.mjs` | checks (111): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
 | `tools/observe/stretch.test.mjs` | tests of `stretch.js`: `node --test tools/observe/stretch.test.mjs` (10) |
 | `tools/observe/tc-tests/` | telescope-control's own tests of the gate, run on the vendored copy: `node --test tools/observe/tc-tests/*.test.mjs` (54) |
 
@@ -65,7 +68,7 @@ this one). To update: copy the files again and change the commit in their header
    10^(−gain/200), a bias of 512 (16-bit), ADC clip, then scaled to 16 bits as ZWO cameras deliver. No dust shadows, no amp glow. Binning sums pixels (same color on a color sensor), clipped at 65535.
 5. **Color.** Color cameras record the RGGB mosaic, and the frame opens as that ("Raw (mosaic)", gray). **Debayer** is bilinear;
    the three sliders multiply each channel's height above the offset, and "Balance on the background" sets red and blue so that the
-   three medians agree. The FITS file always holds the raw mosaic with `BAYERPAT`; the PNG is what is on the screen.
+   three medians agree. The FITS file always holds the raw mosaic with `BAYERPAT`; a saved picture is what is on the screen.
 6. **Deep-sky light.** See the next section: the object's light goes through steps 1 to 4 exactly as a star's does.
 7. **Realism** (constants in `model.js` and `equipment.js`; switches in `REALISM`), all ASSUMED, not measured:
    - a halo: 2 % of a star's light in a broad profile (Moffat β 1.5, core 4 × the seeing). No diffraction spikes: a

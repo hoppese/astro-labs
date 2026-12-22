@@ -102,11 +102,22 @@
 .obi-tools:has(#obiHint:not([hidden])) .obi-plot { min-height: 140px; }
 .obi-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 14px; }
 .obi-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+.obi-split { display: inline-flex; }
+.obi-split .btn:first-child { border-radius: 8px 0 0 8px; min-width: 84px; padding-left: 6px; padding-right: 6px; justify-content: center; }
+.obi-split .btn:last-child { border-radius: 0 8px 8px 0; border-left: 0; padding-left: 5px; padding-right: 5px; }
+.obi-menu { position: absolute; z-index: 5; min-width: 244px; box-sizing: border-box; white-space: nowrap; display: flex; flex-direction: column; padding: 4px; background: #0f1826; border: 1px solid var(--line-strong); border-radius: 9px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); }
+.obi-menu[hidden] { display: none; }
+.obi-menu button { display: block; padding: 6px 10px; border: 0; border-radius: 6px; background: none; color: var(--text); font: 12.5px system-ui, sans-serif; text-align: left; cursor: pointer; }
+.obi-menu button:hover, .obi-menu button:focus { background: rgba(255, 255, 255, 0.1); }
+.obi-menu button:disabled { opacity: 0.45; cursor: default; }
+.obi-menu b { display: block; font-weight: 600; }
+.obi-menu span { font-size: 11.5px; color: var(--muted); }
+.obi-menu i { font-style: normal; }
 .obi-color { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .obi-color[hidden], .obi-wb[hidden] { display: none; }
 .obi-seg { display: flex; gap: 3px; }
 .obi-wb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; flex: 1; min-width: 0; }
-.obi-wb label { display: grid; grid-template-columns: auto 60px 40px; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.obi-wb label { display: grid; grid-template-columns: auto 50px 40px; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); }
 .obi-wb input { width: 100%; margin: 0; accent-color: var(--accent); }
 .obi-wb output { font: 11px var(--mono); color: #cdd7e3; }
 .obi-facts { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.4; color: #cdd7e3; max-height: 72px; overflow: auto; }

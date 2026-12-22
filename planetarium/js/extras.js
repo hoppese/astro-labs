@@ -234,6 +234,7 @@ function onKey(e) {
   const typing = takesKeys(t, e);
   if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); screenshot(); return; }
   if (e.key === 'Escape') {
+    if (document.querySelector('.obi-menu:not([hidden])')) return;          // the frame's save menu closes first (observe/viewer.js)
     // the core closes its own modal / menu / drawer / popover first; then an open panel of ours
     const coreOpen = document.querySelector('.modal-backdrop.show') || ['menu', 'timePop', 'drawer'].some((id) => $(id) && !$(id).hidden);
     const p = openPanel();
