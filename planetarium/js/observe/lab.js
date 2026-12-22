@@ -7,6 +7,8 @@
 //   crop   1,024 x 1,024 pixels of the frame, where the student puts it (2 MB a frame)
 //   small  the whole frame, averaged so that it is about 1,000 to 1,300 pixels wide (2 MB a frame; same-colored pixels averaged, so still a mosaic)
 //   full   the whole frame, every pixel (33 MB a frame for the ASI071)
+//   quick  as small, but made at that size to begin with, by a camera with pixels s times as wide (quickCamera below): the same light, noise, dust and
+//          glow (no hot pixels), about s x s times faster. For the little pictures of a job's panels and the mosaic preview. Not the same numbers as `small`, pixel by pixel.
 // Frames made lately are kept, up to RAW_BUDGET in all; masters and stacks up to MASTER_BUDGET. Combining goes strip by strip with at most
 // STRIP_BUDGET of numbers at a time; a frame that is not kept is made again for each strip (only that strip of it: model.js job.roi).
 import { makeFrame } from './model.js';
@@ -18,17 +20,26 @@ export const RAW_BUDGET = 130e6, MASTER_BUDGET = 48e6, STRIP_BUDGET = 48e6, CROP
 export const ZERO = 512;             // added to calibrated numbers for the screen (so that numbers below zero show): the camera's own offset
 
 /** The region { x, y, w, h (pixels of the file, after the camera's binning), s (averaging), W, H (size of the result) } for spec = { kind: 'crop' |
- *  'small' | 'full', cx, cy (the middle of the crop, 0 to 1 across the frame) }. */
+ *  'small' | 'full' | 'quick', cx, cy (the middle of the crop, 0 to 1 across the frame) }. */
 export function regionOf(cam, bin, spec) {
   const fw = binnedSize(cam, cam.w, bin), fh = binnedSize(cam, cam.h, bin);
   if (spec.kind === 'crop') {
     const w = Math.min(CROP, fw) & ~1, h = Math.min(CROP, fh) & ~1, at = (c, n, size) => Math.max(0, Math.min(size - n, Math.round(c * size - n / 2))) & ~1;
     return { x: at(spec.cx ?? 0.5, w, fw), y: at(spec.cy ?? 0.5, h, fh), w, h, s: 1, W: w, H: h };
   }
-  const s = spec.kind === 'small' ? Math.max(1, Math.ceil(fw / 1300)) : 1, size = (n) => (cam.color ? 2 * Math.floor(n / (2 * s)) : Math.floor(n / s));
-  return { x: 0, y: 0, w: fw, h: fh, s, W: size(fw), H: size(fh) };
+  const s = spec.kind === 'small' || spec.kind === 'quick' ? Math.max(1, Math.ceil(fw / 1300)) : 1, size = (n) => (cam.color ? 2 * Math.floor(n / (2 * s)) : Math.floor(n / s));
+  return { x: 0, y: 0, w: fw, h: fh, s, W: size(fw), H: size(fh), ...(spec.kind === 'quick' ? { quick: true } : {}) };
 }
-const regionKey = (r) => [r.x, r.y, r.w, r.h, r.s].join();
+const regionKey = (r) => [r.x, r.y, r.w, r.h, r.s, r.quick ? 'q' : ''].join();
+
+/** What makes frame d at the size of region reg directly: the camera with k x k of its pixels as one (k: averaging x binning). Such a pixel gathers k x k times the
+ *  electrons and holds as many more, so a number on the 16-bit scale is the mean of the k x k it stands for, and its noise is k times less. */
+function quickJob(s, d, reg) {
+  const k = reg.s * d.bin, c = s.cam, cam = { ...c, id: c.id + '-q' + k, w: reg.W, h: reg.H, pix: c.pix * k, fullWell: c.fullWell * k * k, readNoiseMin: c.readNoiseMin * k, readNoiseMax: c.readNoiseMax * k };
+  // (its hot pixels are left out: one of them would be a dot 16 pixels in size)
+  const train = d.train && { ...d.train, prnu: false, hot: false, glow: d.train.glow && { ...d.train.glow, rate: d.train.glow.rate * k * k } }, dark = s.dark && { ...s.dark, at25: { [cam.id]: (s.dark.at25[c.id] || 0.3) * k * k } };
+  return { cam, dark, train, bin: 1, sat: d.sat && { ...d.sat, x: d.sat.x / k, y: d.sat.y / k } };
+}
 
 /** The least recently used things go when the total is over the budget. */
 function shelf(budget) {
@@ -58,6 +69,11 @@ export function createLab(deps = {}) {
     const s = setups.get(d.setup), cam = s.cam;
     if (d.type === 'light' && s.fields && s.fields.length && !s.truth) s.truth = await Promise.all(s.fields.map((m) => deps.loadTruth(m)));
     if (d.bodies && d.bodies.length && deps.loadMaps) await deps.loadMaps(d.bodies);
+    if (reg.quick) {
+      const f = makeFrame({ ...s, fields: undefined, ...d, truth: s.truth || [], stars: s.stars || { n: 0 }, ...quickJob(s, d, reg) }), sum = d.bin * d.bin;
+      if (sum > 1) for (let i = 0; i < f.data.length; i++) f.data[i] = Math.min(65535, f.data[i] * sum);          // (a binned pixel is a sum)
+      return y0 === 0 && y1 === reg.H ? f.data : f.data.slice(y0 * reg.W, y1 * reg.W);
+    }
     const out = new Uint16Array(reg.W * (y1 - y0)), B = d.bin, k = reg.s, chunk = k > 1 ? 64 : y1 - y0;
     for (let a = y0; a < y1; a += chunk) {
       const b = Math.min(y1, a + chunk);

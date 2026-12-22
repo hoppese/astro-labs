@@ -1,4 +1,4 @@
-# Observe: the telescope simulator (stages 1 to 3, and planets: point and shoot, deep-sky objects, color, stretch tools, calibration and stacking)
+# Observe: the telescope simulator (stages 1 to 3, and planets: point and shoot, deep-sky objects, color, stretch tools, calibration and stacking, mosaics)
 
 A student picks a target, watches the C14 on its CGX-L mount slew there, sets the camera and takes a frame made from the real
 stars, galaxies, nebulae, clusters, planets and the Moon of that field, then debayers, balances and stretches it. With series of lights, darks, flats and biases they make master frames, calibrate and stack. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
@@ -30,7 +30,13 @@ curve over the histogram: drag its nodes, click the curve to add one, double-cli
 Under the target's name the panel says whether it has a picture or a frame of it will show stars only; **What has a picture?** at the top
 lists the planets, the Moon and the bundled deep-sky objects.
 
-The panel has five tabs (Telescope, Camera, Sky and sensor, Frames, Combine); **Take frame** stays at the foot of the panel on every tab.
+**Plan** lays a mosaic of up to 6 × 6 panels on the sky around the target, at the true size and turn of the camera's field. Drag ✥ to move it and ↻ to turn
+the camera. The plan says how long it takes, when it ends, and what stands in the way. **Run the job** carries it out with the telescope: ×1 is real time, ×10,
+×100 and ×1000 run the clock faster, **End** goes to the last frame, **Pause** holds the clock, **Stop** ends the job and keeps the lights finished so far.
+Panels are numbered in the order they are taken and fill in with a small picture. **Open** shows a panel's first light whole; **Frames** and **Combine** work with all of them.
+**Show mosaic** puts the panels together as a preview. **Save** and **Load** keep a job as a small file.
+
+The panel has six tabs (Telescope, Camera, Sky, Plan, Frames, Combine); **Take frame** stays at the foot of the panel on every tab.
 
 ## Files
 | File | What it is |
@@ -58,10 +64,15 @@ The panel has five tabs (Telescope, Camera, Sky and sensor, Frames, Combine); **
 | `js/observe/train.js` | the dust, the mirror's lean and the switches of the optical train |
 | `js/observe/lab.js`, `labworker.js` | the darkroom: makes frames again from their descriptions, keeps to its memory budget, runs the mathematics in a worker |
 | `js/observe/frames.js`, `measure.js` | the Frames and Combine tabs; the measuring boxes and the student's plot |
+| `js/imaging/plan.js` | **the job planner**: panels on the sphere, their order, the job as a file, its steps one by one, the time budget. No imports, no DOM; to be copied unchanged into telescope-control |
+| `js/imaging/mosaic.js` | the mosaic preview: pictures laid on one canvas by their coordinates. No imports, no DOM; the same |
+| `js/observe/planmount.js` | the simulated mount as the planner sees it: the vendored gate's answers, the limits, the length of a slew |
+| `js/observe/jobrun.js` | carries out a job against any clock, one step at a time; knows no mount and no page |
+| `js/observe/planui.js` | the Plan tab, the panels and handles on the sky, and what each step does to the simulated mount and camera |
 | `js/observe/worker.js` | runs `makeFrame` off the page |
 | `js/observe/vendor/` | **copies** of telescope-control's `server/astro.js`, `server/safety.js` (unchanged), part of `server/image.js` and `telescope.config.json` (see the header of each file for the source commit) |
 | `css/observe.css` | styles, loaded only when Observe opens |
-| `tools/check-observe.mjs` | checks (176; the 38 new ones are in `tools/observe/frames-checks.mjs`: the four kinds of frame, calibration, the noise laws, stacking, memory): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), planets and the Moon (size, light, phase, ring tilt, moons, saturation, never the Sun), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
+| `tools/check-observe.mjs` | checks (207; 39 are in `tools/observe/frames-checks.mjs`: the four kinds of frame, calibration, the noise laws, stacking, memory; 30 in `plan-checks.mjs`: panels, order, time budget, refusals, the run, saving, the mosaic): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), planets and the Moon (size, light, phase, ring tilt, moons, saturation, never the Sun), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
 | `tools/observe/stretch.test.mjs` | tests of `stretch.js`: `node --test tools/observe/stretch.test.mjs` (10) |
 | `tools/observe/calibrate.test.mjs`, `stack.test.mjs` | tests of the calibration and stacking mathematics (14) |
 | `tools/observe/tc-tests/` | telescope-control's own tests of the gate, run on the vendored copy: `node --test tools/observe/tc-tests/*.test.mjs` (54) |
@@ -123,6 +134,35 @@ Turning the camera (Camera angle) turns dust on the reducer and the vignetting a
 A frame in the session is a description of a few hundred bytes, made into pixels when it is looked at. The work is done on 1,024 × 1,024 pixels (2 MB a frame) or on the
 whole frame averaged (4 × 4 for the ASI071, 2 MB); every pixel of the whole frame is a choice with a warning. The worker keeps at most 130 MB of frames, 48 MB of masters and stacks, and 48 MB
 of numbers being combined (`lab.js`), and makes again what it dropped.
+
+A job adds descriptions only. Each finished panel keeps one picture of about 310 × 205 pixels for the sky (three planes of 16 bits and a canvas, 0.6 MB; 36 panels: 23 MB). A mosaic
+preview has at most 4 million pixels (16 MB as exact numbers, 8 MB for the screen). No whole frame is made during a run; one is made when a student presses **Open**, and only one is kept.
+
+## Planning and running a job
+**Panels.** Laid out in the plane that touches the sky at the mosaic's center, along the camera's axes, then carried onto the sphere. A camera that is not turned between panels keeps its angle to
+celestial north, so away from the equator neighbors sit a little crooked to each other. The overlap is therefore measured on the sphere, and the steps are shortened until the narrowest overlap is the
+one asked for. (`rotator: true` in a job turns the camera for each panel instead; the page has no switch for it.) Within about half a degree of the pole an unturned camera leaves gaps, and the panel says so.
+
+**Order.** There and back along rows or columns, whichever turns the axes least, starting farthest west because the west sets first.
+
+**Steps.** `jobSteps()` hands out one step at a time and is told when each ended. The time budget runs it on paper and the job runs it for real, so both do the same things. In the simulator they also use the
+same model of the mount, so their agreement says nothing about how well the numbers fit a real telescope.
+
+**Time allowances, all ASSUMED** (change them in the panel or in the job's file, and measure them at the telescope): settling 5 s, centering by the stars 30 s, a focus run 120 s, reading out and saving a frame 1 s,
+a dither with settling 6 s, covering the telescope for darks 30 s. Slews use the simulated CGX-L (3°/s). Focus: at each panel, unless changed. Focus runs and centering take time and do nothing else.
+
+**Limits.** Every slew asks the vendored gate, in the plan and again in the run. Altitude, the meridian limit and the Sun are worked out ahead with the gate's own numbers, so a panel is not begun when a light
+would not fit. The mount stays on its side of the pier while the gate allows and changes sides before a panel that would not fit. A panel too long for one side is cut in two, and its lights are then two sets, because
+the flip turns the picture by 180°. Lights taken with the Sun less than 15° below the horizon are counted as in twilight, though the frames show no twilight and no moonlight.
+
+**The run** follows the planetarium's clock, so altitudes, the Moon and dawn move with it. At most about 20 ms of the job’s work is done at a time. The clock may be moved ahead but not back. Changing the place or closing Observe stops the job.
+The small pictures use the stars in the bundled files (to magnitude 16.5); the fainter ones are fetched meanwhile for the frames themselves, which may keep a student waiting some seconds after a very fast run.
+
+**The mosaic is a preview.** Panels are placed by their coordinates and averaged where they overlap, at reduced size. Backgrounds are not evened out, so seams may show. Stitching at full resolution with blending is not done.
+A bundled survey picture is 44′ wide: a larger mosaic (M 31, 3 × 2) shows its straight edge with stars only beyond. The panel says so.
+
+**The earlier freezes** (0.1 to 1.8 s in the first lights of a series) came from the test browser's emulated graphics card: they happened with no frame being taken, and with plain software drawing the longest
+block was about 60 ms. Not tried on a computer with a real graphics card.
 
 ## Planets and the Moon
 - **Where, how large, how bright, how turned:** the planetarium's own numbers (`ephem.js`, `orient.js`) at the start and the end of the
@@ -197,5 +237,5 @@ side), the 15° altitude limit, the Dec limit, the meridian limit for the side t
 ## Left for later stages
 - Twilight flats; targets outside SDSS.
 - Guiding (an off-axis guider or a guide scope): the mount tracks perfectly now.
-- Stage 3, the rest: mosaics (the planetarium's frame tool already plans panels: `js/scope.js`).
+- Mosaics at full resolution, with their backgrounds matched and blended; different exposures for different panels (the job's file can hold them, the panel cannot set them).
 - Stage 4: "bad night" events (clouds, wind, dew, a lost star, the meridian flip that fails).

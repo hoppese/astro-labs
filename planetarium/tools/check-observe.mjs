@@ -472,6 +472,9 @@ console.log('== planets and the Moon: size, light, orientation, moons, saturatio
 // ---- bias, dark, flat and light frames; calibration; stacking
 await (await import('./observe/frames-checks.mjs')).checkFrames(ok, near);
 
+// ---- planning a job, its time budget, carrying it out; the mosaic preview
+await (await import('./observe/plan-checks.mjs')).checkPlan(ok, near);
+
 // ---- the view follows the telescope, and lets go
 {
   await import('./check-env.mjs');

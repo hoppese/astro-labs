@@ -330,6 +330,7 @@ export function createViewer({ onChange }) {
       requestAnimationFrame(() => {
         // a stretch that adjusts itself: a flat's own range for flats, Auto for the rest. One the student has set stays
         const now = ui._state.preset, first = !same && now === 'linear', want = m.type === 'flat' ? 'fit' : 'auto', whole = view.whole;
+        if (f.gains && !same) { col.mode = 'color'; col.wb = f.gains.map((x) => Math.max(-2, Math.min(2, Math.log2(x)))); }      // (a mosaic opens in color; set first, so that it is drawn once)
         setFrame(f, m, [0, 0], same && !whole && !was); if ((first || now === 'auto' || now === 'fit') && now !== want) ui.preset(want);
         setCompare(compare); facts(); onChange();
       });

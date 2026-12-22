@@ -5,6 +5,8 @@
 // Nothing here warns that a dark or a flat does not fit a light: the picture shows it.
 import { cameraById, optics } from './equipment.js';
 import { regionOf } from './lab.js';
+import { mosaicCanvas } from '../imaging/mosaic.js';
+import { raDecOf } from '../imaging/plan.js';
 import { esc, toast } from '../xui.js';
 
 export const TYPES = { light: ['Light', 'lights'], dark: ['Dark', 'darks'], flat: ['Flat', 'flats'], bias: ['Bias', 'biases'] };
@@ -51,7 +53,7 @@ export function createFrames(ctx) {
     }
     service(msg);
   }
-  const ask = (op, args, progress = () => {}) => new Promise((ok, no) => { const id = ++reqNo; waiting.set(id, { ok, no, progress }); post({ id, op, args }); });
+  const ask = (op, args, progress = () => {}, keep = false) => new Promise((ok, no) => { const id = ++reqNo; waiting.set(id, { ok, no, progress }); post({ id, op, args, keep }); });      // keep: not dropped when another picture is wanted
 
   // ---------------------------------------------------------------- what is asked for
   const spec = () => ({ kind: set.region, cx: set.crop[0], cy: set.crop[1] });
@@ -94,6 +96,7 @@ export function createFrames(ctx) {
       const s = byId(C[what.t]); if (!s) return null; const m = part(what.t), w = `Master ${what.t}: ${partWords(what.t)}`;
       return { op: 'master', args: { m, reg: regOf(s) }, name: `Master ${what.t}`, meta: metaFor(s, 0, { title: `Master ${what.t}`, sub: `${m.frames.length} frame${m.frames.length === 1 ? '' : 's'} · ${settings(s)}`, frames: m.frames.length, stack: m.frames.length, file: `master_${what.t}_set${s.no}_${m.frames.length}`, imageType: `Master ${TYPES[what.t][0]}`, history: [w], facts: [`<b>${cap(esc(w))}</b> · ${where(s)}`] }) };
     }
+    if (what.kind === 'mosaic') return planMosaic(what);
     const s = byId(C.light); if (!s) return null;
     for (const t of CAL) { const c = byId(C[t]); if (c && !fits(s, c) && (t !== 'bias' || C.take === 'bias' || C.take === 'scaled' || C.div === 'bias')) return { refuse: `Set ${c.no} (${TYPES[t][1]}) was taken with another camera or binning than set ${s.no}: the pixels do not match one to one.` }; }
     if (what.kind === 'cal') {
@@ -105,22 +108,39 @@ export function createFrames(ctx) {
       facts: [`<b>${n} light${n === 1 ? '' : 's'} of set ${s.no}</b>${s.name ? ', ' + esc(s.name) : ''} · ${tidy(s.exposure * n)} s in all · ${how} · ${align} · ${where(s)}`, ...words.map(esc)] }) };
   }
 
+  const calFits = (s) => { const c = cal(); return !!(c.dark || c.bias || c.flat) && !CAL.some((t) => C[t] && !fits(s, byId(C[t]))); };
+  /** The panels of a job on one canvas (imaging/mosaic.js): what = { sets: [ids], how: 'one' | 'stack' | 'cal', name }. */
+  function planMosaic(what) {
+    const L = what.sets.map(byId).filter(Boolean); if (!L.length) return { refuse: 'The panels’ lights have been removed.' }; const s = L[0], reg = regionOf(cameraById(s.camId), s.bin, { kind: 'quick' }), k = reg.s * s.bin, scale = optics(s.camId, s.reducer, 1).scale * k;
+    if (what.how === 'cal' && !calFits(s)) return { refuse: 'No dark, flat or bias frames of this camera and binning are chosen under Combine.' };
+    const panels = L.map((x) => ({ lights: x.frames, pic: { centre: x.frames[0].centre, pa: x.frames[0].pa, scale, w: reg.W, h: reg.H, bayer: cameraById(s.camId).color ? cameraById(s.camId).bayer : null } })), g = mosaicCanvas(panels.map((p) => p.pic)), mid = raDecOf(g.centre);
+    const count = new Set(L.map((x) => x.panel)).size, stage = { one: null, stack: 0, cal: 2 }[what.how], how = METHODS.find((m) => m[0] === C.method)[1].toLowerCase(), words = what.how === 'one' ? 'One light of each panel, as taken' : `Every panel’s lights stacked (${how}, lined up by the stars), ${what.how === 'cal' ? 'calibrated' : 'as taken'}`, partly = L.filter((x) => x.fields.length).length;
+    const m = ctx.metaOf(s, 0), field = (n) => (n * g.scale / 60).toFixed(0) + '′';
+    return { op: 'mosaic', args: { panels, stage, cal: cal(), options: { method: C.method, align: 'whole' }, reg }, name: 'Mosaic', meta: { ...m, lab: true, object: what.name, title: `Mosaic of ${count} panel${count === 1 ? '' : 's'}`, sub: `${what.name} · ${tidy(s.exposure)} s lights`, scale: g.scale, pixUm: m.pixUm * g.scale / m.scale, pa: g.pa, raJ: mid.ra * 15, decJ: mid.dec, crval1: mid.ra * 15, crval2: mid.dec, crpix1: g.w / 2 + 0.5, crpix2: g.h / 2 + 0.5, wDeg: g.w * g.scale / 3600, hDeg: g.h * g.scale / 3600, file: `${what.name}_mosaic_${count}`, imageType: 'Light Mosaic', pierSide: '',
+      history: [words, 'Preview: panels placed by their coordinates, averaged where they overlap, backgrounds not evened out'], facts: [`<b>${esc(what.name)}</b> · ${words} · ${field(g.w)} × ${field(g.h)} at ${g.scale.toFixed(1)}″ a pixel`, 'A preview: placed by their coordinates, averaged where they overlap. Their backgrounds are not evened out, so seams may show.', ...(partly && ctx.edge(L) ? ['<span class="ob-warn">The bundled survey pictures cover only a part of this mosaic: outside them there are stars only, and the light of the object ends at the picture’s straight edge.</span>'] : [])] } };
+  }
+
   /** Put a picture on screen; whatever was being made before is dropped. */
   async function show(what) {
-    now = what; clearTimeout(soon); const me = ++wanted, p = plan(what); if (!p) { now = null; render(); return; }
+    now = what; clearTimeout(soon); const me = ++wanted; let p = plan(what); if (!p) { now = null; render(); return; }
     render();
     if (p.refuse) { toast(p.refuse, { kind: 'warn', ms: 7000 }); ctx.viewer.working(); return; }
     if (reqNo) post({ op: 'cancel', upTo: reqNo });
     const busy = (share, words) => { if (me !== wanted) return; clearTimeout(slow); ctx.viewer.working(share, words); }, slow = setTimeout(() => busy(0, 'Working'), 250);
     if (ctx.narrow()) ctx.peek();
+    const t0 = performance.now();
     try {
+      const from = [what.set, C.light, ...(what.sets || [])].map(byId).filter((x) => x && x.ready); if (from.length) {      // a job's stars may still be on their way
+        let got = 0; const tell = () => { if (got < from.length) busy(got / from.length, `Getting the faint stars: panel ${got + 1} of ${from.length}`); }, wait = setTimeout(tell, 250);
+        await Promise.all(from.map((x) => x.ready.then(() => { if (++got > 0 && performance.now() - t0 > 250) tell(); }))); clearTimeout(wait); if (me !== wanted) return; p = plan(what); if (!p || p.refuse) return;      // (what is said about the picture depends on what they found)
+      }
       const f = await ask(p.op, p.args, busy); if (me !== wanted) return;
       if (f.rejected) p.meta.facts.push(`${f.rejected.toLocaleString('en-US')} of ${f.used.toLocaleString('en-US')} numbers left out as outliers`);
       if (f.lost) p.meta.facts.unshift(`<span class="ob-warn">Too few stars found in ${f.lost} frame${f.lost === 1 ? '' : 's'} to line ${f.lost === 1 ? 'it' : 'them'} up.</span>`);
       const c = await other(p, busy); if (me !== wanted) return;
       shown = { f, name: p.name + (what.kind === 'stack' ? `, ${METHODS.find((m) => m[0] === C.method)[1].toLowerCase()}` : ''), light: p.args.lights || p.args.d && p.args.d.type === 'light' };
       ctx.viewer.showLab(f, p.meta, c && { ...c, mine: p.name });
-      if (set.region !== 'crop' && what.kind !== 'master') setTimeout(() => { if (me === wanted) keepThumb(); }, 60);
+      if (set.region !== 'crop' && what.kind !== 'master' && what.kind !== 'mosaic') setTimeout(() => { if (me === wanted) keepThumb(); }, 60);
     } catch (e) { if (e && me === wanted) { console.error(e); toast(`That could not be made (${e.message}).`, { kind: 'err' }); } }
     finally { clearTimeout(slow); if (me === wanted) { ctx.viewer.working(); render(); } }
   }
@@ -153,7 +173,7 @@ export function createFrames(ctx) {
       : '<div class="ob-muted">No frames yet. Beside the button below, choose what to take (a light, dark, flat or bias frame) and how many.</div>';
     if (list !== listHtml) { listHtml = list; $('obfList').innerHTML = list; }
     const key = JSON.stringify(sets.map((s) => [s.id, s.frames.length])); $('obfNone').hidden = sets.some((s) => s.type === 'light'); $('obfAll').hidden = !sets.some((s) => s.type === 'light');
-    if (key !== selKey) { selKey = key; for (const t of ['light', ...CAL]) { const L = sets.filter((s) => s.type === t); $('obfS_' + t).innerHTML = (L.length ? '' : `<option value="">none taken yet</option>`) + L.map((s) => `<option value="${s.id}">Set ${s.no}: ${settings(s).replace(/ · /g, ', ')}</option>`).join(''); } }
+    if (key !== selKey) { selKey = key; for (const t of ['light', ...CAL]) { const L = sets.filter((s) => s.type === t); $('obfS_' + t).innerHTML = (L.length ? '' : `<option value="">none taken yet</option>`) + L.map((s) => `<option value="${s.id}">Set ${s.no}: ${settings(s).replace(/ · /g, ', ')}${s.panel ? ', panel ' + s.panel : ''}</option>`).join(''); } }
     for (const t of ['light', ...CAL]) { const s = byId(C[t]), e = $('obfS_' + t); e.value = s ? s.id : ''; e.disabled = !s; const N = $('obfN_' + t); N.disabled = !s; if (document.activeElement !== N) N.value = s ? String(Math.min(C.n[t], s.frames.length)) : '0'; }
     const L = byId(C.light); $('obfOf').textContent = L ? `of ${L.frames.length}` : ''; if (document.activeElement !== $('obfK')) $('obfK').value = String(L ? Math.min(C.k, L.frames.length) : 0);
     for (const b of ctx.body.querySelectorAll('[data-show]')) { b.disabled = !byId(C[b.dataset.show]); b.classList.toggle('on', !!now && now.kind === 'master' && now.t === b.dataset.show && shownIs()); }
@@ -199,10 +219,14 @@ export function createFrames(ctx) {
   }
   function drop(s) {
     sets.splice(sets.indexOf(s), 1); for (const t of ['light', ...CAL]) if (C[t] === s.id) { const L = sets.filter((x) => x.type === t); C[t] = L.length ? L[L.length - 1].id : null; C.n[t] = L.length ? L[L.length - 1].frames.length : 1; }
-    if (now && now.set === s.id) now = null; if (now) again(0); render();
+    if (now && (now.set === s.id || now.kind === 'mosaic')) now = null; if (now) again(0); render();
   }
   return {
-    bind, render, sets, show,
+    bind, render, sets, show, ask,
+    /** Make this set of lights the one that Combine works on. */
+    choose(s) { C.light = s.id; render(); },
+    /** Can lights be calibrated with what is chosen under Combine? */
+    calNow: () => { const s = byId(C.light); return !!s && calFits(s); },
     /** What the frames of a set share, told to the darkroom once. */
     setup(key, s) { post({ op: 'setup', key, setup: s }); },
     /** A finished set joins the list, and is the one Combine uses from now on. */
