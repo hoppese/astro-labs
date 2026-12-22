@@ -15,6 +15,7 @@ import { countValues, statsFromCounts } from '../imaging/stretch.js';
 import { createStretchUI } from './stretchui.js';
 import { fitsBytes } from './fits.js';
 import { el, esc, download, toast } from '../xui.js';
+import { fmtMag } from '../astro.js';
 import { bayerChannel } from './model.js';
 import { backgroundGains } from './color.js';
 import { cellsOf, cellCounts, balanceCounts, balancedTable, shrink as shrinkView, paint, renderTo, sampleTiles } from './picture.js';
@@ -121,12 +122,14 @@ export function createViewer({ onChange }) {
     if (m.parked) notes.push('The telescope was parked: the camera saw the inside of the dome.');
     if (!m.tracking) notes.push('Tracking was off during the exposure.');
     const inSurvey = m.truthCover > 0.999, partly = m.truthCover > 0 && !inSurvey;
-    if (m.targetKind === 'body') notes.push('Planets and the Moon are not drawn in the picture.');
-    if (!m.parked && !m.truthCover) notes.push('Stars only: this part of the sky has no bundled survey picture, so galaxies and nebulae here are not in the frame.');
+    const discs = m.bodies || [];
+    const size = (b) => `apparent diameter ${b.diam >= 100 ? (b.diam / 60).toFixed(1) + '′' : b.diam.toFixed(1) + '″'}${b.id === 'Saturn' ? ' without the rings' : ''}, magnitude ${fmtMag(b.mag, 1)}`;
+    if (!m.parked && !m.truthCover && !discs.length) notes.push('Stars only: this part of the sky has no bundled survey picture, so galaxies and nebulae here are not in the frame.');
     if (partly) notes.push(`The survey picture covers ${(100 * m.truthCover).toFixed(0)} % of this frame; outside it, stars only (no galaxies, nebulae or faint stars).`);
     if (m.truthCover && m.fwhmUsed > m.fwhm + 0.05) notes.push(`Seeing set to ${m.seeing}″, but the survey picture is no sharper than ${m.fwhmUsed.toFixed(1)}″: everything is drawn at ${m.fwhmUsed.toFixed(1)}″.`);
     if (!inSurvey && s.complete !== undefined && s.complete !== null && s.complete < s.vLim - 0.6) notes.push(`Stars fainter than about G ${s.complete.toFixed(1)} could not be fetched (offline or slow): they are missing.`);
-    $('obiFacts').innerHTML = `<div><b>${esc(m.object)}</b> · ${when} · ${m.exposure} s · gain ${m.gain} · bin ${m.bin}×${m.bin} · ${F.w} × ${F.h} px${cropOff[0] || cropOff[1] ? ' (cropped)' : ''}</div>` +
+    $('obiFacts').innerHTML = `<div><b>${esc(m.object)}</b> · ${when} · ${m.exposure} s · gain ${m.gain} · bin ${m.bin}×${m.bin} · ${F.w} × ${F.h} px${cropOff[0] || cropOff[1] ? ' (cropped)' : ''}${discs.filter((b) => b.id === m.object).map((b) => ' · ' + size(b)).join('')}</div>` +
+      discs.filter((b) => b.id !== m.object).map((b) => `<div><b>${b.id === 'Moon' ? 'The Moon' : esc(b.id)}</b> is in this frame: ${size(b)}.</div>`).join('') +
       (m.fields && m.fields.length && m.truthCover ? `<div>Sky picture: ${esc(m.fields.map((f) => f.label).join(', '))} from the Sloan Digital Sky Survey (sdss.org, DR9, public domain) via CDS hips2fits, redrawn for this camera.</div>` : '') +
       notes.map((x) => `<div class="ob-warn">${esc(x)}</div>`).join('') +
       `<div>${esc(m.telescope)}, ${esc(m.camera)} · ${m.focal.toFixed(0)} mm · field ${(m.wDeg * 60).toFixed(1)}′ × ${(m.hDeg * 60).toFixed(1)}′ · ${m.scale.toFixed(2)}″/px · center RA ${(m.raJ / 15).toFixed(4)} h, Dec ${m.decJ.toFixed(4)}° (J2000) · top of frame toward position angle ${m.pa.toFixed(1)}° · pier ${m.pierSide.toLowerCase()}</div>` +

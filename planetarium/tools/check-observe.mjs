@@ -360,6 +360,114 @@ console.log('== realism: halo, vignetting, dark current, hot pixels ==');
   ok(hot(d3) >= hot(d1) && hot(d3) > 3 && hot(d3) < 160000 * EQ.DARK.hotFraction * 3, `hot pixels: ${hot(d1)} stand out at 100 s, ${hot(d3)} at 300 s, of 160,000`);
 }
 
+console.log('== planets and the Moon: size, light, orientation, moons, saturation, never the Sun ==');
+{
+  await import('./check-env.mjs');
+  const BD = await import('../js/observe/bodies.js'), DC = await import('../js/observe/discs.js'), OR = await import('../js/orient.js'), { state } = await import('../js/state.js'), SF = await import('../js/observe/vendor/safety.js');
+  Object.assign(state.loc, { lat: 39.8244, lon: -84.9142, elev: 300 });
+  const T1 = Date.parse('2026-12-22T01:00:00Z'), JUP = Date.parse('2026-12-22T08:00:00Z'), un = (a) => { const r = Math.hypot(...a); return a.map((x) => x / r); }, dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // a frame centred on a body: a perfect mono camera (no read noise, a huge full well) unless told otherwise
+  const big = { ...EQ.cameraById('asi174'), w: 400, h: 400, fullWell: 6.5535e8, bits: 16, readNoiseMin: 0.01, readNoiseMax: 0.01 };
+  const shoot = (id, t, o = {}) => {
+    const { frame, bodies } = BD.bodiesAt(t), b = bodies.byId[id], c = un(b.u.map((x, i) => x - frame.beta[i])), cam = { ...(o.cam || big) }, focal = o.focal || EQ.focalLength('none'), pa = o.pa || 0, T = o.exposure || 0.1;
+    const rad = Math.hypot(cam.w, cam.h) / 2 * cam.pix / 1000 / focal, g = BD.gatherBodies(c, rad, pa, t, t + T * 1000), scale = cam.pix / 1000 / focal * 206264.8;
+    if (o.only) g.points.n = 0;
+    // the perfect camera's full well: about eight times the mean light of the disc, so that its 65,536 steps are fine enough
+    if (cam.readNoiseMin === 0.01) { const d = g.discs.find((x) => x.id === id), k = focal / (cam.pix / 1000); cam.fullWell = Math.max(65535, 8 * T * M.planetRate(cam, d.mag, d.refl, { tel: EQ.TELESCOPE, airmass: 1 })[0] / (Math.PI * (d.angR * k) ** 2)); }
+    const f = M.makeFrame(job({ cam, focal, reducerT: 1, exposure: T, pa, centre: c, centreEnd: c, bodies: g.discs, points: g.points, seeing: 0.5, ...(o.job || {}) }));
+    return { b, bodies, frame, g, f, scale, c, cam, d: g.discs.find((x) => x.id === id) };
+  };
+  for (const [id, t] of [['Saturn', T1], ['Jupiter', JUP], ['Mars', JUP], ['Venus', JUP]]) {
+    // width along the equator: the pole turned to the top of the frame; the chord across the middle, where the light passes 4 % of the peak
+    const p0 = shoot(id, t).b.pole, s0 = shoot(id, t), cb = M.cameraBasis(s0.c, 0), pole = p0 || OR.bodyAxes(id, s0.b.ttSeen).z, pa = Math.atan2(dt(pole, cb.east), dt(pole, cb.north)) / D2R;
+    const s = shoot(id, t, { pa, only: true, focal: 8000 }), { w, h, data } = s.f, want = 2 * s.b.angRadius * 3600, k = 206264.8 * s.cam.pix / 1000 / 8000;
+    if (id === 'Saturn') { let y0 = h, y1 = 0; const col = w / 2, top = data.reduce((a, x) => Math.max(a, x), 0); for (let y = 0; y < h; y++) if (data[y * w + col] - bias16 > 0.04 * top) { y0 = Math.min(y0, y); y1 = y; } const got = (y1 - y0 + 1) * k, tilt = s.b.subEarthLat * D2R, polar = want * Math.hypot(54364 / 60268 * Math.cos(tilt), Math.sin(tilt)); ok(near(got, polar, 0.05 * want), `Saturn's globe, pole to pole: ${got.toFixed(1)}″ in the frame, ${polar.toFixed(1)}″ from the ephemeris (equator ${want.toFixed(1)}″)`); continue; }
+    let x0 = w, x1 = 0; const top = data.reduce((a, x) => Math.max(a, x), 0) - bias16;
+    for (let x = 0; x < w; x++) { let v = 0; for (let y = 0; y < h; y++) v = Math.max(v, data[y * w + x] - bias16); if (v > 0.04 * top) { x0 = Math.min(x0, x); x1 = x; } }
+    const got = (x1 - x0 + 1) * k;
+    // the unlit side of a body with a phase is dark: its width is that of the lit part
+    const lit = id === 'Jupiter' ? want : null;
+    if (lit) ok(near(got, lit, 0.03 * lit), `${id}'s equator: ${got.toFixed(1)}″ in the frame, ${want.toFixed(1)}″ from the ephemeris (${(want / 0.3602).toFixed(0)} px on the ASI071 at f/7.7)`);
+    else ok(got < want * 1.1 && got > want * (s.b.phaseFrac * 0.75), `${id}, ${(100 * s.b.phaseFrac).toFixed(0)} % lit: ${got.toFixed(1)}″ of its ${want.toFixed(1)}″ shows light`);
+  }
+  for (const [id, t] of [['Jupiter', JUP], ['Saturn', T1], ['Mars', JUP], ['Uranus', T1]]) {
+    const s = shoot(id, t, { only: true, job: { seeing: 2 } }), got = electrons(s.f, s.cam, 0), want = M.planetRate(s.cam, s.b.mag, BD.DISCS[id].refl, { tel: EQ.TELESCOPE, airmass: 1 })[0] * 0.1;
+    ok(got / want > 0.97 && got / want < 1.01, `${id}: the disc adds up to ${got.toExponential(3)} e⁻, its magnitude ${s.b.mag.toFixed(2)} predicts ${want.toExponential(3)} (${(100 * got / want).toFixed(1)} %; the rest of the halo is off this small chip)`);
+  }
+  {
+    // hand numbers: V 0 gives 1.0e8 photons /s/m²/nm; 0.0893 m² x 0.80 optics; the color ASI071's green pixels: 0.55 x 40 nm x 2.507 = 55 nm
+    const c = EQ.cameraById('asi071'), s = shoot('Saturn', T1), hand = 1e8 * 10 ** (-0.4 * (s.b.mag + 0.2)) * 0.0893 * 0.80 * 55, got = M.planetRate(c, s.b.mag, BD.DISCS.Saturn.refl, { tel: EQ.TELESCOPE, airmass: 1 })[1];
+    ok(near(got / hand, 1, 0.1), `Saturn's green light by hand ${hand.toExponential(2)} e⁻/s, by the model ${got.toExponential(2)}`);
+    const cam = { ...c, w: 400, h: 400 }, peak = (id, t, T) => { const f = shoot(id, t, { cam, focal: 2737, exposure: T, job: { gain: 90, seeing: 3, reducerT: 0.95 } }).f; return { max: f.data.reduce((a, x) => Math.max(a, x), 0), sat: f.stats.saturatedPixels, n: f.data.reduce((a, x) => a + (x >= 65532 ? 1 : 0), 0) }; };
+    // by hand: that light over the globe and rings, about 265 square arcsec of even brightness, 0.130 square arcsec a pixel (reducer, f/7.7)
+    const row = (id, t, area) => { const { b } = shoot(id, t), rate = M.planetRate(c, b.mag, BD.DISCS[id].refl, { tel: EQ.TELESCOPE, reducerT: 0.95, airmass: 1 })[1], mean = rate / area(b) * 0.1297, full = M.ePerAdu(c, 90) * 16383; return full / mean; };
+    const disc = (b) => Math.PI * (b.angRadius * 3600) ** 2 * b.polarKm / b.radiusKm, tS = row('Saturn', T1, (b) => disc(b) * 1.15), tJ = row('Jupiter', JUP, disc);
+    const a = peak('Saturn', T1, tS / 3), b = peak('Saturn', T1, tS * 1.5), j = peak('Jupiter', JUP, tJ / 3), j2 = peak('Jupiter', JUP, tJ * 1.5), ten = peak('Saturn', T1, 10);
+    ok(tS < 0.5 && tJ < 0.1 && a.n === 0 && b.n > 500 && j.n === 0 && j2.n > 3000, `saturation at gain 90, f/7.7: the mean disc fills the ADC in ${tS.toFixed(2)} s (Saturn) and ${tJ.toFixed(3)} s (Jupiter); at a third of that no pixel is full, at 1.5 times ${b.n} and ${j2.n} are`);
+    ok(ten.max === 65532 && ten.n > 2500 && ten.n < 12000, `Saturn, 10 s: a blob of ${ten.n} full pixels, clipped, nothing spilled down the columns`);
+    const jm = shoot('Jupiter', JUP).bodies.byId.Ganymede, moonPeak = M.starRate(c, jm.mag, 0.83, { tel: EQ.TELESCOPE, reducerT: 0.95, airmass: 1 })[1] / (1.13 * (3.02 / 0.36) ** 2), discMean = M.ePerAdu(c, 90) * 16383 / tJ;
+    ok(moonPeak < discMean / 3, `Jupiter's moons are fainter on the sensor than its disc: Ganymede's peak ${moonPeak.toExponential(1)} e⁻/s a pixel, the disc ${discMean.toExponential(1)}`);
+  }
+  {
+    const tilt = (iso) => BD.bodiesAt(Date.parse(iso)).bodies.byId.Saturn.subEarthLat;
+    ok(near(tilt('2017-06-15T04:00:00Z'), 26.6, 0.5) && tilt('2026-12-22T01:00:00Z') < -3, `ring tilt: ${tilt('2017-06-15T04:00:00Z').toFixed(1)}° in June 2017 (north face, 26.6° published), ${tilt('2026-12-22T01:00:00Z').toFixed(1)}° in December 2026 (south face)`);
+    // north face toward us: the near half of the rings crosses the globe south of its middle
+    const s = shoot('Saturn', Date.parse('2017-06-15T04:00:00Z')), up = s.b.pole, V = un(s.c), nUp = un(up.map((x, i) => x - dt(up, V) * V[i])), right = [nUp[1] * -V[2] + nUp[2] * V[1], nUp[2] * -V[0] + nUp[0] * V[2], nUp[0] * -V[1] + nUp[1] * V[0]];
+    const pr = DC.painter(s.d, right, nUp), pg = DC.painter({ ...s.d, rings: false }, right, nUp), o = [0, 0, 0], q = [0, 0, 0], diff = (y) => { pr(0, y, 0.01, o); pg(0, y, 0.01, q); return Math.abs(o[1] - q[1]) / Math.max(q[1], 0.01); };
+    ok(diff(-0.76) > 0.1 && diff(0.6) < 0.02 && diff(0) < 0.02, `June 2017: the rings pass in front of the globe on its south side only (change ${(100 * diff(-0.76)).toFixed(0)} % south, ${(100 * diff(0.6)).toFixed(0)} % north)`);
+    // the long axis of the rings in frames at three camera angles is square to Saturn's pole on the sky
+    for (const pa of [0, 35, 215]) {
+      const f = shoot('Saturn', T1, { pa, only: true }), { w, h, data } = f.f; let a = 0, b = 0, c = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = data[y * w + x] - bias16; if (v < 200) continue; const X = x + 0.5 - w / 2, Y = h / 2 - y - 0.5; a += v * X * X; b += v * X * Y; c += v * Y * Y; }
+      const cb = M.cameraBasis(f.c, pa), P = Math.atan2(dt(f.b.pole, cb.up), dt(f.b.pole, cb.right)) / D2R, major = 0.5 * Math.atan2(2 * b, a - c) / D2R, off = (((major - P) % 180) + 180) % 180;
+      ok(near(off, 90, 1.5), `rings square to the pole at camera angle ${pa}° (${off.toFixed(1)}°)`);
+    }
+  }
+  {
+    // the lit side: the light's middle lies toward the Sun
+    for (const [id, t] of [['Venus', JUP], ['Mars', JUP]]) {
+      const s = shoot(id, t, { only: true }), { w, h, data } = s.f; let sx = 0, sy = 0, m = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = data[y * w + x] - bias16; if (v < 200) continue; m += v; sx += v * (x + 0.5 - w / 2); sy += v * (h / 2 - y - 0.5); }
+      const cb = M.cameraBasis(s.c, 0), S = un(s.b.toSun), want = Math.atan2(dt(S, cb.up), dt(S, cb.right)), got = Math.atan2(sy, sx), d = Math.abs(((got - want) / D2R + 540) % 360 - 180);
+      ok(d < 12, `${id}: the lit side faces the Sun (within ${d.toFixed(1)}°)`);
+    }
+    const mo = BD.bodiesAt(T1), sun = mo.bodies.byId.Sun, moon = mo.bodies.byId.Moon, m = shoot('Moon', T1, { cam: { ...big, w: 300, h: 300, pix: 60 } });
+    const { w, h, data } = m.f; let sx = 0, sy = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = data[y * w + x] - bias16; sx += v * (x + 0.5 - w / 2); sy += v * (h / 2 - y - 0.5); }
+    const cb = M.cameraBasis(m.c, 0), S = un(m.b.toSun), d = Math.abs(((Math.atan2(sy, sx) - Math.atan2(dt(S, cb.up), dt(S, cb.right))) / D2R + 540) % 360 - 180);
+    ok(d < 15 && near(m.f.stats.discs[0].r * 2 * m.scale / 60, 2 * moon.angRadius * 60, 0.05), `the Moon: ${(m.f.stats.discs[0].r * 2 * m.scale / 60).toFixed(1)}′ across (it overfills the ASI071's ${(EQ.optics('asi071', 'edge07').hDeg * 60).toFixed(1)}′), its bright side toward the Sun (within ${d.toFixed(1)}°)`);
+    // never the Sun
+    const near0 = BD.gatherBodies(un(sun.u), 0.5, 0, JUP, JUP + 1000), forced = M.makeFrame(job({ exposure: 1, bodies: [{ ...m.d, id: 'Sun', vec0: centre, vec1: centre }] })), blank = M.makeFrame(job({ exposure: 1 }));
+    ok(!near0.discs.some((x) => x.id === 'Sun') && !('Sun' in near0.seen) && Buffer.compare(Buffer.from(forced.data.buffer), Buffer.from(blank.data.buffer)) === 0, 'the Sun is never in the list, and a job that names it draws nothing');
+    const star = un(m.c.map((x, i) => x + 0.001 * cb.up[i])), hid = (bodies) => M.makeFrame(job({ exposure: 1, centre: m.c, centreEnd: m.c, focal: 3910, cam: { ...big, w: 1000, h: 1000, pix: 10 }, stars: one(3, 0.6, star), bodies })).stats.starsDrawn;
+    ok(hid([]) === 1 && hid(m.g.discs) === 0, 'a star behind the Moon is not in the picture');
+  }
+  {
+    // Jupiter's moons: their light in the frame against the planetarium's own places, and which are hidden at an instant
+    const cam = { ...big, w: 1500, h: 1500, pix: 10 }, s = shoot('Jupiter', JUP, { cam, exposure: 0.5 }), cb = M.cameraBasis(s.c, 0), { w, h, data } = s.f; let worst = 0, n2 = 0;
+    const list = ['Io', 'Europa', 'Ganymede', 'Callisto'].map((id) => s.bodies.byId[id]);
+    for (const m of list) {
+      if (m.occulted || m.transit || m.eclipsed) continue;
+      const off = m.u.map((x, i) => x - s.b.u[i]), X = w / 2 + dt(off, cb.right) * 206264.8 / s.scale, Y = h / 2 - dt(off, cb.up) * 206264.8 / s.scale; if (X < 12 || Y < 12 || X > w - 12 || Y > h - 12) continue;
+      let sx = 0, sy = 0, t = 0; const base = data[Math.round(Y) * w + Math.round(X) + 11]; for (let y = Math.round(Y) - 5; y <= Math.round(Y) + 5; y++) for (let x = Math.round(X) - 5; x <= Math.round(X) + 5; x++) { const v = Math.max(0, data[y * w + x] - base); sx += v * (x + 0.5); sy += v * (y + 0.5); t += v; }
+      worst = Math.max(worst, Math.hypot(sx / t - X, sy / t - Y) * s.scale); n2++;
+    }
+    ok(n2 >= 3 && worst < 0.3, `Jupiter's moons: ${n2} measured in the frame, within ${worst.toFixed(2)}″ of the planetarium's places`);
+    let occ = 0, tra = 0, bad = 0;
+    for (let t = JUP; t < JUP + 6 * 86400e3; t += 1800e3) {
+      const { frame, bodies } = BD.bodiesAt(t), j = bodies.byId.Jupiter, c = un(j.u.map((x, i) => x - frame.beta[i])), g = BD.gatherBodies(c, 0.006, 0, t, t), jd = g.discs.find((x) => x.id === 'Jupiter'), io = bodies.byId.Io, at = (() => { for (let i = 0; i < g.points.n; i++) { const v = g.points.vec0.slice(3 * i, 3 * i + 3), u = un(io.u.map((x, q) => x - frame.beta[q])); if (Math.hypot(v[0] - u[0], v[1] - u[1], v[2] - u[2]) < 1e-9) return true; } return false; })();
+      if (io.behind && io.occFrac === 0) { occ++; if (at) bad++; } else if (io.transit) { tra++; if (at || !jd.front.some((x) => x.id === 'Io')) bad++; } else if (!io.eclipsed && !(io.behind && io.occFrac < 1) && !at) bad++;
+    }
+    ok(occ > 3 && tra > 3 && bad === 0, `Io over six days: hidden behind Jupiter ${occ} times, in front of it ${tra} times of 288, each drawn so`);
+  }
+  {
+    const r = SF.evaluate({ type: 'camera.expose', duration: 0.001, gain: 90, bin: 1 }, { config: loadConfig({}), now: T1, devices: { camera: { gainMin: 0, gainMax: 300, maxBin: 4, exposing: false } } });
+    ok(r.allowed, 'an exposure of 0.001 s is accepted');
+    // with tracking off: the same light along a trail
+    const still = shoot('Jupiter', JUP, { only: true, focal: 3910, job: { seeing: 3 } }), end = un(still.c.map((x, i) => x + 40 / 206265 * M.cameraBasis(still.c, 0).right[i])), trail = shoot('Jupiter', JUP, { only: true, focal: 3910, job: { seeing: 3, centreEnd: end } }), r2 = electrons(trail.f, trail.cam, 0) / electrons(still.f, still.cam, 0);
+    ok(near(r2, 1, 0.02) && trail.f.data.reduce((a, x) => Math.max(a, x), 0) < still.f.data.reduce((a, x) => Math.max(a, x), 0), `tracking off: Jupiter's trail holds the same light (${(100 * r2).toFixed(1)} %), spread out`);
+    const g4 = DC.GAUSS4, mof = (x) => (M.MODEL.MOFFAT_BETA - 1) / Math.PI * (1 + x * x) ** -M.MODEL.MOFFAT_BETA, gs = (x) => g4.reduce((a, [q, sg]) => a + q * Math.exp(-x * x / 2 / sg / sg) / (2 * Math.PI * sg * sg), 0); let e = 0; for (let x = 0; x <= 3; x += 0.05) e = Math.max(e, Math.abs(gs(x) / mof(x) - 1));
+    ok(e < 0.04 && near(g4.reduce((a, x) => a + x[0], 0), 1, 1e-4), `the discs' blur is the stars' Moffat profile within ${(100 * e).toFixed(1)} %`);
+  }
+}
+
 // ---- the view follows the telescope, and lets go
 {
   await import('./check-env.mjs');

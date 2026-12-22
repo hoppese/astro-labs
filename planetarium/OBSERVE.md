@@ -1,7 +1,7 @@
-# Observe: the telescope simulator (stages 1 to 3a: point and shoot, deep-sky objects, color, stretch tools)
+# Observe: the telescope simulator (stages 1 to 3a, and planets: point and shoot, deep-sky objects, color, stretch tools)
 
 A student picks a target, watches the C14 on its CGX-L mount slew there, sets the camera and takes a frame made from the real
-stars, galaxies, nebulae and clusters of that field, then debayers, balances and stretches it. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
+stars, galaxies, nebulae, clusters, planets and the Moon of that field, then debayers, balances and stretches it. Everything runs in the browser: nothing is stored on a server, nothing is graded, there is
 no sign-in, and there is no path to real hardware.
 
 **Open it:** the planetarium's menu (☰) → "Observe: telescope simulator", or `planetarium/index.html?observe=1`.
@@ -23,6 +23,9 @@ curve over the histogram: drag its nodes, click the curve to add one, double-cli
 **Save picture** saves the picture as it looks, the whole frame as a JPEG file; the arrow beside it offers a PNG at full size (up to about
 45 MB for a noisy frame; the menu says how big) and a PNG of what is on screen. **Save FITS** saves the camera's own numbers.
 
+Under the target's name the panel says whether it has a picture or a frame of it will show stars only; **What has a picture?** at the top
+lists the planets, the Moon and the bundled deep-sky objects.
+
 The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** stays at the foot of the panel on every tab.
 
 ## Files
@@ -30,7 +33,9 @@ The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** sta
 |---|---|
 | `js/observe/index.js` | the panel, the session, the sky overlay (frame, limits), the view following the telescope, the exposure flow |
 | `js/observe/follow.js` | the view following the telescope, and letting go when a hand or a search wants the view |
-| `js/observe/model.js` | **the image model**: every assumption about light, sky, noise and the camera. Pure, no imports (runs in a worker) |
+| `js/observe/model.js` | **the image model**: every assumption about light, sky, noise and the camera. Pure; imports only `discs.js` (runs in a worker) |
+| `js/observe/bodies.js` | which planets, moons and small bodies a frame holds, how each is turned and lit, from the planetarium's own ephemeris (`ephem.js`, `orient.js`). On the page. Never the Sun |
+| `js/observe/discs.js` | draws the planets' and the Moon's discs into the frame (surface, phase, rings, moons in front and shadows, blur, halo). Pure; runs in the worker |
 | `js/observe/equipment.js` | telescope, reducer, mount and the five cameras, with sources; unverified numbers are marked |
 | `js/observe/mount.js` | the mount: axes, slews (trapezoid speed profile), tracking, pier side, the meridian limit, park |
 | `js/observe/stars.js` | the field's stars: HYG bright stars + Gaia DR3 (`deepstars.js fieldStars`) |
@@ -47,7 +52,7 @@ The panel has three tabs (Telescope, Camera, Sky and sensor); **Take frame** sta
 | `js/observe/worker.js` | runs `makeFrame` off the page |
 | `js/observe/vendor/` | **copies** of telescope-control's `server/astro.js`, `server/safety.js` (unchanged), part of `server/image.js` and `telescope.config.json` (see the header of each file for the source commit) |
 | `css/observe.css` | styles, loaded only when Observe opens |
-| `tools/check-observe.mjs` | checks (111): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
+| `tools/check-observe.mjs` | checks (138): plate scale and field, camera formulas, flux, noise, saturation, binning, orientation, FITS WCS, slews, the bundled fields (size, credits, photometry, star places, S/N), planets and the Moon (size, light, phase, ring tilt, moons, saturation, never the Sun), reducers, color step, the quick picture against the slow one, realism, the view following and letting go |
 | `tools/observe/stretch.test.mjs` | tests of `stretch.js`: `node --test tools/observe/stretch.test.mjs` (10) |
 | `tools/observe/tc-tests/` | telescope-control's own tests of the gate, run on the vendored copy: `node --test tools/observe/tc-tests/*.test.mjs` (54) |
 
@@ -60,7 +65,7 @@ this one). To update: copy the files again and change the commit in their header
    114 mm obstruction), optics 0.80, reducer 0.95, extinction 0.20 mag per airmass, then the camera's QE curve (assumed shapes,
    scaled to the published peak; color cameras through R, G, B filters and an IR cut at 400–690 nm).
 2. **Sky.** A uniform background of the chosen brightness (default suburban, 19.5 mag/arcsec²), with the same spectrum as a
-   B−V 0.9 star. No Moon, no twilight, no gradients.
+   B−V 0.9 star. No moonlight (but see "Planets and the Moon": glare close to it), no twilight, no gradients.
 3. **Picture.** Stars placed by a gnomonic projection at the true plate scale and position angle (north up and east left at angle 0;
    turned 180° after a meridian flip). Moffat profile (β 4.765) with FWHM = seeing ⊕ diffraction. With tracking off a star is a
    streak along its true path.
@@ -80,7 +85,27 @@ this one). To update: copy the files again and change the commit in their header
 8. **Faint stars outside the bundled fields** come from the online Gaia service while the exposure runs (12 s at least, 90 s at most),
    then are kept by the browser's cache; when it does not answer, the frame says from which magnitude stars are missing.
 
-Planets and the Moon are not in the picture (the frame's facts say so): they move, and need their own discs.
+## Planets and the Moon
+- **Where, how large, how bright, how turned:** the planetarium's own numbers (`ephem.js`, `orient.js`) at the start and the end of the
+  exposure, so a frame agrees with the sky behind it. The mount tracks the stars, so the Moon slides about 0.5″ a second, as in life.
+- **Light.** The V magnitude goes through the same chain as a star's. The color is sunlight times the planet's published reflectance in four bands
+  (Mallama, Krobusek and Pavlov 2017, table 7; the Moon's from its mean color). The disc's picture is then scaled to hold exactly those
+  electrons: no surface brightness is set by hand. Saturn's magnitude is that of globe and rings together.
+- **Surface.** The maps the planetarium already ships in `data/bodies/` (sources and terms: `js/bodydata.js`, `NOTES.md`; nothing was added to the
+  site's size): the small versions for the planets, the 4,096-pixel map and the relief for the Moon (NASA SVS CGI Moon Kit; 5 km, about 3″, a
+  map pixel, so seeing under 3″ shows no finer detail there). Venus is a plain disc. Rock is lit by the Lommel-Seeliger law, clouds by Minnaert's (dark limbs).
+- **Rings.** Measured brightness and optical depth across the rings, seen from the side the Sun is on or not, in front of and behind the globe, with both shadows.
+  Their brightness beside the globe is set by eye (B ring about 0.8 of the middle of the globe).
+- **Moons.** Jupiter's, Saturn's and the other planets' moons in the ephemeris, Pluto and the asteroids are points of light. A moon behind its planet or in its shadow is missing or dimmed; one in
+  front of the disc covers it, and its shadow falls on the clouds.
+- **Hidden things.** Stars and planets behind the Moon, and stars behind a planet, are left out.
+- **Blur.** The stars' profile: its core as four Gaussians (within 4 %), and the same halo. The halo of the Moon reaches frames up to 3° away: a bright sky
+  close to it. That is much less than real scattered moonlight, which is not modeled.
+- **The Sun** is refused by the safety gate, left out of the list of bodies, and skipped by the image model as well.
+- **Hand check** (Saturn, 21 December 2026, magnitude 0.7, ASI071 at f/7.7, gain 90): 1.0 × 10⁸ × 10^(−0.4 × 0.9) × 0.0893 m² × 0.80 × 0.95 × 55 nm = 1.6 × 10⁸ e⁻/s
+  in green, over about 263 square arcseconds of 0.130 per pixel: 8 × 10⁴ e⁻/s a pixel, half as much again in the middle; the ADC is full at 16,300 e⁻.
+- **Not in it:** the Moon's opposition surge and earthshine, Mars's changing polar caps and dust, Jupiter's clouds of the date (Hubble's of December 2025, with the Great Red Spot at its
+  present longitude), comets, atmospheric dispersion.
 
 ## The stretch
 A stretch is a small JSON object, e.g. `{ "type": "asinh", "black": 1009, "white": 65535, "strength": 579 }`; the types (linear, asinh,
@@ -109,7 +134,7 @@ r and i), in physical units (nanomaggies per square arcsecond). Terms and acknow
   catalog's are not drawn there. Outside the pictures, all stars come from the catalogs.
 - **Noise.** Pixels with nothing above the survey's noise are zero, so the noise in a frame is the simulated camera's. Light fainter than
   about 26 mag/arcsec², and stars fainter than about magnitude 22 away from the object, are lost with it (below what one C14 frame shows).
-- **Outside the fields**: stars only, and the facts say so.
+- **Outside the fields**: stars only (and any planet), and the facts say so.
 - **The 27 targets.** galaxy: M 31 (core), M 81, M 82, M 101, M 63, M 64, M 87, M 106, M 77, NGC 4565, NGC 7331; galaxy pair: M 51 and NGC 5195; galaxy group: M 65 and M 66 (Leo Triplet), Stephan's Quintet; planetary nebula: M 97 (Owl Nebula), M 76 (Little Dumbbell), NGC 6210; emission nebula: M 42 (Orion Nebula), NGC 2264 (Christmas Tree Cluster), IC 5146 (Cocoon Nebula); reflection nebula: M 78; globular cluster: M 13, M 3, M 2, NGC 2419; open cluster: M 67, M 35.
 - **Why these.** SDSS does not cover the summer Milky Way: M 57, M 27, M 1, M 16, M 17, M 11, NGC 891 and NGC 7662 are not in it. See
   the build script's header for the surveys tried and refused.
@@ -131,6 +156,6 @@ once at 3°/s with 1.5°/s² acceleration; tracking stops at the meridian limit.
 side), the 15° altitude limit, the Dec limit, the meridian limit for the side the tube is on, and the Sun's zone when it applies.
 
 ## Left for later stages
-- Planets and the Moon in the picture; flats, darks and twilight sky as frames the student takes; targets outside SDSS.
+- Flats, darks and twilight sky as frames the student takes; targets outside SDSS.
 - Stage 3, the rest: stacking, bias, dark and flat frames; mosaics (the planetarium's frame tool already plans panels: `js/scope.js`).
 - Stage 4: "bad night" events (clouds, wind, dew, a lost star, the meridian flip that fails).

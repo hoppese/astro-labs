@@ -153,3 +153,10 @@
   .obi-wb .btn { grid-column: 1 / -1; justify-content: center; }
   .ob-grid { grid-template-columns: 1fr 1fr; }
 }
+/* whether the target will show more than stars, and the list of what has a picture */
+.ob-pic { font-size: 12.5px; line-height: 1.4; }
+.ob-pic:empty { display: none; }
+.ob-has { color: #9fe3b0; }
+.ob-hasnt { color: #f0cf86; }
+#obPics { margin-top: 4px; }
+#obPicList { max-height: 40vh; overflow-y: auto; }

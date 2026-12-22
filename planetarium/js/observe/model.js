@@ -1,5 +1,5 @@
 // observe/model.js: THE IMAGE MODEL of the observing simulator. Every assumption is in this one file (OBSERVE.md lists them).
-// Pure: no DOM, no imports, so the page, a Web Worker (observe/worker.js) and tools/check-observe.mjs all run the same code.
+// Pure: no DOM (its one import, discs.js, is as pure), so the page, a Web Worker (observe/worker.js) and tools/check-observe.mjs all run the same code.
 //
 // What a frame is, in order:
 //  1. Each star's light: photons per second per square meter per nanometer at 550 nm from its V magnitude (a V = 0 star gives
@@ -20,8 +20,13 @@
 //     Stars brighter than G 14 were cut out of those pictures and are drawn from Gaia like every other star.
 //  7. Realism (stage 2, each switched in REALISM below): a faint halo round every star (scattered light and the far wings of
 //     diffraction), vignetting (a gentle falloff to the corners), dark current and hot pixels (set by the sensor's temperature).
-// Not modeled: amp glow, flat-field dust, cosmic rays, tracking errors, wind, clouds, focus, the Moon's light, satellites,
-// planets and the Moon in the picture.
+//  8. Planets and the Moon (observe/bodies.js gives them, observe/discs.js draws their discs): sunlight (a black body of 5772 K) times the body's
+//     measured reflectance in four bands, scaled to its magnitude, through the same chain; that light is spread over the disc as the
+//     body's own picture has it, then blurred by the same profile as the stars. Their moons are points. The Sun is never drawn.
+// Not modeled: amp glow, flat-field dust, cosmic rays, tracking errors, wind, clouds, focus, moonlight on the rest of the sky (only the
+// glare round the Moon itself, from the same halo as a star's), satellites.
+
+import { addDiscs } from './discs.js';
 
 export const MODEL = {
   N0: 1.0e8,              // photons s^-1 m^-2 nm^-1 at 550 nm from a V = 0 star (Vega: 3.63e-11 W m^-2 nm^-1, Bessell 1998, / 3.61e-19 J per photon)
@@ -99,6 +104,17 @@ export function starRate(cam, v, bv, { tel, reducerT = 1, airmass = 1 }) {
   const k = MODEL.N0 * Math.pow(10, -0.4 * m) * collectingArea(tel) * MODEL.OPTICS_T * reducerT;
   const I = bandIntegrals(cam, bv === bv ? bv : MODEL.FIELD_BV);
   return [k * I[0], k * I[1], k * I[2]];
+}
+/** The same for a body that shines by reflected sunlight: `refl` = its reflectance at REFL_NM (any common factor; straight lines between, level
+ *  beyond the ends), `v` its V magnitude. */
+export const REFL_NM = [438, 545, 641, 798];
+export function planetRate(cam, v, refl, { tel, reducerT = 1, airmass = 1 }) {
+  const at = (l) => { if (l <= REFL_NM[0]) return refl[0]; for (let i = 1; i < 4; i++) if (l <= REFL_NM[i]) return refl[i - 1] + (refl[i] - refl[i - 1]) * (l - REFL_NM[i - 1]) / (REFL_NM[i] - REFL_NM[i - 1]); return refl[3]; };
+  const I = [0, 0, 0], ref = at(MODEL.LAMBDA_REF);
+  for (let l = 350; l <= 1000; l += 5) { const s = bbRel(l, 5772) * at(l) / ref * 5 * cam.qePeak; for (let ch = 0; ch < (cam.color ? 3 : 1); ch++) I[ch] += response(cam, ch, l) * s; }
+  if (!cam.color) I[1] = I[2] = I[0];
+  const k = MODEL.N0 * Math.pow(10, -0.4 * (v + MODEL.EXTINCTION_K * Math.max(1, airmass))) * collectingArea(tel) * MODEL.OPTICS_T * reducerT;
+  return I.map((x) => k * x);
 }
 /** Electrons per second per (unbinned) pixel from the sky, in each channel: surface brightness `mu` (V mag per square arcsec). */
 export function skyRate(cam, mu, scaleArcsec, { tel, reducerT = 1 }) {
@@ -327,6 +343,8 @@ export const vignette = (rMm, corner) => Math.max(0.2, 1 - (1 - corner) * (rMm /
  *   centre (J2000 unit vector at the start), centreEnd (where the frame's centre has drifted to by the end; = centre when tracking),
  *   stars: {n, vec (3n), v (V mag), bv}, skyMu (mag/arcsec^2), seeing (arcsec), airmass, seed,
  *   truth: [{meta (fields.json entry), q (Uint16Array n x n), color (Uint8Array)}] (optional: the bundled fields in view, nearest first),
+ *   bodies: [planets and the Moon, observe/bodies.js discs, with their maps read (discs.js loadMaps)] (optional), points: {n, vec0, vec1, v, bv}
+ *   (optional: moons and small bodies, at the start and the end of the exposure),
  *   vignetteCorner (light at the ASI071's corner; 1 or absent = none), tempC (sensor, deg C), dark (equipment.js DARK; absent = none) }
  * Returns { w, h, data: Uint16Array (16-bit ADU, row 0 at the top), bayer (pattern of the binned frame or null), stats }.
  */
@@ -349,11 +367,17 @@ export function makeFrame(job) {
   const p = [0, 0], q = [0, 0], v = [0, 0, 0];
   const halo = REALISM.halo, hb = MODEL.HALO_BETA, hAlpha = MODEL.HALO_FWHM * fw / (2 * Math.sqrt(Math.pow(2, 1 / hb) - 1)), hNorm = (hb - 1) / (Math.PI * hAlpha * hAlpha);
   let drawn = 0, haloed = 0;
-  const S = job.stars;
-  for (let i = 0; i < S.n; i++) {
-    v[0] = S.vec[3 * i]; v[1] = S.vec[3 * i + 1]; v[2] = S.vec[3 * i + 2];
-    if (!P0(v, p) || !P1(v, q)) continue;
-    const rate = starRate(cam, S.v[i], S.bv[i], opts);
+  const S = job.stars, Pt = job.points || { n: 0 }, kRad = job.focal / (cam.pix / 1000);
+  const bodies = (job.bodies || []).filter((b) => b.id !== 'Sun');        // the Sun is refused by the safety gate, and never drawn
+  const hides = bodies.map((b) => { const m = P0(b.vec0, [0, 0]); return m && [m[0], m[1], (b.angR * kRad * Math.min(...b.ratio)) ** 2]; }).filter(Boolean);
+  for (let i = 0; i < S.n + Pt.n; i++) {
+    const star = i < S.n, j = star ? i : i - S.n, L = star ? S : Pt, from = star ? S.vec : Pt.vec0;
+    v[0] = from[3 * j]; v[1] = from[3 * j + 1]; v[2] = from[3 * j + 2];
+    if (!P0(v, p)) continue;
+    if (!star) { v[0] = Pt.vec1[3 * j]; v[1] = Pt.vec1[3 * j + 1]; v[2] = Pt.vec1[3 * j + 2]; }
+    if (!P1(v, q)) continue;
+    if (star && hides.some((h) => (p[0] - h[0]) ** 2 + (p[1] - h[1]) ** 2 < h[2])) continue;      // a star behind a planet or the Moon
+    const rate = starRate(cam, L.v[j], L.bv[j], opts);
     const F = [rate[0] * T, rate[1] * T, rate[2] * T], Fmax = Math.max(F[0], F[1], F[2]);
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     // the halo: only where it would hold more than a twentieth of an electron in some pixel beyond the star's core
@@ -418,6 +442,13 @@ export function makeFrame(job) {
     const c0 = job.centre, c1 = job.centreEnd || job.centre;
     truthCover = addTruth(e, truth, { cam, pattern, W, H, k: job.focal / (cam.pix / 1000), c0, c1, basis0: cameraBasis(c0, job.pa), basis1: cameraBasis(c1, job.pa), kk, fw: fwArc });
   }
+  // planets and the Moon
+  let discs = [];
+  if (bodies.length) {
+    const el = (b) => planetRate(cam, b.mag, b.refl, opts).map((x) => x * T), basis = cameraBasis(job.centre, job.pa);
+    for (const b of bodies) { b.F = el(b); for (const m of b.front || []) m.F = starRate(cam, m.mag, m.bv, opts).map((x) => x * T); }
+    discs = addDiscs(e, bodies, { W, H, k: kRad, right: basis.right, up: basis.up, project0: P0, project1: P1, fw, alpha, pattern, channel: bayerChannel, blur, halo: halo ? { frac: MODEL.HALO_FRAC, alpha: hAlpha } : null });
+  }
   // sky, dark current, photon noise, full well, read noise, gain, offset, ADC: written in place as 16-bit numbers
   const sky = skyRate(cam, job.skyMu, scale, opts).map((x) => x * T);
   const dark = REALISM.dark && job.dark ? darkRate(cam, job.tempC, job.dark) * T : 0;
@@ -474,7 +505,7 @@ export function makeFrame(job) {
       }
     }
   } else data = out.slice(0, N);       // its own buffer (the float buffer behind `out` is twice as long)
-  return { w, h, data, bayer: pattern, stats: { starsDrawn: drawn, haloStars: haloed, saturatedPixels: saturated, skyE: sky, darkE: dark, ePerAdu: g, readNoise: rn, fwhmPx: fw, fwhmArcsec: fwArc, fwhmSeeing: fwSeeing, scale, truthCover } };
+  return { w, h, data, bayer: pattern, stats: { starsDrawn: drawn, haloStars: haloed, saturatedPixels: saturated, skyE: sky, darkE: dark, ePerAdu: g, readNoise: rn, fwhmPx: fw, fwhmArcsec: fwArc, fwhmSeeing: fwSeeing, scale, truthCover, discs } };
 }
 
 // the standard normal distribution function (Abramowitz and Stegun 7.1.26 for erf; error under 1.5e-7)

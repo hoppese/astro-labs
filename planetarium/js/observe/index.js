@@ -26,7 +26,9 @@ import * as MT from './mount.js';
 import { CAMERAS, cameraById, optics, TELESCOPE, REDUCERS, reducerById, unityGain, readNoise, ePerAdu, DARK } from './equipment.js';
 import { faintestUseful, fwhmArcsec, truthFwhm, darkRate } from './model.js';
 import { gatherStars } from './stars.js';
-import { loadFieldIndex, fieldsNear, loadTruth } from './fields.js';
+import { loadFieldIndex, fieldsNear, loadTruth, onField } from './fields.js';
+import { gatherBodies, DISCS } from './bodies.js';
+import { dso } from '../catalog.js';
 import { createViewer } from './viewer.js';
 import { createFollow } from './follow.js';
 
@@ -79,7 +81,30 @@ function setTargetFromSelection() {
   if (!u) return;
   const b = frame.beta, v = unit([u[0] - b[0], u[1] - b[1], u[2] - b[2]]), rd = MT.raDecFromVec(v);
   S.target = { ref, name: refName(ref, bodies), kind: ref.kind, vec: v, raJ: rd.ra, decJ: rd.dec };
+  if (!S.fieldIndex) loadFieldIndex().then((ix) => { S.fieldIndex = ix; render(); }, () => {});
   judge(); render();
+}
+/** Whether a frame of the target will show something besides stars: [has a picture, the words]. */
+function pictureOf(t) {
+  if (t.kind === 'body') {
+    if (t.ref.id === 'Sun') return [false, ''];                              // the gate's refusal says it
+    if (DISCS[t.ref.id]) return [true, 'This object has a picture.'];
+    return t.ref.id === 'Halley' ? [false, 'Stars only: no picture of this object yet.'] : [true, 'This object shows as a point of light, like a star.'];
+  }
+  if (t.kind === 'star' || t.kind === 'gaia') return [true, 'A star: it shows as a point of light among the stars of its field.'];
+  if (!S.fieldIndex) return [false, ''];                                    // still reading the list
+  const f = S.fieldIndex.fields.find((x) => onField(x, t.vec));
+  if (f) return [true, 'This object has a picture.'];
+  const o = t.kind === 'dso' ? dso.rows[t.ref.idx] : null;
+  return [false, 'Stars only: no picture of this object yet.' + (o && o.type === 'OCl' ? ' (The cluster’s own stars are among them.)' : '')];
+}
+/** The list under "What has a picture?". */
+function pictureList() {
+  const ix = S.fieldIndex; if (!ix) return '<p>Reading the list…</p>';
+  const by = new Map(); for (const f of ix.fields) { if (!by.has(f.kind)) by.set(f.kind, []); by.get(f.kind).push(f.label); }
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  return `<p><b>Solar system:</b> ${Object.keys(DISCS).map((d) => (d === 'Moon' ? 'the Moon' : d)).join(', ')}. The planets’ moons, Pluto and the asteroids are points.</p>` +
+    [...by].map(([k, l]) => `<p><b>${esc(cap(k))}:</b> ${esc(l.join(', '))}</p>`).join('') + '<p>Everywhere else a frame shows the real stars only.</p>';
 }
 function judge() {
   if (!S.target) { S.verdict = null; return; }
@@ -149,6 +174,7 @@ async function makeFrameAsync(job, fieldMetas) {
   if (!w) {                                       // no module workers: on the page itself
     const { makeFrame } = await import('./model.js');
     job.truth = await Promise.all(fieldMetas.map((m) => loadTruth(m)));
+    await (await import('./discs.js')).loadMaps(job.bodies);
     return makeFrame(job);
   }
   const id = ++S.jobId;
@@ -189,6 +215,8 @@ async function takeFrame() {
       const vLim = Math.max(8, Math.min(20.5, faintestUseful({ ...job, exposure: Math.max(T, 0.01) }) + 0.5));
       // the online star service may take its time during a long exposure (it runs while the exposure does), at least 12 s
       const st = await gatherStars(mid, rad + drift / 2, vLim, getFrame().years, { budgetMs: Math.min(90000, Math.max(12000, T * 1000)), fields });
+      const sys = gatherBodies(p.vec, rad, pa, t0, t0 + T * 1000);          // planets, moons, the Moon: from the planetarium's ephemeris
+      job.bodies = sys.discs; job.points = sys.points; exp.seen = sys.seen;
       job.stars = { n: st.n, vec: st.vec, v: st.v, bv: st.bv };
       exp.starInfo = { n: st.n, vLim, complete: st.complete, sources: st.sources, inFields: st.inFields };
     } else exp.starInfo = { n: 0, vLim: 0, complete: null, sources: [] };
@@ -213,7 +241,8 @@ function deliver() {
     raJ: e.p.raJ * 15, decJ: e.p.decJ, adcTop: e.job.bin > 1 ? 65535 : (2 ** cam0.bits - 1) * 2 ** (16 - cam0.bits), pa: e.job.pa, scale: o.scale, pierSide: e.p.pierSide === MT.PIER_EAST ? 'EAST' : 'WEST', lat: site().latitude, lon: site().longitude,
     ePerAdu16: ePerAdu(cam0, e.job.gain) / 2 ** (16 - cam0.bits), wDeg: o.wDeg, hDeg: o.hDeg, tracking: e.job.centreEnd === e.job.centre, parked: e.parked,
     stars: e.starInfo, fwhm: fwhmArcsec(e.job.seeing, TELESCOPE), sky: e.job.skyMu, seeing: e.job.seeing, alt: e.p.alt, airmass: e.job.airmass,
-    crval1: e.p.raJ * 15, crval2: e.p.decJ, crpix1: cam0.w / (2 * e.job.bin) + 0.5, crpix2: cam0.h / (2 * e.job.bin) + 0.5, targetKind: S.target ? S.target.kind : '',
+    crval1: e.p.raJ * 15, crval2: e.p.decJ, crpix1: cam0.w / (2 * e.job.bin) + 0.5, crpix2: cam0.h / (2 * e.job.bin) + 0.5,
+    bodies: (st.discs || []).filter((d) => d.touches).map((d) => ({ id: d.id, ...e.seen[d.id] })),
     fwhmUsed: st.fwhmArcsec, truthCover: st.truthCover || 0, fields: (e.fields || []).map((f) => ({ label: f.label, credit: f.credit, fwhm: truthFwhm(f) })),
     tempC: e.job.tempC, darkE: st.darkE || 0, cooled: !!cam0.cooled, bias: 512, vignette: e.job.vignetteCorner < 1,
   };
@@ -346,6 +375,7 @@ function build() {
   <details class="ob-how"><summary>How to use</summary><p>Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there; <b>Go</b> moves the telescope, whose camera field is the orange rectangle. Then set the camera and press <b>Take frame</b>. The frame comes back as the camera's raw numbers, shown linear: use the histogram and the stretch under it to see what is there. <b>Back to the sky</b> shrinks the frame to a small picture in the corner; click that to open it again. Speed buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. After <b>Go</b> the view follows the telescope; drag or zoom the sky, or search for something, and it lets go. <b>View follows</b> (Telescope tab) shows on or off and brings the view back. Nothing here is graded or sent anywhere.</p>
   <p>A color camera's frame is its raw mosaic: each pixel saw red, green or blue light through its own filter (zoom in to see the pattern). <b>Debayer</b> makes a color picture from it; the color sliders then set the white balance before you stretch.</p>
   <p>A <b>stretch</b> decides how bright each number looks on the screen; it never changes the numbers. <b>Stretch</b> lists the usual ones, each with its own slider, and <b>Black</b> and <b>White</b> set which numbers become black and white. <b>Edit by hand</b> turns the stretch in use into a curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it. With the keyboard, Tab to a node and use the arrow keys. Zoom the histogram with − and +. <b>Save picture</b> saves it as it looks (a JPEG of the whole frame; the arrow beside it has PNG files); <b>Save FITS</b> saves the camera's own numbers.</p></details>
+  <details class="ob-how" id="obPics"><summary>What has a picture?</summary><div id="obPicList"></div></details>
   <div class="ob-tabs" role="tablist" aria-label="Observe settings">
     <button type="button" role="tab" class="ob-tab" data-tab="scope" id="obTabScope">Telescope</button>
     <button type="button" role="tab" class="ob-tab" data-tab="camera" id="obTabCamera">Camera</button>
@@ -353,7 +383,7 @@ function build() {
   </div>
   <section class="ob-sec" data-pane="scope" role="tabpanel" aria-labelledby="obTabScope">
     <div class="ob-site"><span id="obSite"></span><button type="button" class="btn quiet ob-small" id="obTonight" title="The observatory, tonight after dark">Observatory, tonight</button></div>
-    <div class="ob-target"><div class="ob-tname" id="obTname"></div><div class="ob-verdict" id="obVerdict" aria-live="polite"></div></div>
+    <div class="ob-target"><div class="ob-tname" id="obTname"></div><div class="ob-pic" id="obPic"></div><div class="ob-verdict" id="obVerdict" aria-live="polite"></div></div>
     <div class="ob-row"><button type="button" class="btn primary" id="obGo">Go</button><button type="button" class="btn" id="obStop">Stop</button><button type="button" class="btn" id="obPark">Park</button>
       <label class="check ob-trk"><input type="checkbox" id="obTrack"> Tracking</label></div>
     <div class="ob-mount"><canvas id="obSketch" width="130" height="104" aria-label="The mount seen from the south-east"></canvas><div class="ob-status" id="obStatus" aria-live="polite"></div></div>
@@ -390,6 +420,7 @@ function build() {
   </section>`;
   const b = S.panel.body;
   selectAllOnFocus(b, 'input.field');
+  $('#obPics').addEventListener('toggle', (e) => { if (!e.target.open) return; const fill = () => { $('#obPicList').innerHTML = pictureList(); }; fill(); if (!S.fieldIndex) loadFieldIndex().then((ix) => { S.fieldIndex = ix; fill(); }, () => { $('#obPicList').textContent = 'The list could not be read.'; }); });
   $('#obGo').addEventListener('click', go);
   $('#obStop').addEventListener('click', stopMount);
   $('#obPark').addEventListener('click', parkMount);
@@ -473,9 +504,10 @@ function render() {
   const loc = state.loc, wp = wallParts(state.timeMs, loc.tz);
   setHtml('obSite', `${esc(loc.name)} · ${wp.year}-${String(wp.month).padStart(2, '0')}-${String(wp.day).padStart(2, '0')} ${String(wp.hour).padStart(2, '0')}:${String(wp.minute).padStart(2, '0')}`);
   // target and the gate's answer
-  if (!S.target) { setHtml('obTname', '<span class="ob-muted">No target yet: click a star or object on the sky, or search at the top.</span>'); setHtml('obVerdict', ''); }
+  if (!S.target) { setHtml('obTname', '<span class="ob-muted">No target yet: click a star or object on the sky, or search at the top.</span>'); setHtml('obVerdict', ''); setHtml('obPic', ''); }
   else {
     setHtml('obTname', `<b>${esc(S.target.name)}</b> <span class="ob-muted">RA ${fmtRA(S.target.raJ)}, Dec ${fmtDec(S.target.decJ)} (J2000)</span>`);
+    const pic = pictureOf(S.target); setHtml('obPic', pic[1] ? `<span class="${pic[0] ? 'ob-has' : 'ob-hasnt'}">${esc(pic[1])}</span>` : '');
     const v = S.verdict;
     if (v.allowed) {
       const w = v.warnings.filter((x) => !/did not say which side/.test(x));
