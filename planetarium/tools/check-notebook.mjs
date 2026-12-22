@@ -107,7 +107,11 @@ export function checkNotebookUnits({ line }) {
     let bad = ''; try { u('A + 5 m'); } catch (e) { bad = e.message; } ok(/different units/.test(bad), 'km + m refused');
     try { u('10 {zz}'); bad = ''; } catch (e) { bad = e.message; } ok(/not a unit/.test(bad), 'unknown unit refused');
   }
-  ok(MODELS.length === 9 && MODELS.every((m) => typeof m.eq({ x: 'x', y: 'y', t: 't' }) === 'string' && m.params.length && (m.f || m.xy || m.path)), 'nine generic shapes, each with a formula');
+  ok(MODELS.length === 10 && MODELS.every((m) => typeof m.eq({ x: 'x', y: 'y', t: 't' }) === 'string' && m.params.length && (m.f || m.xy || m.path)), 'ten shapes, each with a formula');
+  { // the graph's own sliders: the second series slid, the axis folded
+    const nb = S.newNotebook('adj'), X = S.addColumn(nb, { kind: 'data', name: 'x' }), Y = S.addColumn(nb, { kind: 'data', name: 'y' }), Z = S.addColumn(nb, { kind: 'data', name: 'z' });
+    [[10, 1, 5], [13, 2, 6], [17, 3, 7]].forEach(([x, y, z]) => S.addRow(nb, { [X.id]: x, [Y.id]: y, [Z.id]: z })); Object.assign(nb.graph, { x: X.id, y: Y.id, y2: Z.id, shift2: -1.5, foldOn: true, foldP: 5 }); S.touch(nb);
+    ok(S.points(nb, 'y').map((p) => p.x + ':' + p.y).join() === '0:1,3:2,2:3' && S.points(nb, 'y2').map((p) => p.y).join() === '3.5,4.5,5.5', 'fold by 5 and slide by -1.5'); }
   // ---- the notebook itself: chains, refusals, CSV out and back ----
   const nb = S.newNotebook('check');
   const a = S.addColumn(nb, { kind: 'data', name: 'separation', unit: 'arcsec' }), b = S.addColumn(nb, { kind: 'convert', name: 'separation', src: a.id, unit: 'deg' }), cc = S.addColumn(nb, { kind: 'convert', name: 'separation', src: b.id, unit: 'rad' });
@@ -254,7 +258,7 @@ export function checkNotebookUnits({ line }) {
     ok(!notebookKey(k(']'), btn) && !notebookKey(k('>'), panel) && !notebookKey(k('ArrowRight', { shift: true }), wrap) && !notebookKey(k(']'), tab) && !notebookKey(k('r'), wrap), 'after Record or a tab: ] > Shift+→ and letters go to the sky');
     ok(notebookKey(k('z', { ctrl: true }), panel) && notebookKey(k('Enter'), btn) && notebookKey(k('ArrowDown'), wrap), 'undo, Enter on a button and scrolling the table stay');
   }
-  line(`  ${n} assertions passed: ${UNITS.length} units, ${pairs} conversion pairs (worst round-trip error ${worst.toExponential(1)}), 9 model shapes, formulas with units, CSV round trip`);
+  line(`  ${n} assertions passed: ${UNITS.length} units, ${pairs} conversion pairs (worst round-trip error ${worst.toExponential(1)}), ${MODELS.length} model shapes, formulas with units, CSV round trip`);
   line(`  1 pc = ${fmtNum(convert(1, 'pc', 'AU'), 9)} AU; 1 AU = ${fmtNum(convert(1, 'AU', 'km'), 0)} km; 1 ly = ${fmtNum(convert(1, 'ly', 'km'), 5)} km; 1 AU/yr = ${fmtNum(convert(1, 'AU/yr', 'km/s'), 7)} km/s; 1 M_J = ${fmtNum(convert(1, 'Mjup', 'kg'), 5)} kg`);
 }
 
@@ -285,6 +289,12 @@ export async function checkNotebookPhysics({ line, f2, X, C, makeFrame, state })
     line(`    least-squares ellipse + drift through the app's own places, 25 dates over 2 years: a = ${f2(p, 4)}" b = ${f2(q, 4)}" (b/a = ${f2(q / p, 4)}; sin|beta| = ${f2(Math.abs(Math.sin(ecl.lat * X.DEG)), 4)} for ecliptic latitude ${f2(ecl.lat, 2)} deg), period ${f2(fit.p.P, 4)} yr, drift ${f2(mu, 4)}"/yr, rms ${fit.rms.toExponential(1)}"`);
     line(`    => distance 1/a = ${f2(1 / p, 4)} pc; the drift is larger than the catalogue's 2000.0 rate by ${f2((mu / mu0 - 1) * 100, 2)} % (perspective acceleration of an approaching star, in the app since the astrometry pass)`);
     if (Math.abs(p * s.rec.dist - 1) > 0.002 || Math.abs(q / p - Math.abs(Math.sin(ecl.lat * X.DEG))) > 0.003 || Math.abs(fit.p.P - 1) > 0.002) throw new Error('parallax ellipse of ' + name + ' is not p by p sin(beta) with a period of one year');
+    { // the one-slider curve (notebook 'parallax'): the same places, the star's direction known; the parallax slider alone, every other slider at its start
+      const eq0 = X.toSph(ref), sky = { ra: eq0.lon, dec: eq0.lat }, PM = MODEL.parallax, c2 = { ...c, sky, first: pts[0] }, r0 = PM.ranges(d, { year: 1, pts }), st = Object.fromEntries(PM.params.map((q) => [q.key, r0[q.key][2]])), ssAt = (v) => residuals(PM, { ...st, p: v }, pts, c2).ss;
+      let v = 0; for (let k = 0; k <= 2000; k++) { const w = r0.p[0] + (r0.p[1] - r0.p[0]) * k / 2000; if (ssAt(w) < ssAt(v)) v = w; }
+      const F = bestFit(PM, { ...st, p: v }, pts, c2, { scale: { p: 0.1, vx: 0.05, vy: 0.05, x0: 0.05, y0: 0.05 } });
+      line(`    parallax curve: the one slider alone gives p = ${f2(v, 4)}", all five ${f2(F.p.p, 4)}" (rms ${f2(F.rms, 4)}")`);
+      if (Math.abs(v * s.rec.dist - 1) > 0.02 || Math.abs(F.p.p * s.rec.dist - 1) > 0.004 || F.rms > 0.004) throw new Error('the parallax curve does not follow ' + name); }
     // (b) a 60 arcsec and a 300 arcsec separation from the star to a fixed, very distant neighbour, over the year
     for (const [sepAs, pa] of [[60, 40], [300, 130]]) {
       const nb2 = X.unit([0, 1, 2].map((j) => ref[j] + (tp.n[j] * Math.cos(pa * X.DEG) + tp.e[j] * Math.sin(pa * X.DEG)) * sepAs / AS));

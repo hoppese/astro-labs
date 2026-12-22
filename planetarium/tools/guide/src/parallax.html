@@ -37,17 +37,17 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
 
 <section id="triangle">
   <h2>From the angle to the distance</h2>
-  <p>The peg (or Sun), January (or Earth) and the cone (or star) make a long, thin right-angled triangle: short side the radius <i>R</i>, long side the distance <i>d</i>, small angle <i>p</i>.</p>
+  <p>The peg (or Sun), January (or Earth) and the cone (or star) make a long, thin triangle with a square corner: short side the radius <i>R</i>, long side the distance <i>d</i>, small angle <i>p</i>.</p>
   <figure>
     <!--FIG:px_triangle-->
-    <figcaption><b>The thin triangle.</b> tan <i>p</i> is <i>R</i> over <i>d</i>. For a small angle in radians, tan <i>p</i> is very nearly <i>p</i>.</figcaption>
+    <figcaption><b>The thin triangle.</b> For a small angle in radians, <i>p</i> is <i>R</i> over <i>d</i>, as for the Moon.</figcaption>
   </figure>
-  <div class="eq"><div class="row">tan <i>p</i> = <span class="frac"><span><i>R</i></span><span><i>d</i></span></span></div><div class="row"><span class="so">so</span><i>d</i> = <span class="frac"><span><i>R</i></span><span>tan <i>p</i></span></span> &ensp;≈&ensp; <span class="frac"><span><i>R</i></span><span><i>p</i></span></span> <span class="eqnote">(<i>p</i> in radians)</span></div></div>
+  <div class="eq"><div class="row"><i>p</i> = <span class="frac"><span><i>R</i></span><span><i>d</i></span></span> <span class="eqnote">(<i>p</i> in radians: divide the degrees by 57.3)</span></div><div class="row"><span class="so">so</span><i>d</i> = <span class="frac"><span><i>R</i></span><span><i>p</i></span></span></div></div>
   <p><b>The parsec</b> is the distance at which 1 au spans 1 arcsecond (1″, a 3600th of a degree). Twice as far, half the parallax:</p>
   <div class="eq"><div class="row"><i>d</i> in parsecs = <span class="frac"><span>1</span><span><i>p</i> in arcseconds</span></span></div></div>
   <p><b>The pardegree</b> is the same for the field: the distance at which one field au spans 1°, about 57.3 field au.</p>
   <div class="eq"><div class="row"><i>d</i> in pardegrees ≈ <span class="frac"><span>1</span><span><i>p</i> in degrees</span></span></div></div>
-  <p>On the field the angles are several degrees, so this shortcut is a few percent off <i>R</i> over tan <i>p</i>: work out both and see.</p>
+  <p>So a cone with a parallax of 5° is a fifth of a pardegree away: 57.3 ÷ 5, about 11.5 field au. (On the field the angles are several degrees, so both rules are off by up to about 1%.)</p>
   <aside class="dig" data-title="Why the parsec rule works">
     <div class="eq"><div class="row"><span class="frac"><span><i>d</i> in parsecs</span><span>1 parsec</span></span> = <span class="frac"><span>1″</span><span><i>p</i></span></span></div></div>
     <p>For stars the angles are far smaller than an arcsecond, and the shortcut is exact for all practical purposes.</p>
@@ -70,7 +70,7 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
     <li><b>Take the photos.</b> Stand on <b>January</b> and photograph the cones with your distant reference in the frame; then <b>April</b>; then <b>July</b>, with the same reference in view.</li>
     <li><b>Predict, then see it.</b> The app asks which cone will shift more, and by how much if one is twice as far. Then it lays the photos on top of each other: line up the far trees and press <b>Swap</b> (<kbd>S</kbd>). Was your prediction right?</li>
     <li><b>Measure.</b> In each photo, tap each cone and your reference (the same feature every time: the foot of a trunk, a pole, a corner). The app gives the angle from the reference to each cone. Subtracting is your job.</li>
-    <li><b>Work it out</b> in the notebook: each cone’s shift from January to July, the parallax <i>p</i> (half the shift), and the distance, both as <i>R</i> over tan <i>p</i> and in pardegrees.</li>
+    <li><b>Work it out</b> in the notebook: each cone’s shift from January to July, the parallax <i>p</i> (half the shift), and the distance, both as <i>R</i> over <i>p</i> (in radians) and in pardegrees. (If the app writes tan <i>p</i>, it is the same thing for angles this small.)</li>
     <li><b>Finish.</b> Download the summary picture from the last screen and hand it in.</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for Part 1">
@@ -79,7 +79,7 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
     <tr><td>Angle from the reference, July</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Shift (July − January)</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Parallax <i>p</i> (half the shift)</td><td class="blank"></td><td class="blank"></td></tr>
-    <tr><td>Distance, <i>R</i> over tan <i>p</i></td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>Distance, <i>R</i> over <i>p</i> in radians</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Distance in pardegrees</td><td class="blank"></td><td class="blank"></td></tr>
   </table>
   <p>The far cone is about twice as far as the near one. Is its parallax about half as big? And what did April show you, straight in line with the cones?</p>
@@ -130,26 +130,27 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
   <h3 id="bessel">61 Cygni, as Bessel did it</h3>
   <p><a class="go" href="../?lab=parallax" target="_blank" rel="noopener">Open “Distance of a star by parallax” ↗</a></p>
   <ol class="steps">
-    <li><b>The star.</b> The activity centers 61 Cygni A in a tiny field, with proper motion and aberration off, so only parallax moves it. Its panel gives RA and Dec (J2000) to 0.01″.</li>
-    <li><b>A year, month by month.</b> Write down RA and Dec from the <b>RA / Dec (J2000)</b> row of the star’s panel (left; not the “of date” row). Then step a month at a time for a year: click the date and time (bottom right), then <b>+1 month</b>, reading the star each time.</li>
-    <li><b>The loop.</b> Turn each change of RA into arcseconds on the sky (1 second of RA is 15″ × cos Dec) and plot the loop. Half its length is <i>p</i>.</li>
+    <li><b>The star.</b> The activity centers 61 Cygni A in a tiny field, with proper motion and aberration off, so only parallax moves it. It moves far too little to see: you measure it.</li>
+    <li><b>Set up the notebook</b> (right). Press <b>Choose what Record copies</b> and tick <b>Date as a decimal year</b>, <b>To the east</b> and <b>To the north</b> (how far the star has moved since the start, in arcseconds). Name the columns, press <b>Save</b>, then <b>Record</b>.</li>
+    <li><b>A year, month by month.</b> Click the date and time (bottom right), press <b>+1 month</b>, then <b>Record</b>. Do this 12 times. Each reading carries a small error, as a real one does.</li>
+    <li><b>The loop.</b> In <b>Graph and model</b> put east on the horizontal axis and north on the vertical axis. Under <b>Model</b> choose <b>Parallax of this star</b>, and set <b>Time of each point</b> to your date column. Move the slider <i>p</i> until the loop is the size of yours and the sum of squared residuals is as small as you can get it. If the loop sits to one side, move it with the two starting-place sliders. Leave both drifts at zero: this star is held still.</li>
     <li><b>The distance</b> in parsecs is 1 over <i>p</i> in arcseconds; 1 parsec is 3.26 light-years.</li>
     <li><b>What Bessel faced.</b> Switch proper motion and aberration back on (<b>Corrections</b> card): what would Bessel have had to untangle?</li>
   </ol>
   <h3 id="proxima">Proxima Centauri, the nearest star</h3>
   <p><a class="go" href="../?lab=proxima-parallax" target="_blank" rel="noopener">Open “Proxima Centauri: the nearest star” ↗</a></p>
-  <p>A notebook activity, measured as it is really done: against a faint background star, each star a slightly blurred disk that differs a little in each exposure. You are at Cape Town, since Proxima never rises for most of the north.</p>
+  <p>Measured as it is really done: against a faint background star, each star a slightly blurred disk that differs a little in each exposure. You are at Cape Town, since Proxima never rises for most of the north.</p>
   <ol class="steps">
     <li><b>A reference star.</b> Choose one of the faint stars near Proxima, and sketch where it sits, so you can find it again: it shifts a little on screen from date to date.</li>
     <li><b>Measure.</b> The angle tool is already open (lower left; don’t press <kbd>R</kbd>, that closes it). Click near each star, and in the magnifier place the cross on the center of its image. You get a <b>separation</b> and a <b>position angle</b>.</li>
-    <li><b>Record.</b> Set up your notebook (your own column names and units; <b>Choose what Record copies</b>) and press <b>Record</b>.</li>
-    <li><b>Many dates.</b> Change the date (click the date and time, not the small clock picture) and measure again. Cover at least a year and a half, on dates of your choosing. More dates, better answer.</li>
-    <li><b>East and north.</b> Split each separation into how far <b>east</b> and how far <b>north</b> of the reference Proxima is (a right-angled triangle; the activity panel draws it). Check: what would each be at position angle 0°? 90°?</li>
-    <li><b>Drift and wave.</b> Graph each against the date. One part drifts steadily (proper motion); the other repeats every year (parallax). Fit them together by hand in the notebook: graph north (up) against east (across), choose the model “Ellipse with a steady drift”, and set <b>Time of each point</b> to your date column. From <i>p</i> find the distance.</li>
+    <li><b>Record.</b> In the notebook press <b>Choose what Record copies</b> and tick <b>Date as a decimal year</b>, <b>How far east of the first point</b> and <b>How far north of the first point</b>. Name the columns, <b>Save</b>, and press <b>Record</b>. (East and north are the two sides of the triangle in the activity panel.)</li>
+    <li><b>Many dates.</b> Click the date and time, press <b>+1 month</b>, measure again from the same reference star, <b>Record</b>. Go on for a year and a half: 12 dates or more.</li>
+    <li><b>Look.</b> In <b>Graph and model</b> put east on the horizontal axis and north on the vertical axis. The path drifts (proper motion) and swings (parallax). Compare two dates a year apart: the swing is back where it was, so what is left is the drift.</li>
+    <li><b>Fit with one slider.</b> Under <b>Model</b> choose <b>Parallax of this star</b>, and set <b>Time of each point</b> to your date column. The curve knows where the star is and where the Earth was on each date. It does not know how far the star is. Move the slider <i>p</i> until the curve swings as much as your points do and the sum of squared residuals is as small as you can get it. Then try the drift and starting-place sliders a little, and <i>p</i> once more. The distance in parsecs is 1 over <i>p</i>.</li>
   </ol>
   <h3 id="barnard">Barnard’s star: parallax and proper motion</h3>
   <p><a class="go" href="../?lab=barnard-parallax" target="_blank" rel="noopener">Open “Barnard’s star: parallax and proper motion” ↗</a></p>
-  <p>The same steps as for Proxima, from Richmond. Barnard’s star crosses the sky faster than any other, so the drift is large and the yearly wave rides on it (the right-hand picture above). The wave’s size gives the distance; the drift’s rate, how fast it crosses the sky (used <a href="#proper-motion">below</a>).</p>
+  <p>The same steps as for Proxima, from Richmond. (Short of time? Do Proxima only.) Barnard’s star crosses the sky faster than any other, so the drift is large and the yearly wave rides on it (the right-hand picture above). The wave’s size gives the distance; the drift’s rate, how fast it crosses the sky (used <a href="#proper-motion">below</a>).</p>
   <table class="rec" aria-label="A table to fill in for Part 2">
     <tr><th>Star</th><th>Parallax <i>p</i> (″)</th><th>Distance (pc)</th><th>Distance (light-years)</th></tr>
     <tr><td>61 Cygni A</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
@@ -159,10 +160,8 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
   <aside class="dig" data-title="What can go wrong in Part 2">
     <ul>
       <li><b>Using the whole width of the loop</b> instead of half: the distance comes out half as big.</li>
-      <li><b>Forgetting cos Dec</b> (61 Cygni): away from the equator a second of RA is a smaller angle on the sky.</li>
       <li><b>Too few dates, or all in one season:</b> you need the star at both ends of its ellipse. A year and a half, spread out, separates drift from wave.</li>
-      <li><b>Mixing up east and north:</b> check with position angles of 0° and 90°.</li>
-      <li><b>A fit that won’t settle:</b> the period is held at 1 year and the sliders start on your first point with the drift from first to last; nudge one slider at a time and watch the sum of squared residuals.</li>
+      <li><b>A fit that won’t settle:</b> move one slider at a time and watch the sum of squared residuals. <b>narrow</b> gives finer steps.</li>
       <li><b>One reading far off the rest</b> (a misplaced click): untick its row. It stays in the table but leaves the graph and the fit.</li>
       <li><b>Expecting the exact catalog value:</b> the images are simulated with measurement error, so two students get slightly different answers, as two astronomers would. The background star also has a tiny parallax and motion of its own.</li>
     </ul>
@@ -193,10 +192,10 @@ lede: Hold up your thumb and look at it with one eye, then the other: it jumps a
   <h3>In the planetarium, step by step</h3>
   <ol class="steps">
     <li><b>The star.</b> The activity opens on Barnard’s star in a tiny field, from Richmond, with only proper motion on.</li>
-    <li><b>Mark where it is now.</b> Open the angle tool (<kbd>R</kbd>) and switch <b>Snap</b> off, so a click marks a place on the sky. Click the center of the star once, and write down the date.</li>
-    <li><b>Ten years on.</b> Click the date and time and press <b>+1 year</b> ten times. Click the star’s center again: the angle tool gives the separation between your two clicks.</li>
+    <li><b>Mark where it is now.</b> Open the angle tool (<kbd>R</kbd>) and click <b>Snap</b> so that it is no longer lit: a click then marks a place on the sky. Click the center of the star once, and write down the date.</li>
+    <li><b>Ten years on.</b> Click the date and time and press <b>+1 year</b> ten times. The view stays where it was and the star walks across it. Click the star’s center again: the angle tool gives the separation between your two clicks.</li>
     <li><b>The proper motion:</b> the separation over the number of years.</li>
-    <li><b>The speed.</b> Use the distance from the <a href="#barnard">Barnard’s star parallax activity</a> (or the one your instructor gives) and the equation above.</li>
+    <li><b>The speed.</b> Use the equation above with your distance from the <a href="#barnard">Barnard’s star parallax activity</a>. If you have not done it, use 1.83 pc.</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for the proper-motion activity">
     <tr><th>First date</th><th>Second date</th><th>Years apart</th><th>Separation (″)</th><th>μ (″ per year)</th><th>Distance (pc)</th><th><i>v</i><sub>across</sub> (km/s)</th></tr>

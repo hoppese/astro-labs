@@ -1,0 +1,48 @@
+/* calc.css: the calculator at the bottom right (calc.js). Uses the page's own colors (guide.css here, afterclass.css in the
+   question packages), with light values to fall back on. */
+.pc-btn, .pc-panel { --pc-acc: var(--accent, var(--acc, #9a6b1c)); --pc-soft: var(--accent-soft, var(--acc-soft, #f3e6cc)); --pc-paper: var(--paper, #fffdf8); --pc-ink: var(--ink, #1d232b);
+  --pc-muted: var(--muted, #5d6874); --pc-rule: var(--rule, #e2ddd2); --pc-bg: var(--bg, #f7f5f0); --pc-bad: var(--st-bad, var(--bad, #a63a2a)); }
+.pc-btn:not(.ac-calc-btn) { position: fixed; right: 14px; bottom: 14px; z-index: 30; width: 46px; height: 46px; }      /* (in the question packages, afterclass.css places .ac-calc-btn clear of the score) */
+.pc-btn { border-radius: 50%; display: grid; place-items: center; padding: 0; margin: 0;
+  color: var(--pc-acc); background: var(--pc-paper); border: 1px solid var(--pc-rule); box-shadow: 0 2px 10px rgb(0 0 0 / .16); cursor: pointer; }
+.pc-btn:hover, .pc-btn[aria-expanded="true"] { border-color: var(--pc-acc); background: var(--pc-soft); }
+.pc-btn svg { pointer-events: none; }
+body.pc-has:not(.ac-has-calc) { padding-bottom: 72px; }      /* the end of the page is never under the button */
+.pc-panel { position: fixed; z-index: 45; right: 14px; bottom: 70px; width: 340px; max-height: calc(100vh - 86px); max-height: calc(100dvh - 86px); overflow-y: auto; box-sizing: border-box; padding: 8px 12px 12px;
+  color: var(--pc-ink); background: var(--pc-paper); border: 1px solid var(--pc-rule); border-radius: 14px; box-shadow: 0 10px 34px rgb(0 0 0 / .24); font: 16px/1.35 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: left; }
+.pc-panel[hidden], .pc-pane[hidden], .pc-hist[hidden] { display: none; }
+.pc-panel * { box-sizing: border-box; }
+.pc-panel button, .pc-panel input, .pc-panel select { font: inherit; color: inherit; margin: 0; }
+.pc-btn:focus-visible, .pc-panel :is(button, input, select):focus-visible { outline: 2px solid var(--pc-acc); outline-offset: 1px; }
+.pc-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.pc-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--pc-bg); border: 1px solid var(--pc-rule); }
+.pc-tab { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; font-weight: 600; color: var(--pc-muted) !important; cursor: pointer; }
+.pc-tab[aria-selected="true"] { background: var(--pc-soft); color: var(--pc-ink) !important; }
+.pc-x { border: 0; background: transparent; width: 36px; height: 34px; border-radius: 8px; color: var(--pc-muted) !important; cursor: pointer; }
+.pc-x:hover { background: var(--pc-bg); }
+.pc-lab { display: block; font-size: 14px; color: var(--pc-muted); margin: 0 0 3px; }
+.pc-row { display: flex; gap: 6px; align-items: center; }
+.pc-in, .pc-sel { flex: 1; min-width: 0; width: 100%; height: 40px; padding: 6px 10px; border: 1px solid var(--pc-muted); border-radius: 8px; background: var(--pc-bg); font-size: 17px !important; }
+.pc-torow { margin-top: 8px; } .pc-torow .pc-lab { margin: 0; }
+.pc-go { flex: none; min-width: 44px; height: 40px; border: 0; border-radius: 8px; background: var(--pc-acc); color: var(--pc-paper) !important; font-weight: 700 !important; font-size: 18px; cursor: pointer; }
+.pc-gow { padding: 0 12px; font-size: 16px; }
+.pc-out { margin: 8px 0 0; min-height: 1.4em; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; max-width: none; }
+.pc-bad { font-size: 15px; font-weight: 600; color: var(--pc-bad); }
+.pc-how, .pc-hint { margin: 4px 0 0; font-size: 15px; max-width: none; } .pc-hint { color: var(--pc-muted); font-size: 14px; margin-top: 10px; }
+.pc-hist { list-style: none; margin: 0 0 6px; padding: 0 0 4px; max-height: 92px; overflow-y: auto; border-bottom: 1px dashed var(--pc-rule); }
+.pc-hist li { margin: 0; padding: 0; }
+.pc-hist button { width: 100%; text-align: right; border: 0; background: transparent; padding: 2px 4px; border-radius: 6px; font-size: 14px !important; color: var(--pc-muted) !important; cursor: pointer; overflow-wrap: anywhere; }
+.pc-hist button:hover { background: var(--pc-bg); }
+.pc-keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+.pc-key { height: 36px; padding: 0; border: 1px solid var(--pc-rule); border-radius: 8px; background: var(--pc-bg); font-size: 15px !important; cursor: pointer; }
+.pc-key:hover { border-color: var(--pc-acc); }
+.pc-key:nth-child(n+11) { font-size: 13px !important; }
+@media (max-width: 1100px) { body.pc-open { padding-bottom: 430px; } }      /* the page can be scrolled clear of the open panel */
+@media (max-width: 560px) {      /* a phone: a sheet along the bottom; the page can still be scrolled above it */
+  .pc-btn:not(.ac-calc-btn) { right: 8px; bottom: 8px; width: 44px; height: 44px; }
+  .pc-panel { left: 0; right: 0; bottom: 0; width: auto; border-radius: 14px 14px 0 0; border-width: 1px 0 0; max-height: 62vh; max-height: 62dvh; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  body.pc-open { padding-bottom: 62vh; }
+  .pc-hist { max-height: 46px; }
+  .pc-key { height: 40px; }
+}
+@media print { .pc-btn, .pc-panel { display: none !important; } }

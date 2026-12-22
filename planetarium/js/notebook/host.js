@@ -10,7 +10,7 @@
 
 import { state, on, emit } from '../state.js';
 import { cam } from '../camera.js';
-import { getFrame } from '../skyframe.js';
+import { getFrame, makeFrame } from '../skyframe.js';
 import { getBodies } from '../ephem.js';
 import { horToAzAlt, mulMV, transpose, toSph, mod } from '../astro.js';
 import { refHorApparent, refName, refEqj, refKey } from '../objects.js';
@@ -20,11 +20,11 @@ import { marks } from '../labs/stopwatch.js';
 import { createNotebook } from './ui.js';
 import { see, noisePair } from './seeing.js';
 import { rowHidden, running } from '../labs/hidden.js';
-import { lab, labStep, setLabStep } from '../labs/labs.js';
+import { lab, labStep, labStepName, setLabStep } from '../labs/labs.js';
 import { counts as photoCounts, phot, lastExp, filterWaiting } from '../photometer.js';
 import { spectroPins } from '../labs/spectrograph.js';
 import { setModelSeed } from '../variables.js';
-import { starRecord } from '../catalog.js';
+import { starRecord, starApparentEqj } from '../catalog.js';
 import { notebookKey } from './keys.js';
 
 const q = new URLSearchParams(location.search);
@@ -52,6 +52,10 @@ function readings() {
   out.push({ key: 'pa', group: 'Angle tool (last measurement)', label: 'Position angle (north through east)', unit: 'deg', kind: 'data', value: m ? m.pa.toFixed(m.sep < 5 / 60 ? 3 : 1) : null, sig: 0, why });
   out.push({ key: 'from', group: 'Angle tool (last measurement)', label: 'Measured from (name)', kind: 'text', value: m ? m.from : null, why });
   out.push({ key: 'to', group: 'Angle tool (last measurement)', label: 'Measured to (name)', kind: 'text', value: m ? m.to : null, why });
+  // the same measurement as two sides of a right-angled triangle, signed, for a graph of where something is (east to the left on the sky)
+  const pa = m ? m.pa * Math.PI / 180 : 0;
+  out.push({ key: 'deast', group: 'Angle tool (last measurement)', label: 'How far east of the first point (west is negative)', unit: 'arcsec', kind: 'data', value: m ? (m.sep * 3600 * Math.sin(pa)).toFixed(2) : null, sig: 0, why });
+  out.push({ key: 'dnorth', group: 'Angle tool (last measurement)', label: 'How far north of the first point (south is negative)', unit: 'arcsec', kind: 'data', value: m ? (m.sep * 3600 * Math.cos(pa)).toFixed(2) : null, sig: 0, why });
   const n = marks.length, why2 = 'the stopwatch needs at least two marks (X)';
   out.push({ key: 'lap', group: 'Stopwatch', label: 'Time between the last two marks', unit: 's', kind: 'data', value: n > 1 ? (marks[n - 1].t - marks[n - 2].t) / 1000 : null, sig: 0, why: why2 });
   out.push({ key: 'total', group: 'Stopwatch', label: 'Time from the first mark to the last', unit: 's', kind: 'data', value: n > 1 ? (marks[n - 1].t - marks[0].t) / 1000 : null, sig: 0, why: why2 });
@@ -79,6 +83,10 @@ function readings() {
     };
     out.push({ key: 'sunlon', group: 'Ecliptic longitudes (J2000)' + (err ? `, as measured: about ${err}′ of error` : ''), label: 'The Sun', unit: 'deg', kind: 'data', value: lonOf({ kind: 'body', id: 'Sun' }, 1), sig: 0 });
     out.push({ key: 'elon', group: 'Ecliptic longitudes (J2000)' + (err ? `, as measured: about ${err}′ of error` : ''), label: 'The selected object', unit: 'deg', kind: 'data', value: ref && ref.kind !== 'con' ? lonOf(ref, 2) : null, sig: 0, why: why3 }); }
+  // where the selected star is among the distant stars, from its own place at the activity's start (labs with `posErr`: 61 Cygni, aberration):
+  // read off the sky as a position circle would, with a small error of its own for each clock second
+  if (running.posErr != null) { const o = starOffset(ref, frame, bodies), g = 'Selected star: how far it has moved since the start', w = ref ? 'the selected object is not a star' : why3;
+    for (const [key, k, label] of [['poseast', 0, 'To the east (west is negative)'], ['posnorth', 1, 'To the north (south is negative)']]) out.push({ key, group: g, label, unit: 'arcsec', kind: 'data', value: o ? o[k].toFixed(2) : null, sig: 0, why: w }); }
   { const f = phot.filter, n = ref ? photoCounts(ref, bodies) : null;
     out.push({ key: 'counts', group: 'Photometer (selected object)', label: 'Counts in one exposure' + (f === 'clear' ? ' (no filter)' : ` (${f} filter)`), unit: 'counts', kind: 'data', value: n, sig: 0, why: ref ? (f === 'clear' ? 'nothing to measure there' : filterWaiting(ref) ? 'measuring… (the catalog of star types is loading; try again in a moment)' : 'nothing in the catalog to model its color from') : why3 });
     // the last exposure through each filter, of this object: select a star, take B, then R (its panel's filter buttons), then Record both
@@ -96,10 +104,25 @@ function readings() {
   return out.filter((r) => !(r.key === 'pc' && rowHidden('distance')));      // (a star's parallax distance is not even offered when the lab hides distance: the clusters lab)
 }
 
+/** East and north (arcsec) of a star from where it stood when the running lab began, parallax and aberration left out of that zero. */
+function starOffset(ref, frame, bodies) {
+  const t0 = lab.current && Date.parse(lab.current.setup.t); if (!ref || ref.kind !== 'star' || !Number.isFinite(t0)) return null;
+  const f0 = makeFrame(t0, state.loc); f0.beta = [0, 0, 0]; f0.parallax = false;
+  const u0 = starApparentEqj(ref.k, ref.i, f0), u = refEqj(ref, frame, bodies); if (!u0 || !u) return null;
+  const r = Math.hypot(u0[0], u0[1]), e = [-u0[1] / r, u0[0] / r, 0], n = [-u0[2] * u0[0] / r, -u0[2] * u0[1] / r, r], g = [0, 0], AS = 206264.806;
+  noisePair(see.seed, Math.floor(state.timeMs / 1000) | 0, 7, ref.i | 0, 0x51c9, g);
+  return [e, n].map((v, i) => (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) * AS + g[i] * running.posErr);
+}
+/** Where the lab's star is, for the notebook's parallax curve (models.js `sky`). */
+function noteSky() {
+  const L = lab.current, s = state.selected; if (!api || !L || !L.notebook || !s || s.kind !== 'star' || api.nb.sky) return;
+  const u = refEqj(s, getFrame(), getBodies(getFrame())); if (!u) return; const p = toSph(u); api.nb.sky = { ra: +p.lon.toFixed(3), dec: +p.lat.toFixed(3), name: refName(s) };
+}
+
 /** The name of the selected object, for the Record button ("Record δ Cep") and the rows it records. */
 const subject = () => (state.selected && state.selected.kind !== 'con' ? refName(state.selected) || null : null);
 /** Readings that do not belong to the selected object: the clock, the angle tool, the stopwatch, the Sun's longitude, the pins. */
-const NOT_SEL = new Set(['year', 'jd', 'hrs', 'utc', 'sep', 'sepdeg', 'pa', 'from', 'to', 'lap', 'total', 'sunlon', 'pin1', 'pin2']);
+const NOT_SEL = new Set(['year', 'jd', 'hrs', 'utc', 'sep', 'sepdeg', 'pa', 'deast', 'dnorth', 'from', 'to', 'lap', 'total', 'sunlon', 'pin1', 'pin2']);
 const bySelection = (key) => !NOT_SEL.has(key);
 
 // ---- observing conditions -------------------------------------------------------------------------------------------------
@@ -163,7 +186,7 @@ function showLab() {
   const box = panel && panel.querySelector('.nbp-lab'); if (!box) return;
   const L = lab.current && lab.current.notebook ? lab.current : null; if (!L) { box.innerHTML = ''; return; }
   const k = labStep(), n = L.steps.length;
-  box.innerHTML = `<summary><span>Activity: step ${k + 1} of ${n}</span><button type="button" class="nav" data-step="-1" aria-label="Previous step"${k ? '' : ' disabled'}>&lsaquo;</button><button type="button" class="nav" data-step="1" aria-label="Next step"${k < n - 1 ? '' : ' disabled'}>&rsaquo;</button></summary><div class="in">${L.steps[k]}</div>`;
+  box.innerHTML = `<summary><span>Activity: ${labStepName() || `step ${k + 1} of ${n}`}</span><button type="button" class="nav" data-step="-1" aria-label="Previous step"${k ? '' : ' disabled'}>&lsaquo;</button><button type="button" class="nav" data-step="1" aria-label="Next step"${k < n - 1 ? '' : ' disabled'}>&rsaquo;</button></summary><div class="in">${L.steps[k]}</div>`;
 }
 function subtitle() {
   if (!api) return;
@@ -198,7 +221,7 @@ function build() {
   window.addEventListener('resize', () => { if (mode() !== lastMode) { lastMode = mode(); layout(); } });
   const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('../../css/notebook.css', import.meta.url).href; document.head.appendChild(link);
   api = createNotebook(body, { slot: 'free', instructor: URLOPT.instructor, onChange: subtitle,
-    host: { readings, subject, bySelection, labTitle: () => (labNow ? labNow.title : ''), big: () => { big = !big; layout(); }, conditions: conditionsDialog, afterRecord: ({ clear }) => { emit('progress', 'measure'); if (clear && measure.byEye) clearMeasures();
+    host: { readings, subject, bySelection, many: () => !!(labNow && labNow.many), labTitle: () => (labNow ? labNow.title : ''), big: () => { big = !big; layout(); }, conditions: conditionsDialog, afterRecord: ({ clear }) => { emit('progress', 'measure'); if (clear && measure.byEye) clearMeasures();
       // the next thing is to step the clock or measure again: the sky's keys work at once
       toSky(); }, afterMiss: () => toSky() } });
 }
@@ -219,6 +242,7 @@ export function openNotebook({ slot = slotNow, obs, lab = null, template = null,
   // a lab that opens its notebook in a small window starts with it folded to its tab, so the sky and the lab's prompt are seen first
   active = true; collapsed = folded;
   measure.byEye = !URLOPT.snapAll; measure.onRecord = () => api.record();
+  noteSky();
   api.changed(); subtitle(); layout(); emit('notebook'); emit('measure');
   return api;
 }
@@ -236,6 +260,7 @@ export function initNotebookHost() {
   const info = document.querySelector('.infopanel');
   let shown = null;
   on('dismiss', () => { info.classList.add('gone'); });
+  on('undismiss', () => { info.classList.remove('gone'); });      // Back to this step (labs/stepback.js)
   on('selection', () => { if (state.selected !== shown) { shown = state.selected; info.classList.remove('gone'); } });
   info.addEventListener('click', (e) => { if (root.classList.contains('nb-lab') && e.target.closest('h2')) info.classList.toggle('fold'); });
   on('lab', (L) => {

@@ -17,22 +17,26 @@ lede: Two projects with the class’s solar telescope. Follow a sunspot across t
     <figcaption><b>Equal turns, unequal steps.</b> Seen from above the Sun’s pole, the spot turns the same angle each day; on your images the steps bunch up near the edge.</figcaption>
   </figure>
   <p>So measure the angle <i>L</i> the spot has turned from the middle of the disk, not its distance across:</p>
-  <div class="eq">
-    <div class="row">sin <i>L</i> = <span class="frac"><span><i>x</i></span><span><i>w</i></span></span></div>
-  </div>
+  <figure class="ix" data-ix="t-spot" id="slider">
+    <p class="ix-ask"><b>From the disk to the ball.</b> Type your <i>x</i> and <i>w</i> in millimeters (press Enter after each) and read the angle <i>L</i>. Leave out the minus sign here and put it back in your table.</p>
+    <div class="ix-fallback">This slider needs JavaScript. A table instead, <i>x</i> divided by <i>w</i> and the angle: 0.2 → 11.5°; 0.4 → 23.6°; 0.5 → 30°; 0.6 → 36.9°; 0.7 → 44.4°; 0.8 → 53.1°; 0.9 → 64.2°; 0.95 → 71.8°.</div>
+  </figure>
+  <aside class="dig" data-title="By hand: a half circle and a ruler">
+    <p>Draw a circle of radius <i>w</i> with a compass, and a line straight down the middle toward you. Measure <i>x</i> sideways from that line and go straight down until you meet the circle: that is the spot, seen from above the Sun’s pole. Join it to the center and measure the angle from the middle line with a protractor. (For those who know trigonometry: sin <i>L</i> = <i>x</i> ÷ <i>w</i>.)</p>
+  </aside>
   <p>Here <i>x</i> is the spot’s distance from the middle of its track, and <i>w</i> is half the length of the track across the disk (the half-chord): on the Sun’s equator, <i>w</i> is the radius.</p>
   <ol class="steps">
     <li><b>Each image:</b> note its date and time. Mark which way is east–west on the image (your instructor records it at each session).</li>
     <li><b>Trace them all on one sheet.</b> Print every image at the same size. Lay tracing paper over the first, trace the disk’s edge, its east–west line and the spot. On each later image, line up the disk and the east–west line with your tracing and add the spot, labeled with its date.</li>
     <li><b>The track.</b> The spot positions lie along a line across the disk. Draw it, edge to edge. Its midpoint is where the spot would be nearest the middle of the disk. Measure the half-chord <i>w</i>.</li>
-    <li><b>Each spot:</b> measure <i>x</i> from the midpoint along the track (minus on one side, plus on the other) and work out <i>L</i>.</li>
+    <li><b>Each spot:</b> measure <i>x</i> from the midpoint along the track (minus on one side, plus on the other) and read <i>L</i> from the <a href="#slider">slider</a>.</li>
     <li><b>Graph</b> <i>L</i> against time in days. Draw the best straight line. Its slope is in degrees per day.</li>
   </ol>
   <div class="eq">
     <div class="row"><i>time for one turn</i> = <span class="frac"><span>360°</span><span><i>slope</i></span></span></div>
   </div>
   <table class="rec" aria-label="A table to fill in">
-    <tr><th>Date and time</th><th>Days since the first</th><th><i>x</i></th><th><span class="frac"><span><i>x</i></span><span><i>w</i></span></span></th><th><i>L</i></th></tr>
+    <tr><th>Date and time</th><th>Days since the first</th><th><i>x</i></th><th><i>w</i></th><th><i>L</i></th></tr>
     <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
@@ -101,10 +105,10 @@ lede: Two projects with the class’s solar telescope. Follow a sunspot across t
     <ul>
       <li><b>Which instrument?</b> The repo lists the Lunt 100 mm solar telescope (714 mm focal length) with several ZWO cameras, and a Dwarf 3 smart telescope. Check: which you will use in class; whether it is a hydrogen-alpha or a white-light set-up (sunspots are clearer in white light; in hydrogen-alpha the edge includes the chromosphere, which is fine as long as both dates are the same); whether the whole disk fits the frame with that camera; and whether the image scale is fixed (a smart telescope may crop or resize its pictures).</li>
       <li><b>East–west on each image:</b> with tracking paused for 20 to 30 seconds, the Sun drifts west; two frames before and after give the line. Check that your mount allows that, or record the camera angle another way.</li>
-      <li><b>Part A dates:</b> about two weeks of images, at least five days, more is better; take them in class (2:30 to 3:20, the Sun is up and south-west) and on other days when you can. Suggested: around Galileo’s day in the schedule.</li>
+      <li><b>Part A dates:</b> about two weeks of images, at least five days, more is better; take them in class (2:30 to 3:50, the Sun is up and south-west) and on other days when you can. Suggested: around Galileo’s day in the schedule.</li>
       <li><b>Part B dates:</b> the first sunny class after late January, and one in the last week of term; and a precision test day early on (five images, refocusing between).</li>
       <li><b>Class time:</b> 5 minutes per imaging session (students watch the screen and note the time); 35 to 40 minutes for Part A’s tracing and graph; 25 minutes for Part B.</li>
-      <li><b>A 50-minute class at 2:30 (written for the old MWF plan; not on the Spring 2027 Tuesday/Thursday schedule; Part A analysis):</b> 2:30 the foreshortening figure and the formula (8 min); 2:38 printed images, tracing in groups (17 min); 2:55 measure <i>x</i>, <i>w</i>, <i>L</i> (12 min); 3:07 graph, slope, the class’s values on the board (13 min).</li>
+      <li><b>Project time, about 40 minutes, 3:10 to 3:50 (Part A analysis; no Spring 2027 class is set aside for it yet):</b> 3:10 the foreshortening figure and the slider (6 min); 3:16 printed images, tracing in groups (14 min); 3:30 measure <i>x</i>, <i>w</i>, <i>L</i> (10 min); 3:40 graph, slope, the class’s values on the board (10 min).</li>
       <li><b>Weather:</b> Part A uses SDO’s daily images for any missing days, or for all of them; Part B needs one clear day near each end of term, so keep alternates.</li>
       <li><b>Test first:</b> the precision test above, before the January images count; the image viewer shows pixel coordinates for the telescope’s file type.</li>
     </ul>

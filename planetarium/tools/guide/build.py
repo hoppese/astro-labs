@@ -100,13 +100,19 @@ ALIASES = {k: v for k, v in ALIASES.items() if v[0] in ready and k not in ready}
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' \
         '<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">'
-import hashlib
+import hashlib, shutil
+# the course calculator (astro-book calc.js, calc.css): a copy here, on every guide page and in the planetarium (js/labs/calc.js)
+for _f in ('calc.js', 'calc.css'):
+    _s = os.path.join(ROOT, '..', '..', 'astro-book', _f)
+    if os.path.exists(_s): shutil.copyfile(_s, os.path.join(OUT, _f))
+_v = lambda f: hashlib.md5(open(os.path.join(OUT, f), 'rb').read()).hexdigest()[:8]
+CALC = f'<link rel="stylesheet" href="calc.css?v={_v("calc.css")}"><script defer src="calc.js?v={_v("calc.js")}" data-mount data-figs="6"></script>'
 CSSV = hashlib.md5(open(os.path.join(OUT, 'guide.css'), 'rb').read()).hexdigest()[:8]     # a version on the stylesheet's URL, so an edit is never hidden by a cache
 JSV = hashlib.md5(open(os.path.join(OUT, 'guide.js'), 'rb').read()).hexdigest()[:8]
 BV = hashlib.md5(open(os.path.join(OUT, 'bodies.js'), 'rb').read()).hexdigest()[:8]     # the figure kit guide.js imports (guide/bodies.js)
-def head(title, desc):
+def head(title, desc, calc=False):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}"></head><body>')
+            f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}">{CALC if calc else ""}</head><body>')
 import sys; sys.path.insert(0, HERE)
 import coursebar
 BAND = coursebar.bar('../')                # the PHYS 115 course site's flat top bar (coursebar.py)
@@ -193,10 +199,11 @@ def page(lab_id):
     lab = BY[lab_id]
     title = meta.get('title', lab['title'])
     k = kind(lab_id)
-    out = head(f'{title} · {KIND_WORD[k]} guide', meta.get('lede', '')) + (BAND_P if k == 'project' else BAND)
+    out = head(f'{title} · {KIND_WORD[k]} guide', meta.get('lede', ''), calc=True) + (BAND_P if k == 'project' else BAND)
     out += '<div class="wrap has-dig">' if dig else '<div class="wrap">'
     out += (f'<header class="lab"><div class="eyebrow">{KIND_WORD[k]} · {html.escape(lab["group"])}</div><h1>{title}</h1>'
-            f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p><p class="lost">Lost, or clicked something by mistake? <b>Back to this step</b> in the activity panel puts the date, place and view back; your measurements stay.</p>') +
+            f'<p class="who">{lab["who"]}</p>' + ('' if lab.get('scope') else f'<p><a class="go" href="../?lab={lab_id}" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p><p class="lost">Lost, or clicked something by mistake? <b>Back to this step</b> in the activity panel puts the date, place and view back; your measurements stay.</p>'
+               '<p class="lost"><b>Calculator:</b> the round button at the bottom right of this page, or <b>Calculator</b> in the activity panel. Type an angle as you read it, such as 40° 27′ 05″, and it gives decimal degrees. (1° is 60′, arcminutes; 1′ is 60″, arcseconds.) It also reads clock times and dates, and converts units.</p>') +
             f'<p class="lede">{meta.get("lede", "")}</p>'
             # a project guide that is not part of this term's projects: its dates are from a draft for a later term (2026-12-20)
             + ('<p class="sketch-note">Not on the Spring 2027 schedule (Tuesdays and Thursdays). Any dates or weekdays on this page come from '

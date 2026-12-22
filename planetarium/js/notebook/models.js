@@ -83,7 +83,31 @@ export const MODELS = [
       return { a: [0, R / 2, R / 10], b: [-R / 2, R / 2, R / 20], th: [-90, 90, 0], P, t0: Y ? [d.tmin, d.tmin + per, d.tmin] : [d.tmin - tr / 2, d.tmax, d.tmin],
         vx: [Math.min(-2 * xr / tr, vx), Math.max(2 * xr / tr, vx), vx], vy: [Math.min(-2 * yr / tr, vy), Math.max(2 * yr / tr, vy), vy],
         x0: [d.xmin - xr / 2, d.xmax + xr / 2, first ? first.x : (d.xmin + d.xmax) / 2], y0: [d.ymin - yr / 2, d.ymax + yr / 2, first ? first.y : (d.ymin + d.ymax) / 2] }; } },
+  // the parallax of a star at a known place in the sky: everything about the yearly loop but its size follows from where the star is and where
+  // the Earth is, so one slider is the parallax; the drift (two sliders) starts from the student's own points a whole number of years apart
+  { id: 'parallax', name: 'Parallax of this star: yearly loop with a steady drift', needsT: true, sky: true, blurb: 'The path of a nearby star among the distant ones, seen from the moving Earth. One slider is the parallax. Needs offsets east and north, and the date of each point.',
+    params: [{ key: 'p', sym: 'p', label: 'parallax: the size of the yearly loop', unit: 'y' },
+      { key: 'vx', sym: 'μ<sub>E</sub>', label: 'steady drift toward the east', unit: 'x/t' }, { key: 'vy', sym: 'μ<sub>N</sub>', label: 'steady drift toward the north', unit: 'y/t' },
+      { key: 'x0', sym: 'e', label: 'fine tuning: slide the whole path east', unit: 'x' }, { key: 'y0', sym: 'n', label: 'fine tuning: slide the whole path north', unit: 'y' }],
+    eq: (v) => `${it(v.x)} = (first point + e) + μ<sub>E</sub> · (${it(v.t)} − t₁) + p · E<br>${it(v.y)} = (first point + n) + μ<sub>N</sub> · (${it(v.t)} − t₁) + p · N<span class="nb-eqnote">t₁ = your first date. E and N, between −1 and 1, say how far the Earth has moved east and north since then, as seen from the star; the notebook works them out from the date.</span>`,
+    xy: (t, p, c) => { const a = parallaxFactors(t, c.sky), b = parallaxFactors(c.t1, c.sky), dt = (t - c.t1), o = c.first || { x: 0, y: 0 }; return [o.x + p.x0 + p.vx * dt + p.p * (a[0] - b[0]), o.y + p.y0 + p.vy * dt + p.p * (a[1] - b[1])]; },
+    ranges: (d, ctx = {}) => {
+      const ps = (ctx.pts || []).filter((q) => Number.isFinite(q.t)).sort((a, b) => a.t - b.t), Y = ctx.year || 1, R = Math.max(span(d.xmin, d.xmax), span(d.ymin, d.ymax)), T = span(d.tmin, d.tmax);
+      // two of the points as near as can be to a whole number of years apart: the Earth is back in its place, so what is left between them is drift
+      let best = null; for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const n = (ps[j].t - ps[i].t) / Y, k = Math.round(n); if (k < 1) continue; const off = Math.abs(n - k) / k; if (!best || off < best.off - 1e-9) best = { off, a: ps[i], b: ps[j] }; }
+      if (!best && ps.length > 1) best = { a: ps[0], b: ps[ps.length - 1] };
+      const dt = best ? best.b.t - best.a.t : 0, vx = dt ? (best.b.x - best.a.x) / dt : 0, vy = dt ? (best.b.y - best.a.y) / dt : 0, w = Math.max(Math.min(R, 1) / T, 0.05 * Math.hypot(vx, vy)) || 1, s = Math.min(R / 4, 0.5) || 1;
+      return { p: [0, Math.min(R, 2) || 1, 0], vx: [vx - w, vx + w, vx], vy: [vy - w, vy + w, vy], x0: [-s, s, 0], y0: [-s, s, 0] };
+    } },
 ];
+/** How far the Earth stands to the east and to the north of the Sun as seen from a star at sky = {ra, dec} (degrees), in au, times −1: the
+ *  star's shift for a parallax of 1. t: a decimal year (or a Julian Date). The Sun's place: the low-precision formula of the Astronomical Almanac (0.01°). */
+export function parallaxFactors(t, sky) {
+  const s = sky || { ra: 0, dec: 0 }, n = t > 1e5 ? t - 2451545 : (t - 2000) * 365.25, g = (357.528 + 0.9856003 * n) * DEG;
+  const lam = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g) - n * 0.013969 / 365.25) * DEG, r = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g), eps = 23.4393 * DEG;
+  const X = r * Math.cos(lam), Y = r * Math.sin(lam) * Math.cos(eps), Z = r * Math.sin(lam) * Math.sin(eps), a = s.ra * DEG, d = s.dec * DEG;      // the Sun from the Earth
+  return [-X * Math.sin(a) + Y * Math.cos(a), -X * Math.cos(a) * Math.sin(d) - Y * Math.sin(a) * Math.sin(d) + Z * Math.cos(d)];
+}
 export const MODEL = Object.fromEntries(MODELS.map((m) => [m.id, m]));
 
 /** The model as the student has set it up. A wave's place along the horizontal axis can be given as a moment (x₀) or as

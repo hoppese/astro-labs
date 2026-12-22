@@ -17,8 +17,7 @@ lede: A star cluster is a family: hundreds of stars born together from one cloud
   <h3>The color</h3>
   <p>Here the color is <span class="frac"><span>R counts</span><span>B counts</span></span>, the upside-down of the Colors activity’s ratio. A <b>big</b> ratio means a <b>red</b> star, on the right.</p>
   <h3>The brightness</h3>
-  <p>The photometer collects one count per exposure from a star of magnitude 25, so a star’s <b>instrumental magnitude</b> is</p>
-  <div class="eq"><div class="row"><i>m</i> = 25 − 2.5 log <span class="frac"><span>G counts</span><span>1 count</span></span> <span class="eqnote">(log is base 10)</span></div></div>
+  <p>The photometer collects one count per exposure from a star of magnitude 25, and every 5 magnitudes brighter is 100 times the counts. The Notebook turns counts into magnitudes with a formula you type just as it stands (step 3).</p>
   <p>A smaller magnitude is brighter, so flip the vertical axis to put bright stars at the top.</p>
 </section>
 
@@ -30,8 +29,11 @@ lede: A star cluster is a family: hundreds of stars born together from one cloud
     <figcaption><b>Two clusters, one shape.</b> The far cluster’s main sequence is fainter by the same Δ<i>m</i> at every color. (Made-up clusters.)</figcaption>
   </figure>
   <p>Every 5 magnitudes of Δ<i>m</i> is a factor of 10 in distance:</p>
-  <div class="eq"><div class="row"><span class="frac"><span><i>d</i><sub>Pleiades</sub></span><span><i>d</i><sub>Hyades</sub></span></span> = <span>10<sup><span class="frac"><span>Δ<i>m</i></span><span>5</span></span></sup></span></div><div class="row"><span class="so">so</span><span><i>d</i><sub>Pleiades</sub></span> = <span><i>d</i><sub>Hyades</sub></span> × <span>10<sup><span class="frac"><span>Δ<i>m</i></span><span>5</span></span></sup></span></div></div>
-  <p>The Hyades’ distance, from parallax: 47.5 pc.</p>
+  <figure class="ix" data-ix="t-far" data-rel="1" id="far">
+    <p class="ix-ask"><b>From magnitudes to a distance.</b> Put your gap Δ<i>m</i> on the slider and read how many times farther the cluster is than the Hyades.</p>
+    <div class="ix-fallback">This slider needs JavaScript. A table instead, magnitudes fainter and times farther: 1 → 1.58; 2 → 2.51; 3 → 3.98; 4 → 6.31; 5 → 10; 10 → 100; 15 → 1,000; 20 → 10,000; 25 → 100,000.</div>
+  </figure>
+  <p>The Hyades’ distance, from parallax: 47.5 pc. Multiply it by the number of times farther.</p>
   <aside class="dig" data-title="Why 5 magnitudes is a factor of 10">
     <p>Five magnitudes is a factor of 100 in light, and by the inverse-square law a factor of 100 in light is a factor of 10 in distance.</p>
     <figure class="ix" data-ix="d-msfit">
@@ -63,11 +65,11 @@ lede: A star cluster is a family: hundreds of stars born together from one cloud
   <p><a class="go" href="../?lab=clusters" target="_blank" rel="noopener">Open “Star clusters” ↗</a></p>
   <ol class="steps">
     <li><b>Set up the notebook.</b> <b>Choose what Record copies</b>: the <b>Name</b> into <i>star</i>, <b>Cluster the star belongs to</b> into <i>cluster</i>, the last <b>B</b> and <b>R</b> exposures into <i>B counts</i> and <i>R counts</i>, and the three <b>Last G exposure, if a … star</b> readings into <i>Hyades G</i>, <i>Pleiades G</i> and <i>Praesepe G</i>.</li>
-    <li><b>Measure every ringed star</b> of the Hyades and the Pleiades: select it (if its panel shrinks to a name at the top left, click the name), click <b>B</b>, <b>G</b>, <b>R</b>, then <b>Record</b>. Its G lands in its own cluster’s column; the other two stay blank. A click inside a ring selects its star even when it is too faint to be drawn. Where rings overlap, zoom in, or use <b>Next Hyades star</b> and <b>Next Pleiades star</b> (in the activity panel). When Next says you are back at the first star, that cluster is done. Praesepe if you have time (<b>Next Praesepe star</b>).</li>
-    <li><b>The columns to plot.</b> With <b>Add Column</b> ▸ <b>Calculate from other columns…</b>: the color, <code>[R counts] / [B counts]</code>. One magnitude column per cluster: <i>Hyades mag</i> as <code>25 - 2.5 * log10([Hyades G])</code>, and the same for the Pleiades and Praesepe.</li>
+    <li><b>Measure every ringed star</b> of the Hyades and the Pleiades: select it (if its panel shrinks to a name at the top left, click the name), click <b>B</b>, <b>G</b>, <b>R</b>, then <b>Record</b>. A new row appears each time: check that it does. Its G lands in its own cluster’s column; the other two stay blank. A click inside a ring selects its star even when it is too faint to be drawn. Where rings overlap, zoom in, or use <b>Next Hyades star</b> and <b>Next Pleiades star</b> (in the activity panel). When Next says you are back at the first star, that cluster is done. Praesepe if you have time (<b>Next Praesepe star</b>).</li>
+    <li><b>The columns to plot.</b> With <b>Add Column</b> ▸ <b>Calculate from other columns…</b>: the color, <code>[R counts] / [B counts]</code>. One magnitude column per cluster, typed exactly like this (the formula turns counts into magnitudes; you do not need to know how): <i>Hyades mag</i> as <code>25 - 2.5 * log10([Hyades G])</code>, and the same for the Pleiades and Praesepe.</li>
     <li><b>The diagram.</b> Color across, the Hyades magnitudes up, the Pleiades magnitudes as the <b>Second series</b> (beside the axes). In <b>Graph options</b> tick <b>Log scale, horizontal</b> and <b>Flip vertical axis</b>. Why is the Pleiades’ sequence lower?</li>
-    <li><b>Fit.</b> Add a column that subtracts a guess from the Pleiades magnitudes (<code>[Pleiades mag] - 2</code>) and make it the second series instead. Change the guess (the column header → <b>Edit formula…</b>) until the two sequences lie together for colors from about 1.4 to 2.1, where both are still main sequence. That guess is Δ<i>m</i>. Work out the Pleiades’ distance.</li>
-    <li><b>The turnoffs.</b> In each cluster find the bluest ringed star still on the main-sequence band, and read its age from the table in the activity panel (its step 6), going between rows in proportion. Which cluster is younger, and by about how much?</li>
+    <li><b>Fit.</b> Under the graph is a slider that moves the second series up or down. Slide the Pleiades until the two sequences lie together for colors from about 1.4 to 2.1, where both are still main sequence. The number on the slider, without its sign, is Δ<i>m</i>. Turn it into “times farther” with the <a href="#far">slider above</a>, and work out the Pleiades’ distance.</li>
+    <li><b>The turnoffs.</b> In each cluster find the bluest ringed star still on the main-sequence band, and read its age from the table in the activity panel (its step 6), going between rows in proportion. (In Praesepe one star sits alone, much bluer than the rest of the band: a “blue straggler”. Do not use it.) Which cluster is younger, and by about how much?</li>
     <li><b>Praesepe</b> (if measured): fit it to the Hyades the same way. How far is it, and how old? Is it more like the Hyades or the Pleiades?</li>
   </ol>
   <table class="rec" aria-label="A table to fill in">

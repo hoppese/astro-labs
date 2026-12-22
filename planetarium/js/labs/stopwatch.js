@@ -9,6 +9,7 @@ import { toast } from '../xui.js';
 import { makeCard } from './dock.js';
 import { esc, fmtDuration } from './util.js';
 import { keepFocus } from '../focus.js';
+import { running } from './hidden.js';
 
 export const marks = [];              // [{t: ms (whole seconds), label, loc: {name, lat, lon, tz}}]
 let card = null, picked = [];         // the marks (objects) chosen for the gap
@@ -39,9 +40,11 @@ export function mark(label = '') {
   emit('progress', 'measure');
   if (marks.length > 40) marks.shift();
   if (!card) return;
+  // the column stays where it is: scrolling the new mark into sight took the instructions off the top (the notice says what was marked)
+  const dock = card.root.parentElement, was = dock ? dock.scrollTop : 0;
   card.open(); render();
   const li = card.body.querySelector(`[data-mark="${marks.length - 1}"]`);
-  if (li) { li.classList.add('new'); li.scrollIntoView({ block: 'nearest' }); }
+  if (li) { li.classList.add('new'); if (running.id && dock) dock.scrollTop = was; else li.scrollIntoView({ block: 'nearest' }); }
   const x = markText(marks[marks.length - 1]);
   toast(`Mark ${marks.length}: ${x.time} at ${l.name}`, { ms: 2600 });
 }

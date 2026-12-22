@@ -34,7 +34,7 @@ lede: “A month” can mean the time the Moon takes to come back to the same st
   <h2>One rule for the two months</h2>
   <p>Count in <b>laps per day</b>. The Moon covers <span class="frac"><span>1</span><span><i>sidereal month</i></span></span> of a lap a day, the Sun <span class="frac"><span>1</span><span><i>1 year</i></span></span>. The Moon gains the difference, and has gained one lap after one synodic month:</p>
   <div class="eq"><div class="row"><span class="frac"><span>1</span><span><i>sidereal month</i></span></span> − <span class="frac"><span>1</span><span><i>1 year</i></span></span> = <span class="frac"><span>1</span><span><i>synodic month</i></span></span></div><div class="row"><span class="so">so</span><i>sidereal month</i> = <span class="frac"><span><i>synodic month</i> × <i>1 year</i></span><span><i>1 year</i> + <i>synodic month</i></span></span></div></div>
-  <p>All three times in days (a year is 365.25 days).</p>
+  <p>All three times in days (a year is 365.25 days). With made-up numbers, a synodic month of 40 days would go into the calculator as 40 × 365.25 / (365.25 + 40).</p>
 </section>
 
 <section id="lunarday">
@@ -52,16 +52,16 @@ lede: “A month” can mean the time the Moon takes to come back to the same st
   <h2>In the planetarium, step by step</h2>
   <p><a class="go" href="../?lab=months" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p>
   <ol class="steps">
-    <li><b>The synodic month (phase to phase).</b> The <b>Events finder</b> (right, below the Stopwatch) lists the Moon’s phases: choose <b>Full Moons only</b>. Write down the dates and times (UTC) of several full Moons in a row, then divide the time from the first to the last by the number of months between.</li>
-    <li><b>The sidereal month (star to star).</b> The Moon is selected and followed. Write down <b>Ecliptic lon</b> in its panel (its position against the stars). Click the date (lower right) and step with <b>+1 day</b> until it is nearly back, then <b>+1 h</b> to the same ecliptic longitude. How long did that take?</li>
+    <li><b>The synodic month (phase to phase).</b> Scroll the right-hand column down to the <b>Events finder</b>, below the Stopwatch, and choose <b>Full Moons only</b> in its second list. Write down the date and time (UTC) of a full Moon and of one five to seven months later. The calculator counts the days: type the later one, a minus sign, then the earlier one, such as 2025-08-09 07:55 − 2025-03-14 06:55. Divide by the number of months between.</li>
+    <li><b>The sidereal month (star to star).</b> The Moon is selected and followed. Write down <b>Ecliptic lon</b> in its panel: how far round the sky the Moon is, in degrees, along the Sun’s yearly path. Click the date (lower right) and press <b>+1 day</b> until it is nearly back at your first number, then <b>+1 h</b> until it is as close as you can get. How long did that take? (Seen from Richmond the Moon’s place shifts by up to a degree during a day, so your answer can be off by an hour or two.)</li>
     <li><b>The lunar day (meridian to meridian).</b> Switch on the meridian (<kbd>;</kbd>: its button at the bottom lights). Step by hours (<kbd>&gt;</kbd>) until the Moon’s <b>Az</b> is near 180°, then zoom in on the Moon. Step to the instant the green line cuts it in half (<kbd>Shift</kbd> + <kbd>↓</kbd> <kbd>↑</kbd> a minute, <kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> a second) and mark it (<kbd>X</kbd>). Do the same the next day; press the two mark numbers in the Stopwatch for the time between.</li>
-    <li><b>Why the difference?</b> Explain, with the first figure, why the synodic month is about two days longer than the sidereal month. Then use the two rules: does your synodic month predict your sidereal month, and your lunar day?</li>
+    <li><b>Why the difference?</b> Explain, with the first figure, why the synodic month is about two days longer than the sidereal month. Then use the two rules: does your synodic month predict your sidereal month, and your lunar day? Your single lunar day can miss the rule by up to a quarter of an hour, and that is not a mistake: the Moon’s speed changes round its oval orbit, and the rule gives the average.</li>
   </ol>
   <aside class="dig" data-title="What can go wrong">
     <ul>
       <li><b>Dates without times.</b> One month from dates alone can be a day out; averaging over five or six months shrinks that.</li>
-      <li><b>One month is not the average month.</b> The Moon’s orbit is an oval, and it moves faster when nearer (see <a href="moon-apsides.html">the Moon’s oval orbit</a>). A single sidereal month or lunar day can differ from the average by hours. Your measurement is right for <i>these</i> dates.</li>
-      <li><b>Where you stand moves the Moon.</b> The Moon is close enough that its place among the stars shifts with where you are and the time of day (the <a href="lunar-parallax.html">lunar parallax</a>). The ecliptic longitude shown is seen from Richmond, so compare readings taken at about the same time of day.</li>
+      <li><b>One month is not the average month.</b> The Moon moves faster when nearer (see <a href="moon-apsides.html">the Moon’s oval orbit</a>). A single sidereal month or lunar day can differ from the average by hours. Your measurement is right for <i>these</i> dates.</li>
+      <li><b>Where you stand moves the Moon.</b> The Moon is close enough that its place among the stars shifts with where you are and the time of day (the <a href="lunar-parallax.html">lunar parallax</a>). The ecliptic longitude shown is seen from Richmond, so a reading at a different time of day is a little off.</li>
       <li><b>Judging “cut in half”.</b> Zoom in until the Moon is large, and step back and forth over the instant.</li>
     </ul>
   </aside>

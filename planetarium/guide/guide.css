@@ -372,6 +372,8 @@ details.dig .dig-body .eq .row { gap: 0 .2em; }
   .has-dig details.dig.dig-wide[open] { float: none; clear: both; width: auto; margin: 16px 0 22px; padding: 12px 16px 10px; background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; font-size: 16.5px; }
   .has-dig details.dig.dig-wide[open] .dig-body figure { padding: 12px; }
 }
+/* the instructor's notes are for Seth: only the address with ?preview=teacher shows them (as the Bridges do; guide.js sets the class) */
+html:not(.teacher) details.instr { display: none; }
 details.instr { max-width: 72ch; margin: 34px 0 0; padding: 10px 16px; font-size: 15px; background: var(--warn); border: 1px dashed var(--warn-line); border-radius: 10px; }
 details.instr > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 details.instr ul { padding-left: 20px; margin: 8px 0 4px; }
@@ -431,6 +433,12 @@ main a.os::after { content: " ↗"; font-size: .85em; }
 @media (pointer: coarse) { .ix-step { width: 36px; height: 36px; font-size: 19px; } }
 /* a figure in a chapter: a caption that names what to look at; an interactive's prompt above it */
 main figure > svg.fig + figcaption { margin-top: 10px; }
+/* a slider whose value can be typed (guide.js typedSlider) */
+.ix-slider .ix-num { grid-area: out; width: 7.2em; height: 32px; padding: 2px 8px; text-align: center; font: 600 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--paper); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--rule)); border-radius: 7px; }
+.ix-slider .ix-num:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ix-slider.ix-typed { flex-basis: 300px; }
+@media (max-width: 560px) { .ix-slider .ix-num { font-size: 16px; } }
+.ix-out table.rec { display: block; max-width: 100%; overflow-x: auto; }
 @media print { .ix-step { display: none; } }
 /* a table in a Dig deeper fold scrolls inside the fold (the side column is narrow), never the page */
 details.dig .dig-body table { display: block; max-width: 100%; overflow-x: auto; }

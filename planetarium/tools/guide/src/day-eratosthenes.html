@@ -10,7 +10,7 @@ lede: Eratosthenes needed two cities and the noon Sun. So do you. A partner seve
 
 <section id="idea">
   <h2>The idea</h2>
-  <p>Sunlight arrives in parallel rays. Each place’s “straight up” points along its own line from the Earth’s center. So the noon Sun’s angle from straight up, <i>z</i> = 90° − <i>a</i>, differs between two places by exactly the angle θ between them at the center.</p>
+  <p>Sunlight arrives in parallel rays. Each place’s “straight up” points along its own line from the Earth’s center. So the noon Sun’s angle from straight up, <i>z</i> = 90° − <i>a</i>, differs between two places by exactly the angle θ (the Greek letter theta) between them at the center.</p>
   <figure>
     <!--FIG:dl_twosites-->
     <figcaption><b>Two places, one Sun.</b> The difference of the two angles from straight up is the angle θ at the Earth’s center. Hugely exaggerated.</figcaption>
@@ -24,13 +24,13 @@ lede: Eratosthenes needed two cities and the noon Sun. So do you. A partner seve
 
 <section id="baseline">
   <h2>How far apart?</h2>
-  <p>Each noon altitude carries an error from the board: its levelling, the height <i>h</i>, the center of the spot. The difference θ carries both sites’ errors. That error is the same whether you are near or far, so the farther apart you are, the smaller it is <i>compared with θ</i>.</p>
+  <p>Each noon altitude carries an error from the board: its leveling, the height <i>h</i>, the center of the spot. The difference θ carries both sites’ errors. That error is the same whether you are near or far, so the farther apart you are, the smaller it is <i>compared with θ</i>.</p>
   <ol>
     <li>From your noon measurements, estimate how well you know one altitude (repeat it, compare circles, compare groups).</li>
-    <li>Combine two such errors for θ, and work out how big θ must be for the circumference to come out within 10%. How far north or south must your partner be? (One degree of latitude is about 111 km.)</li>
+    <li>Combine two such errors for θ (about 1.4 times one of them), and work out how big θ must be for the circumference to come out within 10%. How far north or south must your partner be? (One degree of latitude is about 111 km.)</li>
   </ol>
   <aside class="dig" data-title="Combining two errors">
-    <p>If each altitude is off by about ε, in random directions, the difference is off by about √2 × ε, not 2ε: sometimes the errors cancel a little. The fractional error of the circumference is the fractional error of θ: <span class="frac"><span>√2 × ε</span><span>θ</span></span>.</p>
+    <p>If each altitude is off by about half a degree, in random directions, the difference is off by about 1.4 × 0.5°, not 2 × 0.5°: sometimes the errors cancel a little. (1.4 is √2.) The percent error of the circumference is the percent error of θ.</p>
   </aside>
 </section>
 
@@ -38,11 +38,19 @@ lede: Eratosthenes needed two cities and the noon Sun. So do you. A partner seve
   <h2>Step by step</h2>
   <ol class="steps">
     <li><b>Agree a day</b> (and two spare days, for clouds) with your partner. Any day works; around the equinox many schools measure.</li>
-    <li><b>Same method.</b> Send your partner this guide and the <a href="day-noon.html">noon guide</a>. Both boards: the hole about 30 cm up, levelled, the foot found with a plumb line.</li>
+    <li><b>Same method.</b> Send your partner this guide and the <a href="day-noon.html">noon guide</a>. Both boards: the hole about 30 cm up, leveled, the foot found with a plumb line.</li>
     <li><b>Each measures at local noon</b>: find noon with the equal-altitude circles, and measure <i>r</i> for the spot nearest noon, and <i>h</i>.</li>
     <li><b>Swap numbers</b>: date, noon clock time, <i>h</i>, <i>r</i>, and your two places.</li>
     <li><b>The distance.</b> On a map, find how far your partner is due north or south of Richmond: measure along a north–south line between the two east–west lines through the two places, with the map’s scale.</li>
   </ol>
+  <figure class="ix" data-ix="t-stick" data-h="30" data-r="30" data-what="pinhole" id="slider">
+    <p class="ix-ask"><b>The Sun’s height from each board.</b> Type <i>h</i> and the noon <i>r</i> in centimeters (press Enter after each). Read the altitude <i>a</i>, and beside it <i>z</i>, the angle from straight overhead. Do it once for each place.</p>
+    <div class="ix-fallback">This slider needs JavaScript. Without it, make the scale drawing below.</div>
+  </figure>
+  <aside class="dig" data-title="By hand: a scale drawing">
+    <p>On graph paper draw a level line as long as your distance on the ground, to scale (1 cm on the paper for 5 cm on the board, say). At one end draw the height straight up, to the same scale. Join its top to the other end of the line. Measure the angle there, between the level line and the slanted one, with a protractor. That is the Sun’s altitude. A big drawing is good to about half a degree.</p>
+    <p>For those who know trigonometry: tan <i>a</i> is the height divided by the distance.</p>
+  </aside>
   <table class="rec" aria-label="A table to fill in">
     <tr><th>Place</th><th>Date</th><th><i>h</i></th><th>Noon <i>r</i></th><th>Altitude <i>a</i></th><th><i>z</i> = 90° − <i>a</i></th></tr>
     <tr><td>Richmond</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>

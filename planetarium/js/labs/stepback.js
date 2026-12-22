@@ -43,6 +43,9 @@ export async function backToStep(which = 'here') {
   if (!s || !running.id) return false;
   await jump(which === 'begin' ? `Back to the start of step ${mem.step + 1}` : `Back to step ${mem.step + 1}`, () => restore(s), { kind: 'back' });
   if (which === 'begin') mem.here = mem.begin;
+  // the object the step is about comes back with its panel, also when the student had closed the panel
+  if (!state.selected && mem.begin && mem.begin.selected) { state.selected = { ...mem.begin.selected }; emit('selection'); }
+  emit('undismiss');
   mem.wandered = false;
   sync();
   return true;

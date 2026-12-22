@@ -42,7 +42,7 @@ export function capture() {
     show: { ...state.show }, fx: { ...state.fx }, lightTime: !!state.lightTime, land: state.land, bortle: state.bortle, scope: copy(state.scope),
     tools: openCards().filter((id) => TOOL_CARDS.includes(id)), measure: !!measure.active,
     obs2: copy(cmp.obs2), align: cmp.align,
-    trail: trail.on ? { body: trail.body, step: trail.step, before: trail.before, after: trail.after, frame: trail.frame, t0: trail.t0 } : null,
+    trail: trail.on ? { body: trail.body, step: trail.step, before: trail.before, after: trail.after, frame: trail.frame, noStart: trail.noStart, t0: trail.t0 } : null,
     squareFrom: sq.from,
   };
 }
@@ -72,7 +72,7 @@ export function restore(s) {
   if (measure.active !== s.measure) toggleMeasure(s.measure);
   if (JSON.stringify(cmp.obs2) !== JSON.stringify(s.obs2)) setObserver2(copy(s.obs2));
   if (cmp.align !== s.align) setAlign(s.align);
-  if (s.trail) { if (!trail.on || ['body', 'step', 'before', 'after', 'frame', 't0'].some((k) => trail[k] !== s.trail[k])) startTrail({ ...s.trail }); }
+  if (s.trail) { if (!trail.on || ['body', 'step', 'before', 'after', 'frame', 'noStart', 't0'].some((k) => trail[k] !== (k === 'noStart' ? !!s.trail[k] : s.trail[k]))) startTrail({ ...s.trail }); }
   else if (trail.on) stopTrail();
   if (sq.from !== s.squareFrom) setSquareFrom(s.squareFrom);
   // what is selected and followed, and the camera

@@ -51,6 +51,8 @@ export function swapObservers() {
   const a = { ...state.loc }, b = { ...cmp.obs2 };
   cmp.obs2 = a; cacheKey = '';
   state.loc = { elev: 0, ...b }; emit('loc'); emit('compare'); render();
+  // each place keeps its own clock, so the time at the top jumps although the instant is the same
+  toast(`You now stand at ${b.name}. It is the same instant: only the local clock changed. Universal Time (UTC) is the same for both.`, { ms: 5500 });
 }
 
 export function drawCompare(ctx) {

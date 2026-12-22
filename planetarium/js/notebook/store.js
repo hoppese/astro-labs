@@ -22,7 +22,7 @@ import { parse, analyse, evaluate, pretty, columnsUsed, serialize, partsLabel, p
 import { MODEL, variant } from './models.js';
 
 const KEY = 'astro-labs.planetarium.notebook.v1:';
-export const blankGraph = () => ({ x: null, y: null, y2: null, err: null, t: null, xLabel: '', yLabel: '', title: '', logX: false, logY: false, flipX: false, flipY: false, connect: false, equal: false, resid: true, mark: false, markLabel: '' });
+export const blankGraph = () => ({ x: null, y: null, y2: null, err: null, t: null, xLabel: '', yLabel: '', title: '', logX: false, logY: false, flipX: false, flipY: false, connect: false, equal: false, resid: true, mark: false, markLabel: '', shift2: 0, foldOn: false, foldP: null, r3: {} });
 export const blankModel = () => ({ type: null, p: {}, r: {}, phase: 'angle' });
 
 export function newNotebook(slot = 'free') {
@@ -229,14 +229,18 @@ export function cellText(nb, col, i) {
 export function footOf(nb, col) { const v = values(nb, col.id).filter(Number.isFinite); return { n: v.length, mean: v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN }; }
 
 // ---- the points on the graph ---------------------------------------------------------------------------------------------
-/** [{x, y, t, e, i}] for the rows where both plotted columns hold a number. which = 'y' | 'y2'. */
+/** [{x, y, t, e, i}] for the rows where both plotted columns hold a number. which = 'y' | 'y2'. The two sliders of the graph itself
+ *  act here: the second series slid up or down by shift2, and the horizontal axis folded by a period (every P, back to the start). */
 export function points(nb, which = 'y') {
   const g = nb.graph; if (!g.x || !g[which]) return [];
   const X = values(nb, g.x), Y = values(nb, g[which]), T = g.t ? values(nb, g.t) : null, E = g.err && which === 'y' ? values(nb, g.err) : null;
-  const out = [];
-  for (let i = 0; i < nb.rows.length; i++) if (!nb.rows[i].$x && Number.isFinite(X[i]) && Number.isFinite(Y[i])) out.push({ x: X[i], y: Y[i], t: T ? T[i] : NaN, e: E ? E[i] : NaN, i });
+  const out = [], up = which === 'y2' ? +g.shift2 || 0 : 0, P = g.foldOn && g.foldP > 0 ? g.foldP : 0, x1 = P ? foldStart(nb) : 0;
+  for (let i = 0; i < nb.rows.length; i++) if (!nb.rows[i].$x && Number.isFinite(X[i]) && Number.isFinite(Y[i])) out.push({ x: P ? (((X[i] - x1) % P) + P) % P : X[i], y: Y[i] + up, t: T ? T[i] : NaN, e: E ? E[i] : NaN, i });
   return out;
 }
+
+/** The smallest number in the column on the horizontal axis (left-out rows too, so that leaving one out does not turn the folded curve). */
+export function foldStart(nb) { let lo = Infinity; for (const v of values(nb, nb.graph.x)) if (Number.isFinite(v) && v < lo) lo = v; return lo; }
 
 // ---- save / load ---------------------------------------------------------------------------------------------------------
 const strip = (nb) => { const o = {}; for (const k of Object.keys(nb)) if (k[0] !== '_') o[k] = nb[k]; return o; };

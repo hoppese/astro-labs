@@ -10,7 +10,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <li><b><a href="#rr-lyrae">RR Lyrae</a></b>: a star that changes within hours, whose luminosity needs no period at all.</li>
     <li><b><a href="#calibrate">Make the law yourself, then measure Andromeda</a></b> (advanced).</li>
   </ul>
-  <p>You need the planetarium, its notebook and photometer, a calculator, and patience: a light curve is many readings, night after night.</p>
+  <p>You need the planetarium, its notebook and photometer, and patience: a light curve is many readings, night after night. No logarithms: three sliders on this page do those steps.</p>
 </section>
 
 <section id="idea">
@@ -23,16 +23,21 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   <div class="eq"><div class="row"><span class="frac"><span>brightness of a far star</span><span>brightness of the same star, near</span></span> = <span class="frac"><span>(near distance)²</span><span>(far distance)²</span></span></div></div>
   <p>Know a star’s luminosity, and how bright it looks gives its distance. A star whose luminosity you can know without its distance is a <b>standard candle</b>.</p>
   <h3 id="magnitudes">Magnitudes</h3>
-  <p><b>Magnitudes</b> run backwards: a <i>smaller</i> magnitude is <i>brighter</i>, and 5 magnitudes is a factor of 100. For two stars:</p>
-  <div class="eq"><div class="row"><i>m</i><sub>1</sub> − <i>m</i><sub>2</sub> = −2.5 log <span class="frac"><span>brightness<sub>1</sub></span><span>brightness<sub>2</sub></span></span></div></div>
+  <p><b>Magnitudes</b> run backwards: a <i>smaller</i> magnitude is <i>brighter</i>. Five magnitudes fainter means 100 times less light. By the inverse-square law, that is the same star <b>10 times farther</b> away.</p>
   <ul>
     <li>The <b>apparent magnitude</b> <i>m</i>: how bright the star looks from here.</li>
     <li>The <b>absolute magnitude</b> <i>M</i>: how bright it would look from 10 parsecs (1 parsec = 3.26 light-years). It measures the luminosity.</li>
   </ul>
-  <p>Together with the inverse-square law they give the <b>distance modulus</b>:</p>
-  <div class="eq"><div class="row"><i>m</i> − <i>M</i> = 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div><div class="row"><span class="so">so</span><i>d</i> = 10 pc × 10<sup>0.2 (<i>m</i> − <i>M</i>)</sup></div></div>
-  <aside class="dig" data-title="A check, and a try-it">
-    <p>A star 10 times farther than 10 pc is 100 times fainter, which is 5 magnitudes, and 5 log 10 = 5.</p>
+  <p>So the difference <i>m</i> − <i>M</i> (the <b>distance modulus</b>) tells how many times farther than 10 parsecs the star is. No formula is needed: use this slider.</p>
+  <figure class="ix" data-ix="t-far" id="far">
+    <p class="ix-ask"><b>From magnitudes to a distance.</b> Put in how bright the star looks (<i>m</i>) and how bright it would look from 10 parsecs (<i>M</i>). Read the distance.</p>
+    <div class="ix-fallback">This slider needs JavaScript. A table instead, magnitudes fainter and times farther: 1 → 1.58; 2 → 2.51; 3 → 3.98; 4 → 6.31; 5 → 10; 10 → 100; 15 → 1,000; 20 → 10,000; 25 → 100,000.</div>
+  </figure>
+  <aside class="dig" data-title="The formulas, for those who know logarithms">
+    <div class="eq"><div class="row"><i>m</i> − <i>M</i> = 5 log <span class="frac"><span><i>d</i></span><span>10 pc</span></span></div><div class="row"><span class="so">so</span><i>d</i> = 10 pc × 10<sup>0.2 (<i>m</i> − <i>M</i>)</sup></div><div class="row"><i>m</i><sub>1</sub> − <i>m</i><sub>2</sub> = −2.5 log <span class="frac"><span>brightness<sub>1</sub></span><span>brightness<sub>2</sub></span></span></div></div>
+  </aside>
+  <aside class="dig" data-title="Try it: drag the star away">
+    <p>A star 10 times farther than 10 pc gives 100 times less light, which is 5 magnitudes.</p>
     <figure class="ix" data-ix="cand-modulus">
       <p class="ix-ask"><b>Try it.</b> Drag the star farther away. How much fainter is it at 100 pc than at 10 pc? At 1,000 pc? How many magnitudes does each tenfold step add?</p>
       <div class="ix-fallback">This figure is interactive and needs JavaScript; the equations above say the same thing.</div>
@@ -47,12 +52,18 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <!--FIG:cand_lightcurve-->
     <figcaption><b>A light curve</b>, brighter higher. The <b>period</b> is maximum to maximum. The average is not halfway between brightest and faintest: the star spends longer fading than rising.</figcaption>
   </figure>
-  <p>The longer a Cepheid’s period, the more luminous it is. Calibrated on Cepheids whose parallaxes the Hubble Space Telescope measured, the law the activity gives you is</p>
-  <div class="eq"><div class="row"><i>M</i><sub>V</sub> = −2.43 (log <i>P</i> − 1) − 4.05 <span class="eqnote">(<i>P</i> in days; Benedict et al. 2007)</span></div></div>
+  <p>The longer a Cepheid’s period, the more luminous it is. Calibrated on Cepheids whose parallaxes the Hubble Space Telescope measured, the law is this graph. Set your period and read the absolute magnitude.</p>
+  <figure class="ix" data-ix="t-period" id="law">
+    <p class="ix-ask"><b>From the period to the luminosity.</b> Slide the period, or type it and press Enter.</p>
+    <div class="ix-fallback">This slider needs JavaScript. A table instead, period and absolute magnitude: 2 days, −2.4; 3 days, −2.8; 4 days, −3.1; 6 days, −3.5; 8 days, −3.8; 10 days, −4.05; 20 days, −4.8; 30 days, −5.2.</div>
+  </figure>
+  <aside class="dig" data-title="The law as a formula">
+    <p>With <i>P</i> in days (Benedict et al. 2007): <i>M</i><sub>V</sub> = −2.43 (log <i>P</i> − 1) − 4.05.</p>
   <figure>
     <!--FIG:cand_pl-->
     <figcaption><b>Reading the law.</b> From log <i>P</i> (a 10-day Cepheid sits at 1) up to the line, across to <i>M</i>. The 16-day period is only an example. Longer period: more negative <i>M</i>, more luminous.</figcaption>
   </figure>
+  </aside>
   <aside class="dig" data-title="Leavitt’s discovery">
     <p>The first Cepheid noticed was δ Cephei, in 1784. In 1912 Henrietta Swan Leavitt, at Harvard College Observatory, published the periods of 25 variable stars in the Small Magellanic Cloud. They are all at nearly the same distance, so the ones that <i>looked</i> brighter really <i>were</i> brighter, and the brighter ones had longer periods. Her law gave only relative luminosities: the true ones need a few Cepheids with distances from parallax.</p>
   </aside>
@@ -64,7 +75,10 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
 <section id="photometry">
   <h2>Measuring brightness: counts and a comparison star</h2>
   <p>Select a star: its <b>Photometer</b> row gives the counts a detector collects in one exposure. Compare them with a steady <b>comparison star</b> whose magnitude its panel gives:</p>
-  <div class="eq"><div class="row"><i>m</i> − <i>m</i><sub>comparison</sub> = −2.5 log <span class="frac"><span>counts</span><span>counts<sub>comparison</sub></span></span></div><div class="row"><span class="so">so</span><i>m</i> = <i>m</i><sub>comparison</sub> − 2.5 log <span class="frac"><span>counts</span><span>counts<sub>comparison</sub></span></span></div></div>
+  <figure class="ix" data-ix="t-counts" id="counts">
+    <p class="ix-ask"><b>From counts to a magnitude.</b> Type your star’s counts, the comparison star’s counts and the comparison star’s magnitude (press Enter after each). Read your star’s magnitude.</p>
+    <div class="ix-fallback">This slider needs JavaScript. A table instead, magnitudes and times the light: 1 → 2.51; 2 → 6.31; 3 → 15.8; 4 → 39.8; 5 → 100.</div>
+  </figure>
   <p>Every exposure differs a little, as at a real telescope. Read the comparison star several times and average; each clock second is a new exposure.</p>
 </section>
 
@@ -76,7 +90,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <div class="ix-fallback">This figure is interactive and needs JavaScript. In words: read a variable star several times per cycle, or the readings joined up show a false, slower wave.</div>
   </figure>
   <aside class="dig" data-title="Folding">
-    <p>Folding uses readings spread over many cycles. With a period <i>P</i>, each reading’s <b>phase</b> is the time since some maximum divided by <i>P</i>, keeping only what is after the decimal point. Plot brightness against phase: with the right period all the cycles pile onto one clean curve; with a wrong one they scatter. A sharp way to check a period.</p>
+    <p>Folding uses readings spread over many cycles. With a period <i>P</i>, each reading’s <b>phase</b> is the time since some maximum divided by <i>P</i>, keeping only what is after the decimal point. The Notebook does this for you (<b>Graph options</b>, <b>Fold by a period</b>). With the right period all the cycles pile onto one clean curve; with a wrong one they scatter. A sharp way to check a period.</p>
   </aside>
 </section>
 
@@ -88,17 +102,18 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <li><b>The photometer.</b> Click δ Cephei (if its panel shrinks to a name at the top left, click the name). Find its <b>Photometer</b> row; leave its filter on <b>Clear</b>, as it opens.</li>
     <li><b>A comparison star.</b> A steady star nearby with a magnitude in its panel (the activity suggests ε Cephei, about 2° southwest, or ζ Cephei; a variable star’s panel has a <b>Variable</b> row). Write down its magnitude. Read its counts several times, one second apart (<kbd>Shift</kbd> + <kbd>→</kbd>), and average.</li>
     <li><b>Set up the notebook.</b> Press <b>Choose what Record copies</b>, tick <b>Julian Date</b> and <b>Counts in one exposure</b>, then <b>Next: name the columns</b> and <b>Save</b>. Click δ Cephei again and press <b>Record δ Cep</b>: a row with a date and counts appears.</li>
-    <li><b>The magnitude.</b> <b>Add Column</b> → <b>Calculate from other columns…</b>: the magnitude from the counts, with the formula in <a href="#photometry">Measuring brightness</a>.</li>
     <li><b>Night after night.</b> Step a day (<kbd>]</kbd>; <kbd>&gt;</kbd> steps an hour), press <b>Record</b>. Every night for at least three weeks. Some nights, take two readings a few hours apart: they fill in the fast rise.</li>
-    <li><b>The light curve.</b> In the <b>Graph and model</b> tab, graph magnitude against date (<b>Graph options</b> → <b>Flip vertical axis</b>, so brighter is higher). Find the <b>period</b>: time across several cycles and divide by their number, or lay a <b>Sine wave</b> model over your points. Find the <b>average magnitude</b> <i>m</i>, over whole cycles, and say how.</li>
-    <li><b>The luminosity.</b> Your period into the law gives <i>M</i>.</li>
-    <li><b>The distance.</b> From <i>m</i> − <i>M</i>, in parsecs, then light-years. Then close the activity and compare with the parallax distance in δ Cephei’s panel.</li>
+    <li><b>The light curve.</b> In the <b>Graph and model</b> tab, graph counts against date. You see several cycles. In <b>Graph options</b> tick <b>Fold by a period</b>: a slider appears under the graph. Move it until all the cycles fall on one clean curve. That is the <b>period</b>. (Start near the time between two peaks: twice the period, or half of it, can look tidy too.)</li>
+    <li><b>The average.</b> Take the average of all your counts over whole cycles, and turn it into a magnitude <i>m</i> with the <a href="#counts">counts slider</a>.</li>
+    <li><b>The luminosity.</b> Set your period on the <a href="#law">law’s slider</a> and read <i>M</i>.</li>
+    <li><b>The distance.</b> Put <i>m</i> and <i>M</i> into the <a href="#far">distance slider</a>: parsecs, and light-years. Then close the activity and compare with the parallax distance in δ Cephei’s panel.</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for δ Cephei">
     <tr><th>Quantity</th><th>Value</th><th>How you got it</th></tr>
     <tr><td>Comparison star, its magnitude</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Its average counts</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Period <i>P</i> (days)</td><td class="blank"></td><td class="blank"></td></tr>
+    <tr><td>δ Cephei’s average counts</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Average apparent magnitude <i>m</i></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Absolute magnitude <i>M</i></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Distance (pc and light-years)</td><td class="blank"></td><td class="blank"></td></tr>
@@ -106,10 +121,11 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   </table>
   <aside class="dig" data-title="What can go wrong">
     <ul>
-      <li><b>Magnitudes upside down.</b> Brighter is a smaller magnitude and more counts. A sign slip turns the light curve over.</li>
+      <li><b>Magnitudes upside down.</b> Brighter is a smaller magnitude and more counts.</li>
+      <li><b>A Sine wave that will not fit.</b> The star brightens fast and fades slowly, so no sine wave follows it well. Use the fold.</li>
       <li><b>Too few readings per cycle,</b> or all at one hour of the night. The fast rise is the easiest part to miss.</li>
       <li><b>A period from one cycle.</b> Time across as many cycles as you have.</li>
-      <li><b>The middle is not the average.</b> The curve is lopsided. Average all readings over whole cycles, or use the Sine wave model’s middle value.</li>
+      <li><b>The middle is not the average.</b> The curve is lopsided. Average all readings over whole cycles.</li>
       <li><b>A variable comparison star,</b> or a planet. Check its counts don’t drift from night to night.</li>
       <li><b>Dust</b> between us and the star dims it a little; the activity ignores it. Which way would it push your distance?</li>
       <li><b>Expecting the catalog value exactly.</b> Each student’s sky is a slightly different version of the model, and the readings are noisy. Agree with classmates within your uncertainties.</li>
@@ -129,10 +145,10 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
     <p>Williamina Fleming found RR Lyrae’s variability on Harvard photographs in 1901.</p>
   </aside>
   <ol class="steps">
-    <li><b>Photometer and comparison star,</b> as for δ Cephei: click RR Lyrae, average a steady comparison star’s counts, set up the notebook (record <b>Hours since the activity’s start</b>).</li>
-    <li><b>Read it often:</b> every 20 to 30 minutes for a day and a half: date box, <b>+30 min</b>, <b>Record</b> (<kbd>&gt;</kbd> steps an hour, <kbd>Shift</kbd> + <kbd>↑</kbd> a minute). Once a night would be hopeless: try it in the <a href="#sampling">sampling figure</a>.</li>
-    <li><b>The light curve.</b> How long is one cycle? How long does it take to brighten, and to fade? What is its average magnitude?</li>
-    <li><b>The distance,</b> from <i>m</i> − <i>M</i> with <i>M</i> = +0.6. Close the activity afterward and compare with its parallax distance.</li>
+    <li><b>Photometer and comparison star,</b> as for δ Cephei: click RR Lyrae, average a steady comparison star’s counts (HIP 95352, close by, is a good one), set up the notebook (record <b>Hours since the activity’s start</b>).</li>
+    <li><b>Read it often:</b> every hour for a day and a half: press <kbd>&gt;</kbd>, then <b>Record</b>, about 36 times. Once a night would be hopeless: try it in the <a href="#sampling">sampling figure</a>.</li>
+    <li><b>The light curve.</b> Graph counts against hours, and fold by a period as for δ Cephei. How long is one cycle? How long does it take to brighten, and to fade? What is its average, in counts and (with the <a href="#counts">slider</a>) in magnitudes?</li>
+    <li><b>The distance,</b> from <i>m</i> and <i>M</i> = +0.6 with the <a href="#far">distance slider</a>. Close the activity afterward and compare with its parallax distance.</li>
     <li><b>Think:</b> an RR Lyrae star gives out about a hundredth of a Cepheid’s light. Why are they still the tool of choice for the globular clusters and the center of our Galaxy? (Where are old stars found, and where are young ones?)</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for RR Lyrae">
@@ -144,7 +160,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
 <section id="calibrate">
   <h2><span class="tag">Advanced</span> Make the law yourself, then measure Andromeda</h2>
   <p><a class="go" href="../?lab=cepheid-calibrate" target="_blank" rel="noopener">Open “Make the period–luminosity law yourself” ↗</a></p>
-  <p>Here you build the law, as Hertzsprung first did in 1913, then use it as Hubble did in 1925, when a Cepheid in the Andromeda “nebula” showed it is a galaxy far outside our own. Parallaxes calibrate the Cepheids; the Cepheids reach another galaxy. A long activity: share the eight Cepheids out in your group, and expect a couple of hours even so.</p>
+  <p>Here you build the law, as Hertzsprung first did in 1913, then use it as Hubble did in 1925, when a Cepheid in the Andromeda “nebula” showed it is a galaxy far outside our own. Parallaxes calibrate the Cepheids; the Cepheids reach another galaxy. It is for students who know logarithms. A long activity: share the eight Cepheids out in your group, and expect a couple of hours even so.</p>
   <aside class="dig" data-title="The distance ladder">
     <figure>
       <!--FIG:cand_ladder-->
@@ -172,8 +188,8 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   </table>
   <h3>Rung two: Andromeda</h3>
   <ol class="steps">
-    <li><b>M31 V1.</b> Search for <b>M31 V1</b>, Hubble’s Cepheid of 1923. It is about 19th magnitude: zoom in and use a comparison star in the same field (if the field is dark, wait a few seconds for faint stars to load). Faint stars’ panels give a Gaia G magnitude; for a star of ordinary color that is close enough to V.</li>
-    <li><b>Its light curve</b> over two or three months: its period and average magnitude. Graph magnitudes, not counts: the bright comparison’s counts would flatten V1’s curve.</li>
+    <li><b>M31 V1.</b> Search for <b>M31 V1</b>, Hubble’s Cepheid of 1923. It is about 19th magnitude: zoom in until the field is about 2′ (arcminutes) across, and use a comparison star in the same field (if the field is dark, wait a few seconds for faint stars to load). Faint stars’ panels give a Gaia G magnitude; for a star of ordinary color that is close enough to V.</li>
+    <li><b>Its light curve</b> over two or three months: its period and average magnitude. It gives so few counts that its points scatter by about 7%: expect a ragged curve. Graph magnitudes, not counts: the bright comparison’s counts would flatten V1’s curve.</li>
     <li><b>The distance.</b> Your law gives V1’s <i>M</i>; the distance modulus gives Andromeda’s distance. Hubble found about 285,000 parsecs in 1925; today’s value is about 765,000. Which way is yours off, and what in your calibration could push it that way? (Think about dust in front of your calibrators, and about the parallaxes.)</li>
   </ol>
   <aside class="dig" data-title="Why Hubble’s answer was too small">
@@ -190,7 +206,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   </ul>
   <aside class="dig" data-title="Going further">
     <ul>
-      <li><b>Fold your light curve.</b> Add a column for the phase and graph magnitude against it. Change the period a little: how sharply does the curve fall apart? That tells you how well you know <i>P</i>.</li>
+      <li><b>How well do you know <i>P</i>?</b> Move the fold slider a little to each side. How soon does the curve fall apart?</li>
       <li><b>The next rung.</b> Type Ia supernovae are bright enough for distant galaxies, and are calibrated in galaxies that also have Cepheids: the <a href="sn-ia.html">supernova guide</a>. Then the <a href="hubble.html">Hubble law</a>.</li>
       <li><b>Today’s ladder.</b> Gaia parallaxes for Milky Way Cepheids, and Hubble and James Webb Cepheids in galaxies tens of millions of parsecs away, give an expansion rate that disagrees slightly with the one from the early universe: the “Hubble tension”, still unexplained.</li>
       <li>Read about <a href="https://en.wikipedia.org/wiki/Henrietta_Swan_Leavitt" target="_blank" rel="noopener">Henrietta Swan Leavitt</a>, and Terence Tao’s account of the <a href="https://terrytao.wordpress.com/2025/02/13/cosmic-distance-ladder-video-with-grant-sanderson-3blue1brown-commentary-and-corrections/" target="_blank" rel="noopener">cosmic distance ladder</a>.</li>

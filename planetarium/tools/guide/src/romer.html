@@ -54,8 +54,8 @@ lede: Light is fast, but not infinitely fast. In 1676 Ole Rømer noticed that th
     <li><b>Io gone, really.</b> Switch light-travel time <b>off</b> (button in the activity panel, step 3). Step back an hour (<kbd>&lt;</kbd>), run on, and mark Io completely gone.</li>
     <li><b>The delay</b> is the time between the two marks (click the two mark numbers in the Stopwatch card).</li>
     <li><b>Jupiter nearer.</b> Switch light-travel time back <b>on</b> and press <b>Go to 11 December 2025</b> (activity panel, step 5). Do it all again (Io is a small dot now and goes out quickly).</li>
-    <li><b>Work it out.</b> The difference of the distances, in kilometers, over the difference of the delays, in seconds.</li>
-    <li><b>Rømer’s way.</b> With light-travel time on, time two eclipses of Io in a row (42.5 hours apart), then one a few months later, as Jupiter comes nearer. The first two give a steady period; predict the last from the first by a whole number of periods, and time it. How far off is your prediction, and which way?</li>
+    <li><b>Work it out.</b> The difference of the distances, in kilometers, over the difference of the delays, in seconds. (1 au = 149,600,000 km. The calculator also turns au into km.)</li>
+    <li><b>Rømer’s way.</b> Rømer had no switch, only a steady clock. Averaged over years, Io’s eclipses come every 42 h 28 m 40 s. Start from the first eclipse you marked with light-travel time on, in August, and add 73 of those periods: when should the December eclipse come? Compare with the one you saw. How far off is the prediction, and which way? Compare that with the difference of your delays.</li>
   </ol>
   <aside class="dig" data-title="What can go wrong">
     <ul>
@@ -87,9 +87,9 @@ lede: Light is fast, but not infinitely fast. In 1676 Ole Rømer noticed that th
     <figcaption><b>The tilted tube</b> leans forward by the angle α to keep the drop in the middle. For light, α is tiny.</figcaption>
   </figure>
   <div class="eq"><div class="row">α = <span class="frac"><span>Earth’s speed</span><span>speed of light</span></span> <span class="eqnote">(α in radians)</span></div><div class="row"><span class="so">so</span>speed of light = <span class="frac"><span>Earth’s speed</span><span>α</span></span></div></div>
-  <p>The Earth’s speed is the length of its orbit, 2π × 1 au, over a year. The full angle α is 20.5″ (the activity gives it).</p>
+  <p>The Earth’s speed is the length of its orbit, 2π × 1 au, over a year. The full angle α is a little more than what you measure on this star (step 5 says how to correct for it).</p>
   <aside class="dig" data-title="Why the wrong times of year?">
-    <p>While a drop falls the length of the tube, the tube moves sideways; tan α is the tube’s speed over the rain’s. For a tiny angle, tan α is just α in radians. As the Earth goes round the Sun its direction of motion turns, so every star traces a small yearly ellipse, its long axis 20.5″ either side of its true place.</p>
+    <p>While a drop falls the length of the tube, the tube moves sideways; For a tiny tilt, α in radians is the tube’s speed over the rain’s. As the Earth goes round the Sun its direction of motion turns, so every star traces a small yearly ellipse, its long axis 20.5″ either side of its true place.</p>
     <figure>
       <!--FIG:ro_compare-->
       <figcaption><b>Two shifts, a quarter of a year apart.</b> Parallax pushes a star’s image away from where the Earth is (gray); aberration pushes it the way the Earth is moving (orange). The two are at right angles, so each peaks three months from the other. For every star, aberration is far bigger than parallax.</figcaption>
@@ -101,21 +101,20 @@ lede: Light is fast, but not infinitely fast. In 1676 Ole Rømer noticed that th
   </aside>
   <h3>In the planetarium, step by step</h3>
   <ol class="steps">
-    <li><b>The star.</b> The activity puts you at Greenwich on 21 March 2026, with γ Draconis (Eltanin) followed and zoomed so far in that its panel gives coordinates to 0.01″.</li>
-    <li><b>A year of declinations.</b> Write down its declination (<b>RA / Dec (J2000)</b>, the second value). Step a month at a time for a year: click the date and time, then <b>+1 month</b>.</li>
-    <li><b>Plot</b> declination against date. Find the half-range (half of highest minus lowest), in arcseconds, and the months of the extremes.</li>
+    <li><b>The star.</b> The activity puts you at Greenwich on 21 March 2026, with γ Draconis (Eltanin) followed, zoomed far in, and the notebook open.</li>
+    <li><b>A year of readings.</b> Press <b>Choose what Record copies</b> and tick <b>Date as a decimal year</b> and <b>To the north</b> (how far the star has moved since the start, in arcseconds; south is negative). Name the columns, <b>Save</b>, and press <b>Record</b>. Then click the date and time, press <b>+1 month</b>, and <b>Record</b>, for a year.</li>
+    <li><b>The wave.</b> In <b>Graph and model</b> put north on the vertical axis and the date on the horizontal axis. Under <b>Model</b> choose <b>Sine wave</b>, set its period to 1 year, and move the other sliders until it follows your points. Its <b>amplitude</b> is half the whole swing. In which months are the extremes?</li>
     <li><b>Switch it off.</b> In <b>Corrections</b>, untick <b>Annual aberration</b> and step through the year again from 21 March. What is left, and how big is it?</li>
-    <li><b>The speed of light.</b> Work out the Earth’s speed (2π × 1 au over one year, in km/s; a year is 365.25 days), turn 20.5″ into radians, and divide.</li>
+    <li><b>The speed of light.</b> Work out the Earth’s speed (2π × 1 au over one year, in km/s; a year is 365.25 days), then the full angle α: this star is a little off the pole of the Earth’s orbit and shows only 0.97 of the effect, so divide your amplitude by 0.97. Turn α into radians (divide the arcseconds by 206,265), and divide the Earth’s speed by it.</li>
   </ol>
   <aside class="dig" data-title="What can go wrong">
     <ul>
-      <li><b>Too few digits.</b> The whole swing is well under a minute of arc: keep the declination to 0.01″, and work with the arcseconds only.</li>
-      <li><b>The half-range is not quite 20.5″.</b> Declination follows only the north–south part of the star’s ellipse, and γ Draconis is not exactly at the pole of the Earth’s orbit. Use 20.5″ in the formula.</li>
+      <li><b>The swing is not the whole effect.</b> North–south readings follow only the north–south part of the star’s ellipse, and γ Draconis is not exactly at the pole of the Earth’s orbit. That is what the 0.97 corrects.</li>
       <li><b>Units.</b> Radians for the angle; the year in seconds for km/s.</li>
     </ul>
   </aside>
   <table class="rec" aria-label="A table to fill in for aberration">
-    <tr><th>Date</th><th>Dec, aberration on</th><th>Dec, aberration off</th></tr>
+    <tr><th>Date</th><th>North (″), aberration on</th><th>North (″), aberration off</th></tr>
     <tr><td>21 March</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>21 April</td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>21 May</td><td class="blank"></td><td class="blank"></td></tr>

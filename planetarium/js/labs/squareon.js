@@ -25,15 +25,22 @@ function loadLand() {
   fetch(new URL('../../data/earth-land.json', import.meta.url)).then((r) => r.json()).then((d) => {
     const k = Math.PI / 180 / d.q;
     land = d.rings.map((r) => {
-      const a = new Float32Array(r.length / 2 * 3); let lo = 0, la = 0;
+      const a = new Float32Array(r.length / 2 * 3), ll = a.ll = new Float32Array(r.length); let lo = 0, la = 0;      // ll: longitude, latitude in degrees (for inRing)
       for (let i = 0, j = 0; i < r.length; i += 2, j += 3) {
-        lo += r[i]; la += r[i + 1];
+        lo += r[i]; la += r[i + 1]; ll[i] = lo / d.q; ll[i + 1] = la / d.q;
         const L = lo * k, B = la * k; a[j] = Math.cos(B) * Math.cos(L); a[j + 1] = Math.cos(B) * Math.sin(L); a[j + 2] = Math.sin(B);
       }
       return a;
     });
     lastKey = ''; redraw();
   }).catch(() => { loading = false; });
+}
+
+/** Is the point (longitude, latitude, degrees) inside this land outline? Exported for tools/check-labs.mjs. */
+export function inRing(ll, lon, lat) {
+  let inside = false;
+  for (let i = 0, j = ll.length - 2; i < ll.length; j = i, i += 2) if ((ll[i + 1] > lat) !== (ll[j + 1] > lat) && lon < (ll[j] - ll[i]) * (lat - ll[i + 1]) / (ll[j + 1] - ll[i + 1]) + ll[i]) inside = !inside;
+  return inside;
 }
 
 /** The geometry at this instant: image axes (EQJ unit vectors) r (right), u (up, toward celestial north), w (toward the
@@ -86,10 +93,15 @@ function redraw(force = false) {
   };
   if (land) {
     ctx.fillStyle = '#5b6b4a'; ctx.strokeStyle = 'rgba(214,226,190,0.55)'; ctx.lineWidth = 0.6;
+    // the point of the Earth farthest from the viewer. Land that holds it has its far part pushed OUT to the edge of the disc, all round, so
+    // its outline then encloses everything but the land (the 1769 transit, seen over the Pacific: Africa and Asia hold the far point, and land
+    // and sea came out swapped). For such an outline the whole disc is added and the overlap left out.
+    const fb = Math.asin(Math.max(-1, Math.min(1, -M[2][2]))) * 180 / Math.PI, fl = Math.atan2(-M[2][1], -M[2][0]) * 180 / Math.PI;
     for (const a of land) {           // one ring at a time: a ring pushed on to the edge of the disc must not cancel its neighbours
-      ctx.beginPath();
+      const flip = inRing(a.ll, fl, fb);
+      ctx.beginPath(); if (flip) { ctx.arc(ox, oy, Rpx + 1, 0, 2 * Math.PI); ctx.closePath(); }
       for (let j = 0; j < a.length; j += 3) { const [px, py] = proj(a[j], a[j + 1], a[j + 2]); if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
-      ctx.fill(); ctx.stroke();
+      ctx.fill(flip ? 'evenodd' : 'nonzero'); ctx.stroke();
     }
   } else loadLand();
   // latitude and longitude every 30 degrees

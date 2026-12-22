@@ -27,7 +27,7 @@ lede: A stick’s shadow is fuzzy, and the shortest shadow is hard to catch. A s
     <li><b>Draw circles.</b> With a string, a pin at the foot and a pencil, draw circles round the foot every 2 cm, out to the edge of the board. Label each with its radius.</li>
   </ol>
   <aside class="dig" data-title="Why the stick need not be upright, but the board must be level">
-    <p>The Sun’s image goes through the hole, not along the stick. If the stick leans, the hole moves, and the plumb line moves the foot with it. So a leaning stick does no harm, as long as you mark the foot with the plumb line and the stick does not move afterwards.</p>
+    <p>The Sun’s image goes through the hole, not along the stick. If the stick leans, the hole moves, and the plumb line moves the foot with it. So a leaning stick does no harm, as long as you mark the foot with the plumb line and the stick does not move afterward.</p>
     <p>A tilted board is different. It tilts the ground you measure against, and every altitude comes out wrong by up to the tilt. A bubble level is good to a small fraction of a degree.</p>
   </aside>
 </section>
@@ -47,6 +47,7 @@ lede: A stick’s shadow is fuzzy, and the shortest shadow is hard to catch. A s
   <div class="eq">
     <div class="row"><i>noon</i> = <span class="frac"><span><i>t</i><sub>1</sub> + <i>t</i><sub>2</sub></span><span>2</span></span></div>
   </div>
+  <p>The course calculator adds clock times: for made-up crossings, (10:58:20 + 14:40:10) / 2.</p>
   <p>Several circles give several answers. Their spread tells you how good your noon is.</p>
 </section>
 
@@ -96,18 +97,23 @@ lede: A stick’s shadow is fuzzy, and the shortest shadow is hard to catch. A s
 
 <section id="latitude">
   <h2>Latitude from the noon Sun</h2>
-  <p>From <i>h</i> and the noon <i>r</i>, the Sun’s noon altitude <i>a</i>:</p>
-  <div class="eq">
-    <div class="row">tan <i>a</i> = <span class="frac"><span><i>h</i></span><span><i>r</i></span></span></div>
-  </div>
+  <p>The height <i>h</i> and the noon distance <i>r</i> give the Sun’s noon altitude <i>a</i>, its height above the horizon in degrees. No formula: use the drawing.</p>
+  <figure class="ix" data-ix="t-stick" data-h="30" data-r="45" data-what="pinhole" id="slider">
+    <p class="ix-ask"><b>From the board to the Sun’s height.</b> Type your <i>h</i> and your noon <i>r</i> in centimeters (press Enter after each). The drawing is to scale. Read the angle.</p>
+    <div class="ix-fallback">This slider needs JavaScript. Without it, make the scale drawing below.</div>
+  </figure>
+  <aside class="dig" data-title="By hand: a scale drawing">
+    <p>On graph paper draw a level line as long as your distance on the ground, to scale (1 cm on the paper for 5 cm on the board, say). At one end draw the height straight up, to the same scale. Join its top to the other end of the line. Measure the angle there, between the level line and the slanted one, with a protractor. That is the Sun’s altitude. A big drawing is good to about half a degree.</p>
+    <p>For those who know trigonometry: tan <i>a</i> is the height divided by the distance.</p>
+  </aside>
   <figure>
     <!--FIG:dl_altitude-->
-    <figcaption><b>From the board to the Earth.</b> The Sun’s noon altitude depends on your latitude φ and on how far north of the equator the Sun is that day, its <b>declination</b> δ.</figcaption>
+    <figcaption><b>From the board to the Earth.</b> The Sun’s noon altitude depends on your latitude φ and on how far north of the equator the Sun is that day, its <b>declination</b> δ. (φ is the Greek letter phi, said “fie”; δ is delta.)</figcaption>
   </figure>
   <div class="eq">
     <div class="row"><i>a</i> = 90° − φ + δ &nbsp;&nbsp; <span class="so">so</span> φ = 90° − <i>a</i> + δ</div>
   </div>
-  <p>On the March equinox, <b>Saturday 20 March</b>, the Sun is on the celestial equator: δ is zero. The class measures on the nearest class days, so δ is not quite zero. Read it in the planetarium: set Richmond and your date and time, select the Sun, and read its <b>Dec</b>.</p>
+  <p>On the March equinox, <b>Saturday 20 March</b>, the Sun is on the celestial equator: δ is zero. The class measures on the nearest class days, so δ is not quite zero. Read it in the planetarium: set Richmond and your date and time, click the Sun, and read its <b>Dec</b> in the panel on the left. (The course calculator reads an angle such as −0° 27′ 05″ as it stands.)</p>
   <aside class="dig" data-title="Turn it round: the Sun’s declination">
     <p>On any other date, if you trust your latitude (from the equinox, or from <a href="day-latitude.html">Polaris</a>), the same formula gives the Sun’s declination: δ = <i>a</i> − 90° + φ. Measure it on several dates and you have the Sun’s climb through the year: the <a href="day-sun-climb.html">next guide</a>.</p>
   </aside>
@@ -134,7 +140,7 @@ lede: A stick’s shadow is fuzzy, and the shortest shadow is hard to catch. A s
     <summary>Instructor: plan and set-up <span class="sketch">to check</span></summary>
     <p><b>Expected values, timings and precision are in <code>planetarium/DAYLIGHT.md</code></b> (not on this public page).</p>
     <ul>
-      <li><b>Materials</b> (about $90): plywood about 120 × 90 cm, 12 mm (about $30), white exterior paint or a roll of white paper ($10 to $15); a 12 mm dowel ($3) fixed upright near the middle of the south edge so the hole stands about 30 cm above the board; a piece of thin aluminium (a drink can or flashing) with a 2 mm hole made with a nail, glued on top; a plumb bob or a nut on a thread ($5); a 20 to 25 cm spirit level ($10) and wedges; string, pins, pencils; a 1 m steel ruler ($10); a phone stand or clamp that holds a phone about 1.5 m above the board, looking down ($25), an old phone and a power bank.</li>
+      <li><b>Materials</b> (about $90): plywood about 120 × 90 cm, 12 mm (about $30), white exterior paint or a roll of white paper ($10 to $15); a 12 mm dowel ($3) fixed upright near the middle of the south edge so the hole stands about 30 cm above the board; a piece of thin aluminum (a drink can or flashing) with a 2 mm hole made with a nail, glued on top; a plumb bob or a nut on a thread ($5); a 20 to 25 cm spirit level ($10) and wedges; string, pins, pencils; a 1 m steel ruler ($10); a phone stand or clamp that holds a phone about 1.5 m above the board, looking down ($25), an old phone and a power bank.</li>
       <li><b>Build</b> once, about 2 hours. <b>Set up</b> each date, about 15 minutes: level, plumb, a fresh sheet taped to the corner marks, circles (or circles painted once on the board, every 2 cm, numbered).</li>
       <li><b>Which way to get the marks.</b> Recommended, late January and February: you (or volunteers) mark the morning crossings of the circles the class will cross in class (the times are in DAYLIGHT.md, section 5), and the class marks the afternoon crossings of the same circles; the phone photographs the whole day as a backup and for the noon spot. After 14 March the class period is much closer to noon and the spot crosses the circles slowly then: use the phone’s pictures (or volunteers two to three hours either side of noon), read in class. The board has to stay put all day: a fenced or watched spot, a south-facing courtyard, or a roof.</li>
       <li><b>The phone.</b> It needs an app that takes a still picture at a fixed interval and saves each with its time (the built-in time-lapse makes a video with no times: check). Put a second phone showing its clock in the frame as a backup. Check the battery lasts from 9 am to 5 pm.</li>

@@ -108,8 +108,9 @@ function draw() {
   const bot = sp.rect ? Math.max(0, Math.floor((low - 0.03) / 0.05) * 0.05) : 0;
   const y = (v) => M.t + ph - (v - bot) / (top - bot) * ph;
   ctx.textAlign = 'right';
+  // (the lines stand on whole multiples of the step, so that 1.0 has its line and no label is rounded into its neighbor's)
   const ystep = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1].find((s) => (top - bot) / s <= 5);
-  for (let v = bot; v <= top + 1e-9; v += ystep) { const Y = y(v); ctx.beginPath(); ctx.moveTo(M.l, Y); ctx.lineTo(M.l + pw, Y); ctx.stroke(); ctx.fillText(v.toFixed(ystep < 0.1 ? 2 : 1), M.l - 4, Y + 3); }
+  for (let k = Math.ceil(bot / ystep - 1e-6), v; (v = k * ystep) <= top + 1e-9; k++) { const Y = y(v); ctx.beginPath(); ctx.moveTo(M.l, Y); ctx.lineTo(M.l + pw, Y); ctx.stroke(); ctx.fillText(v.toFixed(ystep < 0.1 ? 2 : 1), M.l - 4, Y + 3); }
   // line labels (not during a lab that asks for them)
   if (sp.labels && !spectroHidden()) {
     ctx.fillStyle = '#e8b86a'; ctx.strokeStyle = 'rgba(232,184,106,0.5)'; ctx.textAlign = 'left';

@@ -24,7 +24,7 @@ lede: The Earth and the other planets all go round the Sun, the inner ones faste
   <p>An inner planet (Venus, Mercury) is the faster runner and laps the Earth. Time its <b>inferior conjunctions</b>, the planet between the Earth and the Sun:</p>
   <div class="eq"><div class="row"><span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span><i>E</i></span></span> + <span class="frac"><span>1</span><span><i>S</i></span></span> <span class="eqnote">(an inner planet)</span></div></div>
   <aside class="dig" data-title="An example, with made-up numbers">
-    <p>Suppose a planet came to opposition every 500 days. Then <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> − <span class="frac"><span>1</span><span>500</span></span> = 0.002738 − 0.002000 = 0.000738 per day, so <i>P</i> = <span class="frac"><span>1</span><span>0.000738</span></span> ≈ 1355 days, about 3.7 years. Keep plenty of digits: the answer comes from the difference of two numbers that are close together.</p>
+    <p>Suppose a planet came to opposition every 500 days. Then <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> − <span class="frac"><span>1</span><span>500</span></span> . Turn it over: <i>P</i> is 1 divided by that. In the calculator it is one line, <b>1 / (1/365.25 − 1/500)</b>, and gives 1355 days, about 3.7 years. Do it in one line: writing the small numbers down and rounding them spoils the answer.</p>
     <p>For an inner planet, <span class="frac"><span>1</span><span><i>S</i></span></span> = <span class="frac"><span>1</span><span><i>P</i></span></span> − <span class="frac"><span>1</span><span><i>E</i></span></span>, because the planet gains on the Earth.</p>
     <figure class="ix" data-ix="synodic">
       <p class="ix-ask"><b>Try it.</b> Run time on and watch the laps: the tick lights up at each line-up. Then pick other model planets, slow ones and fast ones, inner ones (shorter than a year) and outer ones. Which kind of planet has a synodic period close to a year? Which has a long one?</p>
@@ -37,12 +37,12 @@ lede: The Earth and the other planets all go round the Sun, the inner ones faste
   <h2>In the planetarium, step by step</h2>
   <p><a class="go" href="../?lab=synodic" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p>
   <ol class="steps">
-    <li><b>A run of oppositions.</b> The <b>Events finder</b> (right) starts in 2020, on Mars (its second box). Write down the dates of at least six oppositions in order, only the lines that say “opposition” (<b>Later ▶</b> shows more).</li>
-    <li><b>The intervals.</b> Work out the days between each opposition and the next (a date calculator helps). Are they all the same?</li>
+    <li><b>A run of oppositions.</b> The <b>Events finder</b> (right) starts in 2020, on Mars (its second box). Write down the dates of six to eight oppositions in order, only the lines that say “opposition” (<b>Later ▶</b> shows more).</li>
+    <li><b>The intervals.</b> Work out the days between each opposition and the next (the calculator does it: type the later date, a minus sign, then the earlier one, such as 2031-05-20 − 2029-03-01). Are they all the same?</li>
     <li><b>The synodic period S:</b> the whole span, first date to last, divided by the number of intervals (one fewer than the dates).</li>
-    <li><b>The orbital period P,</b> from <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> − <span class="frac"><span>1</span><span><i>S</i></span></span>, all in days. Also in years for Jupiter and Saturn.</li>
+    <li><b>The orbital period P,</b> from <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> − <span class="frac"><span>1</span><span><i>S</i></span></span>, all in days: type <b>1 / (1/365.25 − 1/S)</b> with your number for S. Also in years for Jupiter and Saturn.</li>
     <li><b>Jupiter and Saturn,</b> the same way (choose each in the second box). Their synodic periods are only a little over a year: why does that make sense for slow planets?</li>
-    <li><b>Venus.</b> Choose Venus, take the lines that say “inferior conjunction”, and use <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> + <span class="frac"><span>1</span><span><i>S</i></span></span>.</li>
+    <li><b>Venus.</b> Choose Venus, take the lines that say “inferior conjunction”, and use <span class="frac"><span>1</span><span><i>P</i></span></span> = <span class="frac"><span>1</span><span>365.25</span></span> + <span class="frac"><span>1</span><span><i>S</i></span></span>: <b>1 / (1/365.25 + 1/S)</b>.</li>
     <li><b>Unequal intervals.</b> The rule assumes both runners keep a steady pace on circular tracks. If your Mars intervals differ, which assumption is not quite right? Where in its orbit is Mars at the long and the short intervals?</li>
   </ol>
   <aside class="dig" data-title="What can go wrong">
@@ -72,9 +72,9 @@ lede: The Earth and the other planets all go round the Sun, the inner ones faste
     <figcaption><b>Edge-on.</b> Each orbit is tilted a little to the Earth’s, so a planet is seen a little above or below the ecliptic, by β. Tilts drawn several times too big.</figcaption>
   </figure>
   <ol class="steps">
-    <li><b>Find them.</b> Find every planet and the Moon (search, <kbd>/</kbd>).</li>
+    <li><b>Find them.</b> Find the Moon, Mercury, Venus, Mars, Jupiter and Saturn (search, <kbd>/</kbd>). Share them out in your group: two each is plenty.</li>
     <li><b>Read the latitude</b> of each.</li>
-    <li><b>A year, month by month.</b> Step a month at a time (click the date and time: <b>+1 month</b>) for a year. The panel follows the body you chose, so do one body at a time, then go back a year (<b>−1 year</b>) for the next. Record the latitude each month.</li>
+    <li><b>A year, month by month.</b> Step a month at a time (click the date and time: <b>+1 month</b>) for a year. The panel follows the body you chose, so do one body at a time, then go back a year (<b>−1 year</b>) for the next. Wait a moment after each step for the panel to catch up, then write the latitude down. (If a planet stays on one side of the ecliptic all year, put a dash for the other side.)</li>
     <li><b>The largest.</b> What is the largest latitude, north or south, each one reaches? What does that say about the shape of the solar system?</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for the zodiac activity">
@@ -96,7 +96,7 @@ lede: The Earth and the other planets all go round the Sun, the inner ones faste
   <p>A planet creeps eastward among the stars. But for some weeks around opposition an outer planet stops, goes <b>backward</b> (westward, “retrograde”), stops again, and carries on east. It is what you see when the faster Earth overtakes it on the inside lane.</p>
   <figure>
     <!--FIG:wp_loop-->
-    <figcaption><b>Overtaking.</b> Seven places of the Earth and a model outer planet, a few weeks apart, opposition at 4. Each sight line points to where we see the planet among the stars (strip on the right, exaggerated). From 2 to 6, while the Earth passes, the sight lines swing back: the planet moves west.</figcaption>
+    <figcaption><b>Overtaking.</b> Seven places of the Earth and a model outer planet, a few weeks apart, opposition at 4. Each sight line points to where we see the planet among the stars (strip on the right, exaggerated; your screen shows the band at a steeper slant). From 2 to 6, while the Earth passes, the sight lines swing back: the planet moves west.</figcaption>
   </figure>
   <aside class="dig" data-title="Epicycles, highways and loops">
     <p>Ptolemy explained retrograde motion with small circles riding on big ones (epicycles). Copernicus explained it far more simply, as overtaking. It is like passing a slower car on the highway: for a moment it seems to slide backward against the distant hills.</p>
@@ -107,8 +107,8 @@ lede: The Earth and the other planets all go round the Sun, the inner ones faste
     </figure>
   </aside>
   <ol class="steps">
-    <li><b>The path.</b> The activity draws Mars’s path against the stars (pink) over 300 days, with a tick every 5 days. Zoom in: clicking a tick with the angle tool (<kbd>R</kbd>) names its date.</li>
-    <li><b>The stationary points.</b> On which dates does Mars stop and turn round? Find the two ticks where the path turns (each good to a few days). The path crosses itself: follow it tick by tick from the large dot, its start.</li>
+    <li><b>The path.</b> The activity draws Mars’s path against the stars (pink) over 300 days, with a tick every 5 days. Zoom in until the whole loop fills the screen, no further: clicking a tick with the angle tool (<kbd>R</kbd>) names its date.</li>
+    <li><b>The stationary points.</b> On which dates does Mars stop and turn round? Find the two ticks where the path turns (each good to a few days). The path crosses itself: follow the dates written beside the ticks.</li>
     <li><b>The backward arc.</b> With the angle tool, measure from one turning tick to the other.</li>
     <li><b>Compare with opposition.</b> In the Events finder (Activities menu, Oppositions and conjunctions), find Mars’s opposition in this stretch. Where does it fall in the loop?</li>
     <li><b>Explain it</b> with a sketch like the one above: the Earth overtaking Mars.</li>

@@ -10,12 +10,12 @@ lede: Measure the noon Sun on five dates from January to May, with the same pinh
 
 <section id="idea">
   <h2>The idea: a tilted axis, a Sun that wanders north and south</h2>
-  <p>The Earth’s axis is tilted, and keeps pointing the same way in space as the Earth goes round the Sun. So for half the year the Sun is north of the celestial equator, and for the other half south. Its declination δ swings up and down once a year, between plus and minus the tilt.</p>
+  <p>The Earth’s axis is tilted, and keeps pointing the same way in space as the Earth goes round the Sun. So for half the year the Sun is north of the celestial equator, and for the other half south. Its declination δ (the Greek letter delta) swings up and down once a year, between plus and minus the tilt.</p>
   <figure>
     <!--FIG:ob_solstices-->
     <figcaption><b>The same tilt, half a year apart.</b> In June the north end of the axis leans toward the Sun; in December, away. Tilt exaggerated.</figcaption>
   </figure>
-  <p>At noon the Sun’s altitude <i>a</i> follows its declination, at your latitude φ:</p>
+  <p>At noon the Sun’s altitude <i>a</i> follows its declination, at your latitude φ (the Greek letter phi):</p>
   <div class="eq">
     <div class="row"><i>a</i> = 90° − φ + δ &nbsp;&nbsp; <span class="so">so</span> δ = <i>a</i> − 90° + φ</div>
   </div>
@@ -28,8 +28,16 @@ lede: Measure the noon Sun on five dates from January to May, with the same pinh
     <li><b>Set up the board</b> as in the <a href="day-noon.html#gnomon">noon guide</a>: level it, find the foot with the plumb line, measure <i>h</i>. Check that <i>h</i> is the same as last time.</li>
     <li><b>Find noon</b> with the equal-altitude circles, as in the <a href="day-noon.html#circles">noon guide</a>. Write the clock time of noon and say whether it is EST or EDT.</li>
     <li><b>The noon spot.</b> Measure <i>r</i>, from the foot to the center of the spot nearest noon.</li>
-    <li><b>Work it out.</b> tan <i>a</i> = <span class="frac"><span><i>h</i></span><span><i>r</i></span></span> gives the noon altitude <i>a</i>; then δ = <i>a</i> − 90° + φ.</li>
+    <li><b>Work it out.</b> Put <i>h</i> and <i>r</i> into the <a href="#slider">drawing below</a> and read the noon altitude <i>a</i>. Then δ = <i>a</i> − 90° + φ.</li>
   </ol>
+  <figure class="ix" data-ix="t-stick" data-h="30" data-r="45" data-what="pinhole" id="slider">
+    <p class="ix-ask"><b>The Sun’s height from the board.</b> Type <i>h</i> and the noon <i>r</i> in centimeters (press Enter after each) and read the angle.</p>
+    <div class="ix-fallback">This slider needs JavaScript. Without it, make the scale drawing below.</div>
+  </figure>
+  <aside class="dig" data-title="By hand: a scale drawing">
+    <p>On graph paper draw a level line as long as your distance on the ground, to scale (1 cm on the paper for 5 cm on the board, say). At one end draw the height straight up, to the same scale. Join its top to the other end of the line. Measure the angle there, between the level line and the slanted one, with a protractor. That is the Sun’s altitude. A big drawing is good to about half a degree.</p>
+    <p>For those who know trigonometry: tan <i>a</i> is the height divided by the distance.</p>
+  </aside>
   <table class="rec" aria-label="A table to fill in">
     <tr><th>Date</th><th>Days since 1 January</th><th>Noon (standard time)</th><th><i>h</i></th><th>Noon <i>r</i></th><th>Altitude <i>a</i></th><th>Declination δ</th></tr>
     <tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
@@ -57,9 +65,9 @@ lede: Measure the noon Sun on five dates from January to May, with the same pinh
   </ol>
   <p><b>The tilt, two ways.</b> A wave that repeats once a year and swings between plus and minus the tilt climbs fastest as it crosses zero, at the equinox. There its slope is</p>
   <div class="eq">
-    <div class="row"><i>slope at the equinox</i> = <span class="frac"><span>2π × <i>tilt</i></span><span>365 days</span></span> &nbsp;&nbsp; <span class="so">so</span> <i>tilt</i> = <span class="frac"><span>365 days</span><span>2π</span></span> × <i>slope</i></div>
+    <div class="row"><i>slope at the equinox</i> = <span class="frac"><span>2π × <i>tilt</i></span><span>365 days</span></span> &nbsp;&nbsp; <span class="so">so</span> <i>tilt</i> = 58 days × <i>slope</i></div>
   </div>
-  <p>Find the slope, in degrees per day, from your points either side of the equinox. Then, in the <a class="go" href="../notebook.html?slot=sun-climb" target="_blank" rel="noopener">notebook ↗</a>, fit a <b>Sine wave</b> to all your points, with the period held at 365 days: its amplitude is the tilt. Do the two agree?</p>
+  <p>(58 days is 365 days divided by 2π.) Find the slope, in degrees per day, from your points either side of the equinox. Then, in the <a class="go" href="../notebook.html?slot=sun-climb" target="_blank" rel="noopener">notebook ↗</a>, fit a <b>Sine wave</b> to all your points, with the period held at 365 days: its amplitude is the tilt. Do the two agree?</p>
   <aside class="dig" data-title="Where the slope formula comes from">
     <p>A wave of amplitude <i>A</i> and period <i>P</i> goes once round a circle of radius <i>A</i> every <i>P</i>. Going round, it covers 2π<i>A</i> in a time <i>P</i>. As it crosses zero it is moving straight up, so all of that speed goes into climbing: the slope there is <span class="frac"><span>2π<i>A</i></span><span><i>P</i></span></span>.</p>
   </aside>
@@ -73,7 +81,7 @@ lede: Measure the noon Sun on five dates from January to May, with the same pinh
     <p>Graph your noon times (standard time) against the date. They are not all the same. That drift is the equation of time, from the <a href="day-noon.html#longitude">noon guide</a>: the Sun is not a perfect clock. The <a href="day-analemma.html">window analemma</a> shows both changes, the height and the clock time, in one picture.</p>
   </aside>
   <aside class="dig" data-title="Why a higher Sun means summer">
-    <p>A high Sun puts the same sunlight on a smaller patch of ground, and it stays up longer. Shine a torch straight down on a table, then at a slant: the slanted beam spreads over a bigger area, so each square centimeter gets less. Your noon altitudes tell you how much more sunshine each square meter of Richmond gets at noon in May than in January: work out the ratio of sin <i>a</i> on the two dates.</p>
+    <p>A high Sun puts the same sunlight on a smaller patch of ground, and it stays up longer. Shine a flashlight straight down on a table, then at a slant: the slanted beam spreads over a bigger area, so each square centimeter gets less. Your noon altitudes tell you how much more sunshine each square meter of Richmond gets at noon in May than in January: draw a slanted line 10 cm long at each date’s altitude, with a protractor. How high its top stands above the level line is each square meter’s share. Compare the two heights.</p>
   </aside>
 </section>
 

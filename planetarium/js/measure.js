@@ -66,7 +66,7 @@ function pointAt(x, y, ref) {
     const rTrue = b ? b.angRadius * cam.pxPerDeg : 0;
     cands.push({ x: it.x, y: it.y, r: rTrue >= 9 ? rTrue : it.r, mag: it.mag, p: { ref: it.ref }, disc: !!b });
   }
-  for (const t of allTargets()) cands.push({ x: t.x, y: t.y, r: t.r, mag: 0, p: { custom: { type: t.type, id: t.id } }, disc: !t.centreOnly, custom: true, limbOnly: t.limbOnly });
+  for (const t of allTargets()) cands.push({ x: t.x, y: t.y, r: t.r, mag: 0, p: { custom: { type: t.type, id: t.id } }, disc: !t.centreOnly, custom: true, limbOnly: t.limbOnly, soft: t.soft });
   const LIMB_MIN = 9;                                   // discs smaller than this on screen snap to the center only
   // a disc behind a nearer, big one (the Sun in totality): what cannot be seen is not a target
   const dist = (c) => (c.p.ref && byId[c.p.ref.id] ? byId[c.p.ref.id].dist : 0);
@@ -96,6 +96,8 @@ function pointAt(x, y, ref) {
   for (const c of cands) {
     const d = Math.hypot(c.x - x, c.y - y);
     // a tick of a drawn path (the analemma) wins over the disc it lies on: the Sun sits on one of its own ticks
+    // (soft: the lab wants the body itself there, the Sun of Kepler's triangulation, so the dot gives way to it)
+    if (c.soft && cands.some((o) => o.disc && !o.custom && Math.hypot(o.x - x, o.y - y) <= Math.max(10, o.r + 4))) continue;
     if (c.custom && c.p.custom.type === 'trail' && d <= 8) { const s = -10 + d / 8; if (s < bestScore) { bestScore = s; best = { c, limb: false }; } continue; }
     if (!c.disc && !c.custom && solid.some((s) => Math.hypot(c.x - s.x, c.y - s.y) < s.r - 0.5)) continue;
     const big = c.disc && c.r >= LIMB_MIN;
@@ -217,6 +219,7 @@ export function measureClick(x, y, ref) {
   if (!measure.active) return false;
   dropStale();
   const p = pointAt(x, y, ref);
+  if (!p.byEye) sayPicked(p, x, y);
   if (p.byEye) {
     // the magnifier: the second click, inside it, is the measured point (to a tenth of a screen pixel)
     openLoupe(document.getElementById('sky'), x, y, (fx, fy) => { const r = measure.followByEye ? nearRef(fx, fy) : null;
@@ -227,6 +230,18 @@ export function measureClick(x, y, ref) {
   }
   commit(p);
   return true;
+}
+/** The name of what a click took hold of, beside the pointer for a few seconds: a wrong pick has to show at once, not in a wrong answer later. */
+let pickNote = null, pickT = 0;
+function sayPicked(p, x, y) {
+  const sky = document.getElementById('sky'); if (!sky || !sky.parentElement) return;
+  if (!pickNote) { pickNote = document.createElement('div'); pickNote.className = 'pickednote'; pickNote.setAttribute('role', 'status'); sky.parentElement.appendChild(pickNote); }
+  const nm = p.vec ? 'a place on the sky (no object)' : nameOf(p).replace(/ limb$/, ', edge') + (p.limb == null && p.ref && p.ref.kind === 'body' ? ', center' : '');
+  pickNote.textContent = `${measure.pending ? '2nd' : '1st'} point: ${nm}`;
+  pickNote.hidden = false;
+  const w = pickNote.offsetWidth, W = sky.clientWidth;
+  pickNote.style.left = Math.max(6, Math.min(W - w - 6, x + (x > W / 2 ? -w - 14 : 14))) + 'px'; pickNote.style.top = Math.max(60, y - 34) + 'px';
+  clearTimeout(pickT); pickT = setTimeout(() => { pickNote.hidden = true; }, 3500);
 }
 let serial = 0;
 const gg = [0, 0];

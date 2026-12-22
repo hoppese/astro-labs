@@ -37,13 +37,15 @@ function mount(fig) {
   const inputs = {};
   // sliders: the label (with its units) and the value on one line, the track below (guide.css .ix-slider)
   for (const sl of spec.sliders || []) {
+    if (s.rel && sl.relHide) continue;
     const lab = document.createElement('label'); lab.className = 'ix-slider';
     const id = `ix-${fig.dataset.ix}-${sl.key}-${Math.random().toString(36).slice(2, 7)}`;
-    lab.innerHTML = `<span class="ix-lab">${sl.label}</span><output for="${id}"></output><input type="range" id="${id}" min="${sl.min}" max="${sl.max}" step="${sl.step}">`;
+    lab.innerHTML = `<span class="ix-lab">${(s.rel && sl.relLabel) || sl.label}</span><output for="${id}"></output><input type="range" id="${id}" min="${sl.min}" max="${sl.max}" step="${sl.step}">`;
     const inp = lab.querySelector('input');
     inp.value = s[sl.key];
     inp.addEventListener('input', () => { s[sl.key] = +inp.value; if (spec.onSlide) spec.onSlide(sl.key, s); update(); });
-    inputs[sl.key] = [inp, lab.querySelector('output'), sl];
+    if (sl.typed) typedSlider(lab, inp, sl, s, () => update());
+    inputs[sl.key] = [inp, lab.querySelector(sl.typed ? '.ix-num' : 'output'), sl];
     ctrls.append(lab);
   }
   const btns = document.createElement('div'); btns.className = 'ix-btns';
@@ -147,6 +149,7 @@ function mount(fig) {
     for (const k in inputs) {
       const [inp, o, sl] = inputs[k];
       if (+inp.value !== s[k]) inp.value = s[k];
+      if (sl.typed) { if (o !== document.activeElement) o.value = sl.fmt ? sl.fmt(s[k]) : String(s[k]); inp.style.setProperty('--p', `${f(clamp(100 * (s[k] - sl.min) / (sl.max - sl.min), 0, 100), 2)}%`); continue; }
       o.textContent = sl.fmt ? sl.fmt(s[k]) : s[k];
       inp.style.setProperty('--p', `${f(100 * (s[k] - sl.min) / (sl.max - sl.min), 2)}%`);
       inp.setAttribute('aria-valuetext', o.textContent);
@@ -163,6 +166,31 @@ function mount(fig) {
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => { const w = body.clientWidth; if (w !== outW) { outW = w; outH = 0; outw.style.minHeight = ''; layout(w); } }).observe(body);
   layout(body.clientWidth);
   update();
+}
+
+/** A slider whose value can also be typed (a measured number goes in as it was read), with − and + that keep stepping while held.
+ *  Nothing typed is changed until the student is finished with it (Enter, or a click elsewhere). */
+function typedSlider(lab, inp, sl, s, update) {
+  const out = lab.querySelector('output'), box = document.createElement('input');
+  box.type = 'text'; box.inputMode = 'decimal'; box.autocomplete = 'off'; box.className = 'ix-num'; box.setAttribute('aria-label', sl.label.replace(/<[^>]+>/g, '') + ', number'); out.replaceWith(box);
+  lab.classList.add('ix-stepped', 'ix-typed'); lab.htmlFor = inp.id;
+  const set = (v) => { s[sl.key] = v; if (sl.on) sl.on(s); update(); };
+  const read = () => { const v = parseFloat(box.value.replace(/[\u2212\u2013]/g, '-').replace(/[^0-9.eE+-]/g, '')); return Number.isFinite(v) ? v : null; };
+  box.addEventListener('focus', () => box.select());
+  box.addEventListener('input', () => { const v = read(); if (v != null && v >= (sl.lo ?? sl.min) && v <= (sl.hi ?? sl.max)) set(v); });
+  const done = () => { const v = read(); if (v != null) set(clamp(v, sl.lo ?? sl.min, sl.hi ?? sl.max)); box.value = sl.fmt ? sl.fmt(s[sl.key]) : String(s[sl.key]); };
+  box.addEventListener('change', done);
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(); box.select(); } });
+  const mk = (dir) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ix-step ix-step-' + (dir < 0 ? 'dn' : 'up'); b.textContent = dir < 0 ? '−' : '+'; b.setAttribute('aria-label', dir < 0 ? 'less' : 'more');
+    const step = () => { const st = +sl.step, dec = (String(sl.step).split('.')[1] || '').length; set(clamp(+((Math.round(s[sl.key] / st) + dir) * st).toFixed(dec), sl.min, sl.max)); };
+    let t = 0; const again = () => { step(); t = setTimeout(again, 60); }, stop = () => { clearTimeout(t); t = 0; };
+    b.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); stop(); try { b.setPointerCapture(e.pointerId); } catch (_) { /* old browser */ } step(); t = setTimeout(again, 420); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, stop);
+    b.addEventListener('click', (e) => { if (e.detail === 0) step(); }); b.addEventListener('contextmenu', (e) => e.preventDefault());
+    return b;
+  };
+  inp.before(mk(-1)); inp.after(mk(1));
 }
 
 // ------------------------------------------------------------- drawing helpers
@@ -1898,6 +1926,161 @@ W['hub-expand'] = {
   },
 };
 // ================================================= end GROUP E
+
+// ================================================= GROUP F: the students' own numbers in, one reading out (2026-12-22)
+// Seth's rule: no trigonometry and no logarithms are assumed. Where a lab's arithmetic needs one, the guide shows one of these: the
+// student sets the measured number (slider, −/+ or typed) and reads or matches the result on a picture drawn to scale.
+{
+  const line = (x1, y1, x2, y2, c = 'var(--ink)', w = 1.6, extra = '') => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+  const txt = (x, y, t, o = {}) => `<text x="${f(x)}" y="${f(y)}" font-size="${o.size || 14}" font-weight="${o.bold ? 600 : 400}" text-anchor="${o.anchor || 'start'}" fill="${o.color || 'var(--ink)'}">${t}</text>`;
+  const A = 'var(--ix-a)', B = 'var(--ix-b)', MU = 'var(--muted)';
+  /** 1234567 -> "1.23 million"; small numbers with n figures. */
+  const words = (x, n = 3) => { const a = Math.abs(x); for (const [k, w] of [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']]) if (a >= k * 0.9995) return Number((x / k).toPrecision(n)) + ' ' + w; return a >= 1000 ? Math.round(+x.toPrecision(n)).toLocaleString('en-US') : a < 1e-4 && a > 0 ? '1/' + words(1 / x, n) : String(Number(x.toPrecision(n))); };
+  const arcPath = (cx, cy, r, a0, a1) => { const p = at(cx, cy, r, a0), q = at(cx, cy, r, a1); return `M${f(p[0])},${f(p[1])}A${r},${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 0 : 1} ${f(q[0])},${f(q[1])}`; };
+
+  // ---- the half Moon: the angle in, how many times farther out
+  W['t-half'] = {
+    title: 'How many times farther the Sun is than the Moon, for the angle you measured', w: 760, h: 250,
+    state: { t: 87 },
+    sliders: [{ key: 't', label: 'Your angle between the Moon and the Sun (degrees)', min: 85, max: 90, step: 0.01, lo: 0, hi: 180, typed: true, fmt: (v) => String(+v.toFixed(3)) }],
+    render(s) {
+      const X = (t) => 70 + (t - 85) / 5 * 640, Y = (r) => 205 - Math.min(r, 1000) / 1000 * 170;
+      let o = line(70, 205, 710, 205, MU, 1) + line(70, 35, 70, 205, MU, 1);
+      for (let t = 85; t <= 90; t++) o += line(X(t), 205, X(t), 210, MU, 1) + txt(X(t), 226, t + '°', { anchor: 'middle', size: 13, color: MU });
+      for (const r of [0, 200, 400, 600, 800, 1000]) o += line(66, Y(r), 710, Y(r), 'var(--rule)', 1) + txt(62, Y(r) + 4, r, { anchor: 'end', size: 12, color: MU });
+      let d = ''; for (let t = 85; t < 89.945; t += 0.02) d += (d ? 'L' : 'M') + f(X(t)) + ',' + f(Y(1 / Math.cos(t * D2R)));
+      o += `<path d="${d}" fill="none" stroke="${A}" stroke-width="2.4"/>` + txt(70, 22, 'how many times farther than the Moon', { size: 13, color: MU }) + txt(710, 244, 'angle between the half Moon and the Sun', { anchor: 'end', size: 13, color: MU });
+      if (s.t >= 85 && s.t < 90) { const r = 1 / Math.cos(s.t * D2R), y = Y(r); o += line(X(s.t), 205, X(s.t), y, B, 1.4, 'stroke-dasharray="4 4"') + line(70, y, X(s.t), y, B, 1.4, 'stroke-dasharray="4 4"') + `<circle cx="${f(X(s.t))}" cy="${f(y)}" r="6" fill="${B}"/>`; }
+      return o;
+    },
+    readout(s) {
+      if (s.t >= 90) return '<p><b>No distance.</b> At a half Moon the angle is always a little less than 90°. An angle of 90° or more means a click was off, or the clock is not at the half Moon. Measure again.</p>';
+      const r = (t) => (t < 90 ? words(1 / Math.cos(t * D2R), 3) : 'no limit'), v = s.t;
+      return `<p>At <b>${+v.toFixed(3)}°</b> the Sun is <b>${r(v)} times</b> farther than the Moon.</p><p>With the angle 0.02° smaller: ${r(v - 0.02)} times. With it 0.02° larger: ${v + 0.02 < 90 ? r(v + 0.02) + ' times' : 'past 90°, no answer at all'}.</p>`;
+    },
+  };
+
+  // ---- a stick (or a pinhole) and its shadow: the Sun's height in degrees, on a drawing to scale with a protractor
+  W['t-stick'] = {
+    title: 'The Sun’s height from a stick and its shadow, drawn to scale', w: 760, h: 330,
+    init: (d) => ({ h: +d.h || 40, r: +d.r || 60, what: d.what || 'stick' }),
+    state: {},
+    sliders: [{ key: 'h', label: 'Height: the top of the stick, or the pinhole, above the board (cm)', min: 1, max: 200, step: 0.1, lo: 0.1, hi: 5000, typed: true },
+      { key: 'r', label: 'Distance: from the foot straight below it to the end of the shadow, or to the spot (cm)', min: 0, max: 300, step: 0.1, lo: 0, hi: 20000, typed: true }],
+    render(s) {
+      const k = Math.min(230 / s.h, 560 / Math.max(s.r, 1e-6)), H = s.h * k, R = s.r * k, x0 = 90, y0 = 282, a = Math.atan2(s.h, s.r) * R2D, X = x0 + R, rr = 54;
+      let o = line(40, y0, 730, y0, 'var(--ink)', 2) + line(x0, y0, x0, y0 - H, 'var(--ink)', 4) + line(x0, y0, X, y0, MU, 6, 'opacity="0.45"') + line(X, y0, x0, y0 - H, B, 2);
+      const up = at(x0, y0 - H, 60, 180 - a); o += line(x0, y0 - H, up[0], up[1], B, 2, 'stroke-dasharray="5 4"') + txt(up[0] + 4, Math.max(14, up[1] - 4), 'to the Sun', { size: 13, color: B, anchor: 'start' });
+      for (let q = 0; q <= 90; q += 10) { const u = at(X, y0, rr + 14, 180 - q), v = at(X, y0, rr + 20, 180 - q); if (X - rr > x0 + 6) o += line(...u, ...v, MU, 1); }
+      o += `<path d="${arcPath(X, y0, Math.min(rr, Math.max(24, R * 0.6)), 180 - a, 180)}" fill="none" stroke="${A}" stroke-width="2.4"/>`;
+      o += txt(X + 12, y0 - 14, `${f(a, 1)}°`, { bold: true, size: 17, color: A }) + txt(x0 - 10, y0 - H / 2, `${s.h} cm`, { anchor: 'end', size: 13 }) + txt(x0 + R / 2, y0 + 20, `${s.r} cm`, { anchor: 'middle', size: 13 });
+      return o;
+    },
+    readout: (s) => `<p>The Sun’s height above the horizon: <b>${f(Math.atan2(s.h, s.r) * R2D, 1)}°</b>. (From straight overhead it is ${f(90 - Math.atan2(s.h, s.r) * R2D, 1)}°.)</p><p>Read both lengths again: how much does the angle change if one is off by half a centimeter? That is your uncertainty.</p>`,
+  };
+
+  // ---- a spot on the Sun's disk: how far round the ball it is
+  W['t-spot'] = {
+    title: 'How far round the Sun a spot is, from its place on the disk', w: 760, h: 300,
+    state: { x: 20, w: 50 },
+    sliders: [{ key: 'x', label: 'x: from the middle of the disk to the spot (mm)', min: 0, max: 100, step: 0.1, lo: 0, hi: 1000, typed: true }, { key: 'w', label: 'w: from the middle to the edge of the disk along the same line (mm)', min: 5, max: 100, step: 0.1, lo: 1, hi: 1000, typed: true }],
+    render(s) {
+      const q = Math.min(1, s.x / s.w), a = Math.asin(q) * R2D, R = 118, cx = 190, cy = 160, X = 550, dx = R * q, p = [cx + dx, cy + R * Math.cos(a * D2R)];
+      let o = `<circle cx="${X}" cy="${cy}" r="${R}" fill="#f6cf6a" stroke="#a87c1c"/>` + line(X, cy - R, X, cy + R, '#a87c1c', 1, 'stroke-dasharray="4 4"') + `<circle cx="${f(X + dx)}" cy="${cy}" r="5" fill="#3b2412"/>` + line(X, cy + 12, X + dx, cy + 12, B, 2) + txt(X + dx / 2, cy + 30, 'x', { anchor: 'middle', color: '#7a3c0c', bold: true }) + txt(X, 24, 'the disk, as you see it', { anchor: 'middle', size: 13, color: MU });
+      o += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f6cf6a" stroke="#a87c1c"/>` + line(cx, cy, cx, cy + R, '#7a3c0c', 1.6, 'stroke-dasharray="4 4"') + line(cx, cy, p[0], p[1], '#7a3c0c', 2) + `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="#3b2412"/>` + `<path d="${arcPath(cx, cy, 40, 270, 270 + a)}" fill="none" stroke="${A}" stroke-width="2.6"/>` + txt(cx - 8, cy + 26, `${f(a, 1)}°`, { anchor: 'end', bold: true, size: 17, color: '#1c4a80' }) + txt(cx, 24, 'the same Sun, from above its pole', { anchor: 'middle', size: 13, color: MU }) + txt(cx, cy + R + 18, '↓ toward us', { anchor: 'middle', size: 12, color: MU });
+      return o;
+    },
+    readout: (s) => (s.x > s.w ? '<p><b>x is larger than w:</b> the spot would be off the disk. Measure both along the same line.</p>' : `<p>The spot is <b>${f(Math.asin(s.x / s.w) * R2D, 1)}°</b> round the Sun from the line that faces us.</p>`),
+  };
+
+  // ---- greatest elongation: draw the sight line at the measured angle, then drag the orbit until it just touches
+  W['t-orbit'] = {
+    title: 'The orbit that a sight line at your angle just touches', w: 760, h: 380,
+    state: { e: 30, r: 0.3 },
+    sliders: [{ key: 'e', label: 'The greatest angle you measured from the Sun (degrees)', min: 5, max: 60, step: 0.1, lo: 1, hi: 89, typed: true, fmt: (v) => f(v, 1) }, { key: 'r', label: 'Radius of the planet’s orbit (Earth’s orbit = 1)', min: 0.05, max: 1, step: 0.005, typed: true, fmt: (v) => f(v, 3) }],
+    render(s) {
+      const cx = 520, cy = 190, U = 330, E = [cx - U, cy], L = 720, q = [E[0] + L * Math.cos(s.e * D2R), E[1] - L * Math.sin(s.e * D2R)], gap = Math.sin(s.e * D2R) - s.r, ok = Math.abs(gap) < 0.0035;
+      let o = `<path d="${arcPath(cx, cy, U, 150, 210)}" fill="none" stroke="${MU}" stroke-width="1.4"/>` + line(...E, cx, cy, MU, 1.4) + `<circle cx="${cx}" cy="${cy}" r="${f(s.r * U)}" fill="none" stroke="${A}" stroke-width="2.2"/>` + line(...E, ...q, B, 2);
+      o += `<path d="${arcPath(...E, 62, 0, s.e)}" fill="none" stroke="${B}" stroke-width="2"/>` + txt(...at(...E, 82, s.e / 2 - 4), `${f(s.e, 1)}°`, { bold: true, color: B });
+      o += `<circle cx="${cx}" cy="${cy}" r="10" fill="#f0b429"/>` + txt(cx + 14, cy + 18, 'Sun') + `<circle cx="${E[0]}" cy="${E[1]}" r="7" fill="#3b7dd8"/>` + txt(E[0] - 4, E[1] + 26, 'Earth', { anchor: 'middle' }) + txt((E[0] + cx) / 2, cy + 20, '1 au', { anchor: 'middle', size: 13, color: MU });
+      if (ok) { const p = at(cx, cy, s.r * U, 90 + s.e); o += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="6" fill="${A}"/>` + line(cx, cy, ...p, A, 1.4, 'stroke-dasharray="4 4"'); }
+      return o + txt(752, 372, 'from above, to scale', { anchor: 'end', size: 12, color: MU });
+    },
+    readout(s) {
+      const gap = Math.sin(s.e * D2R) - s.r;
+      return Math.abs(gap) < 0.0035 ? `<p class="ix-good">The line just touches the orbit. Radius: <b>${f(s.r, 3)} au</b>.</p><p>Move the angle by your uncertainty and match again: how much does the radius change?</p>` : gap > 0 ? '<p>The line passes <b>outside</b> the orbit: at its greatest angle the planet would not reach the line. Make the orbit larger.</p>' : '<p>The line <b>cuts across</b> the orbit: the planet could get farther from the Sun than your angle. Make the orbit smaller.</p>';
+    },
+  };
+
+  // ---- Kepler's triangle with the student's three angles; a circle to drag through the crossing
+  W['t-mars'] = {
+    title: 'Your three angles, drawn to scale', w: 760, h: 520,
+    state: { g: 60, a: 90, b: 90, ea: true, eb: false, r: 1.2 },
+    sliders: [{ key: 'a', label: 'Angle 1: Sun to Mars on date 1 (degrees)', min: 0, max: 180, step: 0.1, typed: true, fmt: (v) => f(v, 1) },
+      { key: 'g', label: 'Angle 2: how far short of two laps the Earth is (degrees)', min: 0, max: 120, step: 0.1, typed: true, fmt: (v) => f(v, 1) },
+      { key: 'b', label: 'Angle 3: Sun to Mars one Mars year later (degrees)', min: 0, max: 180, step: 0.1, typed: true, fmt: (v) => f(v, 1) }, { key: 'r', label: 'Radius of the blue circle round the Sun (au): put it through the crossing', min: 0.5, max: 3, step: 0.01, typed: true, fmt: (v) => f(v, 2) }],
+    toggles: [{ key: 'ea', label: 'Date 1: Mars is east (left) of the Sun' }, { key: 'eb', label: 'One Mars year later: Mars is east (left) of the Sun' }],
+    render(s) {
+      const cx = 380, cy = 262, U = 100, e2 = 250, e1 = e2 + s.g, P1 = at(cx, cy, U, e1), P2 = at(cx, cy, U, e2);
+      const ray = (P, dir, el, east, c) => { const a = dir + 180 + (east ? el : -el), q = at(...P, 900, a); return line(...P, ...q, c, 2); };
+      let o = `<circle cx="${cx}" cy="${cy}" r="${U}" fill="none" stroke="${MU}" stroke-width="1.3"/>` + `<circle cx="${cx}" cy="${cy}" r="${f(s.r * U)}" fill="none" stroke="${A}" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+      o += line(cx, cy, ...P1, MU, 1.2) + line(cx, cy, ...P2, MU, 1.2) + `<path d="${arcPath(cx, cy, 34, e2, e1)}" fill="none" stroke="${MU}" stroke-width="2"/>`;
+      o += ray(P1, e1, s.a, s.ea, B) + ray(P2, e2, s.b, s.eb, 'var(--accent)');
+      o += `<circle cx="${cx}" cy="${cy}" r="10" fill="#f0b429"/>` + txt(cx + 13, cy - 8, 'Sun', { size: 13 });
+      for (const [P, n, a] of [[P1, 'Earth, date 1', e1], [P2, 'Earth, one Mars year later', e2]]) { const q = at(cx, cy, U + 16, a); o += `<circle cx="${f(P[0])}" cy="${f(P[1])}" r="7" fill="#3b7dd8"/>` + txt(q[0], q[1] + 10, n, { size: 13, anchor: Math.cos(a * D2R) < 0 ? 'end' : 'start' }); }
+      return o + txt(752, 512, 'from above the Earth’s North Pole, to scale · the gray circle is the Earth’s orbit, 1 au', { anchor: 'end', size: 12, color: MU });
+    },
+    readout: (s) => `<p>The two sight lines cross where Mars is. Set the dashed blue circle so that it runs through the crossing: its radius, <b>${f(s.r, 2)} au</b>, is then Mars’s distance from the Sun.</p><p>Change one angle by half a degree. How far does the crossing move? If the lines do not cross on the page, check the two east/west boxes.</p>`,
+  };
+
+  // ---- magnitudes without logarithms: a difference in magnitudes is a number of times brighter, and a number of times farther
+  const MAGS = [0, 1, 2, 3, 4, 5, 10, 15, 20, 25, 30];
+  const magTable = (far) => `<table class="rec"><tr><th>Magnitudes fainter</th>${MAGS.map((m) => `<td>${m}</td>`).join('')}</tr><tr><th>Times ${far ? 'farther' : 'less light'}</th>${MAGS.map((m) => `<td>${words(10 ** (m / (far ? 5 : 2.5)), 3)}</td>`).join('')}</tr></table>`;
+  W['t-far'] = {
+    title: 'From a difference in magnitudes to a distance', w: 760, h: 120,
+    state: { m: 8, M: 3 }, init: (d) => (d.rel ? { rel: true, m: 1, M: 0 } : {}),     // data-rel: a gap between two clusters, no parsecs
+    sliders: [{ key: 'm', label: 'How bright it looks: the magnitude you measured, <i>m</i>', relLabel: 'The gap between the two clusters, Δ<i>m</i>', min: -2, max: 30, step: 0.01, typed: true, lo: -30, hi: 40, fmt: (v) => f(v, 2) }, { key: 'M', label: 'How bright it would look from 10 parsecs: its absolute magnitude, <i>M</i>', relHide: true, min: -22, max: 18, step: 0.01, typed: true, lo: -30, hi: 30, fmt: (v) => f(v, 2) }],
+    render(s) {
+      const d = s.m - s.M, X = (v) => 60 + (clamp(v, -5, 35) + 5) / 40 * 650; let o = line(60, 60, 710, 60, MU, 1.4);
+      for (let v = -5; v <= 35; v += 5) o += line(X(v), 55, X(v), 65, MU, 1.2) + txt(X(v), 82, v, { anchor: 'middle', size: 13, color: MU }) + txt(X(v), 46, v < 0 ? '1/' + words(10 ** (-v / 5)) : '×' + words(10 ** (v / 5)), { anchor: 'middle', size: 12, color: A });
+      return o + `<circle cx="${f(X(d))}" cy="60" r="7" fill="${B}"/>` + txt(60, 104, s.rel ? 'magnitudes fainter' : 'm − M: magnitudes fainter than from 10 pc', { size: 13, color: MU }) + txt(60, 22, s.rel ? 'times farther: every 5 magnitudes is 10 times farther' : 'times farther than 10 pc: every 5 magnitudes is 10 times farther', { size: 13, color: A });
+    },
+    readout(s) { const d = s.m - s.M, x = 10 ** (d / 5), pc = 10 * x; if (s.rel) return `<p>The same kind of star, <b>${f(d, 2)}</b> magnitudes fainter, is <b>${words(x)} times</b> as far away.</p>${magTable(true)}`; return `<p><i>m</i> − <i>M</i> = <b>${f(d, 2)}</b> magnitudes, so it is <b>${words(x)} times</b> as far as 10 parsecs: 10 pc × ${words(x)} = <b>${words(pc)} pc</b>, or ${words(pc * 3.2616)} light-years.</p>${magTable(true)}`; },
+  };
+  W['t-bright'] = {
+    title: 'From a difference in magnitudes to a number of times brighter', w: 760, h: 110,
+    init: (d) => ({ d: +d.d || 2 }), state: {},
+    sliders: [{ key: 'd', label: 'Difference in magnitude', min: 0, max: 20, step: 0.01, typed: true, lo: 0, hi: 60, fmt: (v) => f(v, 2) }],
+    render(s) { const X = (v) => 60 + clamp(v, 0, 20) / 20 * 650; let o = line(60, 58, 710, 58, MU, 1.4); for (let v = 0; v <= 20; v += 2.5) o += line(X(v), 53, X(v), 63, MU, 1.2) + txt(X(v), 80, v, { anchor: 'middle', size: 13, color: MU }) + txt(X(v), 44, '×' + words(10 ** (v / 2.5)), { anchor: 'middle', size: 12, color: A }); return o + `<circle cx="${f(X(s.d))}" cy="58" r="7" fill="${B}"/>` + txt(60, 100, 'magnitudes', { size: 13, color: MU }) + txt(60, 20, 'times brighter: every 2.5 magnitudes is 10 times the light', { size: 13, color: A }); },
+    readout: (s) => `<p>A difference of <b>${f(s.d, 2)}</b> magnitudes is <b>${words(10 ** (s.d / 2.5))} times</b> the light. The star with the <b>smaller</b> magnitude is the brighter one.</p>${magTable(false)}`,
+  };
+  // counts -> magnitude, with the comparison star's magnitude: the bar is matched by the difference slider's own reading
+  W['t-counts'] = {
+    title: 'From counts to a magnitude, with a comparison star', w: 760, h: 110,
+    state: { n: 50, c: 100, m: 5 },
+    sliders: [{ key: 'n', label: 'Your star’s counts', min: 0, max: 200, step: 0.1, lo: 1e-6, hi: 1e15, typed: true }, { key: 'c', label: 'The comparison star’s counts (same unit)', min: 1, max: 200, step: 0.1, lo: 1e-6, hi: 1e15, typed: true }, { key: 'm', label: 'The comparison star’s magnitude, from its panel', min: -2, max: 20, step: 0.01, lo: -5, hi: 30, typed: true, fmt: (v) => f(v, 2) }],
+    render(s) { const r = s.n / s.c, w = 620; const a = r >= 1 ? w : w * r, b = r >= 1 ? w / r : w; return `<rect x="110" y="20" width="${f(Math.max(1, a))}" height="24" rx="3" fill="${B}"/><rect x="110" y="62" width="${f(Math.max(1, b))}" height="24" rx="3" fill="${A}"/>` + txt(100, 37, 'your star', { anchor: 'end', size: 13 }) + txt(100, 79, 'comparison', { anchor: 'end', size: 13 }); },
+    readout(s) { const r = s.n / s.c; if (!(r > 0)) return '<p>Type both counts.</p>'; const d = -2.5 * Math.log10(r); return `<p>Your star gives <b>${words(r, 4)} times</b> the comparison star’s light. That is <b>${f(Math.abs(d), 2)} magnitudes ${d >= 0 ? 'fainter' : 'brighter'}</b>, so its magnitude is ${f(s.m, 2)} ${d >= 0 ? '+' : '−'} ${f(Math.abs(d), 2)} = <b>${f(s.m + d, 2)}</b>.</p>`; },
+  };
+  // the period-luminosity relation of the Cepheids as a graph to read (Benedict et al. 2007: M = -2.43 (log P - 1) - 4.05)
+  W['t-period'] = {
+    title: 'The longer a Cepheid’s period, the more light it gives', w: 760, h: 330,
+    state: { p: 3 },
+    sliders: [{ key: 'p', label: 'Period of your Cepheid (days)', min: 1, max: 60, step: 0.01, typed: true, lo: 1, hi: 100, fmt: (v) => f(v, 2) }],
+    Mv: (p) => -2.43 * (Math.log10(p) - 1) - 4.05,
+    render(s) {
+      const X = (p) => 80 + Math.log10(p) / 2 * 630, Y = (M) => 280 + (M + 1) * 48; let o = line(80, 280, 710, 280, MU, 1.2) + line(80, 30, 80, 280, MU, 1.2);
+      for (const p of [1, 2, 3, 5, 10, 20, 30, 50, 100]) o += line(X(p), 30, X(p), 285, 'var(--rule)', 1) + txt(X(p), 300, p, { anchor: 'middle', size: 13, color: MU });
+      for (let M = -1; M >= -6; M--) o += line(76, Y(M), 710, Y(M), 'var(--rule)', 1) + txt(70, Y(M) + 4, '−' + -M, { anchor: 'end', size: 13, color: MU });
+      const M = this.Mv(s.p); o += line(X(1), Y(this.Mv(1)), X(100), Y(this.Mv(100)), A, 2.6) + line(X(s.p), 280, X(s.p), Y(M), B, 1.5, 'stroke-dasharray="4 4"') + line(80, Y(M), X(s.p), Y(M), B, 1.5, 'stroke-dasharray="4 4"') + `<circle cx="${f(X(s.p))}" cy="${f(Y(M))}" r="6" fill="${B}"/>`;
+      return o + txt(395, 322, 'period (days)', { anchor: 'middle', size: 13, color: MU }) + txt(80, 20, 'absolute magnitude (up: more light)', { size: 13, color: MU });
+    },
+    readout(s) { const M = this.Mv(s.p); return `<p>A Cepheid with a period of <b>${f(s.p, 2)} days</b> has an absolute magnitude of about <b>${f(M, 2).replace('-', '−')}</b>: it gives off about ${words(10 ** ((4.83 - M) / 2.5), 2)} times the light of the Sun.</p>`; },
+  };
+}
+// ================================================= end GROUP F
+
+if (new URLSearchParams(location.search).get('preview') === 'teacher') document.documentElement.classList.add('teacher');   // guide.css shows details.instr
 
 for (const fig of document.querySelectorAll('figure.ix[data-ix]')) mount(fig);
 

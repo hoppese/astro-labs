@@ -70,7 +70,7 @@ lede: You cannot put a star on a scale. But most stars have a partner, and two s
   <h3>The Doppler shift</h3>
   <p>Light from a star moving away is stretched to longer wavelengths (redshifted); coming toward us, squeezed to shorter ones. The shift is to the wavelength as the speed along the line of sight is to the speed of light:</p>
   <div class="eq"><div class="row"><span class="frac"><span><i>v</i></span><span><i>c</i></span></span> = <span class="frac"><span>λ − <span>λ<sub>0</sub></span></span><span>λ<sub>0</sub></span></span></div><div class="row"><span class="so">so</span><i>v</i> = <i>c</i> × <span class="frac"><span>λ − <span>λ<sub>0</sub></span></span><span>λ<sub>0</sub></span></span> <span class="eqnote">(positive: moving away)</span></div></div>
-  <p>λ<sub>0</sub> is the line’s rest wavelength, 587.56 nm for the activity’s helium line; <i>c</i> = 3.00 × 10<sup>5</sup> km/s. Subtract the rest wavelength from the measured one, not the other way round.</p>
+  <p>λ<sub>0</sub> is the line’s rest wavelength, 587.56 nm for the activity’s helium line; <i>c</i> = 300,000 km/s. Subtract the rest wavelength from the measured one, not the other way round.</p>
   <h3>Two stars, one center of mass</h3>
   <p>The two stars go round their common <b>center of mass</b>, on opposite sides, in the same time. The heavier star is on the smaller circle, so it moves more slowly. Each star’s speed toward and away from us rises and falls like a wave; the height of each wave is that star’s <b>velocity amplitude</b>, <i>K</i>.</p>
   <figure>
@@ -83,11 +83,12 @@ lede: You cannot put a star on a scale. But most stars have a partner, and two s
     <p>The center of mass is where the two stars balance, like a see-saw: <i>M</i><sub>1</sub> <i>a</i><sub>1</sub> = <i>M</i><sub>2</sub> <i>a</i><sub>2</sub>, with <i>a</i> each star’s distance from it. In the same period, each star’s speed is in proportion to the size of its circle.</p>
   </aside>
   <h3>The total mass: Kepler’s third law</h3>
-  <p>In the activity’s units (<i>K</i> in km/s, <i>P</i> in days, the mass in Suns):</p>
-  <div class="eq"><div class="row"><span><i>M</i><sub>1</sub></span> + <span><i>M</i><sub>2</sub></span> = <span class="frac"><span>1.036 × <span>10<sup>−7</sup></span> (<span><i>K</i><sub>1</sub></span> + <span><i>K</i><sub>2</sub></span><span>)<sup>3</sup></span> <i>P</i></span><span>sin<sup>3</sup> <i>i</i></span></span></div></div>
-  <p>A Doppler shift measures only the part of the velocity along our line of sight. If the orbit is tilted by <i>i</i> from face-on (<i>i</i> = 90° is edge-on), we see only sin <i>i</i> of the true speeds, and the speeds come in cubed, so sin <i>i</i> does too. For Spica, <i>i</i> = 63° (from an interferometer, which sees its two stars apart). With the total and the ratio, split the mass between the two stars.</p>
+  <p>In the activity’s units (<i>K</i> in km/s, <i>P</i> in days, the mass in Suns), for Spica:</p>
+  <div class="eq"><div class="row"><i>M</i><sub>1</sub> + <i>M</i><sub>2</sub> = <span class="frac"><span>(<i>K</i><sub>1</sub> + <i>K</i><sub>2</sub>)<sup>3</sup> × <i>P</i></span><span>6,830,000</span></span></div></div>
+  <p>With made-up speeds of 80 and 140 km/s, the calculator line is (80 + 140)^3 × 4.01 / 6830000. With the total and the ratio, split the mass between the two stars: if star 1 is 1.5 times as heavy as star 2, the total is 2.5 times star 2.</p>
   <aside class="dig" data-title="Where the total-mass formula comes from">
-    <p>In one period the line between the stars sweeps a circle of circumference (<i>K</i><sub>1</sub> + <i>K</i><sub>2</sub>) × <i>P</i>, with the true speeds. Newton’s form of Kepler’s third law gives the total mass in Suns as the size of the orbit in au cubed over the period in years squared. The 1.036 × 10<sup>−7</sup> collects the change of units.</p>
+    <p>In one period the line between the stars sweeps a circle of circumference (<i>K</i><sub>1</sub> + <i>K</i><sub>2</sub>) × <i>P</i>, with the true speeds. Newton’s form of Kepler’s third law gives the total mass in Suns as the size of the orbit in au cubed over the period in years squared. The 6,830,000 collects the change of units and the tilt of the orbit: a Doppler shift shows only the part of the speed along our line of sight. Spica’s orbit is tilted by <i>i</i> = 63° from face-on (from an interferometer, which sees its two stars apart). For any other binary the full formula is</p>
+    <div class="eq"><div class="row"><i>M</i><sub>1</sub> + <i>M</i><sub>2</sub> = <span class="frac"><span>1.036 × 10<sup>−7</sup> (<i>K</i><sub>1</sub> + <i>K</i><sub>2</sub>)<sup>3</sup> <i>P</i></span><span>sin<sup>3</sup> <i>i</i></span></span></div></div>
     <figure class="ix" data-ix="d-sb2">
       <p class="ix-ask"><b>Try it.</b> Press Run, or drag star 1 round its orbit. Watch the two velocity curves and the helium line splitting and merging below them. Make the stars more unequal in mass: which wave grows? Tilt the orbit toward face-on: what happens to both waves?</p>
       <div class="ix-fallback">This figure is interactive and needs JavaScript; the figure above shows the same idea.</div>
@@ -98,12 +99,12 @@ lede: You cannot put a star on a scale. But most stars have a partner, and two s
 <section id="spica-steps">
   <h2>Part B in the planetarium, step by step</h2>
   <ol class="steps">
-    <li><b>The helium line.</b> Type Spica in the search box. In the <b>Spectrograph</b> card choose <b>Zoom</b>, type 586 to 589.5 nm, and tick <b>Divide by the continuum</b>. Next to the deep dip of helium’s line there is a shallow one: the other star’s (at some times the two overlap and you see one).</li>
-    <li><b>Eight times.</b> Add <b>Pin 1</b> and <b>Pin 2</b> (the pinned wavelengths) to what Record copies (<b>Change</b>, under Record) as <i>pin 1</i> and <i>pin 2</i>, with the hours; untick the counts. At each of the eight time buttons (activity panel, step B2): click it, pin the bottom of the <b>deep</b> dip first, always, then the <b>shallow</b> one (the arrow keys nudge the last pin), and <b>Record</b>. If you cannot see two separate bottoms, skip that time. The pins clear when the time changes.</li>
+    <li><b>The helium line.</b> Type Spica in the search box. In the <b>Spectrograph</b> card choose <b>Zoom</b>, type 586 to 589.5 nm, and tick <b>Divide by the continuum</b>. In a new notebook (<b>⋯</b> → <b>Clear this notebook…</b>, exporting Algol’s table first) you start Spica clean. Next to the deep dip of helium’s line there is a shallow one: the other star’s (at some times the two overlap and you see one).</li>
+    <li><b>Eight times.</b> Add <b>Pin 1</b> and <b>Pin 2</b> (the pinned wavelengths) to what Record copies (<b>Change</b>, under Record) as <i>pin 1</i> and <i>pin 2</i>, with the hours; untick the counts. At each of the eight time buttons (activity panel, step B2): click it, pin the bottom of the <b>deep</b> dip first, always, then the <b>shallow</b> one (the arrow keys nudge the last pin), and <b>Record</b>. The times are chosen so that the two dips are well apart. The pins clear when the time changes.</li>
     <li><b>Velocities.</b> A formula column for each pin turns the wavelength into a velocity with the Doppler formula, typed with units: <code>c_light * ([pin 1] - 587.56 nm) / (587.56 nm)</code>. Graph both against the hours (not the clock times).</li>
     <li><b>The amplitudes.</b> Spica’s period is 4.01 days (96.3 hours). Lay a <b>Sine wave</b> model with that period (<b>Model</b>, under the graph; type the period in <i>P</i>) over each set of points, one at a time as the <b>Vertical axis</b>, and read its <b>amplitude</b>: <i>K</i><sub>1</sub> for the deep-lined star, <i>K</i><sub>2</sub> for the other.</li>
-    <li><b>The masses.</b> The ratio from <span class="frac"><span><i>K</i><sub>2</sub></span><span><i>K</i><sub>1</sub></span></span>, the total from Kepler’s third law with <i>i</i> = 63° (do not forget the cube), and from both, each star’s mass in Suns.</li>
-    <li><b>Think.</b> Why would astronomers rather have a binary that is double-lined <i>and</i> eclipsing, like Algol? What does an eclipse tell you about <i>i</i>?</li>
+    <li><b>The masses.</b> The ratio from <span class="frac"><span><i>K</i><sub>2</sub></span><span><i>K</i><sub>1</sub></span></span>, the total from Kepler’s third law (do not forget the cube), and from both, each star’s mass in Suns.</li>
+    <li><b>Think.</b> Why would astronomers rather have a binary that is double-lined <i>and</i> eclipsing, like Algol? What does an eclipse tell you about how the orbit is tilted?</li>
   </ol>
   <table class="rec" aria-label="A table to fill in for Part B">
     <tr><th>Time button</th><th>Hours</th><th>Pin 1, deep (nm)</th><th>Pin 2, shallow (nm)</th><th><i>v</i><sub>1</sub> (km/s)</th><th><i>v</i><sub>2</sub> (km/s)</th></tr>
@@ -125,7 +126,6 @@ lede: You cannot put a star on a scale. But most stars have a partner, and two s
       <li><b>The period and the eclipse length.</b> The eclipse lasts hours; the period is minimum to minimum.</li>
       <li><b>Pins in the wrong order.</b> The two stars’ velocities get swapped between rows.</li>
       <li><b>Clock times.</b> The clock shows local time and changes date; the sine wave needs the hours since the activity’s start.</li>
-      <li><b>Forgetting the cube.</b> sin 63° is about 0.89, but sin<sup>3</sup> 63° is about 0.71: without the cube the masses come out about a fifth too small.</li>
       <li><b>Expecting exact published masses.</b> Both stars are models made from published numbers (Spica’s with a round orbit; the real one is slightly oval), each student’s a slightly different version. Classmates should agree within their errors, not to the last digit.</li>
     </ul>
   </aside>
@@ -136,7 +136,7 @@ lede: You cannot put a star on a scale. But most stars have a partner, and two s
   <ul>
     <li>Part A: your light curves, the table, and Algol’s period in hours and days.</li>
     <li>Part B: the two tables, your graph with the two sine waves, and each star’s mass in Suns.</li>
-    <li>Your answer to “Think”: why a binary that is double-lined and eclipsing is better, and what an eclipse says about <i>i</i>.</li>
+    <li>Your answer to “Think”: why a binary that is double-lined and eclipsing is better, and what an eclipse says about the tilt of the orbit.</li>
   </ul>
   <aside class="dig" data-title="Going further">
     <ul>

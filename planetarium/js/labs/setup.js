@@ -23,7 +23,7 @@ import { getFrame } from '../skyframe.js';
 import { getBodies, VANTAGES } from '../ephem.js';
 import { setTime } from '../clock.js';
 import { select, cancelAnim, track, stopTracking, setOffset, getOffset } from '../nav.js';
-import { refHorApparent, refName } from '../objects.js';
+import { refHorApparent, refName, refEqj } from '../objects.js';
 import { stars, loadAllTiers, starRecord } from '../catalog.js';
 import { search } from '../search.js';
 import { measure, toggleMeasure, clearMeasures } from '../measure.js';
@@ -92,7 +92,8 @@ export async function applySetup(s, { ephemeral = true } = {}) {
     select(ref);
     const f2 = getFrame(), h = refHorApparent(ref, f2, getBodies(f2));
     if (h && !s.look) { update(f2); lookAtHor(h); }
-    if (s.track && !s.look) { stopTracking(); track(ref); if (s.toff) setOffset(s.toff); } else stopTracking();
+    if (s.hold && !s.look) { stopTracking(); const u = refEqj(ref, f2, getBodies(f2)), b = f2.beta; track({ kind: 'place', vec: u.map((x, i) => x - b[i]) }); }      // the view is held on the place where the object is now: the object may walk away (Barnard's star)
+    else if (s.track && !s.look) { stopTracking(); track(ref); if (s.toff) setOffset(s.toff); } else stopTracking();
   } else if ('target' in s && !s.target) { select(null); stopTracking(); }
   if (s.look) {
     stopTracking(); cam.roll = 0;

@@ -27,6 +27,9 @@ const TEXT = {
   circle: (v) => `<p>A circle on the graph: the center (x<sub>c</sub>, y<sub>c</sub>) and the diameter <i>D</i> (twice the radius). Both axes must be the same kind of quantity in the same unit, with <b>Same scale on both axes</b> switched on, or it is drawn as an oval.</p>
     <p>The sum under the graph adds up the squared distances of the points from the <b>rim</b>, so it means something only when the points ought to lie on a circle. For a cloud of points that fills a disk, judge the center by eye: as many points to the left as to the right, above as below.</p>
     <p>Where it turns up: the middle of a swarm of star clusters seen from inside the Galaxy, the orbit of something seen face-on, the rim of a crater. Graph options can mark the origin (0, 0); what stands there is for you to say.</p>`,
+  parallax: (v) => `<p>As the Earth goes round the Sun, a nearby star swings through a small loop among the distant ones, once a year. The loop’s shape and timing follow from where the star is in the sky, which the notebook knows. Its <b>size</b> does not: that is the parallax <i>p</i>, the slider to move first. A star twice as far away makes a loop half as big.</p>
+    <p>The star also drifts steadily through space. The two drift sliders start from two of your own points about a whole number of years apart: the Earth was in the same place for both, so the change between them is drift alone.</p>
+    <p>How to use it: move <i>p</i> until the sum of squared residuals is as small as it gets. Then try each drift, then <i>e</i> and <i>n</i> (they allow for the error of your first point), then <i>p</i> once more. Distance in parsecs = 1 / (<i>p</i> in arcseconds).</p>`,
   ellipse: (v) => `<p>A point going round an ellipse (half-axes <i>a</i> and <i>b</i>, long axis turned by θ from your horizontal axis) once every <i>P</i>, while the whole ellipse slides at the steady rate (v<sub>x</sub>, v<sub>y</sub>). It needs three columns: horizontal, vertical, and the <b>time</b> of each point, because the curve is traced in time.</p>
     <h4>Where it turns up: a nearby star against distant ones</h4>
     <p>As the Earth goes round the Sun we look at a nearby star from a slightly different place each month, so it appears to shift against the far background. The star always appears displaced toward the Sun’s side of the sky, by an angle set by how far sideways the Earth has moved, as seen from the star. With the star at ecliptic longitude λ and latitude β, and the Sun at longitude λ<sub>☉</sub>:</p>
@@ -56,7 +59,7 @@ export function openAbout(root, id, vars, setup = null) {
   box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-close]')) closeAbout(root); });
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeAbout(root); e.stopPropagation(); } });
   box.tabIndex = -1; box.focus();
-  diagram(id, box.querySelector('canvas'), box.querySelector('.nb-dctl'));
+  diagram(id === 'parallax' ? 'ellipse' : id, box.querySelector('canvas'), box.querySelector('.nb-dctl'));
 }
 export function closeAbout(root) { cancelAnimationFrame(raf); const b = root.querySelector('.nb-about'); if (b) b.remove(); }
 

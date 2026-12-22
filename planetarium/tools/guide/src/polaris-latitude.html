@@ -42,18 +42,25 @@ lede: The whole sky turns about one point, the celestial pole, and how high that
   <h2>In the planetarium, step by step</h2>
   <p><a class="go" href="../?lab=polaris-latitude" target="_blank" rel="noopener">Open this activity in the planetarium ↗</a></p>
   <ol class="steps">
-    <li><b>Read Polaris’s altitude.</b> Polaris is selected and followed: its altitude is the second number of <b>Az / Alt</b> in its panel (left). Write it down with the clock time (lower right).</li>
-    <li><b>Step through a day.</b> Press <kbd>&gt;</kbd> (<kbd>Shift</kbd> + <kbd>.</kbd>) to step one hour (<kbd>&lt;</kbd> steps back). Read the altitude each hour for 24 hours, in decimal degrees (1° = 60′, 1′ = 60″). It is highest and lowest on the green meridian line, where the first number of <b>Az / Alt</b> is near 0°.</li>
-    <li><b>Find the greatest and least.</b> Go back (<kbd>&lt;</kbd>) to the hour of the greatest reading and step by minutes (<kbd>Shift</kbd> + <kbd>↑</kbd> or <kbd>↓</kbd>) either way to the exact highest point. Do the same for the lowest.</li>
-    <li><b>Work it out.</b> Use the two equations above: your latitude, and Polaris’s distance from the pole.</li>
+    <li><b>Read Polaris’s altitude.</b> Polaris is selected and followed: its <b>altitude</b>, its height above the horizon, is the second number of <b>Az / Alt</b> in its panel (left). Write it down with the clock time (lower right).</li>
+    <li><b>Step through a day.</b> Press <kbd>&gt;</kbd> (<kbd>Shift</kbd> + <kbd>.</kbd>) to step one hour (<kbd>&lt;</kbd> steps back). Read the altitude every two hours for 24 hours. It is highest and lowest when Polaris is on the green line, the <b>meridian</b>.</li>
+    <li><b>Find the greatest and least.</b> Go back (<kbd>&lt;</kbd>) to the hour of the greatest reading and step by minutes (<kbd>Shift</kbd> + <kbd>↑</kbd> or <kbd>↓</kbd>) either way. For about 20 minutes near the top the altitude hardly changes: any reading there will do. Do the same for the lowest.</li>
+    <li><b>Work it out.</b> Use the two equations above. Type the readings into the calculator as they stand, for example (50° 40′ 12″ + 49° 10′ 30″) / 2 (made-up numbers).</li>
     <li><b>Switch refraction on.</b> Press <kbd>F</kbd> (a notice says <b>Refraction on</b>) and read the greatest and least altitudes again. How much does the air change your latitude?</li>
   </ol>
+  <aside class="dig" data-title="Let the Notebook do the copying, and see the wave">
+    <ol>
+      <li>Press <b>Activities</b> (top bar), then <b>Notebook · table, graph, model</b>. It opens on the right.</li>
+      <li>Press <b>Choose what Record copies</b>. Tick <b>Hours since the activity’s start</b> and <b>Altitude</b>, press <b>Next: name the columns</b>, name them, and press <b>Save</b>.</li>
+      <li>Press <b>Record</b>: a row appears, the altitude already in decimal degrees. Step two hours, press <b>Record</b> again, and so on for a day. (If it says no object is selected, click Polaris.)</li>
+      <li>Open <b>Graph and model</b>. Choose hours for the horizontal axis and altitude for the vertical axis. Under <b>Model</b> choose <b>Sine wave</b> and move its sliders until the curve follows your points. Its <b>middle value</b> is your latitude. Its <b>amplitude</b> is Polaris’s distance from the pole.</li>
+    </ol>
+  </aside>
   <aside class="dig" data-title="What can go wrong">
     <ul>
       <li><b>Taking Polaris for the pole.</b> A single reading can be off by as much as the radius of its circle. That is why you average the highest and the lowest.</li>
       <li><b>Missing the turning point.</b> Hourly readings can straddle the true highest moment. The altitude barely changes there, so the error is small, but check with minute steps.</li>
       <li><b>Refraction.</b> The air lifts every star a little, more the lower it is. It lifts both readings by almost the same amount, so it does not cancel in the average. Navigators corrected for it from tables.</li>
-      <li><b>Mixing degrees, minutes and seconds.</b> Convert to decimal degrees before averaging.</li>
       <li><b>The southern hemisphere.</b> No bright star sits near the south celestial pole. The idea still works with any star that never sets: average its highest and lowest altitudes.</li>
     </ul>
   </aside>

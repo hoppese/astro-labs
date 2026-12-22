@@ -17,6 +17,7 @@ export function refKey(ref) {
   if (ref.kind === 'gaia') return deepKey(ref);
   if (ref.kind === 'dso') return 'd' + ref.idx;
   if (ref.kind === 'tr') return 't' + ref.id;
+  if (ref.kind === 'place') return 'p' + ref.vec.join(',');      // a fixed place among the stars (labs/setup.js `hold`): followed, never selected
   return 'c' + ref.id;
 }
 export const sameRef = (a, b) => refKey(a) === refKey(b);
@@ -33,6 +34,7 @@ export function refEqj(ref, frame, bodies) {
     const w = frame.parallax ? deepParallax(ref) * Math.PI / 648000 / 1000 : 0;
     if (w) v = [v[0] - frame.epos[0] * w, v[1] - frame.epos[1] * w, v[2] - frame.epos[2] * w];
   }
+  else if (ref.kind === 'place') v = ref.vec;
   else if (ref.kind === 'dso') { const o = dso.rows[ref.idx]; if (!o) return null; v = o.vec; }
   else if (ref.kind === 'con') { const c = constellations.find((x) => x.id === ref.id); if (!c) return null; v = c.labelVec; }
   if (!v) return null;
@@ -54,6 +56,7 @@ export function refName(ref, bodies) {
   if (ref.kind === 'body') return ref.id;
   if (ref.kind === 'star') return starLabel(starRecord(ref.k, ref.i));
   if (ref.kind === 'gaia') return deepName(ref);
+  if (ref.kind === 'place') return 'a fixed place among the stars';
   if (ref.kind === 'tr') return TRANSIENT[ref.id] ? TRANSIENT[ref.id].name : '';
   if (ref.kind === 'dso') { const o = dso.rows[ref.idx]; return o.m ? 'M ' + o.m : o.id; }
   const c = constellations.find((x) => x.id === ref.id);

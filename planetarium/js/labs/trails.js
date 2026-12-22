@@ -21,7 +21,7 @@ import { setTargets, registerResolver } from './targets.js';
 const DAY = 86400000, SID = 86164090.5;
 export const STEPS = [['1 hour', 3600000], ['1 day', DAY], ['1 sidereal day', SID], ['5 days', 5 * DAY], ['10 days', 10 * DAY], ['30 days', 30 * DAY]];
 const BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
-export const trail = { on: false, body: 'Mars', step: DAY * 5, before: 30, after: 30, frame: 'stars', t0: null, pts: [], key: '' };
+export const trail = { on: false, body: 'Mars', step: DAY * 5, before: 30, after: 30, frame: 'stars', noStart: false, t0: null, pts: [], key: '' };      // noStart: the first dot is not drawn (it would sit on the body itself and catch the clicks meant for it: Kepler's triangulation)
 let card = null, problem = '', offScreen = false;
 /** Ticks that show one round of each body without drawing over itself: a month of the Moon, a year of the Sun, a retrograde loop and what leads to it for the planets. */
 const DEFAULTS = { Sun: [10 * DAY, 18], Moon: [DAY, 13], Mercury: [5 * DAY, 12], Venus: [5 * DAY, 30], Mars: [5 * DAY, 30], Jupiter: [10 * DAY, 20], Saturn: [10 * DAY, 20], Uranus: [10 * DAY, 20], Neptune: [10 * DAY, 20] };
@@ -50,7 +50,7 @@ function build() {
 export const canTrail = (id) => BODIES.includes(id);
 export function startTrail(opts = {}) {
   for (const k of Object.keys(opts)) if (opts[k] !== undefined) trail[k] = opts[k];
-  trail.on = true; trail.t0 = opts.t0 ?? state.timeMs;
+  trail.noStart = !!opts.noStart; trail.on = true; trail.t0 = opts.t0 ?? state.timeMs;
   trail.before = Math.max(0, Math.min(400, trail.before | 0)); trail.after = Math.max(0, Math.min(400, trail.after | 0));
   emit('trail'); render();
 }
@@ -78,6 +78,7 @@ export function drawTrail(ctx) {
   const showTime = trail.step < DAY;
   for (const s of pts) {
     if (!s || s.x < -20 || s.y < -20 || s.x > cam.w + 20 || s.y > cam.h + 20) continue;
+    if (trail.noStart && s.q.i === 0) continue;
     const major = s.q.i % every === 0;
     ctx.beginPath(); ctx.arc(s.x, s.y, s.q.i === 0 ? 3.6 : major ? 2.6 : 1.5, 0, 2 * Math.PI); if (major) { ctx.strokeStyle = 'rgba(70,0,45,0.9)'; ctx.lineWidth = 2; ctx.stroke(); } ctx.fill();      // a dark edge: a tick can lie on the Sun
     if (major) {
@@ -85,7 +86,7 @@ export function drawTrail(ctx) {
       const txt = showTime ? `${String(w.month).padStart(2, '0')}-${String(w.day).padStart(2, '0')} ${String(w.hour).padStart(2, '0')}h` : fmtDate(w);
       R.labels.add(s.x, s.y, txt, 'grid', 45 - Math.abs(s.q.i) * 0.01, { gap: 6, color: '#ffb3dc' });
     }
-    targets.push({ x: s.x, y: s.y, r: 2.5, type: 'trail', id: s.q.i, centreOnly: true });
+    targets.push({ x: s.x, y: s.y, r: 2.5, type: 'trail', id: s.q.i, centreOnly: true, soft: trail.noStart });
   }
   ctx.restore();
   setTargets('trail', targets);

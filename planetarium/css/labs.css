@@ -4,7 +4,7 @@
 .lcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; flex: none; }
 .lcard[hidden] { display: none; }
 .lcard-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; cursor: default; }
-.lcard-head .ttl { flex: 1; font: 700 10.5px var(--font); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lcard-head .ttl { flex: 1; font: 700 12.5px var(--font); letter-spacing: 0.03em; text-transform: none; color: var(--accent); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lcard-head button.mini { width: 24px; height: 24px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: #dce6f2; cursor: pointer; font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .lcard-head button.mini:hover { background: rgba(255,255,255,0.14); }
 .lcard.min .lcard-body { display: none; }
@@ -200,3 +200,13 @@ html.nb-slim .bottombar .place { display: none; }
 /* "Back to this step" at the top of the column of cards while the lab's own card is scrolled out of it (js/labs/labs.js) */
 .labsdock .lc-backfloat { position: sticky; top: 0; z-index: 3; display: block; flex: none; width: 100%; margin: 0 0 6px; height: 30px; border-radius: 9px; border: 1px solid var(--accent); background: rgba(16, 24, 38, 0.96); color: var(--accent); font: 600 12px var(--font, system-ui); cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
 .labsdock .lc-backfloat[hidden] { display: none; }
+
+/* what a click of the angle tool took hold of, beside the pointer for a few seconds (js/measure.js) */
+.pickednote { position: absolute; z-index: 17; pointer-events: none; max-width: 300px; padding: 4px 9px; border-radius: 7px; background: rgba(8, 13, 22, 0.94); border: 1px solid rgba(255, 214, 107, 0.7); color: #ffe6a8; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pickednote[hidden] { display: none; }
+
+/* the course calculator (js/labs/calc.js; its own styles come from guide/calc.css), in the panels' dark colors, left of the activity panel */
+body.pl-calc { padding-bottom: 0 !important; }
+body.pl-calc > .pc-btn { display: none; }
+body.pl-calc .pc-panel { --pc-acc: #e8b56a; --pc-soft: rgba(232, 181, 106, 0.18); --pc-paper: #0d1522; --pc-ink: #e8eef5; --pc-muted: #a9b6c4; --pc-rule: rgba(160, 185, 215, 0.3); --pc-bg: #16202f; --pc-bad: #ff9d8a; z-index: 40; }
+@media (min-width: 561px) { body.pl-calc .pc-panel { right: calc(var(--nb-w, 0px) + 350px); bottom: calc(var(--bar-h) + 10px); max-height: calc(100vh - var(--bar-h) - 80px); } }

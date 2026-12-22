@@ -1742,3 +1742,17 @@ Stage 2 (2026-12-21): `data/observe/` (deep-sky fields from SDSS DR9, made by `t
 `CREDITS.md`), `js/observe/fields.js`, `js/observe/color.js`; the reducer is a three-way menu; halo, vignetting, dark current. The
 pictures are read only when a frame touches a field. The CDS Pan-STARRS HiPS is not usable for photometry (asinh-compressed values, a
 different scale per sky cell); the SDSS9 one is linear (nanomaggies per 0.396" pixel; checked against Gaia in every field).
+
+# The lab audit (2026-12-22)
+What was fixed and what Seth decides: `AUDIT-2026-12-22-labs.md`. Rule from now on: no guide asks for a sine, a tangent
+or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; and the Skynet project guides, not part of this job).
+- Guide sliders (`guide/guide.js`, GROUP F): `t-half`, `t-stick` (`data-h`, `data-r`), `t-spot`, `t-orbit`, `t-mars`, `t-far` (`data-rel="1"`
+  for a gap between two clusters), `t-bright`, `t-counts`, `t-period`. Each takes a typed number (Enter) as well as the slider.
+- The course calculator (`calc.js`, `calc.css`) comes from astro-book: `tools/guide/build.py` copies it, puts its button on every guide page, and
+  `js/labs/calc.js` opens it in the planetarium (activity panel, Activities menu). Change it in astro-book.
+- Notebook: model "Parallax of this star" (the curve knows the star's place and the Earth's; `p` is the slider); "Fold by a period" in Graph options;
+  a slider that slides the second series up or down. Readings east/north of the first point, and `poseast`/`posnorth` for presets with `posErr`.
+- Preset flags: `hold: true` keeps the view still while a star moves (proper motion); `many: true` = readings of many objects in one table, so
+  Record never asks "another object is selected" (that question was what stopped the clusters table at its second star).
+- `details.instr` (instructor notes) shows only with `?preview=teacher` in the address.
+- Class pages: which activity is the main one is `MAIN` in astro-book `src/course_build.py`.

@@ -67,7 +67,7 @@ export function createNotebook(root, opts = {}) {
     <div class="nb-modal" hidden><div class="nb-dialog" role="dialog" aria-modal="true"></div></div>
     <input type="file" class="nb-file" accept=".csv,.tsv,.txt,text/csv" hidden>`;
   const $ = (sel) => root.querySelector(sel);
-  const modelBox = h('div', { class: 'nb-model' }, '<div class="nb-part" data-part="0"><div class="nb-mhead"></div><div class="nb-mbody"></div></div><div class="nb-part nb-m2" data-part="1"><div class="nb-mhead"></div><div class="nb-mbody"></div></div>');
+  const modelBox = h('div', { class: 'nb-model' }, '<div class="nb-adj" hidden></div><div class="nb-part" data-part="0"><div class="nb-mhead"></div><div class="nb-mbody"></div></div><div class="nb-part nb-m2" data-part="1"><div class="nb-mhead"></div><div class="nb-mbody"></div></div>');
   const titleIn = $('.nb-title'), tableWrap = $('.nb-tablewrap'), axesBox = $('.nb-axes'), fitBox = $('.nb-fit'), badBox = $('.nb-bad'), canvas = $('.nb-chart'), tip = $('.nb-tip');
   const modal = $('.nb-modal'), dialog = $('.nb-dialog'), pop = $('.nb-pop'), statusBox = $('.nb-status'), recCopies = $('.nb-reccopies'), recMsg = $('.nb-recmsg');
 
@@ -637,7 +637,8 @@ export function createNotebook(root, opts = {}) {
       if (host.afterMiss) host.afterMiss(); return false;
     }
     const who = mapUsesSel() && host.subject ? host.subject() : null;
-    if (who && sure !== who) {
+    // (a table whose rows carry the object's name, or an activity about many objects (preset many: true: clusters, H-R, colors), has nothing to ask.)
+    if (who && sure !== who && !(host.many && host.many()) && !nb.recordMap.some((m) => m.raw === 'obj')) {
       const was = [...new Set(nb.rows.map((r) => r.$o).filter(Boolean))];
       if (was.length === 1 && was[0] !== who) {
         const n = nb.rows.filter((r) => r.$o === was[0]).length;
@@ -672,9 +673,9 @@ export function createNotebook(root, opts = {}) {
     const chk = (key, label) => `<label class="nb-check"><input type="checkbox" data-g="${key}"> ${label}</label>`;
     const html = `<label class="nb-ax"><span>Horizontal axis</span> ${sel('x', 'choose a column')}</label><label class="nb-ax"><span>Vertical axis</span> ${sel('y', 'choose a column')}</label>
       <label class="nb-ax nb-ax2"><span>Second series</span> ${sel('y2', 'none')}</label>
-      <details class="nb-gopt"><summary>Graph options: log, flip, error bars</summary><div class="nb-goptbody">
+      <details class="nb-gopt"><summary>Graph options: log, flip, fold, error bars</summary><div class="nb-goptbody">
         ${chk('logX', 'Log scale, horizontal')}${chk('logY', 'Log scale, vertical')}${chk('flipX', 'Flip horizontal axis')}${chk('flipY', 'Flip vertical axis')}
-        ${chk('connect', 'Connect the points')}${chk('equal', 'Same scale on both axes')}${chk('resid', 'Show residuals under the graph')}${chk('mark', 'Mark the origin (0, 0)')}
+        ${chk('connect', 'Connect the points')}${chk('equal', 'Same scale on both axes')}${chk('resid', 'Show residuals under the graph')}${chk('mark', 'Mark the origin (0, 0)')}${chk('foldOn', 'Fold by a period (a slider under the graph)')}
         <label class="nb-ax">What is at the origin? <input type="text" data-g="markLabel" maxlength="30" placeholder="your own words"></label>
         <label class="nb-ax">Error bars from ${sel('err', 'none')}</label>
       </div></details>`;
@@ -686,6 +687,7 @@ export function createNotebook(root, opts = {}) {
     const k = e.target.dataset.g; if (!k) return;
     nb.graph[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'text' ? e.target.value.trim() : (e.target.value || null);
     if (k === 'markLabel' && e.target.value.trim()) nb.graph.mark = true;
+    if (k === 'x' && nb.graph.r3) { delete nb.graph.r3.foldP; nb.graph.foldP = null; } if ((k === 'y2' || k === 'y') && nb.graph.r3) { delete nb.graph.r3.shift2; nb.graph.shift2 = 0; }
     changed();
   });
   root.addEventListener('pointerdown', (e) => { const d = axesBox.querySelector('details'); if (d && d.open && !d.contains(e.target)) d.open = false; });
@@ -694,7 +696,8 @@ export function createNotebook(root, opts = {}) {
     if (!M) return null;
     const use = M.needsT ? pts.filter((p) => Number.isFinite(p.t)) : pts;
     const d = extent(use);
-    return { M, pts: use, d, c: anchors(d) };
+    const c = anchors(d); if (M.sky) { c.sky = nb.sky; c.first = use.reduce((a, q) => (!a || q.t < a.t ? q : a), null); }
+    return { M, pts: use, d, c };
   }
   function chartSpec(forExport) {
     const g = nb.graph, cx = S.colById(nb, g.x), cy = S.colById(nb, g.y);
@@ -703,6 +706,8 @@ export function createNotebook(root, opts = {}) {
     if (!s1.length) return { empty: 'No row has a number in both of those columns yet.' };
     const spec = { series: [{ pts: s1, name: cy.name || S.letterOf(nb, cy.id) }], xLabel: g.xLabel, yLabel: g.yLabel, title: g.title, logX: g.logX, logY: g.logY, flipX: g.flipX, flipY: g.flipY, connect: g.connect, equal: g.equal, placeholders: !forExport, curves: [], resid: null, mark: g.mark ? g.markLabel || '' : null };
     if (g.y2 && S.colById(nb, g.y2)) spec.series.push({ pts: S.points(nb, 'y2'), name: S.colById(nb, g.y2).name || S.letterOf(nb, g.y2) });
+    if (g.foldOn && g.foldP > 0 && !g.xLabel) spec.xLabel = `${cx.name || S.letterOf(nb, cx.id)}, from the first point, folded every ${fmtNum(g.foldP, 5)}`;
+    if (g.y2 && +g.shift2 && spec.series[1]) spec.series[1].name += ` (slid by ${fmtNum(+g.shift2, 4)})`;
     [nb.model, nb.model2].forEach((m, k) => {
       const md = m.type && modelData(m); if (!md || !md.pts.length) return;
       const { M, pts, d, c } = md, curve = [];
@@ -793,7 +798,7 @@ export function createNotebook(root, opts = {}) {
   function yearInT() { const c = nb.graph.t && S.colById(nb, nb.graph.t), id = c && S.unitInfo(nb, c).id; return id && UNIT[id] && UNIT[id].dim === 'time' ? convert(1, 'yr', id) : null; }
   /** The ellipse's period held at one year (the parallax labs): on unless the student unticks it, and only with a time column. */
   const heldP = (m) => m.type === 'ellipse' && m.holdP !== false && yearInT() != null;
-  const rangesOf = (md) => md.M.ranges(md.d, { year: md.M.id === 'ellipse' ? yearInT() : null, pts: md.pts });
+  const rangesOf = (md) => md.M.ranges(md.d, { year: md.M.id === 'ellipse' || md.M.sky ? yearInT() : null, pts: md.pts });
   const holdNow = (m) => { if (heldP(m)) { const Y = yearInT(); m.p.P = Y; if (m.r.P) { m.r.P[0] = Math.min(m.r.P[0], Y); m.r.P[1] = Math.max(m.r.P[1], Y); } } };
   function setRanges(m, keepValues) {
     const md = modelData(m); if (!md) return;
@@ -825,12 +830,55 @@ export function createNotebook(root, opts = {}) {
     }
   }
   const heads = ['', ''], bodies = ['', ''];
+  // ---- the graph's own sliders: slide the second series up or down, fold the horizontal axis by a period -----------------------------------
+  const adjBox = modelBox.querySelector('.nb-adj');
+  const ADJ = { shift2: { sym: '↕', label: 'slide the second series up or down', unit: 'y' }, foldP: { sym: 'P', label: 'fold the horizontal axis every', unit: 'x' } };
+  function adjRange(key) {
+    const g = nb.graph, R = g.r3 || (g.r3 = {});
+    if (R[key]) return R[key];
+    const vals = (id) => S.values(nb, id).filter(Number.isFinite), ext = (v) => (v.length ? Math.max(...v) - Math.min(...v) : 0) || 1;
+    if (key === 'shift2') { const a = vals(g.y), b = vals(g.y2), s = +(1.2 * (Math.max(...a, ...b) - Math.min(...a, ...b)) || 1).toPrecision(2); return (R[key] = [-s, s]); }
+    const s = ext(vals(g.x)); return (R[key] = [+(s / 30).toPrecision(2), +(s / 1.5).toPrecision(2)]);
+  }
+  const adjSet = (key, v) => { nb.graph[key] = v; const r = adjRange(key); if (v < r[0]) r[0] = v; if (v > r[1]) r[1] = v; };
+  function renderAdj() {
+    const g = nb.graph, keys = [g.x && g.y && g.y2 && 'shift2', g.x && g.y && g.foldOn && 'foldP'].filter(Boolean);
+    adjBox.hidden = !keys.length;
+    if (g.foldOn && !(g.foldP > 0) && g.x) g.foldP = adjRange('foldP')[1];
+    const a = adjBox.contains(document.activeElement) ? document.activeElement : null, sel = a && ['data-a3', 'data-n3', 'data-nudge3'].map((k) => a.hasAttribute(k) && `[${k}="${a.getAttribute(k)}"]`).find(Boolean);
+    adjBox.innerHTML = '<div class="nb-pars">' + keys.map((key) => { const d = ADJ[key], r = adjRange(key), v = +g[key] || 0; return `<div class="nb-par"><span class="desc"><b class="sym">${d.sym}</b> ${d.label}</span>
+      <span class="nb-sl"><button data-nudge3="${key}:-1" aria-label="Less" title="A little less (hold to keep going; Shift: ten times finer)">&minus;</button><input type="range" data-a3="${key}" min="${r[0]}" max="${r[1]}" step="${(r[1] - r[0]) / 4000}" value="${v}" aria-label="${d.label}"><button data-nudge3="${key}:1" aria-label="More" title="A little more (hold to keep going; Shift: ten times finer)">+</button><small data-e3="${key}"><i>${esc(fmtNum(r[0], 4))}</i><i>${esc(fmtNum(r[1], 4))}</i></small></span>
+      <input type="text" inputmode="decimal" autocomplete="off" data-n3="${key}" value="${parText(v, r)}" aria-label="${d.label}, number"><span class="un">${esc(parUnit(d.unit))}</span><span class="zoom"><button data-z3="${key}:in" title="Narrow this slider to a third, around its value, for a finer setting">narrow</button><button data-z3="${key}:out" title="Make this slider reach three times as far">widen</button></span></div>`; }).join('') + '</div>';
+    if (sel) { const b = adjBox.querySelector(sel); if (b) b.focus({ preventScroll: true }); }
+  }
+  /** Slider, number and ends as they now are, and the graph; the models follow the moved points. */
+  function showAdj(key) {
+    const r = adjRange(key), v = +nb.graph[key], sl = adjBox.querySelector(`[data-a3="${key}"]`), n = adjBox.querySelector(`[data-n3="${key}"]`), e = adjBox.querySelector(`[data-e3="${key}"]`);
+    if (sl) { sl.min = r[0]; sl.max = r[1]; sl.step = (r[1] - r[0]) / 4000; sl.value = v; }
+    if (n && n !== document.activeElement) n.value = parText(v, r);
+    if (e) e.innerHTML = `<i>${esc(fmtNum(r[0], 4))}</i><i>${esc(fmtNum(r[1], 4))}</i>`;
+    S.touch(nb); drawGraph();
+  }
+  adjBox.addEventListener('input', (e) => { const t = e.target, key = t.dataset.a3 || t.dataset.n3; if (!key) return; const v = t.dataset.a3 ? +t.value : parseNum(t.value); if (t.dataset.n3) t.classList.toggle('bad', t.value.trim() !== '' && !Number.isFinite(v)); if (!Number.isFinite(v) || (key === 'foldP' && !(v > 0))) return; nb.graph[key] = v; showAdj(key); });
+  adjBox.addEventListener('change', (e) => { const key = e.target.dataset.a3 || e.target.dataset.n3; if (!key) return; e.stopPropagation(); adjSet(key, +nb.graph[key]); e.target.blur(); showAdj(key); remember(); S.save(nb); });
+  adjBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.n3) { e.preventDefault(); e.target.blur(); } });
+  let held3 = 0;
+  const nudge3 = (id, fine) => { const [key, d] = id.split(':'), r = adjRange(key), raw = (r[1] - r[0]) / (fine ? 2000 : 200), step = 10 ** Math.round(Math.log10(raw)), v = +(+nb.graph[key] + d * step).toPrecision(12); if (key === 'foldP' && !(v > 0)) return; adjSet(key, v); showAdj(key); };
+  adjBox.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-nudge3]'); if (!b || e.button) return; e.preventDefault(); const fine = e.shiftKey, again = (ms) => { held3 = setTimeout(() => { nudge3(b.dataset.nudge3, fine); again(70); }, ms); }; clearTimeout(held3); nudge3(b.dataset.nudge3, fine); again(420); });
+  for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, () => { if (held3) { clearTimeout(held3); held3 = 0; remember(); S.save(nb); } });
+  adjBox.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+    if (b.dataset.nudge3) { if (e.detail === 0) { nudge3(b.dataset.nudge3, e.shiftKey); remember(); S.save(nb); } return; }
+    const [key, dir] = b.dataset.z3.split(':'), r = adjRange(key), v = +nb.graph[key], half = (r[1] - r[0]) / 2 * (dir === 'in' ? 1 / 3 : 3);
+    nb.graph.r3[key] = [key === 'foldP' ? Math.max(half / 1000, v - half) : v - half, v + half]; showAdj(key); remember(); S.save(nb);
+  });
   function renderModel() {
+    renderAdj();
     const g = nb.graph, ready = g.x && g.y && S.points(nb, 'y').length > 0;
     [nb.model, nb.model2].forEach((m, k) => {
       const box = modelBox.querySelector(`[data-part="${k}"]`), M = variant(MODEL[m.type], m);
       box.hidden = !!k && !nb.model.type;
-      const head = `<label><span>${k ? 'Second curve<span class="long">, to compare</span>' : 'Model<span class="long">: a curve to lay over your points</span>'}</span> <select data-m="${k}"><option value="">${k ? 'none' : 'none yet: choose a shape'}</option>${MODELS.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><button class="nb-btn sm" data-about="${k}" aria-label="About this model">About<span class="long"> this model</span></button>`;
+      const head = `<label><span>${k ? 'Second curve<span class="long">, to compare</span>' : 'Model<span class="long">: a curve to lay over your points</span>'}</span> <select data-m="${k}"><option value="">${k ? 'none' : 'none yet: choose a shape'}</option>${MODELS.filter((x) => !x.sky || nb.sky || m.type === x.id).map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><button class="nb-btn sm" data-about="${k}" aria-label="About this model">About<span class="long"> this model</span></button>`;
       const hd = box.querySelector('.nb-mhead'); if (head !== heads[k]) { heads[k] = head; hd.innerHTML = head; }          // the list stays in place, so typing in it works
       const sel = hd.querySelector('select'); sel.value = m.type || ''; sel.disabled = !ready && !m.type; hd.querySelector('button').hidden = !M;
       const body = box.querySelector('.nb-mbody'), a = body.contains(document.activeElement) ? document.activeElement : null, key = a && Object.entries(a.dataset)[0];
