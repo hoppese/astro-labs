@@ -231,3 +231,28 @@
 .obj .ob-bar { flex: none; } .obj-b { display: flex; gap: 4px; } .obj-b .btn { flex: 1 1 auto; justify-content: center; padding-left: 5px; padding-right: 5px; white-space: nowrap; } .obj-stop { border-color: rgba(243, 160, 140, 0.6); color: #f3a08c; margin-left: 6px; }
 @media (max-width: 560px) { .obp .field { font-size: 16px; } .obp-list { max-height: 160px; } .obj-b .btn, .obp .btn { min-height: 34px; } }
 .ob-helps { display: flex; flex-wrap: wrap; margin-bottom: 0; flex: none; } .ob-helps .ob-how[open] { flex: 1 1 100%; } #obPics { margin-top: 8px; }
+
+/* ---- a night left to itself (nightui.js): the checklist in the panel, the charts and the morning report beside it ---- */
+#obnPre, #obnPost { display: flex; flex-direction: column; gap: 7px; } #obnPre[hidden], #obnPost[hidden], .obn-foot[hidden] { display: none; }
+.obn-pick { flex-wrap: nowrap; } .obn-pick select { flex: 1; min-width: 0; padding-right: 24px; } .obn-pick .field, .obn-ctl .field { padding: 5px 6px; font-size: 12.5px; }
+.obn-t { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; } .obn-t .field { width: 62px; text-align: center; } .obn-t input[type=time] { width: 92px; color-scheme: dark; } #obnEvery { width: 44px; } .obn-t[hidden] { display: none; }
+.obn-facts { font-size: 12.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.obn-ck { border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px 7px; display: flex; flex-direction: column; gap: 3px; } .obn-ck .check { padding: 0; font-size: 13px; }
+.obn-lg { font-size: 12px; line-height: 1.4; color: #cdd7e3; } .obn-lg b { font-weight: 600; color: var(--muted); }
+.obn-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12px; margin-top: 2px; } .obn-ctl select { width: auto; max-width: 100%; padding-right: 24px; } .obn-ctl .btn:disabled { opacity: 0.45; }
+.obn-foot .btn { flex: 1; justify-content: center; } .obn-foot .btn[hidden] { display: none; }
+.obn-sheet { position: absolute; z-index: 28; top: 58px; left: 12px; right: calc(min(404px, var(--ww) - 24px) + 24px); bottom: calc(var(--bar-h) + 12px); overflow-y: auto; box-sizing: border-box; padding: 8px 14px 12px; background: rgba(8, 12, 19, 0.97); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5); color: var(--text); }
+.obn-sheet[hidden] { display: none; } .obn-sheet.playing { background: rgba(8, 12, 19, 0.9); }
+.obn-sheet.inline { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; } .obn-sheet.inline #obnShut { display: none; }
+.obn-sheet header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; } .obn-sheet h2 { margin: 0; font: 600 17px 'Source Serif 4', Georgia, serif; font-variant-numeric: tabular-nums; } .obn-sheet header span { flex: 1; font-size: 12.5px; color: var(--muted); }
+.obn-sheet h3 { margin: 10px 0 5px; font: 600 14px system-ui, sans-serif; }
+.obn-svg { display: block; font-family: system-ui, sans-serif; } .obn-svg .ax { font-size: 11px; fill: #9fb0c3; } .obn-svg .v { font-size: 11.5px; fill: #e4ebf3; } .obn-svg .v.hi { font-weight: 700; fill: #fff; } .obn-svg .lb { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: rgba(4, 8, 16, 0.85); stroke-width: 3px; }
+.obn-notes { font-size: 12.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.obn-key { font-size: 12px; color: #cdd7e3; margin: 2px 0 6px; } .obn-key i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
+.obn-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .obn-tile { padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); font-size: 12.5px; color: #cdd7e3; } .obn-tile b { display: block; font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; } .obn-tile small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.obn-tile.good { border-left: 3px solid #7fd99a; } .obn-tile.flawed { border-left: 3px solid #f0cf6a; } .obn-tile.lost { border-left: 3px solid #e5735f; }
+.obn-cost { font-size: 13px; margin: 8px 0 6px; } .obn-two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 20px; } .obn-sheet.inline .obn-two { grid-template-columns: minmax(0, 1fr); }
+.obn-line { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.7; } .obn-line time { display: inline-block; width: 46px; color: var(--muted); font-variant-numeric: tabular-nums; } .obn-line .frames { color: #f0cf86; } .obn-line .risk { color: #f5b26b; } .obn-line .grave { color: #ff9a8a; font-weight: 600; }
+.obn-prob { border-left: 3px solid #f0cf6a; padding: 1px 0 3px 10px; margin-bottom: 10px; font-size: 13px; line-height: 1.45; } .obn-prob.risk { border-color: #f5a04f; } .obn-prob.grave { border-color: #e5735f; } .obn-prob p { margin: 2px 0 4px; } .obn-catch { font-size: 12.5px; color: #b9d8ff; } .obn-fine { font-size: 13px; margin: 0; }
+.obn-log { margin: 4px 0 0; font: 12px/1.5 var(--mono); color: #cdd7e3; white-space: pre-wrap; }
+@media (max-width: 560px) { .obn-pick .field, .obn-ctl .field, .obn-t .field { font-size: 16px; } .obn-t input[type=time] { width: 112px; } .obn-ctl .btn, .obn-foot .btn { min-height: 34px; } .obn-tiles { gap: 5px; } .obn-tile { padding: 5px 6px; font-size: 11.5px; } }

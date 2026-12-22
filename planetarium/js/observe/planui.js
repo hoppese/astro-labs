@@ -69,6 +69,8 @@ export function createPlanner(ctx) {
   let loaded = null, budget = null, job = null, keyWas = '', at = 0, mount = null, mountOf = null, run = null, html = {};
   const put = (id, h) => { if (html[id] !== h) { html[id] = h; $(id).innerHTML = h; } }, clock = (t) => fmtClock(t, state.loc.tz), busy = () => !!(run && !run.R.over);
   const planMount = () => { if (mountOf !== S.config) { mountOf = S.config; mount = createPlanMount(S.config); } return mount; };
+  /** A night is chosen (observe/nightui.js): the plan gives the job's length and says nothing about limits, flips or twilight. Those are for the student to find on the charts. */
+  const night = () => ctx.nightOn(), freeMount = () => { const m = planMount(); return { ...m, sides: (to, t) => m.sides(to, t).slice(0, 1), check: () => ({ allowed: true, reasons: [] }), limits: () => [], lowUntil: () => null, sunAltitude: () => -90 }; };
   const fail = (words) => { S.note = words; ctx.render(); };
 
   // ---------------------------------------------------------------- the plan
@@ -90,9 +92,9 @@ export function createPlanner(ctx) {
   const mountAt = () => { const p = MT.pointingOf(S.mount, ctx.site(), S.mount.t); return S.mount.parked ? { parked: true } : { ra: p.raJ, dec: p.decJ, side: p.pierSide }; };
   /** The job and its time budget: worked out again when a setting changes, and every few seconds because the clock runs. */
   function plan(force = false) {
-    const key = keyNow() + S.mount.parked; if (!force && key === keyWas && performance.now() - at < 3000) return;
+    const key = keyNow() + S.mount.parked + night(); if (!force && key === keyWas && performance.now() - at < 3000) return;
     if (key !== keyWas || !job) job = jobNow(); else if (job) job.start = startTime();
-    keyWas = key; at = performance.now(); budget = job ? timeBudget(job, planMount(), { t: state.timeMs, from: mountAt() }) : null;
+    keyWas = key; at = performance.now(); budget = job ? timeBudget(job, night() ? freeMount() : planMount(), { t: state.timeMs, from: mountAt() }) : null;
   }
   const shown = () => S.set.tab === 'plan';
   const useTarget = (t) => { P.target = { name: t.name, ra: t.raJ, dec: t.decJ, ...(t.kind === 'body' ? { moves: true } : {}) }; ctx.save(); ctx.render(); };
@@ -183,7 +185,7 @@ export function createPlanner(ctx) {
     }
   }
   function start() {
-    if (busy()) return; if (S.exp && !S.exp.done) { fail('The camera is taking frames: wait for them, or cancel them.'); return; } if (S.mount.target) { fail('The telescope is still moving: wait for it, or press Stop.'); return; }
+    if (busy()) return; if (night()) { ctx.toNight(); return; } if (S.exp && !S.exp.done) { fail('The camera is taking frames: wait for them, or cancel them.'); return; } if (S.mount.target) { fail('The telescope is still moving: wait for it, or press Stop.'); return; }
     plan(true); if (!job) { fail('Choose a target first.'); return; } const f = job.panels[0].frames, bad = ctx.exposureProblems(cameraById(job.camera.id), f.exposure, f.gain, f.bin); if (bad.length) { fail(bad.join(' ')); return; }
     if (!budget.steps.some((s) => s.kind === 'expose')) { fail('Nothing can be taken now: the reasons are in the plan.'); return; }
     const o = optics(job.camera.id, job.camera.reducer, 1), J = { job: structuredClone(job), panels: job.panels.map((p) => ({ n: p.n, frames: 0, sets: [] })), sets: [], tiles: [], sky: new Map(), first: new Map(), rad: ctx.fieldRadius(o, true), ended: false };
@@ -249,7 +251,7 @@ export function createPlanner(ctx) {
     if (!shown()) return; if (run) { running(); return; }
     plan(); put('obpTarget', job ? `<b>${esc(job.target.name || 'Mosaic')}</b> <span class="ob-muted">middle at ${place(job.target)}</span>` : '<span class="ob-muted">No target yet</span>');
     const T = S.target, away = T && (!P.target || Math.abs(T.raJ - P.target.ra) > 1e-5 || Math.abs(T.decJ - P.target.dec) > 1e-4); $('obpUse').hidden = !away; if (away) { const w = P.target && T.name === P.target.name ? 'Back to its middle' : `Use ${T.name}`; if ($('obpUse').textContent !== w) $('obpUse').textContent = w; }
-    put('obpSum', summary()); for (const id of ['obpRun', 'obpShow', 'obpSave']) $(id).disabled = !job;
+    put('obpSum', summary()); { const w = night() ? 'To the night' : 'Run the job'; if ($('obpRun').textContent !== w) $('obpRun').textContent = w; } for (const id of ['obpRun', 'obpShow', 'obpSave']) $(id).disabled = !job;
   }
   const place = (t) => { const m = Math.round(t.ra * 60 * 10) / 10, d = Math.round(Math.abs(t.dec) * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}h ${(m % 60).toFixed(1).padStart(4, '0')}m, ${t.dec < 0 ? '−' : '+'}${Math.floor(d / 60)}° ${String(d % 60).padStart(2, '0')}′`; };
   const middle = () => { const j = run ? run.job : job; return j ? vecOf(j.target.ra, j.target.dec) : null; };
@@ -324,7 +326,9 @@ export function createPlanner(ctx) {
   }
   function drop(e) { if (!held || e.pointerId !== held.id) return; e.stopPropagation(); held = null; ctx.save(); ctx.render(); ctx.redraw(); }
 
-  return { bind, render, fill, draw, busy, step, stop, show, load, _state: () => ({ job, budget, run, P, marks }),
+  return { /** For the night: the job as it stands, its length on paper, and a job put here (the night's own). */
+    nightJob() { plan(true); return job ? { job: structuredClone(job), end: budget.end, steps: budget.steps.length } : null; }, use(target, more) { P.target = target; Object.assign(P, more); keyWas = ''; job = null; fill(); ctx.save(); }, startTime, mountFor: planMount, touched() { keyWas = ''; fill(); ctx.save(); ctx.render(); },
+    bind, render, fill, draw, busy, step, stop, show, load, _state: () => ({ job, budget, run, P, marks }),
     /** The tab was opened: the present target becomes the mosaic's, if there is none yet. */
     opened() { if (!P.target && S.target) useTarget(S.target); if (P.target && !run) { plan(); } }, current: () => (run ? run.job : null), forget() { if (busy()) stop(); run = null; keyWas = ''; } };
 }

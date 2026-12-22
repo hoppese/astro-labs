@@ -39,6 +39,12 @@ export function createPlanMount(config) {
       return out;
     },
     lowUntil(to, t) { const d = ofDate(to, t), H = crossing(d.dec); return H !== null && d.ha < -H ? t + (-H - d.ha) * SIDEREAL_HOUR_MS : null; },
+    /** The next time after t that the target crosses the meridian: { t, lower: true when it does so under the pole }. */
+    crossing(to, t) { const ha = ofDate(to, t).ha; return ha < 0 ? { t: t - ha * SIDEREAL_HOUR_MS, lower: false } : { t: t + (12 - ha) * SIDEREAL_HOUR_MS, lower: true }; },
+    /** A simulated mount standing on `pos` at time t (for a night played back). */
+    stand: at,
+    /** Position angle of the zenith at the target (the parallactic angle, degrees). */
+    zenithAngle(to, t) { const d = ofDate(to, t), H = d.ha * 15 * D2R, p = site.latitude * D2R, e = d.dec * D2R; return Math.atan2(Math.sin(H), Math.tan(p) * Math.cos(e) - Math.sin(e) * Math.cos(H)) / D2R; },
     altitude: (to, t) => { const d = ofDate(to, t); return altAz(d.ha, d.dec, site.latitude).alt; },
     sunAltitude,
   };

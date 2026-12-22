@@ -34,6 +34,7 @@ import { createFollow } from './follow.js';
 import { createFrames, framesHtml, combineHtml, TYPES } from './frames.js';
 import { planSeries, seriesAt, DITHER_PX } from './series.js';
 import { createPlanner, planHtml, jobHtml } from './planui.js';
+import { createNightTab, nightHtml, nightFoot } from './nightui.js';
 import { newTrain, cleanTrain, addDust, moveDust, refocus, trainOf, shadowSizes, MAX_DUST } from './train.js';
 
 export const OBSERVATORY = { name: 'Earlham Observatory', region: 'Richmond, Indiana, USA', lat: 39.8244, lon: -84.9142, elev: 300, tz: 'America/Indiana/Indianapolis' };
@@ -42,10 +43,10 @@ const SKIES = [[21.7, 'Dark site'], [21.0, 'Rural'], [19.5, 'Suburban'], [18.5, 
 const EXPOSURES = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 450, 600];
 const DEFAULTS = { cam: 'asi071', reducer: 'edge07', exposure: 10, gain: 90, bin: 1, sky: 19.5, seeing: 3.0, angle: 0, rule: 'auto', temp: {}, vignette: true, tab: 'scope',
   type: 'light', count: 1, dither: true, satellites: true, cosmics: true, train: null, dustAt: 'window', region: 'crop', crop: [0.5, 0.5] };
-const TABS = ['scope', 'camera', 'sky', 'plan', 'frames', 'combine'], MAX_COUNT = 60, BIAS_S = 0;
+const TABS = ['scope', 'camera', 'sky', 'plan', 'night', 'frames', 'combine'], MAX_COUNT = 60, BIAS_S = 0;
 
 const S = { panel: null, viewer: null, open: false, set: settings(), mount: null, config: null, fieldIndex: null,
-  fovGoal: null, target: null, verdict: null, exp: null, frameNo: 0, note: '', lastEval: 0, worker: null, jobs: new Map(), jobId: 0, frames: null, setNo: 0, planner: null, turn: null, aim: null };
+  fovGoal: null, target: null, verdict: null, exp: null, frameNo: 0, note: '', lastEval: 0, worker: null, jobs: new Map(), jobId: 0, frames: null, setNo: 0, planner: null, night: null, turn: null, aim: null };
 const D2R = Math.PI / 180;
 const $ = (sel) => S.panel.body.querySelector(sel);
 const save = () => saveJSON(KEY, S.set);
@@ -65,6 +66,7 @@ function siteOf(loc) { return { name: loc.name, latitude: loc.lat, longitude: lo
 function makeConfig() { S.config = loadConfig({ overrides: { site: siteOf(state.loc) } }); }
 const site = () => S.config.site;
 function syncMount() {
+  if (nightBusy()) { S.night.step(); return; }          // a night plays back: the mount stands where the night's record says (observe/nightui.js)
   if (jobBusy()) { S.planner.step(); return; }           // a job has the telescope: it runs the mount, step by step (observe/planui.js)
   const ev = MT.advance(S.mount, site(), state.timeMs, { cwLimitDeg: S.config.limits.counterweightUpLimitDeg });
   if (ev === 'meridian') S.note = 'Tracking stopped at the meridian limit (the counterweight bar would rise too far).';
@@ -72,7 +74,7 @@ function syncMount() {
 const pointNow = () => MT.pointingOf(S.mount, site(), jobBusy() ? S.mount.t : state.timeMs);
 /** The frame's top side: the camera angle with the tube west of the pier; turned half round after a meridian flip. */
 const effectivePA = (side) => MT.framePA(S.turn ?? S.set.angle, side);      // S.turn: a job that turns the camera from panel to panel
-const jobBusy = () => !!(S.planner && S.planner.busy());
+const nightBusy = () => !!(S.night && S.night.busy()), jobBusy = () => !!(S.planner && S.planner.busy()) || nightBusy();
 
 /** The first moment from `from` on when the Sun is 15 degrees below the horizon or lower (tonight's dark), on the half hour. */
 function tonight(from) {
@@ -145,6 +147,7 @@ function go() {
   render();
 }
 function stopMount() {
+  if (nightBusy()) { S.note = 'Nobody is at the telescope: the night runs on until morning.'; render(); return; }
   if (jobBusy()) { S.planner.stop(); return; }
   MT.stop(S.mount); S.mount.tracking = false; S.note = 'Stopped. Tracking is off.'; render(); }
 function parkMount() {
@@ -301,11 +304,11 @@ function metaOf(F, k, st = {}) {
     pixUm: cam0.pix, focal: o.focal, aperture: TELESCOPE.aperture, camera: 'ZWO ' + cam0.label, telescope: TELESCOPE.label + (o.reducer.id !== 'none' ? ' + ' + o.reducer.short : ''),
     raJ: d.p.raJ * 15, decJ: d.p.decJ, adcTop: F.bin > 1 ? 65535 : (2 ** cam0.bits - 1) * 2 ** (16 - cam0.bits), pa: d.pa, scale: o.scale, pierSide: d.p.pierSide === MT.PIER_EAST ? 'EAST' : 'WEST', lat: site().latitude, lon: site().longitude,
     ePerAdu16: ePerAdu(cam0, F.gain) / 2 ** (16 - cam0.bits), wDeg: o.wDeg, hDeg: o.hDeg, tracking: d.tracking, parked: F.parked,
-    stars: F.starInfo, fwhm: fwhmArcsec(F.seeing, TELESCOPE), sky: F.sky, seeing: F.seeing, alt: d.p.alt, airmass: d.airmass,
+    stars: F.starInfo, fwhm: Math.hypot(fwhmArcsec(F.seeing, TELESCOPE), d.blurArc || 0), sky: d.skyMu === undefined ? F.sky : +d.skyMu.toFixed(1), seeing: F.seeing, alt: d.p.alt, airmass: d.airmass,
     crval1: MT.raDecFromVec(d.centre).ra * 15, crval2: MT.raDecFromVec(d.centre).dec, crpix1: cam0.w / (2 * F.bin) + 0.5, crpix2: cam0.h / (2 * F.bin) + 0.5,
     bodies: (st.discs || []).filter((x) => x.touches).map((x) => ({ id: x.id, ...F.seen[x.id] })),
     fwhmUsed: st.fwhmArcsec, truthCover: st.truthCover || 0, fields: (F.fields || []).map((f) => ({ label: f.label, credit: f.credit, fwhm: truthFwhm(f) })),
-    tempC: F.tempC, darkE: st.darkE || 0, cooled: !!cam0.cooled, bias: 512, vignette: d.vignetteCorner < 1,
+    tempC: d.tempC === undefined ? F.tempC : d.tempC, darkE: st.darkE || 0, cooled: !!cam0.cooled, bias: 512, vignette: d.vignetteCorner < 1,
   };
 }
 function deliver() {
@@ -453,13 +456,15 @@ function build() {
   <p>A <b>stretch</b> decides how bright each number looks on the screen; it never changes the numbers. <b>Stretch</b> lists the usual ones, each with its own slider, and <b>Black</b> and <b>White</b> set which numbers become black and white. <b>Edit by hand</b> turns the stretch in use into a curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it. With the keyboard, Tab to a node and use the arrow keys. Zoom the histogram with − and +. <b>Save picture</b> saves it as it looks (a JPEG of the whole frame; the arrow beside it has PNG files); <b>Save FITS</b> saves the numbers themselves.</p>
   <p><b>Four kinds of frame.</b> Beside the button, choose what to take and how many. A <b>light</b> is the sky. A <b>dark</b> has the cap on, for the exposure time set. A <b>flat</b> looks at an evenly lit panel. A <b>bias</b> has the cap on and the shortest exposure. <b>Skip</b> moves the clock to the end of a series. <b>Frames</b> lists what you have taken; drag the square on its map to choose which part to look at.</p>
   <p><b>Combine</b> makes master frames, calibrates a light one step at a time, and stacks lights. <b>Compare</b> puts two pictures side by side with a line you can drag. <b>Measure</b>, under a frame, gives the mean and standard deviation in boxes you draw, and plots the points you add. <b>Sky</b> has switches for dust, vignetting and the rest.</p>
-  <p><b>Plan</b> lays a mosaic of up to 6 × 6 panels on the sky around the target, at the true size and turn of the camera's field. Drag ✥ to move it and ↻ to turn the camera. The plan says how long it takes, when it ends, and what stands in the way. <b>Run the job</b> carries it out with the telescope: ×1 is real time, ×10, ×100 and ×1000 run the clock faster, <b>End</b> goes to the last frame, <b>Pause</b> holds the clock, <b>Stop</b> ends the job and keeps the lights finished so far. Panels are numbered in the order they are taken and fill in with a small picture. <b>Open</b> shows a panel's lights; <b>Frames</b> and <b>Combine</b> work with them. <b>Show mosaic</b> puts the panels together as a preview.</p></details>
+  <p><b>Plan</b> lays a mosaic of up to 6 × 6 panels on the sky around the target, at the true size and turn of the camera's field. Drag ✥ to move it and ↻ to turn the camera. The plan says how long it takes, when it ends, and what stands in the way. <b>Run the job</b> carries it out with the telescope: ×1 is real time, ×10, ×100 and ×1000 run the clock faster, <b>End</b> goes to the last frame, <b>Pause</b> holds the clock, <b>Stop</b> ends the job and keeps the lights finished so far. Panels are numbered in the order they are taken and fill in with a small picture. <b>Open</b> shows a panel's lights; <b>Frames</b> and <b>Combine</b> work with them. <b>Show mosaic</b> puts the panels together as a preview.</p>
+  <p><b>Night</b> is for leaving the telescope alone. Choose a night, read its forecast and the altitude chart, work through the checklist, and press <b>Start and leave it</b>. The night runs by in under half a minute; the morning report says what happened. The same number is always the same night.</p></details>
   <details class="ob-how" id="obPics"><summary>What has a picture?</summary><div id="obPicList"></div></details></div>
   <div class="ob-tabs" role="tablist" aria-label="Observe settings">
     <button type="button" role="tab" class="ob-tab" data-tab="scope" id="obTabScope">Telescope</button>
     <button type="button" role="tab" class="ob-tab" data-tab="camera" id="obTabCamera">Camera</button>
     <button type="button" role="tab" class="ob-tab" data-tab="sky" id="obTabSky">Sky</button>
     <button type="button" role="tab" class="ob-tab" data-tab="plan" id="obTabPlan">Plan</button>
+    <button type="button" role="tab" class="ob-tab" data-tab="night" id="obTabNight">Night</button>
     <button type="button" role="tab" class="ob-tab" data-tab="frames" id="obTabFrames">Frames</button>
     <button type="button" role="tab" class="ob-tab" data-tab="combine" id="obTabCombine">Combine</button>
   </div>
@@ -502,12 +507,14 @@ function build() {
       <details class="ob-dig"><summary>How big is a dust shadow?</summary><p id="obDig"></p></details></div>
   </section>
   <section class="ob-sec" data-pane="plan" role="tabpanel" aria-labelledby="obTabPlan" hidden>${planHtml}</section>
+  <section class="ob-sec" data-pane="night" role="tabpanel" aria-labelledby="obTabNight" hidden>${nightHtml}</section>
   <section class="ob-sec" data-pane="frames" role="tabpanel" aria-labelledby="obTabFrames" hidden>${framesHtml}
     <label class="check"><input type="checkbox" id="obDither"> Dither: point a few pixels elsewhere for each light of a series</label>
   </section>
   <section class="ob-sec" data-pane="combine" role="tabpanel" aria-labelledby="obTabCombine" hidden>${combineHtml}</section>
   <section class="ob-sec ob-foot">
     ${jobHtml}
+    ${nightFoot}
     <div class="ob-row ob-shoot"><select class="field" id="obType" aria-label="What kind of frame">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t[0]}</option>`).join('')}</select><span class="ob-l">×</span><span class="ob-step"><button type="button" class="ob-dn" data-for="obCount" aria-label="Fewer">−</button><input id="obCount" class="field" inputmode="numeric" autocomplete="off" aria-label="How many"><button type="button" class="ob-up" data-for="obCount" aria-label="More">+</button></span><button type="button" class="btn primary" id="obShoot">Take frame</button><button type="button" class="btn quiet" id="obCancel" hidden>Cancel</button></div>
     <div class="ob-row ob-under"><button type="button" class="btn quiet ob-small" id="obShow" hidden>Show last frame</button><span class="ob-sum" id="obSum"></span></div>
     <div class="ob-prog" id="obProg" hidden><div class="ob-bar"><i id="obBar"></i></div><span id="obProgT"></span><button type="button" class="btn quiet ob-small" id="obSkip" title="Move the clock to the end">Skip</button></div>
@@ -516,7 +523,10 @@ function build() {
   const b = S.panel.body;
   S.frames = createFrames({ body: b, get viewer() { return S.viewer; }, set: S.set, save, metaOf, edge: (L) => L.some((F) => F.frames[0] && !F.fields.some((f) => inSquare(f, F))), openFull, narrow: isNarrow, peek: () => S.panel.peek(true) });
   S.planner = createPlanner({ S, body: b, canvas: document.getElementById('sky'), site, save, render, number: bindNumber, newSet, newSetFor: (j) => { const f = j.panels[0].frames; return newSet({ type: 'light', ...f, camId: j.camera.id, reducer: j.camera.reducer }, 0); },
-    describe, gatherSky, giveSky, fieldRadius, regionMiddle, exposureProblems, openFull, aim: aimAt, fieldsOf: (v, w, h, pa) => { if (!S.fieldIndex) return null; const c = frameCorners(v, w, h, pa).corners; return { around: S.fieldIndex.fields.find((f) => onField(f, v)) || null, all: (f) => c.every((x) => onField(f, x)) }; }, stroke, label, redraw: () => emit('render') });
+    describe, gatherSky, giveSky, fieldRadius, regionMiddle, exposureProblems, openFull, aim: aimAt, nightOn: () => !!(S.night && S.night.on()), toNight: () => { S.set.tab = 'night'; save(); showTab(); }, fieldsOf: (v, w, h, pa) => { if (!S.fieldIndex) return null; const c = frameCorners(v, w, h, pa).corners; return { around: S.fieldIndex.fields.find((f) => onField(f, v)) || null, all: (f) => c.every((x) => onField(f, x)) }; }, stroke, label, redraw: () => emit('render') });
+  S.night = createNightTab({ S, body: b, site, render, save, showTab, newSet, describe, gatherSky, giveSky, fieldRadius, regionMiddle, exposureProblems, openFull, tempOf, narrow: isNarrow, redraw: () => emit('render'),
+    /** The observatory at time t, everything parked. */
+    arrive(t) { if (Math.abs(state.loc.lat - OBSERVATORY.lat) > 0.01 || Math.abs(state.loc.lon - OBSERVATORY.lon) > 0.01) setLocation({ ...OBSERVATORY }); setTime(t); state.playing = false; emit('rate'); makeConfig(); S.mount = MT.createMount(t); S.mount.rule = S.set.rule; S.note = ''; if (S.target) judge(); } , config: () => loadConfig({ overrides: { site: siteOf(OBSERVATORY) } }), tz: OBSERVATORY.tz });
   S.fill = fill;
   selectAllOnFocus(b, 'input.field');
   $('#obPics').addEventListener('toggle', (e) => { if (!e.target.open) return; const fill = () => { $('#obPicList').innerHTML = pictureList(); }; fill(); if (!S.fieldIndex) loadFieldIndex().then((ix) => { S.fieldIndex = ix; fill(); }, () => { $('#obPicList').textContent = 'The list could not be read.'; }); });
@@ -563,7 +573,7 @@ function build() {
     obTemp: { get: () => tempOf(cameraById(S.set.cam)), put: (v) => { S.set.temp = { ...S.set.temp, [S.set.cam]: v }; }, min: -30, max: () => 40, step: 1, round: 1, fmt: (v) => String(Math.round(v)) },
   };
   for (const [id, n] of Object.entries(NUM)) bindNumber(id, n);
-  S.fmtNum = NUM; S.planner.bind();
+  S.fmtNum = NUM; S.planner.bind(); S.night.bind(bindNumber);
   fill();
 }
 /** A number box with its - and + buttons. n: { key (of the settings) or get and put, min, max(), step or ladder, round, wrap, fmt }. */
@@ -667,7 +677,7 @@ function render() {
   // exposure progress
   const e = S.exp, busy = !!(e && !e.done);
   const words = S.set.count > 1 ? `Take ${S.set.count} ${TYPES[S.set.type][1]}` : S.set.type === 'light' ? 'Take frame' : `Take ${TYPES[S.set.type][0].toLowerCase()}`; if ($('#obShoot').textContent !== words) $('#obShoot').textContent = words;
-  for (const c of ['.ob-shoot', '.ob-under']) S.panel.body.querySelector(c).hidden = jobBusy(); S.planner.render();
+  for (const c of ['.ob-shoot', '.ob-under']) S.panel.body.querySelector(c).hidden = jobBusy() || S.set.tab === 'night'; S.planner.render(); S.night.render();
   $('#obShoot').hidden = busy; $('#obCancel').hidden = !busy; $('#obShow').hidden = busy || !S.viewer.has() || S.viewer.isOpen();
   $('#obProg').hidden = !busy;
   if (busy) {
@@ -685,7 +695,7 @@ function goObservatory() {
   if (jobBusy()) return;
   const here = Math.abs(state.loc.lat - OBSERVATORY.lat) < 0.01 && Math.abs(state.loc.lon - OBSERVATORY.lon) < 0.01;
   if (!here) setLocation({ ...OBSERVATORY });
-  setTime(tonight(Date.now())); setRate(1);
+  if (S.night) S.night.forget(); setTime(tonight(Date.now())); setRate(1);
   makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.target && judge(); render();
 }
 let built = false, ticker = 0;
@@ -703,7 +713,7 @@ export function openObserve() {
       if (key && key !== S.selKey) S.viewer.shrink();
       S.selKey = key; setTargetFromSelection();
     });
-    on('loc', () => { if (!S.open) return; S.planner.forget(); makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.note = 'A new place: the mount starts parked.'; judge(); render(); });
+    on('loc', () => { if (!S.open) return; S.planner.forget(); if (state.loc.lat !== OBSERVATORY.lat) S.night.forget(); makeConfig(); S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule; S.note = 'A new place: the mount starts parked.'; judge(); render(); });
     on('time', () => { if (S.open) { if (!jobBusy() && S.mount.t > state.timeMs + 3600e3) S.mount.t = state.timeMs; render(); } });
   }
   if (S.open) { S.panel.open(); return; }
@@ -728,7 +738,7 @@ export function openObserve() {
 }
 export function closeObserve(fromPanel = false) {
   if (!S.open) return;
-  S.planner.stop(); S.open = false; clearInterval(ticker);
+  S.night.leave(); S.planner.stop(); S.open = false; clearInterval(ticker);
   follow.stop(); follow.wanted = true;
   S.viewer.close();
   document.documentElement.classList.remove('observing');

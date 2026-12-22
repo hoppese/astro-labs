@@ -34,8 +34,15 @@
 //     taken: the same train gives the same ones in every frame. Without job.train there are none of them (hot pixels excepted).
 // 10. Every pixel's randomness is worked out from the frame's seed and the pixel's own place, not from a running sequence: so a frame can be
 //     made again from its seed, whole or any part of it (job.roi), and always comes out the same. A series of frames costs no memory.
-// Not modeled: tracking errors, wind, clouds, focus, moonlight on the rest of the sky (only the glare round the Moon itself, from the
-// same halo as a star's), dark current that differs a little from pixel to pixel, light leaks, stray reflections.
+// 11. A night with weather (imaging/night.js) gives a light some more numbers, all optional; without them nothing changes:
+//       dimMag      light lost in cloud and on a wet front plate (magnitudes): stars, objects, planets and satellites alike, not the sky's own glow
+//       skyMu, skyBV   the sky's brightness and color of that moment (moonlight, twilight and lit clouds are in skyMu)
+//       haloFrac    the part of a star's light in its wide halo (a fogged plate spreads more)        blurArc   blur from a focus that is off (arcsec, FWHM)
+//       tree        { up: position angle of the zenith (deg), above: how far the tops stand above the frame's middle (deg) }: dark shapes that cover sky and stars
+//     Trailing by wind or wrong guiding is centreEnd, as when the mount does not track. All of it is light, so it goes through the same noise as everything else:
+//     a cloud's glow brings its own photon noise, and nothing here touches the read noise.
+// Not modeled: tracking errors, wind, clouds, focus and moonlight outside such a night (only the glare round the Moon itself, from the
+// same halo as a star's), a defocused star's doughnut (it is a wider blur here), dark current that differs a little from pixel to pixel, light leaks, stray reflections.
 
 import { addDiscs } from './discs.js';
 
@@ -138,8 +145,8 @@ export function planetRate(cam, v, refl, { tel, reducerT = 1, airmass = 1 }) {
   return I.map((x) => k * x);
 }
 /** Electrons per second per (unbinned) pixel from the sky, in each channel: surface brightness `mu` (V mag per square arcsec). */
-export function skyRate(cam, mu, scaleArcsec, { tel, reducerT = 1 }) {
-  return starRate(cam, mu, MODEL.SKY_BV, { tel, reducerT, airmass: 1 }).map((x) => x * Math.pow(10, 0.4 * MODEL.EXTINCTION_K) * scaleArcsec * scaleArcsec);
+export function skyRate(cam, mu, scaleArcsec, { tel, reducerT = 1, skyBV = MODEL.SKY_BV }) {
+  return starRate(cam, mu, skyBV, { tel, reducerT, airmass: 1 }).map((x) => x * Math.pow(10, 0.4 * MODEL.EXTINCTION_K) * scaleArcsec * scaleArcsec);
 }
 /** The star image's FWHM (arcsec): seeing and the telescope's diffraction (1.03 lambda / D at 550 nm) added in quadrature. */
 export const fwhmArcsec = (seeing, tel) => Math.hypot(seeing, 1.03 * 550e-9 / (tel.aperture / 1000) * 206264.8);
@@ -432,7 +439,7 @@ export function makeFrame(job) {
   const scale = 2 * Math.atan(cam.pix / 1000 / (2 * job.focal)) * 206264.8;        // arcsec per unbinned pixel
   // inside a bundled field the picture can be no sharper than the survey's own: everything (stars too) takes the wider blur
   const truth = (lit && job.truth) || [];
-  const fwSeeing = fwhmArcsec(job.seeing, tel), fwArc = truth.length ? Math.max(fwSeeing, ...truth.map((t) => truthFwhm(t.meta))) : fwSeeing;
+  const fwSeeing = Math.hypot(fwhmArcsec(job.seeing, tel), job.blurArc || 0), air = Math.max(1, job.airmass) + (job.dimMag || 0) / MODEL.EXTINCTION_K, haloFrac = job.haloFrac || MODEL.HALO_FRAC, fwArc = truth.length ? Math.max(fwSeeing, ...truth.map((t) => truthFwhm(t.meta))) : fwSeeing;
   const fw = fwArc / scale, beta = MODEL.MOFFAT_BETA;
   const alpha = fw / (2 * Math.sqrt(Math.pow(2, 1 / beta) - 1)), norm = (beta - 1) / (Math.PI * alpha * alpha);
   const sig = fw / 2.3548;
@@ -442,7 +449,7 @@ export function makeFrame(job) {
   const P0 = lit ? part(makeProjector(job.centre, job.pa, job.focal, cam.pix, FW, FH)) : null;
   const P1 = lit ? part(makeProjector(job.centreEnd || job.centre, job.pa, job.focal, cam.pix, FW, FH)) : null;
   const pattern = cam.color ? cam.bayer : null;
-  const opts = { tel, reducerT: job.reducerT, airmass: job.airmass };
+  const opts = { tel, reducerT: job.reducerT, airmass: job.dimMag ? air : job.airmass, ...(job.skyBV === undefined ? {} : { skyBV: job.skyBV }) };
   const p = [0, 0], q = [0, 0], v = [0, 0, 0];
   const halo = REALISM.halo, hb = MODEL.HALO_BETA, hAlpha = MODEL.HALO_FWHM * fw / (2 * Math.sqrt(Math.pow(2, 1 / hb) - 1)), hNorm = (hb - 1) / (Math.PI * hAlpha * hAlpha);
   let drawn = 0, haloed = 0;
@@ -460,8 +467,8 @@ export function makeFrame(job) {
     const F = [rate[0] * T, rate[1] * T, rate[2] * T], Fmax = Math.max(F[0], F[1], F[2]);
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     // the halo: only where it would hold more than a twentieth of an electron in some pixel beyond the star's core
-    const hTot = halo ? MODEL.HALO_FRAC * Fmax : 0, withHalo = hTot * hNorm * Math.pow(1 + 9, -hb) > 0.05;
-    const coreK = withHalo ? 1 - MODEL.HALO_FRAC : 1;
+    const hTot = halo ? haloFrac * Fmax : 0, withHalo = hTot * hNorm * Math.pow(1 + 9, -hb) > 0.05;
+    const coreK = withHalo ? 1 - haloFrac : 1;
     if (len < 0.25 * fw) {
       // tracked: a Moffat disc. Radius where a pixel would get under 0.02 electrons.
       const R = Math.min(600, alpha * Math.pow(Math.max(1, Fmax * norm / 0.02), 1 / (2 * beta)));
@@ -503,7 +510,7 @@ export function makeFrame(job) {
       const cxh = (p[0] + q[0]) / 2, cyh = (p[1] + q[1]) / 2;
       const R = Math.min(1500, hAlpha * Math.pow(hTot * hNorm / 0.05, 1 / (2 * hb)));
       const x0 = Math.max(0, Math.floor(cxh - R)), x1 = Math.min(W - 1, Math.ceil(cxh + R)), y0 = Math.max(0, Math.floor(cyh - R)), y1 = Math.min(H - 1, Math.ceil(cyh + R));
-      const ia2 = 1 / (hAlpha * hAlpha), K = [F[0] * MODEL.HALO_FRAC * hNorm, F[1] * MODEL.HALO_FRAC * hNorm, F[2] * MODEL.HALO_FRAC * hNorm];
+      const ia2 = 1 / (hAlpha * hAlpha), K = [F[0] * haloFrac * hNorm, F[1] * haloFrac * hNorm, F[2] * haloFrac * hNorm];
       for (let y = y0; y <= y1; y++) {
         const dy = y + 0.5 - cyh, dy2 = dy * dy;
         for (let x = x0; x <= x1; x++) {
@@ -517,7 +524,7 @@ export function makeFrame(job) {
   // the bundled fields' light (galaxies, nebulae, clusters and the survey's fainter stars)
   let truthCover = 0;
   if (truth.length) {
-    const kk = collectingArea(tel) * MODEL.OPTICS_T * (job.reducerT || 1) * Math.pow(10, -0.4 * MODEL.EXTINCTION_K * Math.max(1, job.airmass)) * T * scale * scale;
+    const kk = collectingArea(tel) * MODEL.OPTICS_T * (job.reducerT || 1) * Math.pow(10, -0.4 * MODEL.EXTINCTION_K * air) * T * scale * scale;
     const c0 = job.centre, c1 = job.centreEnd || job.centre;
     truthCover = addTruth(e, truth, { cam, pattern, W, H, midX: FW / 2 - X0, midY: FH / 2 - Y0, k: job.focal / (cam.pix / 1000), c0, c1, basis0: cameraBasis(c0, job.pa), basis1: cameraBasis(c1, job.pa), kk, fw: fwArc });
   }
@@ -526,7 +533,7 @@ export function makeFrame(job) {
   if (bodies.length) {
     const el = (b) => planetRate(cam, b.mag, b.refl, opts).map((x) => x * T), basis = cameraBasis(job.centre, job.pa);
     for (const b of bodies) { b.F = el(b); for (const m of b.front || []) m.F = starRate(cam, m.mag, m.bv, opts).map((x) => x * T); }
-    discs = addDiscs(e, bodies, { W, H, k: kRad, right: basis.right, up: basis.up, project0: P0, project1: P1, fw, alpha, pattern, channel: bayerChannel, blur, halo: halo ? { frac: MODEL.HALO_FRAC, alpha: hAlpha } : null });
+    discs = addDiscs(e, bodies, { W, H, k: kRad, right: basis.right, up: basis.up, project0: P0, project1: P1, fw, alpha, pattern, channel: bayerChannel, blur, halo: halo ? { frac: haloFrac, alpha: hAlpha } : null });
   }
   // a satellite's trail: its light spread along its path, as wide as a star
   if (lit && job.sat) {
@@ -546,6 +553,8 @@ export function makeFrame(job) {
   const g = ePerAdu(cam, gain), rn = readNoise(cam, gain), fwell = cam.fullWell, top = 2 ** cam.bits - 1, up16 = 2 ** (16 - cam.bits);
   const bias = MODEL.BIAS16 / up16, rnA = rn / g, ig = 1 / g, fixed = train && train.pattern !== false;
   const colP = new Float32Array(W); if (fixed) for (let x = 0; x < W; x++) colP[x] = MODEL.PATTERN_COL * rnA * NT[mix(own + 7 * (x + X0) + 0x1b873593 | 0) >>> 16];
+  // trees and the wall in front of the telescope: far out of focus, so a soft edge; `tz`: the zenith's direction in the frame (x right, y down)
+  const tree = lit && job.tree ? job.tree : null, tzA = tree ? (tree.up - job.pa) * D2R : 0, tz = [-Math.sin(tzA), -Math.cos(tzA)], treeAt = tree ? tree.above * D2R * kRad : 0, soft = 0.04 * D2R * kRad;
   // hot pixels: their extra dark current (not vignetted: it is made in the pixel)
   const hot = dark && !(train && train.hot === false) ? hotPixels(cam, job.dark.hotFraction) : null;
   let hk = 0; if (hot) { let lo = 0, hi = hot.idx.length; while (lo < hi) { const m = (lo + hi) >> 1; if (hot.idx[m] < Y0 * FW) lo = m + 1; else hi = m; } hk = lo; }
@@ -562,6 +571,10 @@ export function makeFrame(job) {
       const dy = y + 0.5 - d.y, R = d.ro + d.soft; if (dy > R || dy < -R) continue;
       const half = Math.sqrt(R * R - dy * dy), xa = Math.max(0, Math.floor(d.x - half)), xb = Math.min(W - 1, Math.ceil(d.x + half));
       for (let x = xa; x <= xb; x++) { const r = Math.sqrt((x + 0.5 - d.x) ** 2 + dy * dy); thru[x] *= 1 - d.depth * ramp((d.ro - r) / d.soft) * ramp((r - d.ri) / d.soft); }
+    }
+    if (tree) for (let x = 0; x < W; x++) {
+      const dx = x + X0 + 0.5 - FW / 2, dy = y + Y0 + 0.5 - FH / 2, up = dx * tz[0] + dy * tz[1], along = (dx * tz[1] - dy * tz[0]) / kRad / D2R, rough = 0.03 * Math.sin(along * 31 + 1) + 0.02 * Math.sin(along * 83) + 0.012 * Math.sin(along * 190 + 2);
+      thru[x] *= 1 - 0.97 * ramp((treeAt + rough * D2R * kRad - up) / soft);
     }
     made.fill(dark);
     if (hot) { while (hk < hot.idx.length && hot.idx[hk] < i0) hk++; while (hk < hot.idx.length && hot.idx[hk] < i0 + W) { made[hot.idx[hk] - i0] += hot.mult[hk] * dark; hk++; } }
