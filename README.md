@@ -36,7 +36,7 @@ python3 -m http.server 8000
 |---|---|
 | `moon-phases/` | Tilted 3D view of the Moon's orbit (drag the Moon to set the phase) + the same Moon seen from the ground; illuminated fraction, rise/set. |
 | `seasons/` | Axial tilt vs distance: 3D orbit with the axis fixed in space, a Day & night globe tab, real Earth–Sun distance; noon Sun altitude, day length, sunbeam spreading. |
-| `eclipses/` | Solar/lunar toggle in a draggable 3D view, plus a to-scale side view of umbra and penumbra; Total / Annular / Partial / Penumbral verdict; the 5° tilt and nodes. |
+| `eclipses/` | Solar/lunar toggle in a draggable 3D view, plus a to-scale side view of umbra and penumbra; Total / Annular / Partial / Penumbral verdict; the 5° tilt and nodes. `?simple=1` opens a simple view (kind, angle past the node, distance, result) with a switch to **All controls**. |
 | `celestial-sphere/` | Draggable 3D celestial sphere with the observer's horizon (or a flat sky-map toggle); pole altitude = latitude, diurnal circles, circumpolar test. |
 | `retrograde-motion/` | Real orbits with numbered snapshots of the Earth→planet sight line, and the planet's loop on a sky facing south. |
 | `planetary-configurations/` | Phases of Venus: elongation, phase and apparent size changing together; configurations and synodic period; why Ptolemy's epicycle can't make a gibbous Venus. |
@@ -47,7 +47,7 @@ python3 -m http.server 8000
 | `keplers-laws/` | Ellipse with the Sun at a focus, Kepler's equation each frame, equal-area wedges, speed-over-orbit strip, P² vs a³. |
 | `tides/` | Sun and Moon shown with real tidal-force vectors; two-bulge ocean, tide height in metres vs time; spring/neap. |
 | `exoplanet-transit/` | Planet crossing a limb-darkened star, a side view showing inclination, and the light curve; depth = (Rp/R*)², period, duration, grazing transits. |
-| `radial-velocity/` | Star + planet about the barycentre in a 3D orbit with the line of sight and inclination i; a spectral line sliding blue/red; RV curve, K, m·sin i. |
+| `radial-velocity/` | A planet makes its star wobble: the part of the star's motion toward or away from us as a blue/red arrow, a line sliding bluer/redder, and the radial-velocity curve; inclination i. **More** (off by default) adds the star's mass, its orbital speed, the size of the shift and m sin i. |
 
 ### Light & stars
 | Sim | What it shows |

@@ -103,6 +103,15 @@
     .inframe .ctlIn { position:static; overflow:visible; }
     .inframe .canvasCol > .cwrap { display:flex; flex-direction:column; flex:575 0 auto; } .inframe .canvasCol > .cwrap:last-child { flex-grow:425; } .inframe .canvasCol > .cwrap > canvas { flex:1 0 auto; } }
   @media (max-width:820px){ .wrap { padding:8px; } .body { flex-direction:column; } .canvasCol { flex:none; width:100%; --av:500px; } .ctlCol { width:100%; border-left:0; border-top:1px solid #e8ebee; } .ctlIn { position:static; overflow:visible; } .topRow { flex-direction:column; align-items:stretch; gap:5px; } .scaleNote { text-align:left; } .scaleRow small { display:none; } .clk { flex-direction:column; gap:0; white-space:normal; } .vb2 { top:42px; right:auto; left:8px; } .transport { flex-wrap:wrap; } .transport .scrubBox { order:5; flex:1 0 100%; } .header .sub { display:none; } .header { flex-wrap:nowrap; gap:8px; } .headbtn { padding:6px 8px; font-size:12px; } .vb3 { bottom:6px; } .grid2 { grid-template-columns:1fr; } .grid2 > div { padding:0 !important; border-left:0 !important; } }
+  /* Simple view (?simple=1): one kind, one angle, one distance and the result; the observer, the clock and the other views are hidden */
+  #simpleRow { display:none; } html:not(.simple) .simple-only { display:none !important; } .has-simple #simpleRow { display:flex; }
+  .ends { display:flex; justify-content:space-between; font-size:11px; color:#6b747c; } .expl { font-size:12px; line-height:1.4; color:#4d565e; }
+  .simple .simple-only { display:block; } .simple summary .simple-only { display:inline; } .simple .ends.simple-only { display:flex; } .simple .full-only { display:none !important; }
+  .vtag { font:600 11.5px 'Source Sans 3',sans-serif; color:#dfe8f0; } .simple .viewbar.simple-only { pointer-events:none; }
+  .simple #simpleRow { order:-3; } .simple #verdict { order:-2; } .simple #note { order:-1; }
+  .simple .canvasCol { --av:calc(100vh - 118px); } .simple .ctlIn { gap:13px; } .simple #setBox .stack { gap:13px; } .simple #verdict { font-size:14px; padding:10px; }
+  @media (min-width:821px){ .inframe.simple .canvasCol { --av:calc((min(100vw, 1180px) - 400px) * 0.7); } }
+  @media (max-width:820px){ .simple .canvasCol { --av:380px; } }
 </style>
 <script>
 /* Inside a frame (a Bridge page sizes its frame to this page's content), the window height follows the page,
@@ -166,13 +175,13 @@ try { if (window.self !== window.top) document.documentElement.classList.add('in
       </div>
       <div class="hdr-actions">
         <button class="headbtn" id="resetBtn">Reset</button>
-        <button class="headbtn" id="randomBtn">&#127922; Random problem</button>
+        <button class="full-only headbtn" id="randomBtn">&#127922; Random problem</button>
         <div class="menuwrap">
           <button class="headbtn menu-toggle" id="menuBtn" title="Menu" aria-haspopup="true">&#9776;</button>
           <div class="menu" id="menu" hidden>
             <a href="../" target="_blank" rel="noopener"><span class="ico">&#8592;</span>All sims</a>
             <button id="mInfo"><span class="ico">&#9432;</span>Info</button>
-            <button id="mExample"><span class="ico">&#9998;</span>Worked example</button>
+            <button id="mExample" class="full-only"><span class="ico">&#9998;</span>Worked example</button>
             <button id="mBug"><span class="ico">&#128030;</span>Submit bug</button>
           </div>
         </div>
@@ -180,7 +189,7 @@ try { if (window.self !== window.top) document.documentElement.classList.add('in
     </div>
     <div class="body">
       <div class="canvasCol">
-        <div class="topRow">
+        <div class="full-only topRow">
           <div class="toggleRow scaleRow" role="group" aria-label="Time scale">
             <button data-scale="ecl">The eclipse <small>hours</small></button>
             <button data-scale="month">The month <small>why so rare</small></button>
@@ -190,47 +199,49 @@ try { if (window.self !== window.top) document.documentElement.classList.add('in
         </div>
         <div class="cwrap">
           <canvas id="geom" tabindex="0" role="img" aria-label="Sun, Earth, Moon and shadows in space. Drag or use arrow keys to turn; space bar plays."></canvas>
-          <div class="viewbar" id="viewRow"><button data-v="space">From space</button><button data-v="globe">On the globe</button><button data-v="side">True scale</button></div>
-          <div class="viewbar vb2" id="globeOpts"><label><input type="checkbox" id="showMap" checked> who sees it</label><button id="closeBtn">Close-up on you</button></div>
+          <div class="viewbar simple-only"><span class="vtag">From space</span></div>
+          <div class="full-only viewbar" id="viewRow"><button data-v="space">From space</button><button data-v="globe">On the globe</button><button data-v="side">True scale</button></div>
+          <div class="full-only viewbar vb2" id="globeOpts"><label><input type="checkbox" id="showMap" checked> who sees it</label><button id="closeBtn">Close-up on you</button></div>
         </div>
-        <div class="transport">
+        <div class="full-only transport">
           <button class="pbtn" id="playBtn">&#9654; Play</button>
           <button class="sbtn" id="startBtn" title="Back to the start" aria-label="Back to the start">&#9198;</button>
           <div class="scrubBox"><input type="range" id="scrub" aria-label="Time"><div class="clk"><span id="clock"></span><span id="clock2"></span></div></div>
           <select id="speed" aria-label="Speed"></select>
         </div>
-        <div class="contactsRow"><span class="section-label" id="contLbl"></span><div class="contacts" id="contacts"></div></div>
+        <div class="full-only contactsRow"><span class="section-label" id="contLbl"></span><div class="contacts" id="contacts"></div></div>
         <div class="cwrap">
           <canvas id="view" role="img" aria-label="What the observer sees, or the graph of the Moon's height"></canvas>
-          <div class="viewbar vb3" id="skyOpts"><select id="upSel" aria-label="Orientation of the sky view"><option value="h">Up = your up</option><option value="n">Up = north</option></select></div>
+          <div class="full-only viewbar vb3" id="skyOpts"><select id="upSel" aria-label="Orientation of the sky view"><option value="h">Up = your up</option><option value="n">Up = north</option></select></div>
         </div>
       </div>
       <div class="ctlCol"><div class="ctlIn">
+        <div class="toggleRow" id="simpleRow" role="group" aria-label="How much to show"><button data-simple="1">Simple view</button><button data-simple="0">All controls</button></div>
         <div id="quizBox" class="quiz" hidden></div>
-        <div class="toggleRow" id="srcRow"><button data-s="ideal">Build your own</button><button data-s="real">Real eclipses</button></div>
-        <div id="idealBox" class="stack">
+        <div class="full-only toggleRow" id="srcRow"><button data-s="ideal">Build your own</button><button data-s="real">Real eclipses</button></div>
+        <div id="idealBox" class="full-only stack">
           <select id="presetSel" class="sel" aria-label="Examples"></select>
         </div>
-        <div id="realBox" class="stack"><select id="realSel" class="sel" aria-label="Real eclipses"></select>
+        <div id="realBox" class="full-only stack"><select id="realSel" class="sel" aria-label="Real eclipses"></select>
           <div class="btnrow"><button id="prevE">&#8249; earlier</button><button id="nextE">later &#8250;</button></div><div class="realName" id="realName"></div></div>
         <div class="note" id="note" aria-live="polite"></div>
         <div class="verdict" id="verdict"></div>
-        <div class="verdict" id="hereV"></div>
-        <details open id="obsBox"><summary>You (the observer)</summary><div class="stack">
+        <div class="full-only verdict" id="hereV"></div>
+        <details open id="obsBox" class="full-only"><summary>You (the observer)</summary><div class="stack">
           <div class="slider-row"><div class="lbl"><span>Latitude</span><span class="val" id="latVal"></span></div><input type="range" id="latSlider" min="-90" max="90" step="0.5" aria-label="Latitude"></div>
           <div class="slider-row"><div class="lbl"><span>Longitude</span><span class="val" id="lonVal"></span></div><input type="range" id="lonSlider" min="-180" max="180" step="0.5" aria-label="Longitude"></div>
           <div class="btnrow"><button id="obsBest">Best spot</button><button id="obsHome">Richmond, IN</button><button id="obsFlip">Flip N/S</button></div>
           <div class="results" id="live"></div><div class="results" id="here"></div></div></details>
-        <details id="setBox" open><summary>Set-up and worldwide numbers</summary><div class="stack">
+        <details id="setBox" open><summary><span class="full-only">Set-up and worldwide numbers</span><span class="simple-only">Set-up: build your own</span></summary><div class="stack">
           <div class="stack" id="idealSet">
           <div class="toggleRow" id="modeRow"><button data-m="solar">Solar (new Moon)</button><button data-m="lunar">Lunar (full Moon)</button></div>
-          <div class="slider-row"><div class="lbl"><span>Moon&rsquo;s angle past the node</span><span class="val" id="nodeVal"></span></div><input type="range" id="nodeSlider" min="-30" max="30" step="0.1" aria-label="Moon's angle past the node"></div>
-          <div class="toggleRow" id="nodeRow"><button data-n="1">Ascending node</button><button data-n="-1">Descending node</button></div>
-          <div class="slider-row"><div class="lbl"><span>Moon&rsquo;s distance</span><span class="val" id="distVal"></span></div><input type="range" id="distSlider" min="357" max="406" step="0.5" aria-label="Moon's distance"></div>
-          <div class="slider-row"><div class="lbl"><span>Date (Earth&rsquo;s tilt)</span><span class="val" id="dateVal"></span></div><input type="range" id="dateSlider" min="0" max="365" step="1" aria-label="Date"></div>
-          <div class="slider-row"><div class="lbl"><span id="utLbl"></span><span class="val" id="utVal"></span></div><input type="range" id="utSlider" min="0" max="24" step="0.1" aria-label="Universal time of the new or full Moon"></div>
+          <div class="slider-row"><div class="lbl"><span>Moon&rsquo;s angle past the node</span><span class="val" id="nodeVal"></span></div><input type="range" id="nodeSlider" min="-30" max="30" step="0.1" aria-label="Moon's angle past the node"><div class="expl simple-only">A <b>node</b> is a point where the Moon&rsquo;s tilted orbit crosses the Earth&ndash;Sun plane. At 0&deg; the Moon is exactly at the node.</div></div>
+          <div class="full-only toggleRow" id="nodeRow"><button data-n="1">Ascending node</button><button data-n="-1">Descending node</button></div>
+          <div class="slider-row"><div class="lbl"><span>Moon&rsquo;s distance</span><span class="val" id="distVal"></span></div><input type="range" id="distSlider" min="357" max="406" step="0.5" aria-label="Moon's distance"><div class="ends simple-only"><span>nearest</span><span>farthest</span></div></div>
+          <div class="slider-row full-only"><div class="lbl"><span>Date (Earth&rsquo;s tilt)</span><span class="val" id="dateVal"></span></div><input type="range" id="dateSlider" min="0" max="365" step="1" aria-label="Date"></div>
+          <div class="slider-row full-only"><div class="lbl"><span id="utLbl"></span><span class="val" id="utVal"></span></div><input type="range" id="utSlider" min="0" max="24" step="0.1" aria-label="Universal time of the new or full Moon"></div>
           </div>
-          <div class="results" id="results"></div></div></details>
+          <div class="full-only results" id="results"></div></div></details>
       </div></div>
     </div>
     <div class="footer-note">Draft (astro-labs): &ldquo;Build your own&rdquo; uses an idealized Moon and Sun; &ldquo;Real eclipses&rdquo; uses real positions (<a href="vendor/astronomy-engine.LICENSE">astronomy-engine</a>).</div>
@@ -248,10 +259,11 @@ try { if (window.self !== window.top) document.documentElement.classList.add('in
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Pick an example, press <b>Play</b>. Three time scales have their own play bars: <b>the eclipse</b>, <b>the month</b> and <b>the year</b>. Drag the space view or the globe to turn it (double-click resets; arrow keys work too). On the globe, click to move your pin; below it is your sky, with your horizon at the bottom. <b>True scale</b> shows how small the targets are. In the month and year, click an eclipse to open it.</p>
-        <p><b>Random problem</b> asks you to predict, then shows what happens.</p>
+        <p class="simple-only">Choose <b>Solar</b> or <b>Lunar</b>, then drag the Moon&rsquo;s angle past the node or the Moon&rsquo;s distance. The <b>Worldwide</b> line names the eclipse. The top picture is the view from space (drag it to turn it, double-click to reset); the bottom one is a close-up of the Sun or the Moon at the middle of the eclipse. <b>All controls</b> opens everything else: the clock, your own place on the Earth, the month, the year and real eclipses.</p>
+        <p class="full-only">Pick an example, press <b>Play</b>. Three time scales have their own play bars: <b>the eclipse</b>, <b>the month</b> and <b>the year</b>. Drag the space view or the globe to turn it (double-click resets; arrow keys work too). On the globe, click to move your pin; below it is your sky, with your horizon at the bottom. <b>True scale</b> shows how small the targets are. In the month and year, click an eclipse to open it.</p>
+        <p class="full-only"><b>Random problem</b> asks you to predict, then shows what happens.</p>
       </div>
-      <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
+      <div class="full-only" style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant numbers</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 28px;font-size:11.5px;color:#b7c2cd;">
           <div><span class="formula" id="f1"></span>the coincidence that makes total solar eclipses possible. Near perigee the Moon is a little bigger than the Sun (total); near apogee a little smaller (annular).</div>
@@ -260,7 +272,7 @@ try { if (window.self !== window.top) document.documentElement.classList.add('in
           <div><span class="formula" id="f3"></span>so totality in a lunar eclipse can last up to about 1 h 46 min. Solar totality is at most about 7.5 min, because the umbra is at most about 270 km wide when it falls straight down and crosses the ground at about 0.5 km/s or more.</div>
         </div>
       </div>
-      <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
+      <div class="full-only" style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">What is simplified</div>
         <p style="margin:0;">Build your own: the Moon follows an oval (Kepler) orbit tilted 5.145&deg; with its nodes turning 19.35&deg; a year, plus its largest solar perturbation; the sundial and clock agree at the moment of new or full Moon (no equation of time). Real eclipses: Sun and Moon from astronomy-engine, checked against its own eclipse search. Both: a slightly flattened Earth with no mountains, a smooth round Moon (no lunar valleys), no bending of light at the horizon beyond the usual 0.83&deg; for rising and setting. Earth&rsquo;s shadow is enlarged 81 km for its atmosphere. From space: lengths along the sunlight squeezed 8&times;. Month: tilt and body sizes both 4&times; too big, so within a few hours of an eclipse the drawn shadow can look close when it still misses; the labels use the true geometry. Year: not to scale.</p>
       </div>
@@ -776,6 +788,7 @@ const T = { ecl: 0, month: 0, year: 0 };             // each scale keeps its own
 const obs = { lat: 39.83, lon: -84.89 };
 const CAM0 = { space: [70 * D, 20 * D], globe: [28 * D, 14 * D], month: [62 * D, 20 * D], year: [-70 * D, 32 * D] };
 const CAM = {}; for (const k in CAM0) CAM[k] = { yaw: CAM0[k][0], pitch: CAM0[k][1] };
+let simple = false, fullObs = null;                  // simple view on? ; the observer to put back when it is turned off
 let closeUp = false, horizonUp = true, playing = false, quiz = null, hint = '';
 const SPEEDS = { ecl: [[20 / 3600, '20 seconds'], [2 / 60, '2 minutes'], [10 / 60, '10 minutes'], [0.5, '30 minutes']], month: [[6, '6 hours'], [24, '1 day'], [72, '3 days']], year: [[72, '3 days'], [240, '10 days'], [720, '30 days']] };
 const spd = { ecl: 2, month: 1, year: 1 };
@@ -805,6 +818,7 @@ function rebuild(o) {
   MAP = null; ALM = null; clearTimeout(mapTimer);
   if (o.now) MAP = whoSees(EV); else mapTimer = setTimeout(() => { MAP = whoSees(EV); draw(); }, 140);
   if (o.reset !== false) { T.ecl = EV.tm; T.month = 0; T.year = 0; } else T.ecl = clamp(T.ecl, EV.t0, EV.t1);
+  if (simple) simpleObs();
   LEV = localEvent(EV, obs.lat, obs.lon);
   render();
 }
@@ -875,7 +889,7 @@ function globeLines(ctx, cam, cx, cy, R, st, o) {
   if (o.lunarHorizon) { const m = norm(st.M), pts = ring(V(0, 0, 0), m, 1, 72).map(e => eclToBody(e, st)); pts.push(pts[0]); run(pts, 'rgba(255,230,180,0.6)', 1.2, [4, 3]); }
   let out = { tip };
   if (o.sub) { const g = solarGeom(st); if (g.hit) { const p = prj(posToN(eclToBody(g.hit, st))); if (p.f) { const r = Math.max(4.5, Math.abs(g.Lh) / RE * R * 1.3); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.stroke(); out.sh = p; } } }
-  const p = prj(geoN(obs.lat, obs.lon)); if (p.f) { out.pin = p; ctx.save(); ctx.fillStyle = '#6ee7ff'; ctx.strokeStyle = '#04222b'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  const p = prj(geoN(obs.lat, obs.lon)); if (p.f && !simple) { out.pin = p; ctx.save(); ctx.fillStyle = '#6ee7ff'; ctx.strokeStyle = '#04222b'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
   return out;
 }
 // colour of the Moon's disc at a point `rho` km from the shadow axis
@@ -1119,8 +1133,8 @@ function plotYear(ctx, W, H) {
 
 /* ===== WHAT YOU SEE ===== */
 function drawSky(ctx, W, H) {
-  const st = at(), l = local(st, obs.lat, obs.lon), type = curType(), L = A3.placer(ctx, W, H), dw = Math.min(W * 0.52, 430), target = type === 'solar' ? l.tS : l.tM, aa = type === 'solar' ? l.sun : l.moon, up = type === 'solar' ? l.sunUp : l.moonUp;
-  const sunAlt = l.sun.alt / D; let day = clamp((sunAlt + 12) / 15, 0, 1); const dim = type === 'solar' && l.sunUp ? Math.pow(1 - l.obsc * 0.995, 0.8) : 1;
+  const st = at(), l = local(st, obs.lat, obs.lon), type = curType(), L = A3.placer(ctx, W, H), dw = simple ? W : Math.min(W * 0.52, 430), target = type === 'solar' ? l.tS : l.tM, aa = type === 'solar' ? l.sun : l.moon, up = type === 'solar' ? l.sunUp : l.moonUp;
+  const sunAlt = l.sun.alt / D; let day = simple && type === 'solar' ? 1 : clamp((sunAlt + 12) / 15, 0, 1); const dim = type === 'solar' && l.sunUp ? Math.pow(1 - l.obsc * 0.995, 0.8) : 1;
   const total = type === 'solar' && l.sunUp && l.inside && l.rm >= l.rs; const b = day * (total ? 0.06 : 0.18 + 0.82 * dim);
   const sky = 'rgb(' + [6 + 60 * b, 9 + 105 * b, 18 + 160 * b].map(Math.round).join() + ')';
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
@@ -1142,7 +1156,7 @@ function drawSky(ctx, W, H) {
     if (!total) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, sR + 0.5, 0, 7); ctx.clip(); ctx.fillStyle = '#0b0f17'; ctx.beginPath(); ctx.arc(m.x, m.y, mR, 0, 7); ctx.fill(); ctx.restore(); }
     ctx.beginPath(); ctx.arc(m.x, m.y, mR, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
     L.block(0, 0, dw, 20); L.blockCircle(cx, cy, sR);
-    L.put('Moon', m.x, m.y, Math.hypot(m.x - cx, m.y - cy) < sR * 0.6 ? [[mR + 8, -mR * 0.6], [-mR - 8, -mR * 0.6]] : [[0, 0], [0, -mR - 10], [0, mR + 10]], { col: '#e8edf3', font: SM });
+    if (!simple || (m.y > -mR && m.y < H + mR && m.x > -mR && m.x < W + mR)) L.put('Moon', m.x, m.y, Math.hypot(m.x - cx, m.y - cy) < sR * 0.6 ? [[mR + 8, -mR * 0.6], [-mR - 8, -mR * 0.6]] : [[0, 0], [0, -mR - 10], [0, mR + 10]], { col: '#e8edf3', font: SM });
   } else {
     const g = lunarGeom(st), kmPer = g.s, k = H * 0.5 / 1.32, kk = k / (kmPer * D);   // px per km at the Moon
     const ox = dot(g.off, fr.right), oy = dot(g.off, fr.up), sx = cx - ox * kk, sy = cy + oy * kk;   // Moon centered; shadow placed around it
@@ -1151,9 +1165,10 @@ function drawSky(ctx, W, H) {
     const pts = []; for (let i = 0; i <= 40; i++) { const x = lunarGeom(SRC.at(EV.t0 + (EV.t1 - EV.t0) * i / 40)); pts.push({ x: sx + dot(x.off, fr.right) * kk, y: sy - dot(x.off, fr.up) * kk }); }
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.setLineDash([4, 4]); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
     moonDisc(ctx, cx, cy, RM * kk, nrt, (dx, dy) => moonLight(Math.hypot(ox + dx, oy + dy), g));
-    L.block(0, 0, dw, 20); L.blockCircle(cx, cy, RM * kk + 2); L.put('Earth’s umbra', sx, sy, [[0, 0], [0, -g.ru * kk - 9], [0, g.ru * kk + 9], [-g.ru * kk * 0.72, g.ru * kk * 0.8], [g.ru * kk * 0.72, -g.ru * kk * 0.8]], { col: '#f0a58c', font: SM });
-    L.put('penumbra', sx, sy - g.rp * kk, [[0, 10], [0, 2 * g.rp * kk - 10], [-g.rp * kk * 0.75, g.rp * kk * 0.4], [g.rp * kk * 0.75, g.rp * kk * 0.4]], { col: 'rgba(205,208,225,0.85)', font: SM });
+    L.block(0, 0, dw, 20); L.blockCircle(cx, cy, RM * kk + 2); L.put(simple ? 'Earth’s dark shadow (umbra)' : 'Earth’s umbra', sx, sy, [[0, 0], [0, -g.ru * kk - 9], [0, g.ru * kk + 9], [-g.ru * kk * 0.72, g.ru * kk * 0.8], [g.ru * kk * 0.72, -g.ru * kk * 0.8]], { col: '#f0a58c', font: SM });
+    L.put(simple ? 'faint outer shadow (penumbra)' : 'penumbra', sx, sy - g.rp * kk, [[0, 10], [0, 2 * g.rp * kk - 10], [-g.rp * kk * 0.75, g.rp * kk * 0.4], [g.rp * kk * 0.75, g.rp * kk * 0.4]], { col: 'rgba(205,208,225,0.85)', font: SM });
   }
+  if (simple) { ctx.restore(); A3.label(ctx, type === 'solar' ? 'The Sun, from the best place on the Earth' + (EV.P ? ', mid-eclipse' : '') : 'The full Moon, close up' + (EV.P ? ', mid-eclipse' : ''), 8, 12, { align: 'left', font: RG, col: '#eef3f8' }); return; }
   // ground, at its real place in this field of view (only matters near the horizon)
   if (horizonUp) { const k = H * 0.5 / (type === 'solar' ? 0.78 : 1.32), hy = cy + (aa.alt + REFR) / D * k; if (hy < H) { const y = Math.max(0, hy); ctx.fillStyle = up ? '#26332a' : 'rgba(30,40,34,0.86)'; ctx.fillRect(0, y, dw, H - y); if (hy > 0) line(ctx, { x: 0, y: hy }, { x: dw, y: hy }, '#6d8a6f', 1.4); } }
   else if (!up) { ctx.fillStyle = 'rgba(30,40,34,0.86)'; ctx.fillRect(0, 0, dw, H); }
@@ -1198,7 +1213,7 @@ function clockUI() {
   else { txt = whenTxt(t, srcKind === 'real'); const z = SRC.at(t), el = wrap((Math.atan2(z.M.y, z.M.x) - Math.atan2(z.S.y, z.S.x)) / D, 360); $('clock2').textContent = (t < 0 ? '−' : '+') + Math.abs(t / 24).toFixed(0) + ' days  ·  ' + ['new Moon', 'waxing crescent', 'first quarter', 'waxing gibbous', 'full Moon', 'waning gibbous', 'last quarter', 'waning crescent'][Math.round(el / 45) % 8] + '  ·  ' + fmtDeg(eclLat(z.M)) + ' from the plane'; }
   $('clock').textContent = txt; s.setAttribute('aria-valuetext', txt);
   $('playBtn').innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
-  if (scale === 'ecl') liveRows();
+  if (scale === 'ecl' && !simple) liveRows();
 }
 function row(k, v) { return '<div class="resrow"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
 const clockWord = a => ['top', 'upper right', 'right', 'lower right', 'bottom', 'lower left', 'left', 'upper left'][Math.round(a / 45) % 8];
@@ -1258,8 +1273,27 @@ function render() {
     for (const c of list) { const b = document.createElement('button'); b.innerHTML = '<b>' + hms(utAt(c.t)).slice(0, srcKind === 'real' ? 8 : 5) + '</b> ' + c.txt + (c.up ? '' : ' <i>(below horizon)</i>'); b.className = c.up ? '' : 'dn'; b.addEventListener('click', () => { stop(); T.ecl = clamp(c.t, EV.t0, EV.t1); draw(); }); $('contacts').appendChild(b); } }
   else if (!hide && scale !== 'ecl') { for (const z of almanac()) if (scale === 'year' ? z.kind !== 'None' : Math.abs(z.t) <= 360) { const b = document.createElement('button'); b.innerHTML = '<b>' + whenTxt(z.t) + '</b> ' + (scale === 'month' ? (z.type === 'solar' ? 'new: ' : 'full: ') : '') + kindTxt(z); b.title = 'Open this one in the eclipse view'; b.addEventListener('click', () => openSyz(z)); $('contacts').appendChild(b); } }
   $('contLbl').textContent = scale === 'ecl' ? 'Seen from here (UT)' : scale === 'month' ? 'Click to open' : 'Eclipses (click to open)';
-  $('note').textContent = hide ? 'Work it out from the numbers in the question.' : hint || autoNote();
+  $('note').textContent = hide ? 'Work it out from the numbers in the question.' : simple ? simpleNote() : hint || autoNote();
   fitSel(); draw();
+}
+function simpleNote() {   // what is on screen, in plain words
+  const s = curType() === 'solar';
+  return { None: s ? 'The Moon’s shadow misses the Earth.' : 'The Moon misses the Earth’s shadow.',
+    Total: s ? 'Total: somewhere on the Earth, the Moon covers the whole Sun.' : 'Total: the whole Moon is in the Earth’s dark inner shadow.',
+    Annular: 'Annular: a ring of Sun shows all around the Moon.', Hybrid: 'Hybrid: total in some places on the Earth, a ring (annular) in others.',
+    Partial: s ? 'Partial: the Moon covers only part of the Sun, even in the best place.' : 'Partial: only part of the Moon is in the Earth’s dark inner shadow (the umbra).',
+    Penumbral: 'Penumbral: the Moon is only in the faint outer shadow (the penumbra) and barely dims.' }[EV.kind];
+}
+// The simple view always shows the eclipse from space at its middle, drawn from the best place; the student's own place is kept for All controls.
+function simpleObs() { const q = curType() === 'solar' ? best() : subMoon(); obs.lat = q[0]; obs.lon = q[1]; }
+function setSimple(on) {
+  if (on === simple) return;
+  endQuiz(); stop();
+  if (on) { if (srcKind !== 'ideal') applyPreset('total'); fullObs = { lat: obs.lat, lon: obs.lon }; scale = 'ecl'; view = 'space'; hint = ''; $('setBox').open = true; }
+  simple = on; document.documentElement.classList.toggle('simple', on);
+  if (!on && fullObs) { obs.lat = fullObs.lat; obs.lon = fullObs.lon; }
+  document.querySelectorAll('#simpleRow button').forEach(b => { const lit = (b.dataset.simple === '1') === on; b.classList.toggle('on', lit); b.setAttribute('aria-pressed', lit); });
+  rebuild();
 }
 function autoNote() {
   const type = curType(), g = EV.gamma;
@@ -1334,7 +1368,7 @@ let lastT = 0;
 function stop() { playing = false; if ($('playBtn')) $('playBtn').innerHTML = '&#9654; Play'; }
 function tick(now) { if (!playing) return; const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; const [a, b] = range(); T[scale] += dt * SPEEDS[scale][spd[scale]][0]; if (T[scale] >= b) { T[scale] = b; stop(); draw(); return; } draw(); requestAnimationFrame(tick); }
 function play() { const [a, b] = range(); if (T[scale] >= b - 1e-6) T[scale] = a; playing = true; lastT = performance.now(); requestAnimationFrame(tick); }
-function toggle() { if (playing) { stop(); draw(); } else play(); }
+function toggle() { if (simple) return; if (playing) { stop(); draw(); } else play(); }
 function speedSel() { const s = $('speed'); s.innerHTML = SPEEDS[scale].map((x, i) => '<option value="' + i + '">1 s = ' + x[1] + '</option>').join(''); s.value = spd[scale]; }
 function setScale(s) { stop(); scale = s; speedSel(); if (s !== 'ecl') hint = ''; if (s === 'month') T.month = -15 * 24; if (s === 'year') T.year = -183 * 24; render(); }
 
@@ -1360,11 +1394,11 @@ function wire() {
   $('upSel').addEventListener('change', e => { horizonUp = e.target.value === 'h'; draw(); });
   $('playBtn').addEventListener('click', toggle); $('scrub').addEventListener('input', e => { if (playing) stop(); T[scale] = +e.target.value; draw(); }); $('speed').addEventListener('change', e => spd[scale] = +e.target.value);
   $('startBtn').addEventListener('click', () => { stop(); T[scale] = range()[0]; draw(); });
-  $('resetBtn').addEventListener('click', () => { endQuiz(); spd.ecl = 2; spd.month = 1; spd.year = 1; horizonUp = true; $('upSel').value = 'h'; $('showMap').checked = true; obs.lat = 39.83; obs.lon = -84.89; applyPreset('total'); view = 'space'; speedSel(); render(); });
+  $('resetBtn').addEventListener('click', () => { endQuiz(); spd.ecl = 2; spd.month = 1; spd.year = 1; horizonUp = true; $('upSel').value = 'h'; $('showMap').checked = true; obs.lat = 39.83; obs.lon = -84.89; applyPreset('total'); view = 'space'; speedSel(); if (simple) { fullObs = { lat: obs.lat, lon: obs.lon }; rebuild(); } else render(); });
   const c = $('geom'); let dr = null; const key = () => scale === 'ecl' ? view : scale;
   c.addEventListener('pointerdown', e => { const k = key(); dr = { x: e.clientX, y: e.clientY, k, m: false, y0: CAM[k] && CAM[k].yaw, p0: CAM[k] && CAM[k].pitch }; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (Math.hypot(dx, dy) > 4) dr.m = true; if (!dr.m || !CAM[dr.k] || (dr.k === 'globe' && closeUp)) return; dragging = true; CAM[dr.k].yaw = dr.y0 - dx * 0.008; CAM[dr.k].pitch = clamp(dr.p0 + dy * 0.008, -89 * D, 89 * D); draw(); });
-  const up = e => { if (dr && !dr.m && e.type === 'pointerup' && PICK && !quizHides()) { const r = c.getBoundingClientRect(), x = (e.clientX - r.left - PICK.x) / PICK.R, y = -(e.clientY - r.top - PICK.y) / PICK.R; if (x * x + y * y < 1) { const z = Math.sqrt(1 - x * x - y * y), n = eclToBody(add(add(mul(PICK.cam.r, x), mul(PICK.cam.u, y)), mul(PICK.cam.b, z)), PICK.st); hint = ''; setObs(nLat(n), nLon(n)); } } dr = null; if (dragging) { dragging = false; draw(); } };
+  const up = e => { if (dr && !dr.m && e.type === 'pointerup' && PICK && !simple && !quizHides()) { const r = c.getBoundingClientRect(), x = (e.clientX - r.left - PICK.x) / PICK.R, y = -(e.clientY - r.top - PICK.y) / PICK.R; if (x * x + y * y < 1) { const z = Math.sqrt(1 - x * x - y * y), n = eclToBody(add(add(mul(PICK.cam.r, x), mul(PICK.cam.u, y)), mul(PICK.cam.b, z)), PICK.st); hint = ''; setObs(nLat(n), nLon(n)); } } dr = null; if (dragging) { dragging = false; draw(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   c.addEventListener('dblclick', () => { resetCams(); draw(); });
   c.addEventListener('keydown', e => { const k = key(), d = { ArrowLeft: [0.1, 0], ArrowRight: [-0.1, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key]; if (e.key === ' ') { e.preventDefault(); toggle(); } else if (d && CAM[k]) { e.preventDefault(); CAM[k].yaw += d[0]; CAM[k].pitch = clamp(CAM[k].pitch + d[1], -89 * D, 89 * D); draw(); } });
@@ -1458,6 +1492,11 @@ $('bugSend').addEventListener('click', () => {
 });
 
 wire(); speedSel(); applyPreset('total'); view = 'space'; render();
+if (new URLSearchParams(location.search).get('simple') === '1') {   // ?simple=1: open in the simple view, with a switch to All controls
+  document.documentElement.classList.add('has-simple');
+  document.querySelectorAll('#simpleRow button').forEach(b => b.addEventListener('click', () => setSimple(b.dataset.simple === '1')));
+  setSimple(true);
+}
 window.addEventListener('load', () => { katexAll(); draw(); });
 </script>
 </body>
