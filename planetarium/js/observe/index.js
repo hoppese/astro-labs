@@ -6,6 +6,7 @@
 
 import { state, on, emit } from '../state.js';
 import { getFrame } from '../skyframe.js';
+import { flyTo } from '../nav.js';
 import { getBodies } from '../ephem.js';
 import { refEqj, refName } from '../objects.js';
 import { setRate, setTime } from '../clock.js';
@@ -554,6 +555,8 @@ export function openObserve() {
   S.mount = MT.createMount(state.timeMs); S.mount.rule = S.set.rule;
   S.panel.open();
   goObservatory();
+  // begin by looking where the telescope points (parked at the pole, in the north), so it is on screen from the first moment
+  requestAnimationFrame(() => { if (S.open && S.mount) flyTo(telescopeHor(getFrame()), { fov: Math.max(cam.fov, 60) }); });
   if (state.selected) setTargetFromSelection();
   clearInterval(ticker);
   ticker = setInterval(() => {
