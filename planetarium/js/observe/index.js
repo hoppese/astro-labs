@@ -23,23 +23,28 @@ import { loadConfig } from './vendor/config.js';
 import { evaluate, sunInfo } from './vendor/safety.js';
 import { sunRaDec, pointing, formatHA } from './vendor/astro.js';
 import * as MT from './mount.js';
-import { CAMERAS, cameraById, optics, TELESCOPE, REDUCERS, reducerById, unityGain, readNoise, ePerAdu, DARK } from './equipment.js';
-import { faintestUseful, fwhmArcsec, truthFwhm, darkRate } from './model.js';
+import { CAMERAS, cameraById, optics, TELESCOPE, REDUCERS, reducerById, unityGain, readNoise, ePerAdu, DARK, DUST_PLACES } from './equipment.js';
+import { faintestUseful, fwhmArcsec, truthFwhm, darkRate, cameraBasis } from './model.js';
 import { gatherStars } from './stars.js';
 import { loadFieldIndex, fieldsNear, loadTruth, onField } from './fields.js';
 import { gatherBodies, DISCS } from './bodies.js';
 import { dso } from '../catalog.js';
 import { createViewer } from './viewer.js';
 import { createFollow } from './follow.js';
+import { createFrames, framesHtml, combineHtml, TYPES } from './frames.js';
+import { planSeries, seriesAt, DITHER_PX } from './series.js';
+import { newTrain, cleanTrain, addDust, moveDust, refocus, trainOf, shadowSizes, MAX_DUST } from './train.js';
 
 export const OBSERVATORY = { name: 'Earlham Observatory', region: 'Richmond, Indiana, USA', lat: 39.8244, lon: -84.9142, elev: 300, tz: 'America/Indiana/Indianapolis' };
 const KEY = 'astro-labs.planetarium.observe.v1';
 const SKIES = [[21.7, 'Dark site'], [21.0, 'Rural'], [19.5, 'Suburban'], [18.5, 'Small town center'], [17.5, 'City']];
 const EXPOSURES = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 450, 600];
-const DEFAULTS = { cam: 'asi071', reducer: 'edge07', exposure: 10, gain: 90, bin: 1, sky: 19.5, seeing: 3.0, angle: 0, rule: 'auto', temp: {}, vignette: true, tab: 'scope' };
+const DEFAULTS = { cam: 'asi071', reducer: 'edge07', exposure: 10, gain: 90, bin: 1, sky: 19.5, seeing: 3.0, angle: 0, rule: 'auto', temp: {}, vignette: true, tab: 'scope',
+  type: 'light', count: 1, dither: true, satellites: true, cosmics: true, train: null, dustAt: 'window', region: 'crop', crop: [0.5, 0.5] };
+const TABS = ['scope', 'camera', 'sky', 'frames', 'combine'], MAX_COUNT = 60, BIAS_S = 0;
 
 const S = { panel: null, viewer: null, open: false, set: settings(), mount: null, config: null, fieldIndex: null,
-  fovGoal: null, target: null, verdict: null, exp: null, frameNo: 0, note: '', lastEval: 0, worker: null, jobs: new Map(), jobId: 0 };
+  fovGoal: null, target: null, verdict: null, exp: null, frameNo: 0, note: '', lastEval: 0, worker: null, jobs: new Map(), jobId: 0, frames: null, setNo: 0 };
 const D2R = Math.PI / 180;
 const $ = (sel) => S.panel.body.querySelector(sel);
 const save = () => saveJSON(KEY, S.set);
@@ -47,6 +52,8 @@ function settings() {
   const s = { ...DEFAULTS, ...loadJSON(KEY, {}) };
   s.reducer = reducerById(s.reducer).id;                    // stage 1 saved true / false
   if (!s.temp || typeof s.temp !== 'object') s.temp = {};
+  s.train = cleanTrain(s.train); if (!TYPES[s.type]) s.type = 'light'; if (!(s.count >= 1 && s.count <= MAX_COUNT)) s.count = 1;
+  if (!['crop', 'small'].includes(s.region)) s.region = 'crop'; if (!Array.isArray(s.crop) || !s.crop.every(Number.isFinite)) s.crop = [0.5, 0.5];
   return s;
 }
 /** The sensor's temperature for a camera (deg C): the setting, or the camera's default (cooled: -10; not cooled: about the air's). */
@@ -169,6 +176,7 @@ function worker() {
   }
   return S.worker;
 }
+const bareField = (m) => ({ ...m, stars: [], check: [], vec: undefined });
 async function makeFrameAsync(job, fieldMetas) {
   const w = worker();
   if (!w) {                                       // no module workers: on the page itself
@@ -178,78 +186,115 @@ async function makeFrameAsync(job, fieldMetas) {
     return makeFrame(job);
   }
   const id = ++S.jobId;
-  const metas = fieldMetas.map((m) => ({ ...m, stars: [], check: [], vec: undefined }));
+  const metas = fieldMetas.map(bareField);
   return new Promise((resolve, reject) => { S.jobs.set(id, { resolve, reject }); w.postMessage({ id, job, fields: metas }); });
 }
 
+/** Take what the foot of the panel says: one frame, or a series. Each frame is written down as a description (its seed, settings, pointing and the
+ *  optical train as it is now); a single one is also made whole at once, the frames of a series only when they are looked at (observe/frames.js). */
 async function takeFrame() {
   if (S.exp && !S.exp.done) return;
   syncMount();
-  const set = S.set, camera = cameraById(set.cam), T = +set.exposure;
+  const set = S.set, camera = cameraById(set.cam), type = set.type, light = type === 'light', T = type === 'bias' ? BIAS_S : +set.exposure, count = set.count;
   const devices = { camera: { gainMin: 0, gainMax: camera.gainMax, maxBin: 4, exposing: false } };
-  const r = evaluate({ type: 'camera.expose', duration: T, gain: Math.round(set.gain), bin: set.bin }, { config: S.config, now: state.timeMs, devices });
+  const r = evaluate({ type: 'camera.expose', duration: Math.max(T, 0.001), gain: Math.round(set.gain), bin: set.bin }, { config: S.config, now: state.timeMs, devices });
   const reasons = [...r.reasons];
   if (T > camera.maxExposure) reasons.push(`The ${camera.label} takes exposures of at most ${camera.maxExposure} s.`);
-  if (S.mount.target) reasons.push('The mount is still moving: wait for the slew to finish.');
+  if (light && S.mount.target) reasons.push('The mount is still moving: wait for the slew to finish.');
   if (reasons.length) { S.note = reasons.join(' '); render(); return; }
-  const t0 = state.timeMs, p = MT.pointingOf(S.mount, site(), t0), parked = S.mount.parked || p.alt < 0;
-  const pa = effectivePA(p.pierSide), o = optics(set.cam, set.reducer, 1);
-  // with tracking off the mount stands still while the sky turns: where its centre has gone by the end
-  const end = MT.pointingOf(S.mount.tracking ? S.mount : { ...S.mount }, site(), t0 + T * 1000);
-  const centreEnd = S.mount.tracking ? p.vec : end.vec;
-  const job = { cam: camera, tel: TELESCOPE, focal: o.focal, reducerT: o.reducer.transmission, bin: set.bin, gain: Math.round(set.gain), exposure: T, pa,
-    centre: p.vec, centreEnd, skyMu: parked ? 99 : +set.sky, seeing: +set.seeing, airmass: airmass(Math.max(1, p.alt)), seed: (Math.random() * 4294967295) >>> 0, stars: { n: 0, vec: [], v: [], bv: [] },
-    vignetteCorner: set.vignette ? o.reducer.vignetteCorner : 1, tempC: tempOf(camera), dark: DARK };
-  S.exp = { t0, tEnd: t0 + T * 1000, phase: 'stars', done: false, frame: null, job, p, parked, set: { ...set }, name: parked ? '' : S.mount.lastTarget || '' };
-  S.note = '';
+  const t0 = state.timeMs, o = optics(set.cam, set.reducer, 1), seed = (Math.random() * 4294967295) >>> 0;
+  const plan = planSeries({ count, exposure: T, t0, seed, dither: light && set.dither, satellites: light && set.satellites });
+  const train = trainOf(set.train, set.cam, set.reducer, set.angle), kRad = camera.pix / 1000 / o.focal, crop = regionMiddle(camera);
+  // the mount run ahead, frame by frame: with tracking off it stands still while the sky turns; at the meridian limit the series ends
+  const m = { ...S.mount, target: null }, tracked = m.tracking, frames = []; let cut = false;
+  for (const f of plan.frames) {
+    if (light && f.k) { MT.advance(m, site(), f.start, { cwLimitDeg: S.config.limits.counterweightUpLimitDeg }); if (tracked && !m.tracking) { cut = true; break; } }
+    const p = MT.pointingOf(m, site(), f.start), pa = effectivePA(p.pierSide), end = m.tracking ? null : MT.pointingOf(m, site(), f.end), basis = cameraBasis(p.vec, pa);
+    const nudge = (v) => (f.dx || f.dy ? unit(v.map((x, i) => x - kRad * (f.dx * basis.right[i] - f.dy * basis.up[i]))) : v);
+    frames.push({ id: `${seed.toString(36)}-${f.k}`, setup: String(S.setNo + 1), type, t0: f.start, exposure: T, gain: Math.round(set.gain), bin: set.bin, tempC: tempOf(camera), seed: f.seed, p, pa, tracking: m.tracking,
+      centre: nudge(p.vec), centreEnd: nudge(end ? end.vec : p.vec), airmass: airmass(Math.max(1, p.alt)), train, vignetteCorner: set.vignette ? o.reducer.vignetteCorner : 1, cosmics: !!set.cosmics && T > 0,
+      sat: f.sat && light ? { x: crop[0] + f.sat.u * crop[2], y: crop[1] + f.sat.v * crop[2], angle: f.sat.angle } : null });
+  }
+  plan.frames.length = frames.length; plan.end = plan.frames[frames.length - 1].end;
+  const p = frames[0].p, pa = frames[0].pa, parked = S.mount.parked || p.alt < 0, centreEnd = frames[0].centreEnd;
+  const job = { cam: camera, tel: TELESCOPE, focal: o.focal, reducerT: o.reducer.transmission, skyMu: light && parked ? 99 : +set.sky, seeing: +set.seeing, dark: DARK, stars: { n: 0, vec: [], v: [], bv: [] } };
+  const F = { id: 's' + ++S.setNo, no: S.setNo, type, camId: set.cam, reducer: set.reducer, exposure: T, gain: Math.round(set.gain), bin: set.bin, tempC: tempOf(camera), sky: job.skyMu, seeing: job.seeing, name: light && !parked ? S.mount.lastTarget || '' : '', parked: light && parked, dither: light && set.dither && count > 1,
+    frames, setup: job, fields: [], starInfo: { n: 0, vLim: 0, complete: null, sources: [] }, seen: {} };
+  S.exp = { t0, tEnd: plan.end, plan, phase: 'stars', done: false, ready: false, frame: null, set: F };
+  S.note = cut ? `The series ends after ${frames.length} frame${frames.length === 1 ? '' : 's'}: tracking stops there at the meridian limit.` : '';
   if (!state.playing || state.rate < 0 || state.rate > 10) setRate(1);
   render();
   const exp = S.exp;
   try {
     let fields = [];
-    if (!parked) {
-      const drift = Math.acos(Math.min(1, p.vec[0] * centreEnd[0] + p.vec[1] * centreEnd[1] + p.vec[2] * centreEnd[2]));
-      const rad = Math.hypot(o.wDeg, o.hDeg) / 2 * D2R * 1.05 + drift + 30 / 3600 * D2R;
+    if (light && !parked) {
+      const drift = Math.acos(Math.min(1, p.vec[0] * centreEnd[0] + p.vec[1] * centreEnd[1] + p.vec[2] * centreEnd[2])), last = frames[frames.length - 1].p.vec;
+      const wander = m.tracking ? 0 : Math.acos(Math.min(1, p.vec[0] * last[0] + p.vec[1] * last[1] + p.vec[2] * last[2]));          // (not tracking: the whole series slides along)
+      const rad = Math.hypot(o.wDeg, o.hDeg) / 2 * D2R * 1.05 + drift + wander + (F.dither ? 1.5 * DITHER_PX * kRad : 0) + 30 / 3600 * D2R;
       const mid = drift > 0 ? unit([p.vec[0] + centreEnd[0], p.vec[1] + centreEnd[1], p.vec[2] + centreEnd[2]]) : p.vec;
       try { S.fieldIndex = S.fieldIndex || await loadFieldIndex(); fields = fieldsNear(S.fieldIndex, mid, rad + drift / 2); } catch (e) { fields = []; }
-      const vLim = Math.max(8, Math.min(20.5, faintestUseful({ ...job, exposure: Math.max(T, 0.01) }) + 0.5));
+      const vLim = Math.max(8, Math.min(20.5, faintestUseful({ ...job, gain: F.gain, exposure: Math.max(T, 0.01) }) + 0.5));
       // the online star service may take its time during a long exposure (it runs while the exposure does), at least 12 s
       const st = await gatherStars(mid, rad + drift / 2, vLim, getFrame().years, { budgetMs: Math.min(90000, Math.max(12000, T * 1000)), fields });
-      const sys = gatherBodies(p.vec, rad, pa, t0, t0 + T * 1000);          // planets, moons, the Moon: from the planetarium's ephemeris
-      job.bodies = sys.discs; job.points = sys.points; exp.seen = sys.seen;
+      for (const f of frames) {                                              // planets, moons, the Moon: from the planetarium's ephemeris
+        const sys = gatherBodies(f.p.vec, rad, f.pa, f.t0, f.t0 + T * 1000);
+        f.bodies = sys.discs; f.points = sys.points; if (f === frames[0]) F.seen = sys.seen;
+        if (!sys.discs.length && !sys.points.n) break;                       // none near: none in the rest of the series either
+        await new Promise((ok) => setTimeout(ok));
+      }
       job.stars = { n: st.n, vec: st.vec, v: st.v, bv: st.bv };
-      exp.starInfo = { n: st.n, vLim, complete: st.complete, sources: st.sources, inFields: st.inFields };
-    } else exp.starInfo = { n: 0, vLim: 0, complete: null, sources: [] };
-    exp.fields = fields;
+      F.starInfo = { n: st.n, vLim, complete: st.complete, sources: st.sources, inFields: st.inFields };
+    }
+    F.fields = fields;
     if (exp !== S.exp) return;
     exp.phase = 'exposing';
-    exp.frame = await makeFrameAsync(job, fields);
+    S.frames.setup(frames[0].setup, { ...job, fields: fields.map(bareField) });
+    if (frames.length === 1) exp.frame = await makeFrameAsync({ ...job, ...frames[0] }, fields);
+    exp.ready = true;
   } catch (e) {
     console.error(e);
     if (exp === S.exp) { exp.done = true; S.note = 'The frame could not be made (' + e.message + ').'; }
   }
   render();
 }
-function cancelFrame() { if (S.exp && !S.exp.done) { S.exp.done = true; S.exp = null; S.note = 'Exposure cancelled.'; render(); } }
-function deliver() {
-  const e = S.exp; e.done = true;
-  S.frameNo++;
-  const cam0 = e.job.cam, o = optics(cam0.id, e.set.reducer, e.set.bin), st = e.frame.stats || {};
-  const meta = {
-    n: S.frameNo, object: e.name || 'no target', dateObs: new Date(e.t0).toISOString().slice(0, 23), exposure: e.job.exposure, gain: e.job.gain, bin: e.job.bin,
-    pixUm: cam0.pix, focal: e.job.focal, aperture: TELESCOPE.aperture, camera: 'ZWO ' + cam0.label, telescope: TELESCOPE.label + (o.reducer.id !== 'none' ? ' + ' + o.reducer.short : ''),
-    raJ: e.p.raJ * 15, decJ: e.p.decJ, adcTop: e.job.bin > 1 ? 65535 : (2 ** cam0.bits - 1) * 2 ** (16 - cam0.bits), pa: e.job.pa, scale: o.scale, pierSide: e.p.pierSide === MT.PIER_EAST ? 'EAST' : 'WEST', lat: site().latitude, lon: site().longitude,
-    ePerAdu16: ePerAdu(cam0, e.job.gain) / 2 ** (16 - cam0.bits), wDeg: o.wDeg, hDeg: o.hDeg, tracking: e.job.centreEnd === e.job.centre, parked: e.parked,
-    stars: e.starInfo, fwhm: fwhmArcsec(e.job.seeing, TELESCOPE), sky: e.job.skyMu, seeing: e.job.seeing, alt: e.p.alt, airmass: e.job.airmass,
-    crval1: e.p.raJ * 15, crval2: e.p.decJ, crpix1: cam0.w / (2 * e.job.bin) + 0.5, crpix2: cam0.h / (2 * e.job.bin) + 0.5,
-    bodies: (st.discs || []).filter((d) => d.touches).map((d) => ({ id: d.id, ...e.seen[d.id] })),
-    fwhmUsed: st.fwhmArcsec, truthCover: st.truthCover || 0, fields: (e.fields || []).map((f) => ({ label: f.label, credit: f.credit, fwhm: truthFwhm(f) })),
-    tempC: e.job.tempC, darkE: st.darkE || 0, cooled: !!cam0.cooled, bias: 512, vignette: e.job.vignetteCorner < 1,
+/** The middle of the part being worked on, in unbinned pixels, and its size: [x, y, size]. */
+function regionMiddle(camera) { const c = S.set.region === 'crop' ? S.set.crop : [0.5, 0.5], h = 512 * S.set.bin; return [Math.max(h, Math.min(camera.w - h, c[0] * camera.w)), Math.max(h, Math.min(camera.h - h, c[1] * camera.h)), Math.min(1024 * S.set.bin, camera.h)]; }
+function cancelFrame() {
+  const e = S.exp; if (!e || e.done) return;
+  const n = e.ready ? seriesAt(e.plan, state.timeMs).done : 0;
+  if (n > 0 && n < e.set.frames.length) { e.set.frames.length = n; S.note = `Stopped: ${n} frame${n === 1 ? '' : 's'} kept.`; deliver(); return; }
+  e.done = true; S.exp = null; S.note = 'Exposure cancelled.'; render();
+}
+/** The facts of frame k of a set, for the viewer and the FITS file. st: what the image model counted (whole frames only). */
+function metaOf(F, k, st = {}) {
+  const d = F.frames[k], cam0 = cameraById(F.camId), o = optics(F.camId, F.reducer, F.bin);
+  return {
+    n: F.firstNo + k, type: F.type, imageType: `${TYPES[F.type][0]} Frame`, noSky: F.type !== 'light', object: F.type === 'light' ? F.name || 'no target' : TYPES[F.type][0], dateObs: new Date(d.t0).toISOString().slice(0, 23), exposure: F.exposure, gain: F.gain, bin: F.bin,
+    pixUm: cam0.pix, focal: o.focal, aperture: TELESCOPE.aperture, camera: 'ZWO ' + cam0.label, telescope: TELESCOPE.label + (o.reducer.id !== 'none' ? ' + ' + o.reducer.short : ''),
+    raJ: d.p.raJ * 15, decJ: d.p.decJ, adcTop: F.bin > 1 ? 65535 : (2 ** cam0.bits - 1) * 2 ** (16 - cam0.bits), pa: d.pa, scale: o.scale, pierSide: d.p.pierSide === MT.PIER_EAST ? 'EAST' : 'WEST', lat: site().latitude, lon: site().longitude,
+    ePerAdu16: ePerAdu(cam0, F.gain) / 2 ** (16 - cam0.bits), wDeg: o.wDeg, hDeg: o.hDeg, tracking: d.tracking, parked: F.parked,
+    stars: F.starInfo, fwhm: fwhmArcsec(F.seeing, TELESCOPE), sky: F.sky, seeing: F.seeing, alt: d.p.alt, airmass: d.airmass,
+    crval1: MT.raDecFromVec(d.centre).ra * 15, crval2: MT.raDecFromVec(d.centre).dec, crpix1: cam0.w / (2 * F.bin) + 0.5, crpix2: cam0.h / (2 * F.bin) + 0.5,
+    bodies: (st.discs || []).filter((x) => x.touches).map((x) => ({ id: x.id, ...F.seen[x.id] })),
+    fwhmUsed: st.fwhmArcsec, truthCover: st.truthCover || 0, fields: (F.fields || []).map((f) => ({ label: f.label, credit: f.credit, fwhm: truthFwhm(f) })),
+    tempC: F.tempC, darkE: st.darkE || 0, cooled: !!cam0.cooled, bias: 512, vignette: d.vignetteCorner < 1,
   };
-  S.viewer.show(e.frame, meta);
-  if (isNarrow()) S.panel.peek(true);           // a phone: the frame takes the screen, the panel folds to its title
-  S.exp = null;
+}
+function deliver() {
+  const e = S.exp, F = e.set; e.done = true; S.exp = null;
+  F.firstNo = S.frameNo + 1; S.frameNo += F.frames.length;
+  S.frames.add(F);
+  if (e.frame) { S.viewer.show(e.frame, metaOf(F, 0, e.frame.stats)); requestAnimationFrame(() => S.frames.seen(F)); if (isNarrow()) S.panel.peek(true); }           // a phone: the frame takes the screen, the panel folds to its title
+  else S.frames.show({ kind: 'frame', set: F.id, k: 0 });
   render();
+}
+/** The whole of a frame taken earlier, every pixel: made again from its description. */
+async function openFull(F, k) {
+  if (S.exp && !S.exp.done) { S.note = 'The camera is taking frames: wait for them.'; render(); return; }
+  S.viewer.working(0.3, 'Making the whole frame');
+  try { const f = await makeFrameAsync({ ...F.setup, ...F.frames[k] }, F.fields); S.viewer.show(f, metaOf(F, k, f.stats)); requestAnimationFrame(() => S.frames.seen(F)); if (isNarrow()) S.panel.peek(true); }
+  catch (e) { console.error(e); S.note = 'The frame could not be made (' + e.message + ').'; }
+  S.viewer.working(); render();
 }
 
 // ---------------------------------------------------------------- following the telescope with the view
@@ -372,14 +417,16 @@ function build() {
   S.panel = makePanel({ id: 'obsPanel', title: 'Observe', cls: 'ob-panel', onClose: () => closeObserve(true) });
   S.panel.sub.textContent = 'C14 telescope simulator';
   S.panel.body.innerHTML = `
-  <details class="ob-how"><summary>How to use</summary><p>Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there; <b>Go</b> moves the telescope, whose camera field is the orange rectangle. Then set the camera and press <b>Take frame</b>. The frame comes back as the camera's raw numbers, shown linear: use the histogram and the stretch under it to see what is there. <b>Back to the sky</b> shrinks the frame to a small picture in the corner; click that to open it again. Speed buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. After <b>Go</b> the view follows the telescope; drag or zoom the sky, or search for something, and it lets go. <b>View follows</b> (Telescope tab) shows on or off and brings the view back. Nothing here is graded or sent anywhere.</p>
+  <details class="ob-how" id="obHow"><summary>How to use</summary><p>Click a star or object on the sky (or search at the top) to make it the target. The panel says whether the mount may go there; <b>Go</b> moves the telescope, whose camera field is the orange rectangle. Then set the camera and press <b>Take frame</b>. The frame comes back as the camera's raw numbers, shown linear: use the histogram and the stretch under it to see what is there. <b>Back to the sky</b> shrinks the frame to a small picture in the corner; click that to open it again. Speed buttons run the clock at real time, ten times faster, or skip to the end of a slew or exposure. After <b>Go</b> the view follows the telescope; drag or zoom the sky, or search for something, and it lets go. <b>View follows</b> (Telescope tab) shows on or off and brings the view back. Nothing here is graded or sent anywhere.</p>
   <p>A color camera's frame is its raw mosaic: each pixel saw red, green or blue light through its own filter (zoom in to see the pattern). <b>Debayer</b> makes a color picture from it; the color sliders then set the white balance before you stretch.</p>
   <p>A <b>stretch</b> decides how bright each number looks on the screen; it never changes the numbers. <b>Stretch</b> lists the usual ones, each with its own slider, and <b>Black</b> and <b>White</b> set which numbers become black and white. <b>Edit by hand</b> turns the stretch in use into a curve over the histogram: drag its nodes, click the curve to add one, double-click a node (or drag it off the plot) to remove it. With the keyboard, Tab to a node and use the arrow keys. Zoom the histogram with − and +. <b>Save picture</b> saves it as it looks (a JPEG of the whole frame; the arrow beside it has PNG files); <b>Save FITS</b> saves the camera's own numbers.</p></details>
   <details class="ob-how" id="obPics"><summary>What has a picture?</summary><div id="obPicList"></div></details>
   <div class="ob-tabs" role="tablist" aria-label="Observe settings">
     <button type="button" role="tab" class="ob-tab" data-tab="scope" id="obTabScope">Telescope</button>
     <button type="button" role="tab" class="ob-tab" data-tab="camera" id="obTabCamera">Camera</button>
-    <button type="button" role="tab" class="ob-tab" data-tab="sky" id="obTabSky">Sky and sensor</button>
+    <button type="button" role="tab" class="ob-tab" data-tab="sky" id="obTabSky">Sky, sensor</button>
+    <button type="button" role="tab" class="ob-tab" data-tab="frames" id="obTabFrames">Frames</button>
+    <button type="button" role="tab" class="ob-tab" data-tab="combine" id="obTabCombine">Combine</button>
   </div>
   <section class="ob-sec" data-pane="scope" role="tabpanel" aria-labelledby="obTabScope">
     <div class="ob-site"><span id="obSite"></span><button type="button" class="btn quiet ob-small" id="obTonight" title="The observatory, tonight after dark">Observatory, tonight</button></div>
@@ -409,16 +456,28 @@ function build() {
       <label class="ob-sel"><span class="ob-l">Sky brightness</span><select class="field" id="obSky">${SKIES.map(([m, n]) => `<option value="${m}">${n}: ${m} mag/arcsec²</option>`).join('')}</select></label>
       ${numberRow('obSeeing', 'Seeing', '″')}
       ${numberRow('obTemp', 'Sensor temperature', '°C')}
-      <label class="check ob-vig"><input type="checkbox" id="obVig"> Vignetting</label>
     </div>
     <div class="ob-optics" id="obSensor"></div>
+    <div class="ob-checks">
+      <label class="check"><input type="checkbox" id="obVig"> Vignetting</label><label class="check"><input type="checkbox" id="obHot"> Hot pixels</label><label class="check"><input type="checkbox" id="obGlow"> Amplifier glow</label>
+      <label class="check"><input type="checkbox" id="obCosm"> Cosmic rays</label><label class="check"><input type="checkbox" id="obSat"> Satellites (in series)</label></div>
+    <div class="ob-train"><div class="ob-l" id="obDust"></div>
+      <div class="ob-row"><select class="field" id="obDustAt" aria-label="Where to put dust">${DUST_PLACES.map((d) => `<option value="${d.id}">${esc(d.label)}</option>`).join('')}</select><button type="button" class="btn ob-small" id="obDustAdd">Add a speck</button><button type="button" class="btn quiet ob-small" id="obDustLess">Remove one</button><button type="button" class="btn quiet ob-small" id="obDustNone">Clean all</button></div>
+      <div class="ob-row"><button type="button" class="btn quiet ob-small" id="obDustMove" title="A puff of air: the same dust, somewhere else">Dust moves</button><button type="button" class="btn quiet ob-small" id="obFocus" title="The C14 focuses by moving its main mirror, which leans a little: the light falls a little to one side">Refocus</button><span class="ob-muted">Turn the camera: Camera angle.</span></div>
+      <details class="ob-dig"><summary>How big is a dust shadow?</summary><p id="obDig"></p></details></div>
   </section>
+  <section class="ob-sec" data-pane="frames" role="tabpanel" aria-labelledby="obTabFrames" hidden>${framesHtml}
+    <label class="check"><input type="checkbox" id="obDither"> Dither: point a few pixels elsewhere for each light of a series</label>
+  </section>
+  <section class="ob-sec" data-pane="combine" role="tabpanel" aria-labelledby="obTabCombine" hidden>${combineHtml}</section>
   <section class="ob-sec ob-foot">
-    <div class="ob-row ob-shoot"><button type="button" class="btn primary" id="obShoot">Take frame</button><button type="button" class="btn quiet" id="obCancel" hidden>Cancel</button><button type="button" class="btn quiet" id="obShow" hidden>Show last frame</button><span class="ob-sum" id="obSum"></span></div>
-    <div class="ob-prog" id="obProg" hidden><div class="ob-bar"><i id="obBar"></i></div><span id="obProgT"></span></div>
+    <div class="ob-row ob-shoot"><select class="field" id="obType" aria-label="What kind of frame">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t[0]}</option>`).join('')}</select><span class="ob-l">×</span><span class="ob-step"><button type="button" class="ob-dn" data-for="obCount" aria-label="Fewer">−</button><input id="obCount" class="field" inputmode="numeric" autocomplete="off" aria-label="How many"><button type="button" class="ob-up" data-for="obCount" aria-label="More">+</button></span><button type="button" class="btn primary" id="obShoot">Take frame</button><button type="button" class="btn quiet" id="obCancel" hidden>Cancel</button></div>
+    <div class="ob-row ob-under"><button type="button" class="btn quiet ob-small" id="obShow" hidden>Show last frame</button><span class="ob-sum" id="obSum"></span></div>
+    <div class="ob-prog" id="obProg" hidden><div class="ob-bar"><i id="obBar"></i></div><span id="obProgT"></span><button type="button" class="btn quiet ob-small" id="obSkip" title="Move the clock to the end">Skip</button></div>
     <div class="ob-note" id="obNote" aria-live="polite"></div>
   </section>`;
   const b = S.panel.body;
+  S.frames = createFrames({ body: b, get viewer() { return S.viewer; }, set: S.set, save, metaOf, openFull, narrow: isNarrow, peek: () => S.panel.peek(true) });
   selectAllOnFocus(b, 'input.field');
   $('#obPics').addEventListener('toggle', (e) => { if (!e.target.open) return; const fill = () => { $('#obPicList').innerHTML = pictureList(); }; fill(); if (!S.fieldIndex) loadFieldIndex().then((ix) => { S.fieldIndex = ix; fill(); }, () => { $('#obPicList').textContent = 'The list could not be read.'; }); });
   $('#obGo').addEventListener('click', go);
@@ -431,7 +490,18 @@ function build() {
   $('#obRule').addEventListener('change', (e) => { S.set.rule = e.target.value; S.mount.rule = S.set.rule; save(); judge(); render(); });
   $('#obCam').addEventListener('change', (e) => { S.set.cam = e.target.value; const c = cameraById(S.set.cam); if (S.set.gain > c.gainMax) S.set.gain = Math.round(unityGain(c)); if (S.set.exposure > c.maxExposure) S.set.exposure = c.maxExposure; save(); fill(); render(); emit('render'); });
   $('#obRed').addEventListener('change', (e) => { S.set.reducer = e.target.value; save(); render(); emit('render'); });
-  $('#obVig').addEventListener('change', (e) => { S.set.vignette = e.target.checked; save(); render(); });
+  for (const [id, key] of [['obVig', 'vignette'], ['obCosm', 'cosmics'], ['obSat', 'satellites'], ['obDither', 'dither']]) $('#' + id).addEventListener('change', (e) => { S.set[key] = e.target.checked; save(); render(); });
+  const train = (fn) => () => { S.set.train = fn(S.set.train); save(); render(); };
+  for (const [id, key] of [['obHot', 'hot'], ['obGlow', 'glow']]) $('#' + id).addEventListener('change', (e) => train((t) => ({ ...t, [key]: e.target.checked }))());
+  $('#obDustAt').addEventListener('change', (e) => { S.set.dustAt = e.target.value; save(); render(); });
+  $('#obDustAdd').addEventListener('click', train((t) => addDust(t, S.set.dustAt)));
+  $('#obDustLess').addEventListener('click', train((t) => { const k = t.dust.map((d) => d.where).lastIndexOf(S.set.dustAt); return { ...t, dust: t.dust.filter((d, i) => i !== k) }; }));
+  $('#obDustNone').addEventListener('click', train((t) => ({ ...t, dust: [] })));
+  $('#obDustMove').addEventListener('click', () => { train(moveDust)(); S.note = 'The dust has moved. Frames taken from now on show it in its new places.'; render(); });
+  $('#obFocus').addEventListener('click', () => { train(refocus)(); S.note = 'Refocused: the mirror has moved, and the light falls a little to one side of where it did.'; render(); });
+  $('#obType').addEventListener('change', (e) => { S.set.type = e.target.value; save(); render(); });
+  $('#obSkip').addEventListener('click', () => speed('skip'));
+  S.frames.bind(holdRepeat, readNumber);
   for (const t of b.querySelectorAll('.ob-tab')) t.addEventListener('click', () => { S.set.tab = t.dataset.tab; save(); showTab(); });
   b.querySelector('.ob-tabs').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -449,12 +519,13 @@ function build() {
     obGain: { key: 'gain', min: 0, max: () => cameraById(S.set.cam).gainMax, step: 5, round: 1, fmt: (v) => String(Math.round(v)) },
     obAngle: { key: 'angle', min: 0, max: () => 359.9, step: 1, wrap: true, fmt: (v) => String(+v.toFixed(1)) },
     obSeeing: { key: 'seeing', min: 0.5, max: () => 10, step: 0.1, fmt: (v) => v.toFixed(1) },
+    obCount: { key: 'count', min: 1, max: () => MAX_COUNT, ladder: [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 30, 40, 50, 60], round: 1, fmt: (v) => String(Math.round(v)) },
     obTemp: { get: () => tempOf(cameraById(S.set.cam)), put: (v) => { S.set.temp = { ...S.set.temp, [S.set.cam]: v }; }, min: -30, max: () => 40, step: 1, round: 1, fmt: (v) => String(Math.round(v)) },
   };
   for (const [id, n] of Object.entries(NUM)) {
     const inp = $('#' + id);
     n.get = n.get || (() => S.set[n.key]); n.put = n.put || ((v) => { S.set[n.key] = v; });
-    inp.addEventListener('input', () => { const r = readNumber(inp.value); const ok = r.v !== undefined && r.v >= n.min && r.v <= n.max(); inp.classList.toggle('bad', !ok && !r.empty); if (ok) { n.put(r.v); save(); render(); } });
+    inp.addEventListener('input', () => { const r = readNumber(inp.value); const ok = r.v !== undefined && r.v >= n.min && r.v <= n.max(); inp.classList.toggle('bad', !ok && !r.empty); if (ok) { n.put(n.round ? Math.round(r.v) : r.v); save(); render(); } });
     inp.addEventListener('change', () => { const r = readNumber(inp.value); let v = r.v === undefined ? n.get() : r.v; v = Math.min(n.max(), Math.max(n.min, v)); if (n.round) v = Math.round(v); n.put(v); inp.value = n.fmt(v); inp.classList.remove('bad'); save(); render(); });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); });
     const stepOnce = (dir) => {
@@ -477,13 +548,13 @@ function holdRepeat(btn, fn) {
   btn.addEventListener('click', (e) => { if (e.detail === 0) fn(); });        // the keyboard (Enter, Space): one step a press
 }
 function showTab() {
-  const tab = ['scope', 'camera', 'sky'].includes(S.set.tab) ? S.set.tab : 'scope';
+  const tab = TABS.includes(S.set.tab) ? S.set.tab : 'scope';
   for (const t of S.panel.body.querySelectorAll('.ob-tab')) { const on = t.dataset.tab === tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
   for (const p of S.panel.body.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== tab;
   if (tab === 'scope') drawMountSketch($('#obSketch'));
 }
 function fill() {
-  $('#obCam').value = S.set.cam; $('#obRed').value = S.set.reducer; $('#obVig').checked = !!S.set.vignette; $('#obBin').value = String(S.set.bin); $('#obRule').value = S.set.rule;
+  $('#obCam').value = S.set.cam; $('#obRed').value = S.set.reducer; $('#obBin').value = String(S.set.bin); $('#obRule').value = S.set.rule;
   const sky = SKIES.find(([m]) => m === +S.set.sky) ? S.set.sky : 19.5; $('#obSky').value = String(sky);
   for (const [id, n] of Object.entries(S.fmtNum)) { const inp = $('#' + id); if (document.activeElement !== inp) inp.value = n.fmt(n.get()); }
   showTab();
@@ -536,20 +607,28 @@ function render() {
     fb.title = fo ? 'The telescope stays in the middle of the view. Drag or zoom the sky to let go.' : 'Bring the view back to the telescope and keep it there';
   }
   // optics
-  const o = optics(S.set.cam, S.set.reducer, S.set.bin), c = o.cam;
+  const o = optics(S.set.cam, S.set.reducer, S.set.bin), c = o.cam, T = S.set.train;
+  for (const [id, on] of [['obVig', S.set.vignette], ['obCosm', S.set.cosmics], ['obSat', S.set.satellites], ['obDither', S.set.dither], ['obHot', T.hot], ['obGlow', T.glow]]) $('#' + id).checked = !!on;
+  $('#obDustAt').value = S.set.dustAt; if (S.set.type !== $('#obType').value) $('#obType').value = S.set.type;
+  const at = (w) => T.dust.filter((d) => d.where === w).length; setHtml('obDust', `Dust: ${DUST_PLACES.map((p) => `${at(p.id)} on the ${p.label.toLowerCase()}`).join(', ')}${o.reducer.id === 'none' && at('reducer') ? ' (no reducer fitted)' : ''}`);
+  $('#obDustAdd').disabled = T.dust.length >= MAX_DUST; $('#obDustLess').disabled = !at(S.set.dustAt); $('#obDustNone').disabled = $('#obDustMove').disabled = !T.dust.length;
+  setHtml('obDig', `Light reaches each pixel in a cone from the whole aperture. A speck blocks a little of the cones of all the pixels within a circle, and the C14’s central obstruction leaves a hole in it: a ring. Its diameter is the speck’s distance from the sensor divided by the focal ratio, whatever the speck’s size. At f/${o.fRatio.toFixed(1)}: ` +
+    shadowSizes(S.set.cam, S.set.reducer).filter((x) => x.dist).map((x) => `${x.label.toLowerCase()}, ${x.dist} mm ÷ ${x.fRatio.toFixed(1)} = ${x.mm.toFixed(x.mm < 1 ? 2 : 1)} mm, ${Math.round(x.px).toLocaleString('en-US')} pixels`).join('; ') + '. (The distances are assumed, except the reducer’s.)');
   setHtml('obOptics', `${TELESCOPE.label}${o.reducer.id !== 'none' ? ' + ' + esc(o.reducer.short) : ''}: ${o.focal.toFixed(0)} mm, f/${o.fRatio.toFixed(1)} · field ${(o.wDeg * 60).toFixed(1)}′ × ${(o.hDeg * 60).toFixed(1)}′ · ${o.wPx} × ${o.hPx} px at ${o.scale.toFixed(2)}″/px<br>` +
     `<span class="ob-muted">${c.color ? 'Color' : 'Mono'}, ${c.bits}-bit, full well ${(c.fullWell / 1000).toFixed(1)}k e⁻ · gain ${Math.round(S.set.gain)}: ${ePerAdu(c, S.set.gain).toFixed(2)} e⁻/ADU (${c.bits}-bit), read noise ${readNoise(c, S.set.gain).toFixed(1)} e⁻ · unity gain ≈ ${Math.round(unityGain(c))}</span>`);
   const tC = tempOf(c);
   setHtml('obSensor', `${c.cooled ? 'Cooled camera: it holds the temperature set.' : 'Not cooled: the sensor runs at about the air temperature plus a few degrees.'} Dark current at ${Math.round(tC)} °C: ${fmtSig(darkRate(c, tC, DARK))} e⁻/s per pixel, plus a few hot pixels.`);
-  setHtml('obSum', `${esc(c.label)} · ${+S.set.exposure} s · gain ${Math.round(S.set.gain)} · bin ${S.set.bin}`);
+  setHtml('obSum', `${esc(c.label)} · ${S.set.type === 'bias' ? 'shortest exposure' : +S.set.exposure + ' s'} · gain ${Math.round(S.set.gain)} · bin ${S.set.bin}`);
   // exposure progress
   const e = S.exp, busy = !!(e && !e.done);
-  $('#obShoot').disabled = busy; $('#obCancel').hidden = !busy; $('#obShow').hidden = busy || !S.viewer.has() || S.viewer.isOpen();
+  const words = S.set.count > 1 ? `Take ${S.set.count} ${TYPES[S.set.type][1]}` : S.set.type === 'light' ? 'Take frame' : `Take ${TYPES[S.set.type][0].toLowerCase()}`; if ($('#obShoot').textContent !== words) $('#obShoot').textContent = words;
+  $('#obShoot').hidden = busy; $('#obCancel').hidden = !busy; $('#obShow').hidden = busy || !S.viewer.has() || S.viewer.isOpen();
   $('#obProg').hidden = !busy;
   if (busy) {
-    const T = e.job.exposure, done = Math.min(T, Math.max(0, (state.timeMs - e.t0) / 1000));
-    $('#obBar').style.width = (100 * done / T).toFixed(1) + '%';
-    const txt = done < T ? `Exposing: ${done.toFixed(T < 10 ? 1 : 0)} of ${T} s` + (e.phase === 'stars' ? ' (finding the stars in the field)' : '') : 'Reading out…';
+    const n = e.plan.frames.length, T = e.set.exposure, q = seriesAt(e.plan, state.timeMs), done = T * (q.current ? q.fraction : 1), last = state.timeMs >= e.tEnd;
+    $('#obBar').style.width = (100 * (n > 1 ? (q.done + q.fraction) / n : last ? 1 : q.fraction)).toFixed(1) + '%'; $('#obSkip').hidden = last;
+    const left = q.left >= 90 ? `${Math.round(q.left / 60)} min left` : `${Math.ceil(q.left)} s left`;
+    const txt = last ? (e.phase === 'stars' ? 'Finding the stars…' : 'Reading out…') : n > 1 ? `Frame ${Math.min(n, q.done + 1)} of ${n}, ${left}` : `${done.toFixed(T < 10 ? 1 : 0)} of ${T} s` + (e.phase === 'stars' ? ' (finding the stars)' : '');
     if ($('#obProgT').textContent !== txt) $('#obProgT').textContent = txt;
   }
   setHtml('obNote', esc(S.note));
@@ -568,7 +647,7 @@ export function openObserve() {
     built = true;
     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('../../css/observe.css', import.meta.url).href; document.head.appendChild(link);
     build();
-    S.viewer = createViewer({ onChange: () => render() });
+    S.viewer = createViewer({ onChange: () => { render(); S.frames.render(); } });
     addOverlay(drawObserve);
     on('selection', () => {
       if (!S.open) return;
@@ -594,7 +673,7 @@ export function openObserve() {
   ticker = setInterval(() => {
     if (!S.open) return;
     syncMount();
-    if (S.exp && !S.exp.done && S.exp.frame && state.timeMs >= S.exp.tEnd) deliver();
+    if (S.exp && !S.exp.done && S.exp.ready && state.timeMs >= S.exp.tEnd) deliver();
     render();
     if (S.mount.target) emit('render');
   }, 200);

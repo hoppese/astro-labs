@@ -3,7 +3,8 @@
 // the noise of a blank frame, saturation, binning, which way north and east lie on each side of the pier (and the FITS file's
 // coordinates agreeing with the picture), slew times, and the FITS header. Stage 2: the bundled deep-sky fields (size, credits,
 // photometry against published magnitudes, places and brightness against Gaia, signal to noise against exposure), the three
-// reducers, debayering and white balance, halo, vignetting and dark current. The safety gate's own tests run on the vendored copy:
+// reducers, debayering and white balance, halo, vignetting and dark current. Stage 3: the four kinds of frame, dust, calibration, stacking and the
+// noise laws (tools/observe/frames-checks.mjs). The safety gate's own tests run on the vendored copy:
 //   node tools/check-observe.mjs                          (exit code 1 if a check fails)
 //   node --test tools/observe/tc-tests/*.test.mjs         (telescope-control's tests of the vendored gate)
 import fs from 'node:fs';
@@ -467,6 +468,9 @@ console.log('== planets and the Moon: size, light, orientation, moons, saturatio
     ok(e < 0.04 && near(g4.reduce((a, x) => a + x[0], 0), 1, 1e-4), `the discs' blur is the stars' Moffat profile within ${(100 * e).toFixed(1)} %`);
   }
 }
+
+// ---- bias, dark, flat and light frames; calibration; stacking
+await (await import('./observe/frames-checks.mjs')).checkFrames(ok, near);
 
 // ---- the view follows the telescope, and lets go
 {

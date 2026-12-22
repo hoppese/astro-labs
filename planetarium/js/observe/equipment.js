@@ -96,6 +96,21 @@ export const DEFAULT_CAMERA = 'asi071';
 // A cooled camera holds the temperature set (default -10 °C); an uncooled one runs at about the air temperature plus 5 °C.
 export const DARK = { doublingC: 6, hotFraction: 2e-4, coolDefault: -10, uncooledDefault: 10,
   at25: { asi071: 0.3, asi183: 0.2, asi290: 0.5, asi174: 1.0, asi220: 0.4 } };     // e-/s/px at 25 °C: ASSUMED (order of magnitude)
+// Amplifier glow: light from the sensor's own circuits, brightest at one place on its edge, growing with the exposure time (e-/s per pixel there; it
+// falls to 1/e over `reach` of the frame's width). ZWO tells ASI071 owners to look for it in a 300 s dark; its owners' darks show some at the edges,
+// and the ASI183's is well known. The AMOUNTS AND PLACES here are ASSUMED, and so is that the glow does not depend on the sensor's temperature.
+export const AMP_GLOW = {
+  asi071: { rate: 0.4, at: [1, 0], reach: 0.09 }, asi183: { rate: 1.2, at: [1, 0.5], reach: 0.1 }, asi290: { rate: 0.8, at: [1, 1], reach: 0.1 },
+  asi174: { rate: 0.8, at: [1, 0], reach: 0.1 }, asi220: { rate: 0.8, at: [0, 1], reach: 0.1 } };
+// Where dust sits, and how far that is from the sensor (mm), which sets the size of its shadow (model.js dustShadow). The sensor's window: a few
+// millimeters, ASSUMED (ZWO gives only the 17.5 mm from the camera's front to the sensor). The reducer: Celestron's back focus for the 14-inch EdgeHD,
+// 146 mm (5.75 inches: "Back Focus for Astrophotography" on celestron.com), the same with the 0.7x reducer; 105 mm for the f/6.3 is the usual figure, UNVERIFIED.
+// A filter just in front of the camera: 40 mm, ASSUMED. Sizes of the specks: ASSUMED.
+export const DUST_PLACES = [
+  { id: 'window', label: 'Sensor window', dist: () => 3, size: [0.05, 0.14] },
+  { id: 'filter', label: 'Filter', dist: () => 40, size: [0.4, 1.1] },
+  { id: 'reducer', label: 'Reducer', dist: (red) => ({ edge07: 146, f63: 105 })[red] || 0, size: [2, 4] },      // (no reducer, no dust on it)
+];
 export const cameraById = (id) => CAMERAS.find((c) => c.id === id) || CAMERAS.find((c) => c.id === DEFAULT_CAMERA);
 
 /** Electrons per ADU of the camera's own ADC at a ZWO gain (0.1 dB units). */

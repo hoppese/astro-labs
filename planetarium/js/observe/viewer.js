@@ -10,9 +10,13 @@
 // (bilinear), the Red / Green / Blue sliders set the white balance ("Balance on the background" sets them from the sky), then
 // the stretch is applied. Saved pictures are what is on screen; the FITS file stays raw. A picture of the whole frame is made off
 // the page's main thread (observe/saveworker.js).
+// Frames from the darkroom (observe/frames.js: parts of frames, masters, calibrated lights, stacks) are shown here too. They may carry exact
+// numbers (f32) behind the 16-bit ones on the screen: the reading under the pointer, the measuring boxes (observe/measure.js) and the FITS file
+// use those. A second picture of the same size can lie under the first, with a line to drag between them (compare), through the same stretch.
 
-import { countValues, statsFromCounts } from '../imaging/stretch.js';
+import { countValues, statsFromCounts, autoStretch, colorLuts } from '../imaging/stretch.js';
 import { createStretchUI } from './stretchui.js';
+import { createMeasure } from './measure.js';
 import { fitsBytes } from './fits.js';
 import { el, esc, download, toast } from '../xui.js';
 import { fmtMag } from '../astro.js';
@@ -29,7 +33,9 @@ export function createViewer({ onChange }) {
       <button type="button" class="btn quiet ob-small" id="obiFit" title="Fit the whole frame">Fit</button>
       <button type="button" class="btn quiet ob-small" id="obiOne" title="One screen pixel per camera pixel">1:1</button>
       <button type="button" class="btn ob-small" id="obiSky" title="Shrink the frame to a small picture, so the sky can be dragged">Back to the sky</button></header>
-    <div class="obi-wrap"><canvas class="obi-canvas" id="obiCanvas" aria-label="The camera frame. Scroll to zoom, drag to move."></canvas><div class="obi-read" id="obiRead"></div><div class="obi-crop" id="obiCropBox" hidden></div></div>
+    <div class="obi-wrap"><canvas class="obi-canvas" id="obiCanvas" aria-label="The camera frame. Scroll to zoom, drag to move."></canvas><div class="obi-read" id="obiRead"></div><div class="obi-crop" id="obiCropBox" hidden></div><div class="obi-boxes" id="obiBoxes"></div>
+      <div class="obi-split-l" id="obiCmp" role="slider" tabindex="0" aria-label="Line between the two pictures" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div><span class="obi-cl a" id="obiCmpA" hidden></span><span class="obi-cl b" id="obiCmpB" hidden></span>
+      <div class="obi-busy" id="obiBusy" hidden><span></span><div class="ob-bar"><i></i></div></div></div>
     <button type="button" class="obi-open" id="obiOpen" title="Open the frame again"><span id="obiOpenT"></span></button>
     <div class="obi-tools">
       <div class="obi-line">
@@ -40,7 +46,7 @@ export function createViewer({ onChange }) {
           <label>Blue <input type="range" id="obiWbB" min="-2" max="2" step="0.01"><output id="obiWbBV"></output></label>
           <button type="button" class="btn quiet ob-small" id="obiBal">Balance on the background</button></div>
       </div>
-      <div class="obi-btns"><button type="button" class="btn quiet ob-small" id="obiCrop">Crop</button><button type="button" class="btn quiet ob-small" id="obiUncrop" hidden>Undo crop</button>
+      <div class="obi-btns"><button type="button" class="btn quiet ob-small" id="obiMeas" aria-pressed="false" title="Measure the mean and the noise in boxes, and plot what you find">Measure</button><button type="button" class="btn quiet ob-small" id="obiCrop">Crop</button><button type="button" class="btn quiet ob-small" id="obiUncrop" hidden>Undo crop</button>
         <button type="button" class="btn quiet ob-small" id="obiFits" title="The camera's raw numbers: no stretch, no color balance">Save FITS</button><span class="obi-split"><button type="button" class="btn quiet ob-small" id="obiSave" title="The picture as it looks now, stretched: the whole frame as a JPEG file">Save picture</button><button type="button" class="btn quiet ob-small" id="obiSaveMore" aria-label="Other picture files and sizes" title="Other files and sizes" aria-haspopup="menu" aria-expanded="false">▾</button></span></div>
       </div>
       <div class="obi-facts" id="obiFacts"></div>
@@ -53,6 +59,11 @@ export function createViewer({ onChange }) {
   const later = () => { if (!asked) asked = requestAnimationFrame(() => { asked = 0; refresh(); }); };       // at most one picture per screen refresh
   const ui = createStretchUI({ onChange: later });
   root.querySelector('.obi-tools').prepend(ui.left, ui.right);
+  const meas = createMeasure({ frame: () => F, meta: () => meta, redraw: () => overlay() });
+  ui.right.after(meas.left, meas.right);
+  function measuring(on) { root.classList.toggle('measuring', on); $('obiMeas').classList.toggle('on', on); $('obiMeas').setAttribute('aria-pressed', on); meas.on = on; cursor(); overlay(); if (!on) ui.redraw(); }
+  const cursor = () => { cv.style.cursor = cropMode || meas.drawing() ? 'crosshair' : ''; };
+  $('obiMeas').addEventListener('click', () => measuring(!meas.on));
   let F = null, orig = null, meta = null, stats = null, view = { z: 1, cx: 0, cy: 0 }, prev = null, cropMode = false, cropOff = [0, 0];
   // color frames: 'raw' (the mosaic, gray) or 'color' (debayered); white-balance gains as powers of 2 (log2), red, green, blue
   const col = { mode: 'raw', wb: [0, 0, 0] };
@@ -61,10 +72,12 @@ export function createViewer({ onChange }) {
   const offset = () => (meta && meta.bias) || 0;
 
   let rawCounts = null, colorCounts = null, lutKey = '', luts = null, tabKey = '', tabs = null, drawn = '', image = null;
-  function setFrame(f, m, off = [0, 0]) {
+  let C = null, prevC = null, imageC = null, drawnC = '', split = 0.5;      // the picture to compare with: { frame, label, mine }
+  function setFrame(f, m, off = [0, 0], keep = false) {
     if (F && F !== f) F.cells = null;                     // 24 MB for the largest camera: only the frame on screen keeps them
     F = f; meta = m; cropOff = off; prev = null; colorCounts = null; rawCounts = countValues(F.data);
-    sliders(); measure(); fit();
+    sliders(); measure(); if (keep) draw(); else fit();
+    if (meas.on) meas.show();
   }
   const cells = () => F.cells || (F.cells = cellsOf(F.data, F.w, F.h, F.bayer));
   /** Statistics and histogram of what is being stretched: the raw numbers, or the debayered, balanced channels (sampled). */
@@ -89,6 +102,11 @@ export function createViewer({ onChange }) {
     if (!prev || prev.key !== key) prev = { key, view: shrinkView(F, isColor() ? cells() : null, { cx: view.cx, cy: view.cy, z }, Wc, Hc, prev && prev.view.px) };
     return prev;
   }
+  function previewC(Wc, Hc, z) {
+    const f = C.frame, color = isColor(), key = [Wc, Hc, z, view.cx, view.cy, color].join();
+    if (!prevC || prevC.key !== key) prevC = { key, view: shrinkView(f, color ? f.cells || (f.cells = cellsOf(f.data, f.w, f.h, f.bayer)) : null, { cx: view.cx, cy: view.cy, z }, Wc, Hc, prevC && prevC.view.px) };
+    return prevC;
+  }
   /** Stretch and white balance as one table per color. */
   function tables() {
     const s = JSON.stringify(ui.get()); if (s !== lutKey) { lutKey = s; luts = ui.luts(); }
@@ -101,11 +119,34 @@ export function createViewer({ onChange }) {
     const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect(), Wc = Math.max(1, Math.round(r.width * dpr)), Hc = Math.max(1, Math.round(r.height * dpr));
     if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; drawn = ''; }
     const old = prev, p = preview(Wc, Hc, view.z * dpr), t = tables();
-    if (p === old && drawn === tabKey) return;            // nothing has changed
+    overlay();
+    if (p === old && drawn === tabKey && !C) return;      // nothing has changed
     const ctx = cv.getContext('2d');
-    if (!image || image.width !== Wc || image.height !== Hc) image = ctx.createImageData(Wc, Hc);
-    paint(p.view, t, new Uint32Array(image.data.buffer)); ctx.putImageData(image, 0, 0); drawn = tabKey;
+    if (!image || image.width !== Wc || image.height !== Hc) { image = ctx.createImageData(Wc, Hc); drawn = ''; }
+    if (p !== old || drawn !== tabKey) paint(p.view, t, new Uint32Array(image.data.buffer));
+    drawn = tabKey;
+    if (!C) { ctx.putImageData(image, 0, 0); return; }
+    // two pictures: the other one left of the line, this one right of it
+    const was = prevC, q = previewC(Wc, Hc, view.z * dpr), at = Math.round(split * Wc);
+    if (!imageC || imageC.width !== Wc || imageC.height !== Hc) { imageC = ctx.createImageData(Wc, Hc); drawnC = ''; }
+    if (q !== was || drawnC !== tabKey) { paint(q.view, t, new Uint32Array(imageC.data.buffer)); drawnC = tabKey; }
+    ctx.putImageData(imageC, 0, 0, 0, 0, at, Hc); ctx.putImageData(image, 0, 0, at, 0, Wc - at, Hc);
   }
+  /** What lies over the picture: the measuring boxes, the line between two pictures. */
+  function overlay() {
+    if (!F) return;
+    const r = cv.getBoundingClientRect(), list = isMini() ? [] : meas.boxes(), html = list.map((b) => `<i style="left:${((b.x - view.cx) * view.z + r.width / 2).toFixed(1)}px;top:${((b.y - view.cy) * view.z + r.height / 2).toFixed(1)}px;width:${(b.w * view.z).toFixed(1)}px;height:${(b.h * view.z).toFixed(1)}px;border-color:${b.color}"><b style="color:${b.color}">${b.label}</b></i>`).join('');
+    if ($('obiBoxes').dataset.html !== html) { $('obiBoxes').dataset.html = html; $('obiBoxes').innerHTML = html; }
+    const two = !!C && !isMini(); for (const id of ['obiCmp', 'obiCmpA', 'obiCmpB']) $(id).hidden = !two;
+    if (two) { $('obiCmp').style.left = 100 * split + '%'; $('obiCmp').setAttribute('aria-valuenow', Math.round(100 * split)); $('obiCmpA').textContent = C.label; $('obiCmpB').textContent = C.mine; }
+    cursor();
+  }
+  function setCompare(c) { if (C && C.frame !== (c && c.frame)) C.frame.cells = null; C = c && c.frame && c.frame.w === F.w && c.frame.h === F.h ? c : null; prevC = null; drawnC = ''; drawn = ''; draw(); }
+  const moveSplit = (x) => { split = Math.max(0, Math.min(1, x)); draw(); };
+  $('obiCmp').addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); $('obiCmp').setPointerCapture(ev.pointerId); $('obiCmp').dataset.on = '1'; $('obiCmp').focus({ preventScroll: true }); });
+  $('obiCmp').addEventListener('pointermove', (ev) => { if (!$('obiCmp').dataset.on) return; const r = cv.getBoundingClientRect(); split = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); later(); });
+  for (const e of ['pointerup', 'pointercancel']) $('obiCmp').addEventListener(e, () => { delete $('obiCmp').dataset.on; });
+  $('obiCmp').addEventListener('keydown', (ev) => { const k = { ArrowLeft: -0.02, ArrowRight: 0.02 }[ev.key]; if (k) { ev.preventDefault(); ev.stopPropagation(); moveSplit(split + k); } });
   function sliders() {
     const cf = !!(F && F.bayer);
     $('obiColor').hidden = !cf; $('obiWb').hidden = !isColor();
@@ -115,6 +156,13 @@ export function createViewer({ onChange }) {
   function atTop() { let n = 0; for (let v = meta.adcTop; v < 65536; v++) n += rawCounts[v]; return n; }
   function facts() {
     const m = meta, s = m.stars || {};
+    if (m.title || (m.type && m.type !== 'light')) {       // from the darkroom, or a frame that is not of the sky
+      const t = m.title || `Frame ${m.n}`, name = { dark: 'dark', flat: 'flat', bias: 'bias' }[m.type] || m.object, set = `${m.type === 'bias' ? 'shortest exposure' : m.exposure + ' s'} · gain ${m.gain} · bin ${m.bin}×${m.bin}`;
+      $('obiTitle').textContent = t; $('obiOpenT').textContent = `Open: ${t}`; $('obiSub').textContent = m.sub || `${name} · ${set}`;
+      $('obiFacts').innerHTML = (m.facts || [`<b>${esc(name[0].toUpperCase() + name.slice(1))} frame</b> · ${set} · sensor ${Math.round(m.tempC)} °C · ${F.w} × ${F.h} px`]).map((x) => `<div>${x}</div>`).join('') +
+        `<div class="ob-muted">min ${stats.min}, median ${stats.median}, max ${stats.max} ${isColor() ? '(balanced)' : 'ADU'}${F.zero ? `, with ${F.zero} added for the screen` : ''}</div>`;
+      return;
+    }
     const when = m.dateObs.replace('T', ' ').slice(0, 19) + ' UTC';
     $('obiTitle').textContent = `Frame ${m.n}`; $('obiOpenT').textContent = `Open frame ${m.n}: ${m.object}`;
     $('obiSub').textContent = `${m.object} · ${m.exposure} s · gain ${m.gain} · bin ${m.bin}×${m.bin}`;
@@ -157,13 +205,15 @@ export function createViewer({ onChange }) {
     if (kept) { Object.assign(view, kept); kept = null; draw(); } else fit();
     ui.redraw(); onChange();
   }
+  /** Work going on for the picture: share 0 to 1 and words, or nothing when it is done. */
+  function working(share, words) { const b = $('obiBusy'); b.hidden = share === undefined; if (share === undefined) return; b.querySelector('span').textContent = words; b.querySelector('.ob-bar i').style.width = Math.round(100 * share) + '%'; }
   $('obiSky').addEventListener('click', shrink);
   $('obiOpen').addEventListener('click', grow);
-  $('obiCrop').addEventListener('click', () => { cropMode = !cropMode; $('obiCrop').classList.toggle('on', cropMode); cv.style.cursor = cropMode ? 'crosshair' : ''; });
+  $('obiCrop').addEventListener('click', () => { cropMode = !cropMode; $('obiCrop').classList.toggle('on', cropMode); cursor(); });
   $('obiUncrop').addEventListener('click', () => { setFrame(orig, meta); $('obiUncrop').hidden = true; facts(); });
   $('obiFits').addEventListener('click', () => {
     const m = { ...meta, crpix1: meta.crpix1 - cropOff[0], crpix2: meta.crpix2 - cropOff[1] };
-    download(fileName('fits'), new Blob([fitsBytes({ w: F.w, h: F.h, data: F.data, bayer: F.bayer, meta: m })], { type: 'application/fits' }));
+    download(fileName('fits'), new Blob([fitsBytes({ w: F.w, h: F.h, data: F.data, f32: F.f32, bayer: F.bayer, meta: m })], { type: 'application/fits' }));
   });
   // --- saving the picture: what is on screen (raw gray, or debayered and balanced; stretched), of the whole frame (cropped, if it is)
   const MB = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(b < 9.95e6 ? 1 : 0)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`), px = (w, h) => `${w.toLocaleString('en-US')} × ${h.toLocaleString('en-US')} pixels`;
@@ -231,7 +281,7 @@ export function createViewer({ onChange }) {
   // Escape closes the menu only (js/extras.js, whose Escape closes the panel, waits while it is open)
   window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('obiMenu').hidden) { menu(false); ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
   document.addEventListener('pointerdown', (ev) => { if (!$('obiMenu').hidden && !ev.target.closest('#obiMenu, #obiSaveMore')) menu(false); }, true);
-  const fileName = (ext) => `${(meta.object || 'frame').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'frame'}_${meta.exposure}s_gain${meta.gain}_bin${meta.bin}_${String(meta.n).padStart(3, '0')}.${ext}`;
+  const fileName = (ext) => meta.file ? `${meta.file.replace(/[^A-Za-z0-9.-]+/g, '_')}.${ext}` : `${(meta.object || 'frame').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'frame'}_${meta.exposure}s_gain${meta.gain}_bin${meta.bin}_${String(meta.n).padStart(3, '0')}.${ext}`;
   // --- pointer: value under it, zoom about it, drag to move, or drag out a crop
   const imgAt = (ev) => { const r = cv.getBoundingClientRect(); return [view.cx + (ev.clientX - r.left - r.width / 2) / view.z, view.cy + (ev.clientY - r.top - r.height / 2) / view.z]; };
   let drag = null;
@@ -240,23 +290,26 @@ export function createViewer({ onChange }) {
     const [x, y] = imgAt(ev), X = Math.floor(x), Y = Math.floor(y);
     if (drag && drag.crop) { const r = cv.getBoundingClientRect(), b = $('obiCropBox'); b.hidden = false; const l = Math.min(drag.sx, ev.clientX) - r.left, t = Math.min(drag.sy, ev.clientY) - r.top; Object.assign(b.style, { left: l + 'px', top: t + 'px', width: Math.abs(ev.clientX - drag.sx) + 'px', height: Math.abs(ev.clientY - drag.sy) + 'px' }); }
     else if (drag) { view.whole = false; view.cx = drag.cx - (ev.clientX - drag.sx) / view.z; view.cy = drag.cy - (ev.clientY - drag.sy) / view.z; later(); }
-    $('obiRead').textContent = X >= 0 && Y >= 0 && X < F.w && Y < F.h ? `x ${X + cropOff[0]}, y ${Y + cropOff[1]}: ${F.data[Y * F.w + X]} ADU${F.bayer ? ' (' + CHN[bayerChannel(F.bayer, X, Y)] + ' pixel)' : ''}` : '';
+    $('obiRead').textContent = X >= 0 && Y >= 0 && X < F.w && Y < F.h ? `x ${X + cropOff[0]}, y ${Y + cropOff[1]}: ${F.f32 ? F.f32[Y * F.w + X].toFixed(1) : F.data[Y * F.w + X]} ADU${F.bayer ? ' (' + CHN[bayerChannel(F.bayer, X, Y)] + ' pixel)' : ''}` : '';
   });
-  cv.addEventListener('pointerdown', (ev) => { if (!F) return; cv.setPointerCapture(ev.pointerId); drag = { sx: ev.clientX, sy: ev.clientY, cx: view.cx, cy: view.cy, crop: cropMode, a: imgAt(ev) }; });
+  cv.addEventListener('pointerdown', (ev) => { if (!F) return; cv.setPointerCapture(ev.pointerId); drag = { sx: ev.clientX, sy: ev.clientY, cx: view.cx, cy: view.cy, crop: cropMode || !!meas.drawing(), a: imgAt(ev) }; });
   cv.addEventListener('pointerup', (ev) => {
     if (drag && drag.crop) {
       const b = imgAt(ev), a = drag.a;
       let x0 = Math.max(0, Math.floor(Math.min(a[0], b[0]))), y0 = Math.max(0, Math.floor(Math.min(a[1], b[1])));
       let x1 = Math.min(F.w, Math.ceil(Math.max(a[0], b[0]))), y1 = Math.min(F.h, Math.ceil(Math.max(a[1], b[1])));
+      if (meas.drawing()) { $('obiCropBox').hidden = true; drag = null; meas.take({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }); return; }
       if (F.bayer) { x0 &= ~1; y0 &= ~1; x1 -= (x1 - x0) & 1; y1 -= (y1 - y0) & 1; }          // keep the Bayer pattern in step
       if (x1 - x0 >= 8 && y1 - y0 >= 8) {
         const w = x1 - x0, h = y1 - y0, d = new Uint16Array(w * h);
         for (let y = 0; y < h; y++) d.set(F.data.subarray((y0 + y) * F.w + x0, (y0 + y) * F.w + x1), y * w);
+        let d32 = null; if (F.f32) { d32 = new Float32Array(w * h); for (let y = 0; y < h; y++) d32.set(F.f32.subarray((y0 + y) * F.w + x0, (y0 + y) * F.w + x1), y * w); }
         if (!orig || F === orig) orig = F;
-        setFrame({ w, h, data: d, bayer: F.bayer }, meta, [cropOff[0] + x0, cropOff[1] + y0]);
+        if (C) setCompare(null);
+        setFrame({ w, h, data: d, f32: d32, zero: F.zero, bayer: F.bayer }, meta, [cropOff[0] + x0, cropOff[1] + y0]);
         $('obiUncrop').hidden = false; facts();
       }
-      $('obiCropBox').hidden = true; cropMode = false; $('obiCrop').classList.remove('on'); cv.style.cursor = '';
+      $('obiCropBox').hidden = true; cropMode = false; $('obiCrop').classList.remove('on'); cursor();
     }
     drag = null;
   });
@@ -269,10 +322,28 @@ export function createViewer({ onChange }) {
   new ResizeObserver(() => { if (F && !root.hidden) { menu(false); if (view.whole) fit(); else draw(); } }).observe(cv)      /* a whole frame stays whole when the controls grow */;
 
   return {
-    show(f, m) { orig = f; menu(false); root.hidden = false; root.classList.remove('mini'); kept = null; ui.clear(); col.mode = 'raw'; col.wb = [0, 0, 0]; $('obiUncrop').hidden = true; cropMode = false; requestAnimationFrame(() => { setFrame(f, m); facts(); onChange(); }); },
+    /** A picture from the darkroom. Of the same size and kind as the one on screen, it keeps the view and the stretch; compare: { frame, label, mine } or null. */
+    showLab(f, m, compare = null) {
+      const same = F && F.w === f.w && F.h === f.h && meta && meta.lab && !root.hidden, was = root.hidden || isMini();
+      orig = f; root.hidden = false; root.classList.remove('mini'); $('obiUncrop').hidden = true; cropMode = false; if (was) kept = null;
+      if (!same) { menu(false); C = null; if (!meta || !meta.lab) { ui.clear(); col.mode = 'raw'; col.wb = [0, 0, 0]; } }
+      requestAnimationFrame(() => {
+        // a stretch that adjusts itself: a flat's own range for flats, Auto for the rest. One the student has set stays
+        const now = ui._state.preset, first = !same && now === 'linear', want = m.type === 'flat' ? 'fit' : 'auto', whole = view.whole;
+        setFrame(f, m, [0, 0], same && !whole && !was); if ((first || now === 'auto' || now === 'fit') && now !== want) ui.preset(want);
+        setCompare(compare); facts(); onChange();
+      });
+    },
+    working,
+    /** The frame on screen, small and stretched (for the map in the panel): an ImageData, or null. */
+    thumb(w, h) {
+      if (!F || cropOff[0] || cropOff[1] || !rawCounts) return null;
+      const v = shrinkView(F, null, { cx: F.w / 2, cy: F.h / 2, z: w / F.w }, w, h), im = new ImageData(w, h), t = colorLuts(autoStretch(statsFromCounts(rawCounts))); paint(v, t, new Uint32Array(im.data.buffer)); return im;
+    },
+    show(f, m) { orig = f; C = null; menu(false); root.hidden = false; root.classList.remove('mini'); kept = null; ui.clear(); col.mode = 'raw'; col.wb = [0, 0, 0]; $('obiUncrop').hidden = true; cropMode = false; requestAnimationFrame(() => { setFrame(f, m); facts(); onChange(); }); },
     reopen: grow, shrink,
     close() { menu(false); root.hidden = true; },
-    has: () => !!F, isOpen: () => !root.hidden && !isMini(),
-    _state: () => ({ view, F, meta, stats, col, ui }),
+    has: () => !!F, inLab: () => !!(meta && meta.lab), isOpen: () => !root.hidden && !isMini(),
+    _state: () => ({ view, F, meta, stats, col, ui, meas, C, split }),
   };
 }
