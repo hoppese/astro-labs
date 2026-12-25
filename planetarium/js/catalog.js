@@ -23,8 +23,9 @@ export let cities = [];
 const getJSON = (f) => fetch(new URL(f, BASE)).then((r) => { if (!r.ok) throw new Error(f + ': HTTP ' + r.status); return r.json(); });
 
 export async function loadCore() {
-  const [manifest, names, cons, dsoMain, cityRows] = await Promise.all([
+  const [manifest, names, cons, dsoMain, cityRows, frontier] = await Promise.all([
     getJSON('stars.json'), getJSON('starnames.json'), getJSON('constellations.json'), getJSON('dso.json'), getJSON('cities.json'),
+    getJSON('frontier.json').catch((e) => { console.warn('frontier objects failed', e); return null; }),      // a few objects no catalog here has (the Bullet Cluster, lensed stars): the app starts without them
   ]);
   let lo = -99;
   NF = stars.NF = manifest.fields.length;
@@ -39,6 +40,7 @@ export async function loadCore() {
     constellations.push(c);
   }
   addDsoRows(dsoMain);
+  if (frontier) addDsoRows(frontier);
   cities = cityRows.map(([name, region, lat, lon, tz]) => ({ name, region, lat, lon, tz }));
 }
 
@@ -189,7 +191,7 @@ export function loadDeepDso() {
   return dso.deepLoading;
 }
 export const DSO_TYPES = {
-  G: 'Galaxy', GPair: 'Galaxy pair', GTrpl: 'Galaxy triplet', GGroup: 'Galaxy group', OCl: 'Open cluster', GCl: 'Globular cluster',
+  G: 'Galaxy', GPair: 'Galaxy pair', GTrpl: 'Galaxy triplet', GGroup: 'Galaxy group', ClG: 'Galaxy cluster', OCl: 'Open cluster', GCl: 'Globular cluster',
   PN: 'Planetary nebula', Neb: 'Nebula', HII: 'H II region', 'Cl+N': 'Cluster with nebulosity', '*Ass': 'Stellar association',
   RfN: 'Reflection nebula', SNR: 'Supernova remnant', EmN: 'Emission nebula', DrkN: 'Dark nebula', '**': 'Double star',
   '*': 'Star', Other: 'Other', Nova: 'Nova',

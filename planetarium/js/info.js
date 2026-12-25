@@ -324,7 +324,7 @@ function render(force) {
     row('Redshift z', o.z != null ? o.z.toFixed(6) : ND);
     if (o.z != null) row('c × z', Math.round(o.z * 299792.458).toLocaleString('en-US').replace('-', '−') + ' km/s');
     row('Radial velocity', o.rv != null ? Math.round(o.rv).toLocaleString('en-US') + ' km/s' : ND);
-    note = 'Catalog values from OpenNGC. No distance is listed there.';
+    note = o.src || 'Catalog values from OpenNGC. No distance is listed there.';
     if (doubt) note += ' <b>Doubtful magnitude:</b> ' + doubt;
     if (o.rv != null && o.z != null && Math.abs(o.rv - o.z * 299792.458) >= 2) note += ' Two velocities: c × z is the one used for Hubble’s law; the catalog’s own “radial velocity” is worked out from the same redshift with the relativistic Doppler formula, which gives a little less.';
   } else if (ref.kind === 'tr') {

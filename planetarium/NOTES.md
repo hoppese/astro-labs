@@ -1765,3 +1765,11 @@ or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; an
 - The object and angle panels are no longer live regions (they are rewritten several times a second). `#srSay` says a new selection once, and an activity's step when it changes.
 - A panel, drawer, menu or dialog opened from the keyboard takes the focus and gives it back to its button when it closes.
 - Pinch-zoom of the page stays off (`viewport.js`): a zoomed page on a phone could not be zoomed out again over the sky. Browser zoom on a computer works.
+
+# Frontier objects and the microwave background (2026-12-25, branch `frontier-objects`)
+- `data/frontier.json`: a few objects that no catalog here has, in the columns of `dso.json` plus `src` (shown as the panel's note instead of the OpenNGC one). Loaded at
+  start by `catalog.js`; the app starts without it if it is missing. New type `ClG` (galaxy cluster). Now: the Bullet Cluster, and four lensed stars, OGLE-LMC-11, 12, 15, 19.
+  Search finds them by name, and so does `?target=Bullet%20Cluster`. To add one, add a row with its source.
+- `js/cmb.js`: the microwave background over the whole sky, a switch in Settings (`state.show.cmb`, off by default; address `?on=cmb`). `data/cmb.bin` (259 kB, loaded only when
+  switched on) is NASA's WMAP nine-year ILC map in half-degree boxes, made by `tools/build_cmb.py`. WMAP and not Planck because Planck's map files are hundreds of MB.
+- Check: `node tools/check-frontier.mjs` (columns, constellations, and the known Cold Spot, which fails if the map is mirrored or upside down).

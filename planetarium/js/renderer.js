@@ -23,6 +23,7 @@ import { drawDso } from './render/dso.js';
 import { drawGround } from './render/ground.js';
 import { landHiddenAt } from './render/landscape.js';
 import { drawMilkyWay } from './milkyway.js';
+import { drawCmb } from './cmb.js';
 import { drawSkyImages } from './skyimages.js';
 import { drawDeepStars, deep } from './deepstars.js';
 import { fieldFeedback } from './render/density.js';
@@ -106,6 +107,7 @@ function draw(frame, now) {
   st.setup = tl - t0;
   drawSkyBackground(ctx, sky, bodies); lap('sky');
   drawMilkyWay(ctx); lap('milkyway');
+  drawCmb(ctx);
   drawSkyImages(ctx); lap('images');       // deep-sky pictures and the survey layer, under everything else (js/skyimages.js)
   drawGrids(ctx); lap('grids');
   drawConstellations(ctx); lap('constellations');
