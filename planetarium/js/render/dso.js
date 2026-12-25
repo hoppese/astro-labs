@@ -16,7 +16,7 @@ const COL = { gal: '#e08f8f', oc: '#e6cf7a', gc: '#e6cf7a', pn: '#7fd6c2', neb: 
 const p = [0, 0], q = [0, 0];
 
 export function dsoClass(type) {
-  if (GAL.has(type)) return 'gal';
+  if (GAL.has(type) || type === 'ClG') return 'gal';
   if (type === 'OCl' || type === '*Ass') return 'oc';
   if (type === 'GCl') return 'gc';
   if (type === 'PN') return 'pn';

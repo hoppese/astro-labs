@@ -1,0 +1,136 @@
+{
+ "fields": [
+  "id",
+  "type",
+  "ra",
+  "dec",
+  "con",
+  "maj",
+  "min",
+  "pa",
+  "bmag",
+  "vmag",
+  "sb",
+  "hubble",
+  "rv",
+  "z",
+  "m",
+  "c",
+  "names",
+  "src"
+ ],
+ "source": "Entered by hand for the frontier activities; the source of each is in its row (src)",
+ "rows": [
+  [
+   "1E 0657-56",
+   "ClG",
+   104.65792,
+   -55.95,
+   "Car",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   0.296,
+   null,
+   null,
+   [
+    "Bullet Cluster",
+    "1E 0657-558"
+   ],
+   "Two clusters of galaxies that have passed through each other. Place: Chandra X-ray Center (chandra.harvard.edu/photo/2006/1e0657). Redshift: Clowe et al. 2006, ApJ 648, L109. No magnitude is given for the cluster as a whole."
+  ],
+  [
+   "OGLE-LMC-12",
+   "*",
+   79.13063,
+   -71.08661,
+   "Men",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    "OGLE-LMC-12"
+   ],
+   "A star in the Large Magellanic Cloud that brightened in November 2014, when something passed in front of it and its gravity gathered the light (microlensing). Much too faint for the eye. Place: Mróz et al. 2024, ApJS 273, 4."
+  ],
+  [
+   "OGLE-LMC-11",
+   "*",
+   78.54246,
+   -67.82056,
+   "Dor",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    "OGLE-LMC-11"
+   ],
+   "A star in the Large Magellanic Cloud that brightened in April 2011, when something passed in front of it and its gravity gathered the light (microlensing). Much too faint for the eye. Place: Mróz et al. 2024, ApJS 273, 4."
+  ],
+  [
+   "OGLE-LMC-15",
+   "*",
+   83.27217,
+   -69.50867,
+   "Dor",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    "OGLE-LMC-15"
+   ],
+   "A star in the Large Magellanic Cloud that brightened in September 2018, when something passed in front of it and its gravity gathered the light (microlensing). Much too faint for the eye. Place: Mróz et al. 2024, ApJS 273, 4."
+  ],
+  [
+   "OGLE-LMC-19",
+   "*",
+   71.55938,
+   -69.05561,
+   "Dor",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    "OGLE-LMC-19"
+   ],
+   "A star in the Large Magellanic Cloud that brightened in December 2018, when something passed in front of it and its gravity gathered the light (microlensing). Much too faint for the eye. Place: Mróz et al. 2024, ApJS 273, 4."
+  ]
+ ]
+}
