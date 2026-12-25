@@ -138,6 +138,7 @@ function mount(fig) {
       const p = stacked && spec.panes[i];
       for (const h of sv.querySelectorAll('[data-h]')) {
         h.setAttribute('class', (h.getAttribute('class') || '') + ' ix-h');
+        h.setAttribute('role', 'application');      // (a name needs a role; this one lets the arrow keys through a screen reader)
         h.setAttribute('aria-label', h.dataset.label || 'drag me; arrow keys move it');
         let shows = true;
         if (p) { const b = h.getBBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; shows = x >= p[0] && x <= p[0] + p[2] && y >= p[1] && y <= p[1] + p[3]; }
@@ -157,6 +158,7 @@ function mount(fig) {
     for (const k in checks) checks[k].checked = !!s[k];
     for (const [b, k] of pressed) b.setAttribute('aria-pressed', s[k] ? 'true' : 'false');
     out.innerHTML = spec.readout ? spec.readout(s) : '';
+    for (const t of out.querySelectorAll('table')) if (t.scrollWidth > t.clientWidth + 1) t.tabIndex = 0;      // a table too wide for the page scrolls: with the arrow keys too
     // the holder keeps the tallest height the readout has had at this width, so the text below it does not jump up and down;
     // the box itself hugs its text, so a short message leaves plain page below it, not an empty box
     const h = out.offsetHeight;

@@ -375,12 +375,12 @@
     btn.addEventListener('click', () => (isOpen() ? close(true) : open()));
     shut.addEventListener('click', () => close(true));
     doc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen() && !e.defaultPrevented) { const inside = panel.contains(doc.activeElement) || doc.activeElement === btn; e.preventDefault(); close(inside); } });
-    // opts.clear: the id of something else at the bottom right (the packages' score): left of it, or above it on a phone
+    // opts.clear: the id of something else at the bottom right (the packages' score): left of it (on a phone too, when the score is in a bar along the bottom), or above it
     function place() {
       const x = o.clear && doc.getElementById(o.clear), r = x && !x.hidden && x.offsetWidth ? x.getBoundingClientRect() : null, H = innerHeight;
       btn.style.right = btn.style.bottom = '';
       if (!r) return;
-      if (innerWidth > 560 && r.left >= btn.offsetWidth + 14) { btn.style.right = Math.round(innerWidth - r.left + 8) + 'px'; btn.style.bottom = Math.max(4, Math.round(H - r.bottom + (r.height - btn.offsetHeight) / 2)) + 'px'; }
+      if ((innerWidth > 560 || doc.body.classList.contains('ac-dock')) && r.left >= btn.offsetWidth + 14) { btn.style.right = Math.round(innerWidth - r.left + 8) + 'px'; btn.style.bottom = Math.max(4, Math.round(H - r.bottom + (r.height - btn.offsetHeight) / 2)) + 'px'; }
       else btn.style.bottom = Math.round(H - r.top + 8) + 'px';
     }
     if (o.clear) { addEventListener('resize', place); const x = doc.getElementById(o.clear); if (x && globalThis.ResizeObserver) new ResizeObserver(place).observe(x); place(); }

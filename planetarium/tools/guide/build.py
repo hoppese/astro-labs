@@ -223,7 +223,7 @@ def index():
         if l['id'] in ALIASES: g, sec = ALIASES[l['id']]; return f'<li><a href="{g}.html#{sec}">{t}<small>part of the {g.replace("-", " ")} guide</small></a></li>'
         return f'<li><span>{t}<small>coming</small></span></li>'
     out = head('Guides · Planetarium', 'Guides for the projects and the planetarium activities: background, diagrams and the steps in detail.') + BAND
-    out += ('<div class="wrap"><header class="lab"><div class="eyebrow">PHYS 115 · Planetarium</div><h1>Guides</h1>'
+    out += ('<main class="wrap"><header class="lab"><div class="eyebrow">PHYS 115 · Planetarium</div><h1>Guides</h1>'
             '<p class="lede"><b>Projects</b> run over several classes, with your own telescope images or the Sun. <b>Activities</b> take one sitting, '
             'mostly in the planetarium, which sets the date, the place and the view. The guides add the background, diagrams and the steps in detail. '
             'They never give the answers.</p></header>')
@@ -238,7 +238,7 @@ def index():
     for g in GROUPS:
         labs = [l for l in LABS if l['group'] == g and kind(l['id']) == 'activity']
         if labs: out += f'<div class="group"><h2>{html.escape(g)}</h2><ul>' + ''.join(li(l) for l in labs) + '</ul></div>'
-    out += '</div></div></body></html>\n'
+    out += '</div></main></body></html>\n'
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8').write(out)
 
 os.makedirs(OUT, exist_ok=True)

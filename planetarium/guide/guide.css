@@ -1,7 +1,7 @@
 /* guide/guide.css: the lab guides (one page per planetarium lab). Light for reading and printing; dark when the computer asks for it.
    Type and accent follow the planetarium (Source Sans 3, Source Serif 4, JetBrains Mono, the gold of its buttons). */
 :root {
-  --bg: #f7f5f0; --paper: #fffdf8; --ink: #1d232b; --muted: #5d6874; --rule: #e2ddd2; --accent: #9a6b1c; --accent-soft: #f3e6cc;
+  --bg: #f7f5f0; --paper: #fffdf8; --ink: #1d232b; --muted: #5d6874; --rule: #e2ddd2; --accent: #80570f; --accent-ink: #fff; --accent-soft: #f3e6cc;
   --sky: #0b1422; --link: #1f5fa8; --note: #eef3f9; --note-line: #c9d8ea; --warn: #fbf0e6; --warn-line: #ecc9a3;
   /* figures */
   --f-ink: #2a323d; --f-muted: #66717d; --f-sun: #f4c64e; --f-sun-line: #d89b18; --f-earth: #3f78c4; --f-moon: #d9d4c8; --f-moon-line: #8e8778;
@@ -11,14 +11,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #070b12; --paper: #0e1520; --ink: #e4ebf3; --muted: #94a3b5; --rule: #223044; --accent: #e8b86a; --accent-soft: #2a2210;
+    --bg: #070b12; --paper: #0e1520; --ink: #e4ebf3; --muted: #94a3b5; --rule: #223044; --accent: #e8b86a; --accent-ink: #1a1408; --accent-soft: #2a2210;
     --link: #8fc0ff; --note: #111d2c; --note-line: #26405e; --warn: #241a10; --warn-line: #5e4220;
     --f-ink: #dbe3ec; --f-muted: #93a1b1; --f-earth: #5b93dd; --f-moon: #cfc9bc; --f-moon-line: #a79f8f;
     --f-umb: rgba(0, 0, 0, 0.78); --f-pen: rgba(120, 140, 170, 0.22); --f-pen-text: #a8b4c3; --f-ray-p: #7d8a9b;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #070b12; --paper: #0e1520; --ink: #e4ebf3; --muted: #94a3b5; --rule: #223044; --accent: #e8b86a; --accent-soft: #2a2210;
+  --bg: #070b12; --paper: #0e1520; --ink: #e4ebf3; --muted: #94a3b5; --rule: #223044; --accent: #e8b86a; --accent-ink: #1a1408; --accent-soft: #2a2210;
   --link: #8fc0ff; --note: #111d2c; --note-line: #26405e; --warn: #241a10; --warn-line: #5e4220;
   --f-ink: #dbe3ec; --f-muted: #93a1b1; --f-earth: #5b93dd; --f-moon: #cfc9bc; --f-moon-line: #a79f8f;
   --f-umb: rgba(0, 0, 0, 0.78); --f-pen: rgba(120, 140, 170, 0.22); --f-pen-text: #a8b4c3; --f-ray-p: #7d8a9b;
@@ -49,7 +49,7 @@ header.lab { grid-column: 1 / -1; padding: 40px 0 8px; max-width: 760px; }
 .eyebrow { font: 600 12.5px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 h1 { font: 600 clamp(28px, 4.2vw, 40px)/1.15 var(--serif); margin: 8px 0 10px; text-wrap: balance; }
 .who { color: var(--muted); margin: 0 0 18px; }
-.go { display: inline-flex; gap: 8px; align-items: center; background: var(--accent); color: #1a1408; font-weight: 700; text-decoration: none; padding: 10px 16px; border-radius: 8px; }
+.go { display: inline-flex; gap: 8px; align-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; padding: 10px 16px; border-radius: 8px; }
 .go:hover { filter: brightness(1.06); }
 .lost { color: var(--muted); font-size: 14.5px; margin: 8px 0 0; }
 .lede { font-size: 19px; max-width: 68ch; }
@@ -153,7 +153,7 @@ table.rec th { background: var(--accent-soft); font-weight: 600; }
 table.rec td.blank { min-width: 130px; }
 
 /* the index */
-.groups { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px 28px; padding-top: 18px; }
+.groups { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 22px 28px; padding-top: 18px; }
 .kind-h { grid-column: 1 / -1; font-size: 27px; margin: 30px 0 0; }
 .group h2 { font-size: 21px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
 .group ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -395,7 +395,7 @@ details.instr ul { padding-left: 20px; margin: 8px 0 4px; }
    lose their labels). The same tokens as :root above, with the selectors of the dark theme so they win. */
 @media print {
   :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
-    --bg: #f7f5f0; --paper: #fffdf8; --ink: #1d232b; --muted: #5d6874; --rule: #e2ddd2; --accent: #9a6b1c; --accent-soft: #f3e6cc;
+    --bg: #f7f5f0; --paper: #fffdf8; --ink: #1d232b; --muted: #5d6874; --rule: #e2ddd2; --accent: #80570f; --accent-ink: #fff; --accent-soft: #f3e6cc;
     --sky: #0b1422; --link: #1f5fa8; --note: #eef3f9; --note-line: #c9d8ea; --warn: #fbf0e6; --warn-line: #ecc9a3;
     /* figures */
     --f-ink: #2a323d; --f-muted: #66717d; --f-sun: #f4c64e; --f-sun-line: #d89b18; --f-earth: #3f78c4; --f-moon: #d9d4c8; --f-moon-line: #8e8778;
