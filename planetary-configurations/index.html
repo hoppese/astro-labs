@@ -38,7 +38,7 @@
   .seg button:first-child { border-left:0; }
   .seg button:hover { background:#f7f9ef; }
   .seg button.on { background:#f0f3e3; color:#44521a; }
-  .section-label { font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#9aa2ab; margin-bottom:-4px; }
+  .section-label { font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#5f6972; margin-bottom:-4px; }
   .slider-row { display:flex; flex-direction:column; gap:5px; }
   .slider-row .lbl { display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; }
   .slider-row .lbl .val { font-family:'JetBrains Mono',monospace; color:#5f7520; }
@@ -53,9 +53,9 @@
   .resrow { display:flex; align-items:center; justify-content:space-between; background:#f0f3e3; border-radius:8px; padding:5px 11px; gap:8px; }
   .resrow .k { font-family:'Source Serif 4',serif; font-style:italic; font-size:12.5px; color:#3a4520; }
   .resrow .v { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; color:#44521a; text-align:right; white-space:nowrap; }
-  .resrow.hero { background:#7f9a2a; } .resrow.hero .k, .resrow.hero .v { color:#fff; }
-  .note { font-size:11.5px; line-height:1.5; color:#6b747c; background:#f0f3e3; border-radius:8px; padding:8px 11px; }
-  .footer-note { text-align:center; padding:12px; font-size:11.5px; color:#8b949d; }
+  .resrow.hero { background:#5a6e1e; } .resrow.hero .k, .resrow.hero .v { color:#fff; }
+  .note { font-size:11.5px; line-height:1.5; color:#566069; background:#f0f3e3; border-radius:8px; padding:8px 11px; }
+  .footer-note { text-align:center; padding:12px; font-size:11.5px; color:#5f6972; }
   .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,34,0.86); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:30px; z-index:50; }
   .modal-backdrop.show { display:flex; }
   .modal { max-width:780px; width:100%; max-height:90vh; overflow:auto; background:rgba(17,26,38,0.96); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:22px 26px; color:#eef2f6; }
@@ -714,5 +714,6 @@ if (RP_IDS.length) {
 }
 window.addEventListener('load', () => { katexAll(); setPlanet('Ve'); render(); });
 </script>
+<script src="../sim-a11y.js"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@
   canvas { display:block; width:100%; border-radius:10px; background:#080b12; }
   .panels { display:flex; gap:10px; }
   .panels > div { flex:1 1 0; min-width:0; }
-  .section-label { font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#9aa2ab; margin-bottom:-3px; }
+  .section-label { font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#5f6972; margin-bottom:-3px; }
   .slider-row { display:flex; flex-direction:column; gap:4px; min-width:0; }
   .slider-row .lbl { display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; gap:6px; white-space:nowrap; }
   .slider-row .lbl .val { font-family:'JetBrains Mono',monospace; color:#7f5624; font-size:12px; }
@@ -46,7 +46,7 @@
   .resrow.verdict .v { font-family:'Source Sans 3',sans-serif; font-size:12.5px; }
   .note { font-size:12px; line-height:1.5; color:#5d666e; background:#f6efe4; border-radius:8px; padding:9px 11px; }
   .note .btn { margin-left:6px; border:1px solid #9c6b30; background:#fff; border-radius:7px; padding:3px 10px; font:600 11.5px 'Source Sans 3',sans-serif; color:#6e4a1e; cursor:pointer; }
-  .footer-note { text-align:center; padding:12px; font-size:11.5px; color:#8b949d; }
+  .footer-note { text-align:center; padding:12px; font-size:11.5px; color:#5f6972; }
   .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,34,0.86); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:30px; z-index:50; }
   .modal-backdrop.show { display:flex; }
   .modal { max-width:780px; width:100%; max-height:90vh; overflow:auto; background:rgba(17,26,38,0.96); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:22px 26px; color:#eef2f6; }
@@ -774,5 +774,6 @@ window.addEventListener('load', () => { katexAll(); render(); });
 if (document.fonts) document.fonts.ready.then(() => render());
 render();
 </script>
+<script src="../sim-a11y.js"></script>
 </body>
 </html>

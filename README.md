@@ -98,3 +98,7 @@ These are drafts, and the four newest (atomic spectra, telescopes, phases of Ven
 passes; this one has not. Spot-checks so far are good (Jupiter RV = 12.5 m/s,
 Vega parallax = 0.130″, Betelgeuse radius = 776 R☉, Mars retrograde every
 2.14 yr), but treat the numbers as illustrative until reviewed.
+
+## Keyboard and screen reader
+
+Every sim loads `sim-a11y.js` (repo root) just before `</body>`: slider names and values, a description of each canvas (`PICTURES`, by sim and canvas id), the menu and dialogs from the keyboard, and the results said once they have settled. A new sim needs that one line and an entry in `PICTURES`. Gray text on white is `#5f6972` or darker.

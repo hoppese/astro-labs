@@ -32,7 +32,7 @@
   .btnrow { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
   .playbtn { display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; padding:8px 16px; border-radius:9px; cursor:pointer; border:1px solid #3a7791; background:#3a7791; color:#fff; }
   .resetbtn { font-size:12.5px; font-weight:600; padding:8px 14px; border-radius:9px; cursor:pointer; border:1px solid #d3d8dd; background:#fff; color:#525a63; }
-  .section-label { font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#9aa2ab; margin-bottom:2px; }
+  .section-label { font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#5f6972; margin-bottom:2px; }
   .slider-row { display:flex; flex-direction:column; gap:5px; }
   .slider-row .lbl { display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; }
   .slider-row .lbl .val { font-family:'JetBrains Mono',monospace; color:#3a7791; }
@@ -41,8 +41,8 @@
   .resrow { display:flex; align-items:center; justify-content:space-between; background:#e6f0f4; border-radius:8px; padding:7px 11px; gap:8px; }
   .resrow .k { font-family:'Source Serif 4',serif; font-style:italic; font-size:12.5px; color:#284652; }
   .resrow .v { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; color:#2c5a6b; text-align:right; }
-  .note { font-size:11.5px; line-height:1.5; color:#6b747c; background:#e6f0f4; border-radius:8px; padding:9px 11px; }
-  .footer-note { text-align:center; padding:12px; font-size:11.5px; color:#8b949d; }
+  .note { font-size:11.5px; line-height:1.5; color:#566069; background:#e6f0f4; border-radius:8px; padding:9px 11px; }
+  .footer-note { text-align:center; padding:12px; font-size:11.5px; color:#5f6972; }
   .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,34,0.86); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:30px; z-index:50; }
   .modal-backdrop.show { display:flex; }
   .modal { max-width:780px; width:100%; max-height:90vh; overflow:auto; background:rgba(17,26,38,0.96); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:22px 26px; color:#eef2f6; }
@@ -520,5 +520,6 @@ if (RP_IDS.length) {
 document.querySelectorAll('.slider-row').forEach(r => { const i = r.querySelector('input[type=range]'), l = r.querySelector('.lbl span'); if (i && l && !i.hasAttribute('aria-label')) i.setAttribute('aria-label', l.textContent.trim()); });
 window.addEventListener('load', () => { katexAll(); readControls(); rafId = requestAnimationFrame(frame); });
 </script>
+<script src="../sim-a11y.js"></script>
 </body>
 </html>
