@@ -17,7 +17,7 @@ for (let i = 0; i < 256; i++) {
   const t = Math.max(-1, Math.min(1, (i - 127.5) / 90)), a = Math.pow(Math.abs(t), 0.8), c = t < 0 ? [70, 140, 255] : [255, 150, 50];
   for (let k = 0; k < 3; k++) LUT[3 * i + k] = 18 + a * (c[k] - 18);
 }
-/** Temperature difference from the mean, in mK, toward galactic (l, b) in degrees; for tools/check-frontier.mjs. */
+/** Temperature difference from the mean, in mK, toward galactic (l, b) in degrees; for tools/check-sky-extras.mjs. */
 export const sample = (map, w, h, l, b) => (map[Math.min(h - 1, Math.floor((b + 90) * h / 180)) * w + Math.floor((((l % 360) + 360) % 360) * w / 360)] / 127.5 - 1) * 0.25;
 
 function load() {

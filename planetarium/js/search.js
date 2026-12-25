@@ -4,6 +4,7 @@
 // marking which are above the horizon now.
 
 import { VARIABLES, VAR_BY_HIP, GCVS_NAME, TYPE_NAME, TRANSIENTS } from './variables.js';
+import { FRONTIER, frontierReady } from './frontier.js';
 import { state, on } from './state.js';
 import { getFrame } from './skyframe.js';
 import { getBodies, BODIES, SMALL, MOON_PARENT } from './ephem.js';
@@ -78,11 +79,13 @@ function build() {
     add(o.name, o.name, sub, null, ref, 66); add(o.id, o.name, sub, null, ref, 40);
     if (o.id === 'M31-V1') { add('Hubble variable', o.name, sub, null, ref, 30); add('V1', o.name, sub, null, ref, 30); }
   }
+  for (const o of FRONTIER) if (o.vec) for (const [i, n] of [o.name, ...o.alt].entries()) add(n, o.name, i ? `“${n}”` : o.id === 'SgrA' ? 'Center of the Milky Way' : 'Gravitational waves', null, { kind: 'fr', id: o.id }, i ? 40 : 66);
   addDso(0);
   const best = new Map();
   for (const e of index) { const b = best.get(e.key); if (!b || e.w > b.w) best.set(e.key, e); }
   for (const [text, target] of Object.entries(ALIASES)) { const e = best.get(norm(target)); if (e) index.push({ ...e, key: norm(text), sub: `“${text}”` + (e.sub ? ' · ' + e.sub : '') }); }
 }
+frontierReady.then(dropIndex);      // GW150914 comes with its file
 /** Everyday names. */
 const ALIASES = { 'Seven Sisters': 'Pleiades', Subaru: 'Pleiades', 'North Star': 'Polaris', 'Pole Star': 'Polaris', 'Dog Star': 'Sirius', 'Beetlejuice': 'Betelgeuse', 'Beetle juice': 'Betelgeuse', 'Orion’s Belt': 'Alnilam',
   'Demon Star': 'Algol', 'Big Dipper': 'Ursa Major', Plough: 'Ursa Major', Plow: 'Ursa Major', 'Great Bear': 'Ursa Major', 'Little Dipper': 'Ursa Minor', 'Little Bear': 'Ursa Minor', 'Northern Cross': 'Cygnus', 'Southern Cross': 'Crux',
@@ -90,7 +93,7 @@ const ALIASES = { 'Seven Sisters': 'Pleiades', Subaru: 'Pleiades', 'North Star':
   'Beehive Cluster': 'Beehive', Praesepe: 'M 44', 'Rigil Kent': 'α Cen', 'Andromeda Nebula': 'M 31', 'Great Nebula': 'M 42', 'Halley’s Comet': 'Halley', 'Comet Halley': 'Halley' };
 /** Things people look for that are not here, and what to say. */
 const ABSENT = [[/^(iss|(the )?international space station|space stations?|tiangong|starlink|satellites?|hubble( space)? telescope|hst|jwst|(james )?webb( space)?( telescope)?|voyager( [12])?|spacecraft)$/, 'Satellites and spacecraft (the ISS, Starlink, Hubble …) are not included.'],
-  [/^(milky ?way|our galaxy|galactic cent(er|re)|sagittarius a|sgr a)$/, 'The Milky Way is a band across the sky, not one object: press W to show it. Its center is in Sagittarius.'],
+  [/^(milky ?way|our galaxy)$/, 'The Milky Way is a band across the sky, not one object: press W to show it. For its center, search Sagittarius A*.'],
   [/^(earth|the earth)$/, 'You are standing on it: the ground at the bottom of the view.'],
   [/^(planet (nine|9|x)|nibiru)$/, 'No such planet has been found.'],
   [/^(black holes?|quasars?|exoplanets?|meteors?( showers?)?|shooting stars?|perseids|leonids|geminids|aurora|northern lights|comets?|asteroid belt|oort cloud)$/, 'Not included. Try a star, a planet, a moon, a constellation, or a Messier or NGC number. The one comet here is Halley.']];
@@ -128,7 +131,7 @@ function addDso() {
 
 /** Ranked matches for a query string. */
 // other catalogue names of the faint named stars (Gliese, abbreviations), searched as well as FAINT_NAMES
-const FAINT_ALT = { 49908: ['Gmb 1618', 'GJ 380', 'Gliese 380'], 54035: ['GJ 411', 'Gliese 411'], 3829: ['GJ 35', 'Gliese 35', 'Van Maanen 2'], 87937: ['GJ 699', 'Gliese 699'], 70890: ['GJ 551', 'Gliese 551', 'Alpha Centauri C'] };
+const FAINT_ALT = { 98298: ['Cyg X-1', 'HDE 226868', 'V1357 Cygni', 'V1357 Cyg'], 49908: ['Gmb 1618', 'GJ 380', 'Gliese 380'], 54035: ['GJ 411', 'Gliese 411'], 3829: ['GJ 35', 'Gliese 35', 'Van Maanen 2'], 87937: ['GJ 699', 'Gliese 699'], 70890: ['GJ 551', 'Gliese 551', 'Alpha Centauri C'] };
 export function search(q, limit = 12) {
   if (!index) build();
   if (dsoIndexed < dso.rows.length) addDso();

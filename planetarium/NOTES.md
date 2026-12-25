@@ -1766,10 +1766,24 @@ or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; an
 - A panel, drawer, menu or dialog opened from the keyboard takes the focus and gives it back to its button when it closes.
 - Pinch-zoom of the page stays off (`viewport.js`): a zoomed page on a phone could not be zoomed out again over the sky. Browser zoom on a computer works.
 
-# Frontier objects and the microwave background (2026-12-25, branch `frontier-objects`)
+# Frontier objects and the microwave background (2026-12-25)
 - `data/frontier.json`: a few objects that no catalog here has, in the columns of `dso.json` plus `src` (shown as the panel's note instead of the OpenNGC one). Loaded at
   start by `catalog.js`; the app starts without it if it is missing. New type `ClG` (galaxy cluster). Now: the Bullet Cluster, and four lensed stars, OGLE-LMC-11, 12, 15, 19.
   Search finds them by name, and so does `?target=Bullet%20Cluster`. To add one, add a row with its source.
 - `js/cmb.js`: the microwave background over the whole sky, a switch in Settings (`state.show.cmb`, off by default; address `?on=cmb`). `data/cmb.bin` (259 kB, loaded only when
   switched on) is NASA's WMAP nine-year ILC map in half-degree boxes, made by `tools/build_cmb.py`. WMAP and not Planck because Planck's map files are hundreds of MB.
-- Check: `node tools/check-frontier.mjs` (columns, constellations, and the known Cold Spot, which fails if the map is mirrored or upside down).
+- Check: `node tools/check-sky-extras.mjs` (columns, constellations, and the known Cold Spot, which fails if the map is mirrored or upside down).
+
+---
+
+# Places no catalog lists: Sagittarius A*, GW170817, GW150914 (2026-12-25)
+
+- `js/frontier.js`: the list (one line an object, how to add one is at its top), reference kind `fr`; `js/render/frontier.js` draws an
+  open violet diamond with the name while deep-sky objects are on and the field is under 30°, or when the object is selected. Found by
+  search and by `?target=GW170817`, `?target=Sgr%20A*`, `?target=GW150914`. Cygnus X-1 is the catalog star HIP 98298, now named
+  (`FAINT_NAMES`), so `?target=Cygnus%20X-1` works. A link to a named star of a fainter tier now waits for that tier (setup.js).
+- GW150914 has no exact place: selecting it shades the 90% region of the LALInference sky map (`data/frontier-gw150914.json`, 741
+  HEALPix pixels of order 6, 622 square degrees; GWOSC, CC BY 4.0; `tools/build_frontier.py`).
+- No distance or mass is given in the panels: the activities ask for them. NGC 4993's own panel (a deep-sky object) does show its redshift.
+- Cygnus X-1's panel shows HYG's distance, from the Hipparcos parallax: 595 pc. The published radio parallax gives about 2,200 pc.
+- Check: `tools/check-frontier.mjs` (section 37 of check.mjs), which also prints evening altitudes from Richmond.

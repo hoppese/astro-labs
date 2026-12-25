@@ -449,3 +449,5 @@ line(); line('== 34. The Hubble-law lab: model galaxy spectra and the key (tools
 await (await import('./check-hubble.mjs')).checkHubble({ line });
 line(); line('== 29. Pointing a phone at the sky: attitude, compass, calibration, WMM2025, targets (tools/check-point.mjs; a failure throws) ==');
 await (await import('./check-point.mjs')).checkPoint({ line });
+line(); line('== 37. Black holes and gravitational waves: the places of js/frontier.js (tools/check-frontier.mjs; a failure throws) ==');
+await (await import('./check-frontier.mjs')).checkFrontier({ line });
