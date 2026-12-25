@@ -1756,3 +1756,12 @@ or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; an
   Record never asks "another object is selected" (that question was what stopped the clusters table at its second star).
 - `details.instr` (instructor notes) shows only with `?preview=teacher` in the address.
 - Class pages: which activity is the main one is `MAIN` in astro-book `src/course_build.py`.
+
+## 2026-12-24: the sky as text, and the keyboard
+- `js/skytable.js`: a panel (Menu, or the first Tab stop, `#skipText`) with the Sun, Moon, planets and the bright named stars: altitude, direction, magnitude, rise,
+  highest, set, from the same code as the object panel (`riseSetOf` in `info.js`). Rows a running lab hides stay hidden (`labs/hidden.js`). Cells are rewritten in place, so a
+  screen reader keeps its place. "Angle between two objects" uses `measureBetween` in `measure.js`: the reading goes into the angle tool's own list, with the same small
+  pointing error as a click. It is not offered while a lab has the points placed by eye (`measure.byEye`). Check: `node tools/check-skytable.mjs`.
+- The object and angle panels are no longer live regions (they are rewritten several times a second). `#srSay` says a new selection once, and an activity's step when it changes.
+- A panel, drawer, menu or dialog opened from the keyboard takes the focus and gives it back to its button when it closes.
+- Pinch-zoom of the page stays off (`viewport.js`): a zoomed page on a phone could not be zoomed out again over the sky. Browser zoom on a computer works.

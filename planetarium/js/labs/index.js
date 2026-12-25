@@ -5,7 +5,7 @@
 // URL parameters (all optional; see setup.js): lab, t, lat, lon, place, tz, target, track, fov,
 // az + alt | ra + dec, mount, on, off, play, rate, obs2, align, trail, tools, instructor.
 
-import { takesKeys } from '../focus.js';
+import { takesKeys, keyReached } from '../focus.js';
 import { state, on, emit } from '../state.js';
 import { addOverlay } from '../renderer.js';
 import { stepTime } from '../clock.js';
@@ -86,15 +86,19 @@ function syncMenu() {
 function buildMenu() {
   const bar = document.querySelector('.top-actions');
   const wrap = el('div', { class: 'menuwrap' });
-  btn = el('button', { class: 'iconbtn labsbtn', id: 'labsBtn', type: 'button', title: 'Activities and measuring tools', 'aria-haspopup': 'true', 'aria-label': 'Activities and measuring tools' }, FLASK + '<span class="txt">Activities</span>');
+  btn = el('button', { class: 'iconbtn labsbtn', id: 'labsBtn', type: 'button', title: 'Activities and measuring tools', 'aria-expanded': 'false', 'aria-label': 'Activities and measuring tools' }, FLASK + '<span class="txt">Activities</span>');
   menu = el('div', { class: 'menu labsmenu', id: 'labsMenu', hidden: true });
   for (const m of MENU) {
     if (!m) { menu.appendChild(el('div', { class: 'sep' })); continue; }
     const b = el('button', { type: 'button', 'data-id': m.id }, `<span class="ico">${m.ico}</span><span class="lbl">${m.label}</span>` + (m.k ? `<span class="k">${m.k}</span>` : ''));
     b.addEventListener('click', () => {
+      const byKeyboard = keyReached(b);
       if (m.card) getCard(m.card).toggle(); else m.run();
       if (m.id !== 'link') menu.hidden = true;
       syncMenu();
+      if (byKeyboard && menu.hidden && menu.contains(document.activeElement)) {      // the button is gone: into the card it opened, or back to the menu's own button
+        const r = m.card && getCard(m.card).isOpen() ? getCard(m.card).root : btn; if (r !== btn) r.tabIndex = -1; r.focus({ preventScroll: true });
+      }
     });
     menu.appendChild(b);
   }
@@ -102,6 +106,8 @@ function buildMenu() {
   bar.insertBefore(wrap, bar.firstChild);
   btn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; if (!menu.hidden) hideToast(); syncMenu(); });      // (a notice would cover the menu's first line)
   document.addEventListener('click', (e) => { if (!menu.hidden && !wrap.contains(e.target)) menu.hidden = true; });
+  new MutationObserver(() => btn.setAttribute('aria-expanded', String(!menu.hidden))).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
+  wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); btn.focus({ preventScroll: true }); menu.hidden = true; } });
 }
 
 function keys(e) {

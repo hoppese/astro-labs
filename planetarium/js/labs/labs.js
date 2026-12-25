@@ -89,8 +89,16 @@ function renderCard() {
     (INSTRUCTOR && truthFor(L.id) ? `<p class="lab-truth"><b>Instructor, seed ${getModelSeed() || 'none (catalog values)'}:</b> ${truthFor(L.id)}</p>` : '') +
     `<details><summary>About this measurement, restart, links</summary><p><i>${esc(L.who)}.</i> ${L.about}</p>${see.seed > 0 ? `<p class="lab-seed">Your seed: <b>${see.seed}</b>. It makes your measurement errors${L.photometer ? ' and your sky' : ''} your own; give it to your instructor with your results.</p>` : ''}` +
     `<div class="row"><button class="btn" data-act="restart" title="Put the date, place and view back to the start of this activity">Restart activity</button><button class="btn" data-act="list">All activities</button><button class="btn" data-act="link" title="Copy a link that opens this activity">Copy activity link</button>${L.notebook ? '' : `<button class="btn" data-act="all">${all ? 'One step at a time' : 'All steps at once'}</button>`}</div></details>`;
+  sayStep(L);
   linkTerms(card.body);           // umbra, arcminute and the like: a definition on hover or click
   syncBack();
+}
+/** For a screen reader (index.html #srSay): the step's own words, once, when an activity starts or its step changes. */
+let saidStep = '';
+function sayStep(L) {
+  const box = document.getElementById('srSay'), k = L.id + ':' + step; if (!box || k === saidStep) return; saidStep = k;
+  const t = document.createElement('div'); t.innerHTML = L.steps[step] || '';
+  box.textContent = `${L.title}. ${stepName(L, step)}. ${t.textContent.replace(/\s+/g, ' ').trim()}`;
 }
 // "Back to this step" (js/labs/stepback.js): always on the card, also when it is folded (a copy in its title bar)
 const BACK_TIP = 'Put back the date, place and view as they were at your last clock step or measurement in this step. Your measurements stay.';

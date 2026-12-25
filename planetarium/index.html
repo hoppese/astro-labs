@@ -20,11 +20,13 @@
 <link rel="stylesheet" href="css/extras.css">
 </head>
 <body>
-<canvas id="sky" tabindex="0" aria-label="Sky view. Drag to look around, scroll or pinch to zoom, click an object for details."></canvas>
+<button class="skiptext" id="skipText" type="button">The sky as text (table)</button>
+<canvas id="sky" tabindex="0" role="application" aria-label="Sky view, a picture. Arrow keys look around, Page Up and Page Down zoom. For the same sky in words, use The sky as text, the button before this one, or Search."></canvas>
+<div class="sr" id="srSay" role="status" aria-live="polite"></div>
 
 <!-- ===== top bar: title, search, menu ===== -->
 <header class="topbar">
-  <div class="brand"><span class="dot"></span><span class="name">Planetarium</span><span class="beta">BETA</span></div>
+  <div class="brand"><span class="dot"></span><span class="name" role="heading" aria-level="1">Planetarium</span><span class="beta">BETA</span></div>
   <div class="search" id="search">
     <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.2"/><path d="M12.6 12.6 17 17"/></svg>
     <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search stars, planets, Messier, NGC…" aria-label="Search the sky" aria-controls="searchList" aria-expanded="false" role="combobox">
@@ -34,7 +36,7 @@
   <div class="top-actions">
     <button class="iconbtn" id="settingsBtn" title="Settings and location" aria-label="Settings and location"></button>
     <div class="menuwrap">
-      <button class="iconbtn" id="menuBtn" title="Menu" aria-haspopup="true" aria-label="Menu">&#9776;</button>
+      <button class="iconbtn" id="menuBtn" title="Menu" aria-expanded="false" aria-controls="menu" aria-label="Menu">&#9776;</button>
       <div class="menu" id="menu" hidden>
         <a href="../" target="_blank" rel="noopener"><span class="ico">&#8592;</span>All sims</a>
         <a href="/astro-book/" target="_blank" rel="noopener"><span class="ico">&#9733;</span>PHYS 115 course</a>
@@ -49,10 +51,10 @@
 </header>
 
 <!-- ===== selected-object panel ===== -->
-<section class="infopanel" id="infoPanel" hidden aria-live="polite"></section>
+<section class="infopanel" id="infoPanel" hidden aria-label="Selected object"></section>
 
 <!-- ===== angular-distance tool ===== -->
-<div class="measurepanel" id="measurePanel" hidden aria-live="polite"></div>
+<div class="measurepanel" id="measurePanel" hidden role="region" aria-label="Angle measurements"></div>
 
 <!-- ===== view read-out ===== -->
 <div class="readout" id="readout" title="Field of view (vertical) and faintest magnitude drawn"></div>
@@ -70,7 +72,7 @@
       <span class="rate" id="rateLabel"></span>
     </div>
     <button class="chip clock" id="clockBtn" title="Set date and time" aria-haspopup="dialog">
-      <span class="date" id="clockDate"></span><span class="time" id="clockTime"></span><span class="tz" id="clockTz"></span>
+      <span class="sr">Date and time: </span><span class="date" id="clockDate"></span><span class="time" id="clockTime"></span><span class="tz" id="clockTz"></span>
     </button>
   </div>
 </footer>
@@ -186,19 +188,19 @@
 
 <!-- ===== modals ===== -->
 <div class="modal-backdrop" id="infoModal">
-  <div class="modal" role="dialog" aria-label="Help and shortcuts">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Help and shortcuts">
     <h2>Planetarium <button class="close" data-close aria-label="Close">&times;</button></h2>
     <div id="infoBody"></div>
   </div>
 </div>
 <div class="modal-backdrop" id="creditsModal">
-  <div class="modal" role="dialog" aria-label="Credits and data">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Credits and data">
     <h2>Credits &amp; data <button class="close" data-close aria-label="Close">&times;</button></h2>
     <div id="creditsBody"></div>
   </div>
 </div>
 <div class="modal-backdrop" id="scopeListModal">
-  <div class="modal scope-list" role="dialog" aria-label="Panel list">
+  <div class="modal scope-list" role="dialog" aria-modal="true" aria-label="Panel list">
     <h2>Panel list <button class="close" data-close aria-label="Close">&times;</button></h2>
     <p id="scopeListHead"></p>
     <div class="scope-table-wrap"><table class="scope-table" id="scopeTable"></table></div>
@@ -208,14 +210,14 @@
   </div>
 </div>
 <div class="modal-backdrop bugmodal" id="bugModal">
-  <div class="modal" style="max-width:460px;" role="dialog" aria-label="Report a problem">
+  <div class="modal" style="max-width:460px;" role="dialog" aria-modal="true" aria-label="Report a problem">
     <h2>Report a problem <button class="close" data-close id="bugClose" aria-label="Close">&times;</button></h2>
     <p style="font-size:12px;line-height:1.5;color:#b7c2cd;margin:0 0 12px;">Say what looks wrong or confusing. The page URL and your browser are attached automatically.</p>
-    <textarea class="field" id="bugText" rows="4" placeholder="What happened? What did you expect?"></textarea>
-    <input class="field" id="bugEmail" placeholder="Email (optional, for a reply)">
+    <textarea class="field" id="bugText" rows="4" aria-label="What looks wrong" placeholder="What happened? What did you expect?"></textarea>
+    <input class="field" id="bugEmail" aria-label="Email, optional" placeholder="Email (optional, for a reply)">
     <div style="display:flex;align-items:center;gap:10px;">
       <button class="sendbtn" id="bugSend">Send report</button>
-      <span class="result" id="bugResult"></span>
+      <span class="result" id="bugResult" role="status"></span>
     </div>
   </div>
 </div>

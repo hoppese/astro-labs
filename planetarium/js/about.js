@@ -24,6 +24,8 @@ and Saturn's moons and Saturn's rings.</p>
   <li><b>Right-click</b> (or press and hold on a touch screen) for a menu: center, track, zoom, measure an angle from there, mark, copy coordinates, and for galaxies “add to the Hubble table”.</li>
 </ul>
 
+<h3>The sky in words</h3>
+<p>Menu, <b>The sky as text</b>: a table of what is up now (altitude, direction, magnitude, rising and setting), and the angle between two objects without the mouse. It is also the first button the Tab key reaches.</p>
 <h3>Keyboard</h3>
 <div class="keys">
   ${K('Search', ['/', 'F3'])}

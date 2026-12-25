@@ -3,7 +3,8 @@
 // read-out, the right-click menu, the phone "More" sheet, the first-run hint and load-error toasts.
 // main.js calls initExtras() once and routes sky clicks through extrasClick().
 
-import { takesKeys } from './focus.js';
+import { openSkyTable } from './skytable.js';
+import { takesKeys, keyReached } from './focus.js';
 import { state, on, emit } from './state.js';
 import { cam } from './camera.js';
 import { addOverlay, perf } from './renderer.js';
@@ -56,6 +57,7 @@ export function initExtras({ canvas }) {
   on('display-reset', () => { Object.assign(xs, { milkyWay: true, images: true, skySurvey: false }); loadMilkyWay(); setNight(false, true); toast('The display is back to its defaults.'); });
   window.addEventListener('keydown', onKey, true);
   on('catalog', onCatalog);
+  const skip = $('skipText'); if (skip) skip.addEventListener('click', openSkyTable);
   firstRunHint(canvas);
   if (xs.milkyWay) setTimeout(loadMilkyWay, 300);
   if (window.planetarium) Object.assign(window.planetarium, { xs, quiz, hubble, dsoList, milkyWay });
@@ -73,6 +75,7 @@ const ACTIONS = [
   { id: 'xList', icon: 'list', label: 'Deep-sky list', k: 'O', run: () => dsoList.panel.toggle(), on: () => dsoList.panel.isOpen() },
   { id: 'xQuiz', icon: 'quiz', label: 'Sky quiz', k: '', run: () => quiz.panel.toggle(), on: () => quiz.panel.isOpen() },
   null,
+  { id: 'xText', icon: 'list', label: 'The sky as text (table)', k: '', run: openSkyTable, menuOnly: true },
   { id: 'xNight', icon: 'night', label: 'Night mode (red)', k: 'N', run: () => setNight(!xs.night), on: () => xs.night },
   { id: 'xShot', icon: 'camera', label: 'Save a screenshot', k: 'Ctrl S', run: screenshot },
   { id: 'xHelp', icon: 'help', label: 'Help and shortcuts', k: '?', run: () => $('mInfo').click(), barOnly: true },      // (the menu has it already)
@@ -82,14 +85,16 @@ function buildActions() {
   const menu = $('menu'), before = $('mInfo');
   for (const a of ACTIONS) {
     if (!a) { const sep = el('div', 'xmenu-sep'); menu.insertBefore(sep, before); continue; }
-    const b = el('button', 'iconbtn xact', XICON[a.icon]); b.type = 'button'; b.id = a.id;
-    addTip(b, a.label, a.k);
-    b.addEventListener('click', a.run);
-    bar.insertBefore(b, first);
+    if (!a.menuOnly) {
+      const b = el('button', 'iconbtn xact', XICON[a.icon]); b.type = 'button'; b.id = a.id;
+      addTip(b, a.label, a.k);
+      b.addEventListener('click', a.run);
+      bar.insertBefore(b, first);
+    }
     if (a.barOnly) continue;
     const m = el('button', 'xmenu-item', `<span class="ico">${XICON[a.icon]}</span><span>${esc(a.label)}</span>${a.k ? `<kbd>${esc(a.k)}</kbd>` : ''}`);
     m.type = 'button'; m.dataset.act = a.id;
-    m.addEventListener('click', () => { menu.hidden = true; a.run(); });
+    m.addEventListener('click', () => { const by = keyReached(m); menu.hidden = true; if (by) $('menuBtn').focus({ preventScroll: true }); a.run(); });
     menu.insertBefore(m, before);
   }
   menu.insertBefore(el('div', 'xmenu-sep'), before);
@@ -225,6 +230,7 @@ function polishTips() {
   for (const id of Object.keys(keys)) {
     const b = $(id); if (!b || !b.title) continue;
     addTip(b, b.title.replace(/\s*\([^)]*\)\s*$/, ''), keys[id]);
+    if (id === 'placeBtn' || id === 'clockBtn') b.removeAttribute('aria-label');      // their own words are the place and the time
   }
 }
 

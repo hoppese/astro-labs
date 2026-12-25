@@ -30,6 +30,10 @@ import { jump } from './undo.js';
 /** A finger: do not open the keyboard unasked. */
 const touchy = () => window.matchMedia('(pointer: coarse)').matches;
 const $ = (id) => document.getElementById(id);
+// The button that opened a menu, drawer, box or dialog, when that was done from the keyboard: the focus goes back to it when the thing closes.
+let from = null;
+const openedBy = (b) => { from = keyReached(b) ? b : null; };
+const giveBack = (root) => { const a = document.activeElement; if (!a || a === document.body || root.contains(a)) { (from && from.offsetParent ? from : $('sky')).focus({ preventScroll: true }); from = null; } };
 
 // label, state.show key (or action), keyboard key
 const TOOLS = [
@@ -140,8 +144,8 @@ function buildTimeBar() {
   $('tNow').addEventListener('click', jumpNow);
   const pop = $('timePop');
   const openPop = (open) => { pop.hidden = !open; draft = false; dateMsg(''); if (open) { fillEditor(true); (touchy() ? $('timeClose') : $('dtYear')).focus({ preventScroll: true }); } };
-  $('clockBtn').addEventListener('click', () => openPop(pop.hidden));
-  $('timeClose').addEventListener('click', () => openPop(false));
+  $('clockBtn').addEventListener('click', () => { if (pop.hidden) openedBy($('clockBtn')); openPop(pop.hidden); });
+  $('timeClose').addEventListener('click', () => { giveBack(pop); openPop(false); });
   $('dtNow').addEventListener('click', jumpNow);
   const sb = $('stepBtns');
   for (const [label, d] of STEPS) {
@@ -233,9 +237,9 @@ export function openDrawer(open, section) {
   if (open) { fillLocation(); (section ? $(section) : $('drawerClose')).scrollIntoView({ block: 'start' }); (section === 'secLocation' && !touchy() ? $('citySearch') : $('drawerClose')).focus({ preventScroll: true }); }
 }
 function buildDrawer() {
-  $('settingsBtn').addEventListener('click', () => openDrawer($('drawer').hidden));
-  $('drawerClose').addEventListener('click', () => openDrawer(false));
-  $('placeBtn').addEventListener('click', () => openDrawer(true, 'secLocation'));
+  $('settingsBtn').addEventListener('click', () => { if ($('drawer').hidden) openedBy($('settingsBtn')); openDrawer($('drawer').hidden); });
+  $('drawerClose').addEventListener('click', () => { giveBack($('drawer')); openDrawer(false); });
+  $('placeBtn').addEventListener('click', () => { openedBy($('placeBtn')); openDrawer(true, 'secLocation'); });
   const box = $('showChecks');
   for (const [key, label, k] of CHECKS) {
     const l = document.createElement('label'); l.className = 'check';
@@ -557,7 +561,7 @@ function fillCities() {
 }
 function syncPlace() {
   const l = state.loc, b = $('placeBtn'), v = state.vantage;
-  b.innerHTML = ICON.pin + '<span class="txt"></span><span class="sub"></span>';
+  b.innerHTML = ICON.pin + '<span class="sr">Place: </span><span class="txt"></span><span class="sub"></span>';
   const the = (x) => (x === 'Sun' || x === 'Moon' ? 'the ' + x : x), ground = eff.onSurface, sf = state.surface;
   b.querySelector('.txt').textContent = v === 'Above' ? 'In the solar system' : ground ? 'On ' + the(v) : v ? 'At ' + the(v) : l.name;
   b.querySelector('.sub').textContent = ground ? `${fmtLat(sf.lat)} ${fmtLon(sf.lon)}` : v ? 'in space' : latitudeHidden() ? '' : `${fmtLat(l.lat)} ${fmtLon(l.lon)}`;
@@ -590,7 +594,8 @@ const SIM_ID = 'planetarium';
 function buildMenu() {
   const menu = $('menu'), btn = $('menuBtn');
   const close = () => { menu.hidden = true; };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; });
+  btn.addEventListener('click', (e) => { e.stopPropagation(); if (menu.hidden) openedBy(btn); menu.hidden = !menu.hidden; });
+  new MutationObserver(() => btn.setAttribute('aria-expanded', String(!menu.hidden))).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) close(); });
   $('infoBody').innerHTML = INFO_HTML; $('creditsBody').innerHTML = CREDITS_HTML;
   const open = (id) => { close(); $(id).classList.add('show'); const f = $(id).querySelector('textarea, .close'); if (f) f.focus(); };
@@ -615,8 +620,13 @@ function buildMenu() {
     item.addEventListener('click', () => { close(); set(item.getAttribute('aria-pressed') !== 'true'); });
   }
   document.querySelectorAll('.modal-backdrop').forEach((m) => {
-    m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('show'); });
-    m.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+    m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) { giveBack(m); m.classList.remove('show'); } });
+    m.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') e.stopPropagation();
+      if (e.key !== 'Tab') return;                    // Tab stays inside the dialog
+      const f = [...m.querySelectorAll('a[href], button, input, select, textarea')].filter((x) => !x.disabled && x.offsetParent), i = f.indexOf(document.activeElement);
+      if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    });
   });
   // same endpoint and payload as the other astro-labs sims
   $('bugSend').addEventListener('click', () => {
@@ -638,7 +648,7 @@ function closeEverything() {
   let closed = false;
   document.querySelectorAll('.modal-backdrop.show').forEach((m) => { m.classList.remove('show'); closed = true; });
   for (const id of ['menu', 'timePop', 'drawer']) if (!$(id).hidden) { $(id).hidden = true; closed = true; }
-  if (closed) $('sky').focus({ preventScroll: true });      // keyboard shortcuts work again straight away
+  if (closed) { (from && from.offsetParent ? from : $('sky')).focus({ preventScroll: true }); from = null; }      // keyboard shortcuts work again straight away
   return closed;
 }
 

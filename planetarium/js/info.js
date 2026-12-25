@@ -40,7 +40,7 @@ const sig = (v, n) => Number(v.toPrecision(n)).toLocaleString('en-US', { maximum
 
 export function initInfo(el) {
   panel = el;
-  on('selection', () => render(true));
+  on('selection', () => { render(true); announce(); });
   on('gaia-info', () => render(true));          // the online look-up of a clicked Gaia star has answered
   on('frame', () => render(false));
   on('links', () => render(true));
@@ -160,7 +160,11 @@ function faceRows(b, row, frame) {
 function riseTransitSet(ref, frame, eqjUnit) {
   const key = jpl.version + refKey(ref) + '|' + Math.round(frame.timeMs / 300000) + '|' + frame.loc.lat + '|' + frame.loc.lon;
   if (key === eventsKey) return events;
-  eventsKey = key; events = null;
+  eventsKey = key; events = riseSetOf(ref, frame, eqjUnit);
+  return events;
+}
+/** The same, worked out afresh: {transit, transitAlt, rise, set} (ms; null when there is none), or null. Also for the table of js/skytable.js. */
+export function riseSetOf(ref, frame, eqjUnit) {
   try {
     let body;
     if (ref.kind === 'body') body = MOON_PARENT[ref.id] || ref.id;
@@ -174,9 +178,8 @@ function riseTransitSet(ref, frame, eqjUnit) {
     const up = tr.hor.altitude;
     const rise = A.SearchRiseSet(body, frame.obs, +1, tr.time, -1);
     const set = A.SearchRiseSet(body, frame.obs, -1, tr.time, +1);
-    events = { transit: tr.time.date.getTime(), transitAlt: up, rise: rise ? rise.date.getTime() : null, set: set ? set.date.getTime() : null };
-  } catch (e) { events = null; }
-  return events;
+    return { transit: tr.time.date.getTime(), transitAlt: up, rise: rise ? rise.date.getTime() : null, set: set ? set.date.getTime() : null };
+  } catch (e) { return null; }
 }
 
 // ---- behind the ground --------------------------------------------------------------------
@@ -205,7 +208,7 @@ function belowHtml(ref, name, alt, tz) {
   return `<div class="below"><span><b>${esc(name)}</b> is below the horizon${secret ? '' : u ? ` (rises ${t(u.rise)})` : ' and never rises here'}. The ground hides it.</span>` +
     `<div class="below-acts"><button class="btn" data-act="noground">Hide the ground</button>${u && !running.id ? `<button class="btn" data-act="whenup" title="Set the clock to ${t(u.go)}, when it is up">Go to ${fmtClock(u.go, tz)}</button>` : ''}</div></div>`;
 }
-function moonPhaseName(elong) {
+export function moonPhaseName(elong) {
   const names = ['New Moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full Moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
   const e = mod(elong, 360);
   if (e < 6 || e > 354) return names[0];
@@ -398,5 +401,16 @@ function render(force) {
   }
   if (panel.hidden) openedAt = performance.now();
   panel.hidden = false;
+}
+// The panel is written again several times a second while the clock runs, so it is not a live region itself: a screen reader
+// would never stop. A new selection is said once, in one sentence, and the panel can then be read at leisure.
+let said = '';
+function announce() {
+  const box = document.getElementById('srSay'); if (!box) return;
+  const k = state.selected ? refKey(state.selected) : '';
+  if (k === said) return; said = k;
+  if (!k || panel.hidden) { box.textContent = ''; return; }
+  const h = panel.querySelector('h2, h3, .title'), rows = [...panel.querySelectorAll('tr.key')].map((r) => [...r.children].map((c) => c.textContent.trim()).join(' ')).join('; ');
+  box.textContent = `Selected: ${h ? h.textContent.trim() : ''}. ${rows}`;
 }
 export { DEG, RAD, emit };

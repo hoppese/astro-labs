@@ -124,7 +124,7 @@ function build() {
       </div>
     </div>
     <div class="dl-headrow"><span class="dl-count" aria-live="polite"></span><span class="dl-cols"><span>mag</span><span>alt</span></span></div>
-    <div class="dl-rows" role="list"></div>
+    <div class="dl-rows" role="group" aria-label="Deep-sky objects"></div>
     <div class="xp-foot">Data: OpenNGC (CC BY-SA 4.0). A dash means the catalog lists no magnitude, ? that its value is doubtful. ▲ = above the horizon now.</div>`;
   const sync = () => {
     panel.body.querySelectorAll('.dl-cat button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.cat === f.cat)));

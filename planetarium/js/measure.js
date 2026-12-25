@@ -256,6 +256,17 @@ function commit(p) {
   else { measure.list.push({ a: measure.pending, b: p, t: p.t, n: ++serial }); measure.pending = null; emit('progress', 'measure'); if (measure.list.length > 12) { const x = measure.list.shift(); if (measure.showPa === x) measure.showPa = null; } }
   updatePanel(); emit('measure');
 }
+/** The tool without the mouse (js/skytable.js): the angle between the centers of two objects, or (b = null) from one edge of `a` to the opposite one.
+ *  The ends get the same small pointing error as snapped clicks, so the reading sharpens as you zoom in, for everybody alike. */
+export function measureBetween(a, b) {
+  if (!measure.active) toggleMeasure(true);
+  measure.pending = null;
+  const end = (ref, limb) => ({ ref, body: JSON.stringify([ref, 0]), ...(limb == null ? {} : { limb }) });
+  commit(end(a, b ? null : 90)); commit(b ? end(b) : end(a, 270));
+  emit('render');
+}
+/** Is the disc large enough on the screen for its edges to be told apart (as for a click, LIMB_MIN in pointAt)? */
+export function canMeasureWidth(ref) { const b = ref.kind === 'body' ? getBodies(getFrame()).byId[ref.id] : null; return !!b && b.angRadius * cam.pxPerDeg >= 9; }
 /** The object whose image is under a by-eye point. */
 function nearRef(x, y) {
   let best = null, bd = Infinity;

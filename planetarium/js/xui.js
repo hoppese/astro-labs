@@ -2,7 +2,7 @@
 // side panels that become bottom sheets on a phone, toasts, tooltips, and a few per-viewer settings.
 
 import { emit } from './state.js';
-import { takesKeys } from './focus.js';
+import { takesKeys, keyReached } from './focus.js';
 
 // ---- per-viewer settings for the extras (kept apart from state.js's own store) ----
 const KEY = 'astro-labs.planetarium.extras.v1';
@@ -46,6 +46,7 @@ export function makePanel({ id, title, cls = '', onOpen, onClose, mayClose }) {
     `<h2>${esc(title)}</h2><span class="xp-sub"></span><button class="close" type="button" data-x="close" aria-label="Close ${esc(title)}">&times;</button></header><div class="xp-body"></div>`;
   document.body.appendChild(root);
   const grip = root.querySelector('.xp-grip');
+  let opener = null;             // the button that opened it, when that was done from the keyboard
   const p = {
     el: root, body: root.querySelector('.xp-body'), sub: root.querySelector('.xp-sub'),
     isOpen: () => !root.hidden,
@@ -53,17 +54,21 @@ export function makePanel({ id, title, cls = '', onOpen, onClose, mayClose }) {
       if (!root.hidden) { p.peek(false); return; }
       for (const q of panels) if (q !== p) q.close();
       const d = document.getElementById('drawer'); if (d) d.hidden = true;
+      const a = document.activeElement; opener = a && keyReached(a) ? a : null;
       root.hidden = false; p.peek(false);
       if (onOpen) onOpen();
+      // opened from the keyboard: go on reading and tabbing inside it (a box the panel itself focused keeps the focus)
+      if (opener && !root.contains(document.activeElement)) { const h = root.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
       emit('render');
     },
     /** byUser: ×, Esc or the panel's own button. mayClose() may then say no (the quiz asks first). */
     close(byUser = false) {
       if (root.hidden || (byUser && mayClose && !mayClose())) return;
+      const inside = root.contains(document.activeElement);
       root.hidden = true;
       if (onClose) onClose();
       emit('render');
-      const sky = document.getElementById('sky'); if (sky && root.contains(document.activeElement)) sky.focus({ preventScroll: true });
+      const to = opener && opener.isConnected && opener.offsetParent ? opener : document.getElementById('sky'); if (to && inside) to.focus({ preventScroll: true });
     },
     toggle() { if (root.hidden) p.open(); else p.close(true); },
     /** Collapse to just the header (used on a phone so the sky shows after "go to"). */
