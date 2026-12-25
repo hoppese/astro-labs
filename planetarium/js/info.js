@@ -25,6 +25,7 @@ import { openSunPanel } from './sunpanel.js';
 import { rowHidden, running, groundStays } from './labs/hidden.js';
 import { moonLight } from './labs/shadow.js';
 import { counts as photoCounts, phot, filterWaiting, loadTypes } from './photometer.js';
+import { frontierById } from './frontier.js';
 import { VAR_BY_HIP, TYPE_NAME, varMag, jdOf, TRANSIENT, transientMag } from './variables.js';
 import { smallWindow } from './layout.js';
 
@@ -336,13 +337,19 @@ function render(force) {
     if (o.kind === 'cepheid') row('Variable', `period ${o.P} days (Templeton et al. 2011)`);
     row('In', o.host);
     note = (rowHidden('Magnitude now') ? 'Its brightness here is a model built on published numbers (position, period, dates), not the measurements themselves.' : o.kind === 'sn' && rowHidden('Type') ? 'The supernova’s brightness here is a model built on published dates and magnitudes, not the measurements themselves.' : o.src + ' The brightness drawn is a <b>model</b> built on these numbers, not the measurements themselves.');
+  } else if (ref.kind === 'fr') {
+    // a place of js/frontier.js: no catalog entry, only a published position
+    const o = frontierById[ref.id];
+    title = o.name; aka = o.aka || ''; type = o.type;
+    if (o.in) row('In', o.in);
+    note = o.note + ' ' + o.src;
   } else if (ref.kind === 'con') {
     const c = constellations.find((x) => x.id === ref.id);
     title = c.name; type = 'Constellation'; aka = `${c.id} · genitive ${c.gen}`;
   }
 
   // the standard-candle labs: what the photometer collects from it in one exposure (js/photometer.js)
-  if (running.photometer && ref.kind !== 'con' && ref.kind !== 'dso') {
+  if (running.photometer && ref.kind !== 'con' && ref.kind !== 'dso' && ref.kind !== 'fr') {
     const n = photoCounts(ref, getBodies(getFrame())), f = phot.filter;
     const fb = ['clear', 'B', 'G', 'R'].map((x) => `<button class="btn phot-f${x === f ? ' on' : ''}" data-act="filter" data-f="${x}" aria-pressed="${x === f}" title="${x === 'clear' ? 'Clear: no filter, all the light (one exposure)' : { B: 'B: a blue filter (about 440 nm) in front of the detector', G: 'G: a green filter (about 550 nm)', R: 'R: a red filter (about 640 nm)' }[x]}">${x === 'clear' ? 'Clear' : x}</button>`).join('');
     const wait = f !== 'clear' && filterWaiting(ref);

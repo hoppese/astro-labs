@@ -1765,3 +1765,17 @@ or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; an
 - The object and angle panels are no longer live regions (they are rewritten several times a second). `#srSay` says a new selection once, and an activity's step when it changes.
 - A panel, drawer, menu or dialog opened from the keyboard takes the focus and gives it back to its button when it closes.
 - Pinch-zoom of the page stays off (`viewport.js`): a zoomed page on a phone could not be zoomed out again over the sky. Browser zoom on a computer works.
+
+---
+
+# Places no catalog lists: Sagittarius A*, GW170817, GW150914 (2026-12-25)
+
+- `js/frontier.js`: the list (one line an object, how to add one is at its top), reference kind `fr`; `js/render/frontier.js` draws an
+  open violet diamond with the name while deep-sky objects are on and the field is under 30°, or when the object is selected. Found by
+  search and by `?target=GW170817`, `?target=Sgr%20A*`, `?target=GW150914`. Cygnus X-1 is the catalog star HIP 98298, now named
+  (`FAINT_NAMES`), so `?target=Cygnus%20X-1` works. A link to a named star of a fainter tier now waits for that tier (setup.js).
+- GW150914 has no exact place: selecting it shades the 90% region of the LALInference sky map (`data/frontier-gw150914.json`, 741
+  HEALPix pixels of order 6, 622 square degrees; GWOSC, CC BY 4.0; `tools/build_frontier.py`).
+- No distance or mass is given in the panels: the activities ask for them. NGC 4993's own panel (a deep-sky object) does show its redshift.
+- Cygnus X-1's panel shows HYG's distance, from the Hipparcos parallax: 595 pc. The published radio parallax gives about 2,200 pc.
+- Check: `tools/check-frontier.mjs` (section 37 of check.mjs), which also prints evening altitudes from Richmond.

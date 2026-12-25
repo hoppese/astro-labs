@@ -1,5 +1,6 @@
 // nav.js: animated moves of the camera (centre on an object, zoom to a field of view) and tracking.
 
+import { frontierById } from './frontier.js';
 import { mulMV, mulMM, transpose, unit, clamp, toSph } from './astro.js';
 import { state, eff, emit } from './state.js';
 import { cam, update, centerHor, lookAtHor, setAxes, placeAt, setCentre, bringUnder, unproject, FOV_MIN } from './camera.js';
@@ -222,7 +223,7 @@ export function niceFov(ref) {
 }
 /** For a search: the field to arrive with. The one in use, unless so narrow that the object would not fit or nothing would be recognised. */
 export function arriveFov(ref) {
-  const near = { body: 0, con: 30, star: 0.25, dso: 0.1, gaia: 0 }[ref.kind];
+  const near = { body: 0, con: 30, star: 0.25, dso: 0.1, gaia: 0, fr: 0.1 }[ref.kind];
   let size = 0;
   if (ref.kind === 'body') { const b = getBodies(getFrame()).byId[ref.id]; size = b ? 3 * b.angRadius * (b.id === 'Saturn' ? 2.3 : 1) : 0; }
   else if (ref.kind === 'dso') { const o = dso.rows[ref.idx]; size = o && o.maj ? o.maj / 60 : 0; }
@@ -252,6 +253,7 @@ function bodyFov(b) {
 function otherFov(ref) {
   if (ref.kind === 'star') return cam.fov > 12 ? 5 : 1;                // a second press goes closer; from a field with nothing else in it, back out
   if (ref.kind === 'dso') { const o = dso.rows[ref.idx]; return clamp((o && o.maj ? o.maj / 60 : 0.1) * 7, 0.25, 8); }
+  if (ref.kind === 'fr') return frontierById[ref.id].fov;
   if (ref.kind === 'tr') return 0.5;      // a supernova beside its galaxy, a Cepheid among M31's stars
   if (ref.kind === 'gaia') { const m = ref.t.mag[ref.i]; return m <= 12 ? 2 : m <= 15 ? 0.6 : m <= 18 ? 0.2 : 0.08; }      // a field in which the star is well above the limit
   return 6;

@@ -14,6 +14,7 @@
 //   trail: {body, step, before, after, frame}       events: category id
 //   scope: the telescope and camera frame, a partial state.scope (js/scope.js) with on: true; a lab (closeOthers) without it has no frame
 
+import { frontierReady } from '../frontier.js';
 import { DEG, RAD, sph, mulMV, azAltToHor, horToAzAlt, toSph, refractHor } from '../astro.js';
 import { state, emit, eff, SHOW_DEFAULTS } from '../state.js';
 import { landId, LAND_DEFAULT } from '../landscape.js';
@@ -44,10 +45,12 @@ async function resolveTarget(target) {
     return null;
   }
   const name = String(target);
+  if (/^gw/i.test(name)) await frontierReady;
   if (getBodies(getFrame()).byId[name]) return { kind: 'body', id: name };
   const m = /^hip\s*(\d+)$/i.exec(name);
   if (m) return resolveTarget({ hip: +m[1] });
-  const hit = search(name, 1)[0];
+  let hit = search(name, 1)[0];
+  if (hit && hit.pending) { await loadAllTiers(); hit = search(name, 1)[0]; }      // a named star of a fainter tier (Cygnus X-1, Barnard's Star)
   return hit && hit.ref ? hit.ref : null;
 }
 
