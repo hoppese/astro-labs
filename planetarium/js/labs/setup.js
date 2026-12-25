@@ -14,7 +14,7 @@
 //   trail: {body, step, before, after, frame}       events: category id
 //   scope: the telescope and camera frame, a partial state.scope (js/scope.js) with on: true; a lab (closeOthers) without it has no frame
 
-import { frontierReady } from '../frontier.js';
+import { frontierReady, ring, setRing } from '../frontier.js';
 import { DEG, RAD, sph, mulMV, azAltToHor, horToAzAlt, toSph, refractHor } from '../astro.js';
 import { state, emit, eff, SHOW_DEFAULTS } from '../state.js';
 import { landId, LAND_DEFAULT } from '../landscape.js';
@@ -45,7 +45,7 @@ async function resolveTarget(target) {
     return null;
   }
   const name = String(target);
-  if (/^gw/i.test(name)) await frontierReady;
+  if (/^(gw|grb)/i.test(name)) await frontierReady;
   if (getBodies(getFrame()).byId[name]) return { kind: 'body', id: name };
   const m = /^hip\s*(\d+)$/i.exec(name);
   if (m) return resolveTarget({ hip: +m[1] });
@@ -88,6 +88,7 @@ export async function applySetup(s, { ephemeral = true } = {}) {
   if (s.clearMeasures) clearMeasures(true);
   // --- view ---
   const frame = getFrame(); update(frame);
+  if ('gwdelay' in s) setRing(s.gwdelay);
   if (s.fov) cam.fov = +s.fov;
   let ref = null;
   if (s.target) ref = await resolveTarget(s.target);
@@ -137,6 +138,7 @@ export function describeView() {
   if (onL.length) q.set('on', onL.join(','));
   if (offL.length) q.set('off', offL.join(','));
   if (state.playing) { q.set('play', '1'); if (state.rate !== 1) q.set('rate', String(state.rate)); }
+  if (ring.ms != null && what && what.id === 'GW150914') q.set('gwdelay', String(ring.ms));
   if (state.vantage) q.set('from', state.vantage);
   if (eff.onSurface) q.set('at', state.surface.lat + ',' + state.surface.lon);
   if (cmp.obs2) { q.set('obs2', [cmp.obs2.lat, cmp.obs2.lon, cmp.obs2.name].join(',')); if (cmp.align === 'sun') q.set('align', 'sun'); }
@@ -154,6 +156,7 @@ export function setupFromQuery(q) {
   if (q.get('t')) { const ms = Date.parse(q.get('t')); if (isFinite(ms)) { s.t = ms; any = true; } }
   if (num('lat') != null && num('lon') != null) { s.loc = { lat: num('lat'), lon: num('lon'), elev: num('elev') || 0, name: q.get('place') || '', tz: q.get('tz') || '' }; any = true; }
   if (q.get('target')) { s.target = q.get('target'); s.track = q.get('track') === '1'; any = true; const o = (q.get('toff') || '').split(',').map(Number); if (o.length === 3 && o.every(isFinite)) s.toff = o; }
+  if (num('gwdelay') != null) s.gwdelay = num('gwdelay');
   if (num('fov') != null) { s.fov = Math.min(180, Math.max(0.0005, num('fov'))); any = true; }
   if (num('az') != null && num('alt') != null) { s.look = { az: num('az'), alt: num('alt') }; any = true; }
   else if (num('ra') != null && num('dec') != null) { s.look = { ra: num('ra'), dec: num('dec') }; any = true; }

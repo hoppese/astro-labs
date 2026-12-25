@@ -49,6 +49,7 @@ export const state = {
     auGrid: false,           // the solar-system view: a square grid in the ecliptic plane, in au from the Sun (render/orbits.js)
     steady: true,            // when time runs fast: hold the sky's light (and, while following something, ground, refraction, orientation); steady.js
     cmb: false,              // the cosmic microwave background over the whole sky (js/cmb.js)
+    cmbDipole: false,        // the same with the dipole of the Sun's motion added back, on a coarser color scale (js/cmb.js)
     sunspots: true,          // sunspots of the date (js/sunspots.js); off = a spotless Sun (labs always get the spotless disc)
     netStars: true,          // fetch stars fainter than the bundled catalog (G > 12) for the field on screen from the online Gaia service
   },

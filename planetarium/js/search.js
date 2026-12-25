@@ -79,7 +79,7 @@ function build() {
     add(o.name, o.name, sub, null, ref, 66); add(o.id, o.name, sub, null, ref, 40);
     if (o.id === 'M31-V1') { add('Hubble variable', o.name, sub, null, ref, 30); add('V1', o.name, sub, null, ref, 30); }
   }
-  for (const o of FRONTIER) if (o.vec) for (const [i, n] of [o.name, ...o.alt].entries()) add(n, o.name, i ? `“${n}”` : o.id === 'SgrA' ? 'Center of the Milky Way' : 'Gravitational waves', null, { kind: 'fr', id: o.id }, i ? 40 : 66);
+  for (const o of FRONTIER) if (o.vec) for (const [i, n] of [o.name, ...o.alt].entries()) add(n, o.name, i ? `“${n}”` : o.id === 'SgrA' ? 'Center of the Milky Way' : o.id === 'CMBdipole' ? 'Microwave background' : 'Gravitational waves', null, { kind: 'fr', id: o.id }, i ? 40 : 66);
   addDso(0);
   const best = new Map();
   for (const e of index) { const b = best.get(e.key); if (!b || e.w > b.w) best.set(e.key, e); }

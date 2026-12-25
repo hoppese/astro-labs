@@ -1787,3 +1787,9 @@ or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; an
 - No distance or mass is given in the panels: the activities ask for them. NGC 4993's own panel (a deep-sky object) does show its redshift.
 - Cygnus X-1's panel shows HYG's distance, from the Hipparcos parallax: 595 pc. The published radio parallax gives about 2,200 pc.
 - Check: `tools/check-frontier.mjs` (section 37 of check.mjs), which also prints evening altitudes from Richmond.
+- The search of 17 August 2017 (`GW170817area`, also found as GRB 170817A): two regions, `region` (waves, violet) over `region2` (Fermi GBM, orange), made by
+  `tools/build_frontier_170817.py`. The GBM map's value is 1 minus the confidence level, not a density. Drawn only when selected.
+- The dipole: `state.show.cmbDipole` (`?on=cmbDipole`, works with or without `cmb`) adds the dipole of the Sun's motion, which the WMAP map leaves out, from Planck's measured
+  size and direction; it is not in `cmb.bin`. `CMBdipole` in `js/frontier.js` marks its warm end (`?target=CMB%20dipole`), always drawn while the dipole is on.
+- GW150914's ring: with it selected, the panel has a box for the delay between the detectors (`?gwdelay=` milliseconds): `ringCircle` in `js/frontier.js` draws the directions with that
+  delay, solid, and half a millisecond either side, dashed; a cross marks the direction from Hanford toward Livingston at that moment. The panel does not give the delay or the angle.

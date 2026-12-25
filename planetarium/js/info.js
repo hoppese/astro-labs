@@ -25,7 +25,7 @@ import { openSunPanel } from './sunpanel.js';
 import { rowHidden, running, groundStays } from './labs/hidden.js';
 import { moonLight } from './labs/shadow.js';
 import { counts as photoCounts, phot, filterWaiting, loadTypes } from './photometer.js';
-import { frontierById } from './frontier.js';
+import { frontierById, ring, setRing } from './frontier.js';
 import { VAR_BY_HIP, TYPE_NAME, varMag, jdOf, TRANSIENT, transientMag } from './variables.js';
 import { smallWindow } from './layout.js';
 
@@ -47,6 +47,13 @@ export function initInfo(el) {
   on('links', () => render(true));
   loadLinks();
   initSheet();
+  panel.addEventListener('input', (e) => {      // GW150914: the student's delay between the detectors (js/frontier.js ring); what is typed is never rewritten
+    if (e.target.id !== 'gwDelay') return;
+    const t = e.target.value.trim().replace(',', '.'), v = parseFloat(t); setRing(t && isFinite(+t) ? v : null);
+    document.getElementById('gwDelayHint').textContent = t && isFinite(+t) && ring.ms == null ? 'No direction gives a delay that long: even light takes only 10 ms from one detector to the other.' : 'Solid: your delay. Dashed: half a millisecond more and less.';
+    emit('render');
+  });
+  panel.addEventListener('keydown', (e) => { if (e.target.id === 'gwDelay' && e.key !== 'Escape') e.stopPropagation(); });
   panel.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
@@ -393,19 +400,21 @@ function render(force) {
     `<button class="btn" data-act="zoom" title="Center it and set the field that frames it">Zoom to</button>` +
     (ref.kind === 'body' && (SURFACES.includes(ref.id) || (ref.id === 'Earth' && state.vantage)) && !running.id ?      /* (not in a lab: it would leave the lab's own setup) */
       `<button class="btn" data-act="land" data-id="${ref.id}" title="${ref.id === 'Earth' ? 'Back home: stand at your place on the Earth' : 'Stand on its surface (as in the settings: where you are)'}">Land on it</button>` : '') + '</div>';
+  const ringBox = ref.kind === 'fr' && ref.id === 'GW150914' ? '<label class="ring-in">Your delay between the detectors <span><input class="field" id="gwDelay" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-act="gwdelay"> ms</span></label><div class="hint" id="gwDelayHint">Type it to draw the ring of directions that give that delay.</div>' : '';
   const ls = rowHidden('Parallax') ? [] : linksFor(ref);      // a lab that hides the parallax does not link to it either
   const look = ls.length ? `<div class="look"><span>Look it up</span>${ls.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${esc(l.label)}</a>`).join('')}</div>` : '';
   const html = head + `<table>${rows.join('')}</table>` + (note ? `<div class="note">${note}</div>` : '') + (pic ? `<div class="note">Picture: ${pic}.</div>` : '');
   // The numbers change several times a second, the buttons and links hardly ever: they live in boxes of their own, each touched
   // only when it changes. (A button replaced between press and release never gets its click.)
   if (!panel.querySelector('.ip-main')) { panel.innerHTML = '<button class="ip-grip" type="button" data-act="grip"><i></i><span></span></button><button class="close" data-act="close" aria-label="Deselect">&times;</button><div class="ip-below"></div><div class="ip-main"></div><div class="ip-look"></div><div class="ip-acts"></div>'; partHtml = {}; syncSheet(); }
-  for (const [k, h] of [['below', belowHtml(ref, title, aa.alt, tz)], ['main', html], ['look', look], ['acts', acts]]) {
+  for (const [k, h] of [['below', belowHtml(ref, title, aa.alt, tz)], ['main', html], ['look', look], ['acts', acts + ringBox]]) {
     if (partHtml[k] === h) continue;
     partHtml[k] = h;
     const box = panel.querySelector('.ip-' + k), keepFocus = box.contains(document.activeElement) ? document.activeElement.dataset.act : null;
     box.innerHTML = h;
     if (keepFocus) { const b = box.querySelector(`[data-act="${keepFocus}"]`); if (b) b.focus(); }
   }
+  if (ringBox) { const i = panel.querySelector('#gwDelay'); if (i && document.activeElement !== i && !i.value && ring.ms != null) i.value = String(ring.ms); }
   if (panel.hidden) openedAt = performance.now();
   panel.hidden = false;
 }

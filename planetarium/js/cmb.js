@@ -1,7 +1,8 @@
 // cmb.js: the cosmic microwave background as an all-sky layer (Settings; address: ?on=cmb). Off by default.
 // data/cmb.bin is WMAP's nine-year map averaged into 0.5-degree boxes of galactic longitude and latitude (tools/build_cmb.py). Real data,
 // false color: blue is cooler and orange warmer than the mean 2.725 K, by up to 0.25 thousandths of a degree. It is drawn day and night, above the
-// horizon only when the ground is on: there is no direction without it. Sampled like the Milky Way (js/milkyway.js).
+// horizon only when the ground is on: there is no direction without it. state.show.cmbDipole (?on=cmbDipole) adds back the dipole that the Sun's motion
+// makes and the WMAP team took out, 3.362 mK toward l 264.021, b 48.253 (Planck 2018 results I, III), and widens the scale to 3.6 mK. Sampled like the Milky Way (js/milkyway.js).
 
 import { emit, state } from './state.js';
 import { mulMM } from './astro.js';
@@ -12,6 +13,7 @@ const GAL = [-0.0548755604, -0.8734370902, -0.4838350155, 0.4941094279, -0.44482
 const BASE = new URL('../data/', import.meta.url), CELL = 6;
 let tex = null, W = 0, H = 0, loading = false, retryAt = 0, off = null, octx = null, img = null, note = null;
 // 0..255 -> color: blue, near black, orange
+const DIP = 3.36208, WIDE = 3.6, dl = 264.021 * Math.PI / 180, db = 48.253 * Math.PI / 180, APEX = [Math.cos(db) * Math.cos(dl), Math.cos(db) * Math.sin(dl), Math.sin(db)];
 const LUT = new Uint8Array(768);
 for (let i = 0; i < 256; i++) {
   const t = Math.max(-1, Math.min(1, (i - 127.5) / 90)), a = Math.pow(Math.abs(t), 0.8), c = t < 0 ? [70, 140, 255] : [255, 150, 50];
@@ -28,14 +30,14 @@ function load() {
     .then(([m, b]) => { if (b.byteLength !== m.w * m.h) throw new Error('cmb.bin has the wrong size'); W = m.w; H = m.h; tex = new Uint8Array(b); loading = false; emit('render'); })
     .catch((e) => { loading = false; retryAt = performance.now() + 20000; console.warn('CMB map failed to load', e); });
 }
-function label(on) {
+function label(on, dip) {
   if (!on && !note) return;
-  if (!note) { note = document.createElement('div'); note.className = 'imgcredit cmb-note'; note.style.bottom = '64px'; document.body.appendChild(note); }
+  if (!note) { note = document.createElement('div'); note.className = 'imgcredit cmb-note'; note.style.bottom = '82px'; document.body.appendChild(note); }
   note.hidden = !on;
-  if (on) note.textContent = 'Microwave background (orange warmer, blue cooler, by thousandths of a degree or less). NASA / WMAP Science Team';
+  if (on) note.textContent = dip ? 'Microwave background with the Sun’s motion left in: orange up to 3.4 thousandths of a degree warmer, blue as much cooler. NASA / WMAP Science Team; dipole: Planck' : 'Microwave background (orange warmer, blue cooler, by thousandths of a degree or less). NASA / WMAP Science Team';
 }
 export function drawCmb(ctx) {
-  const on = !!state.show.cmb; label(on && !!tex);
+  const dip = !!state.show.cmbDipole, on = dip || !!state.show.cmb; label(on && !!tex, dip);
   if (!on) return;
   if (!tex) { load(); return; }
   const gw = Math.max(8, Math.ceil(cam.w / CELL)), gh = Math.max(8, Math.ceil(cam.h / CELL));
@@ -47,11 +49,13 @@ export function drawCmb(ctx) {
       const o = (j * gw + i) * 4, px = ((i + 0.5) / gw * cam.w - cam.cx) / cam.s;
       const r2 = px * px + py * py, z = (4 - r2) / (4 + r2), k = (1 + z) / 2, vx = px * k, vy = py * k;
       if (R.ground && Vt[6] * vx + Vt[7] * vy + Vt[8] * z < 0) { d[o + 3] = 0; continue; }
-      const gz = Math.max(-1, Math.min(1, T[6] * vx + T[7] * vy + T[8] * z));
+      const gx = T[0] * vx + T[1] * vy + T[2] * z, gy = T[3] * vx + T[4] * vy + T[5] * z, gz = Math.max(-1, Math.min(1, T[6] * vx + T[7] * vy + T[8] * z));
       const v = Math.max(0, Math.min(H - 1.001, (Math.asin(gz) + Math.PI / 2) * ys - 0.5));
-      let u = Math.atan2(T[3] * vx + T[4] * vy + T[5] * z, T[0] * vx + T[1] * vy + T[2] * z) * xs - 0.5; if (u < 0) u += W;
+      let u = Math.atan2(gy, gx) * xs - 0.5; if (u < 0) u += W;
       const u0 = Math.floor(u), v0 = Math.floor(v), fu = u - u0, fv = v - v0, a = v0 * W, b = a + W, p = u0 % W, q = (u0 + 1) % W;
-      const t = Math.round((tex[a + p] * (1 - fu) + tex[a + q] * fu) * (1 - fv) + (tex[b + p] * (1 - fu) + tex[b + q] * fu) * fv) * 3;
+      let t = (tex[a + p] * (1 - fu) + tex[a + q] * fu) * (1 - fv) + (tex[b + p] * (1 - fu) + tex[b + q] * fu) * fv;
+      if (dip) t = Math.max(0, Math.min(255, 127.5 + ((t - 127.5) / 127.5 * 0.25 + DIP * (gx * APEX[0] + gy * APEX[1] + gz * APEX[2])) / WIDE * 90));
+      t = Math.round(t) * 3;
       d[o] = LUT[t]; d[o + 1] = LUT[t + 1]; d[o + 2] = LUT[t + 2]; d[o + 3] = 200;
     }
   }
