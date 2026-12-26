@@ -27,25 +27,21 @@
   </div></details><p><b>One picture must hold the whole galaxy.</b> On the <b>Telescopes</b> step, the column <b>Field of View</b> says how much sky a picture covers: it must be more than “how wide” in the table. M101 is as wide as the full Moon, so only a telescope with a field of about 30′ or more will do.</p></div>
   <h3>Ask for the images</h3>
   <ol class="steps">
-    <li><b>Copy a color request.</b> On the page of your group’s three-filter request for the nebula (<a href="skynet-nebula-color.html#targets">nebula project</a>), click <b>Resubmit</b> (on the right).</li>
-    <li><b>The target.</b> Click <b>Target</b> and look up the galaxy by name. Check that <b>Enable dithering</b> is off: you need no tiles.</li>
-    <li><b>The filters.</b> <b>B</b>, <b>V</b> and <b>R</b>. Untick any other, such as a narrow filter from the nebula.</li>
-    <li><b>The telescopes.</b> Click <b>Telescopes</b>. The copy still has the old ones ticked: untick them, and tick only those given in class for this target. Your nebula may have needed the other half of the Earth.</li>
-    <li><b>The exposures.</b> On <b>Exposures</b>, one row for each filter, and no old rows: <b># Exps</b> and the time given in class.</li>
-    <li><b>The window.</b> Under <b>Advanced Options</b>, <b>Delay the start of this observation until</b> and <b>Cancel exposures not taken before</b>: the dates given in class. On <b>Target</b>, name it with your group, the galaxy and “color”.</li>
-    <li><b>Submit.</b> <b>Save and Continue</b> to the <b>Review</b>. Read every line, because a copy remembers old settings: the target, filters, telescopes, times and account. Then <b>Submit</b>.</li>
-    <li><b>Watch it.</b> Every filter back, same telescope, same night? Write it down.</li>
+    <li class="one">Copy a color request: on the page of your group’s three-filter request for the nebula (<a href="skynet-nebula-color.html#targets">nebula project</a>), click <b>Resubmit</b> (on the right).</li>
+    <li class="one">Change these for your galaxy:<ul><li><b>Target:</b> look it up by name. Check that <b>Enable dithering</b> is off: you need no tiles.</li><li><b>Filters:</b> <b>B</b>, <b>V</b> and <b>R</b>. Untick any other, such as a narrow filter from the nebula.</li><li><b>Telescopes:</b> untick the old ones, which the copy still has, and tick only those given in class for this target. Your nebula may have needed the other half of the Earth.</li><li><b>Exposures:</b> one row for each filter, and no old rows: <b># Exps</b> and the time given in class.</li><li><b>Dates:</b> <b>Delay the start of this observation until</b> and <b>Cancel exposures not taken before</b>, as given in class.</li><li><b>Name:</b> your group, the galaxy and “color”.</li></ul></li>
+    <li class="one"><b>Save and Continue</b> to the <b>Review</b>, read every line, then press <b>Submit</b>. <!--why-->A copy remembers old settings: the target, filters, telescopes, times and account.</li>
+    <li class="one">Look under <b>My Observatory</b>, <b>Optical Observing</b> until it is done. Write down whether every filter came back, from the same telescope and the same night.</li>
   </ol>
 </section>
 
 <section id="combine">
   <h2>Part B. Make the picture</h2>
   <ol class="steps">
-    <li><b>Open all your frames</b> in one Afterglow session: in <a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>, <b>Data Providers</b>, <b>Skynet</b>, <b>User Observations</b> (a group mate’s: <b>Group Observations</b>), the observation’s <b>Reduced</b> folder.</li>
-    <li><b>Line up every frame on its stars.</b> In the <b>Aligner</b> (<kbd>a</kbd>), select all the frames, of all the filters. Leave <b>Mosaic Mode</b> off (that is for the tiles of the Moon). Switch on <b>Enable Rotation</b> and <b>Enable Scale</b>. Use <b>Sources - Auto</b>, so it matches stars. <b>Submit</b>. Then flip through the frames: the stars must not move. Leave out a frame that jumps.</li>
-    <li><b>Stack each filter by itself.</b> In the <b>Stacker</b>, select the lined-up frames of <b>one</b> filter. Leave <b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b> off (they are for the Moon too). <b>Submit</b>. You get one new file with “stack” in its name. Do the same for the other filters. Stacking makes faint gas and faint stars stand out of the noise.</li>
-    <li><b>Make the color picture.</b> The three stacks are lined up already. Group them, give each layer its color and make a first balance: steps 3 to 5 in the <a href="skynet-color-images.html#combine">color-images project</a>.</li>
-    <li><b>Show the faint arms.</b> Bring them up in the <b>Display</b> tool (<kbd>d</kbd>), without burning out the middle.</li>
+    <li class="one">Open all your frames in one Afterglow session: in <a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>, <b>Data Providers</b>, <b>Skynet</b>, <b>User Observations</b> (a group mate’s: <b>Group Observations</b>), the observation’s <b>Reduced</b> folder.</li>
+    <li class="one">Line up every frame, of all the filters, on its stars in the <b>Aligner</b> (<kbd>a</kbd>): select them all, set these, then <b>Submit</b>.<ul><li><b>Mosaic Mode</b> off (that is for the tiles of the Moon).</li><li><b>Enable Rotation</b> and <b>Enable Scale</b> on.</li><li><b>Sources - Auto</b>, so it matches stars.</li></ul><!--why-->Then flip through the frames: the stars must not move. Leave out a frame that jumps.</li>
+    <li class="one">Stack each filter by itself in the <b>Stacker</b>: select the lined-up frames of <b>one</b> filter, leave <b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b> off (they are for the Moon too), then <b>Submit</b>. Do the same for the other filters. <!--why-->Each gives one new file with “stack” in its name. Stacking makes faint gas and faint stars stand out of the noise.</li>
+    <li class="one">Make the color picture from the three stacks: group them, give each layer its color, and make a first balance, as in the <a href="skynet-color-images.html#combine">color-images project</a>. <!--why-->They are lined up already.</li>
+    <li class="one">Show the faint arms: bring them up in the <b>Display</b> tool (<kbd>d</kbd>), without burning out the middle.</li>
   </ol>
 </section>
 

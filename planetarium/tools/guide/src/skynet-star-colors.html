@@ -23,11 +23,11 @@ lede: On the first day of the semester you ask a robotic telescope for a bright 
     <p>A camera pixel can hold only so many counts. A long exposure shows the faint stars but fills up (<b>saturates</b>) on the bright ones, and a saturated star’s counts are wrong. The short exposure is for the bright stars, the long one for the faint.</p>
   </aside>
   <ol class="steps">
-    <li><b>Start an observation.</b> At {{SKYNET}}, [[unc: <b>My Observatory</b>, <b>Optical Observing</b>, <b>Add New Observation</b>.||go: <b>Observe</b>. In <b>Observing as</b>, choose the class, then <b>Create a new observation</b>. Tick the class’s account.]]</li>
-    <li><b>Target.</b> [[unc: In <b>Target Lookup</b>, type the cluster’s name (such as <kbd>messier 41</kbd>) and press <b>Search</b>. Put your group and the cluster in <b>Observation Name</b>. <b>Save and Choose Filters</b>.||go: Type the cluster’s name and pick it from the list.]]</li>
-    <li>[[unc: <b>Filters and telescopes.</b> Under <b>Johnson/Cousins</b>, tick <b>B</b> and <b>V</b>. <b>Save and Continue</b>. Tick the telescopes given in class. <b>Save and Continue</b>.||go: <b>Data requests.</b> <b>Add request</b>, <b>Optical imaging</b>, filter <b>B</b>, exposure <b>Fixed</b> with the short time given in class. <b>Duplicate</b> it three times and change the copies: B long, V short, V long. Write all four times down.]]</li>
-    <li>[[unc: <b>Exposures.</b> <b>Add Row</b> until there are four: B short, B long, V short, V long, with the {{HOW-MANY}} and <b>Duration (s)</b> given in class. Write all four times down. <b>Choose Exposure Efficiency</b>, <b>Select Time Account</b> and {{CANCEL-ON}}: as given in class.||go: <b>Configuration.</b> Name it with your initials and the cluster. <b>Epochs</b> 1. In <b>Instrument access</b>, the telescopes given in class. <b>Cancel on</b> as given.]]</li>
-    <li><b>Submit.</b> [[unc: <b>Save and Continue</b>, read the <b>Review</b>, then <b>Submit</b>.||go: When the checklist is all green, <b>Submit</b>.]] Check it every few days under {{MY-LIST}}.</li>
+    <li class="one">[[unc: Start an observation at {{SKYNET}}: <b>My Observatory</b>, <b>Optical Observing</b>, <b>Add New Observation</b>.||go: Start an observation at {{SKYNET}}: <b>Observe</b>, choose the class in <b>Observing as</b>, then <b>Create a new observation</b>. Tick the class’s account.]]</li>
+    <li class="one">[[unc: Type the cluster’s name (such as <kbd>messier 41</kbd>) in <b>Target Lookup</b> and press <b>Search</b>. Put your group and the cluster in <b>Observation Name</b>, and press <b>Save and Choose Filters</b>.||go: Type the cluster’s name and pick it from the list.]]</li>
+    <li class="one">[[unc: Tick <b>B</b> and <b>V</b> under <b>Johnson/Cousins</b>, and press <b>Save and Continue</b>. Then tick the telescopes given in class, and press <b>Save and Continue</b> again.||go: Press <b>Add request</b>, <b>Optical imaging</b>, and set filter <b>B</b>, exposure <b>Fixed</b>, with the short time given in class. <b>Duplicate</b> it three times and change the copies: B long, V short, V long.]]</li>
+    <li class="one">[[unc: Fill in the <b>Exposures</b> step, and write all four times down:<ul><li><b>Add Row</b> until there are four: B short, B long, V short, V long, with the {{HOW-MANY}} and <b>Duration (s)</b> given in class.</li><li><b>Choose Exposure Efficiency</b>, <b>Select Time Account</b> and {{CANCEL-ON}}: as given in class.</li></ul>||go: Fill in <b>Configuration</b>, and write all four times down:<ul><li><b>Name:</b> your initials and the cluster.</li><li><b>Epochs:</b> 1.</li><li><b>Instrument access:</b> the telescopes given in class.</li><li><b>Cancel on:</b> as given.</li></ul>]]</li>
+    <li class="one">[[unc: Press <b>Save and Continue</b>, read the <b>Review</b>, then <b>Submit</b>.||go: When the checklist is all green, press <b>Submit</b>.]] Check it every few days under {{MY-LIST}}.</li>
   </ol>
 </section>
 
@@ -59,13 +59,11 @@ lede: On the first day of the semester you ask a robotic telescope for a bright 
     <figcaption><b>A star’s counts.</b> The circle holds the star and some sky; the ring tells how much of that is sky.</figcaption>
   </figure>
   <ol class="steps">
-    <li><b>Open your four frames.</b> In one Afterglow session: {{IN-AFTERGLOW}}.</li>
-    <li><b>Line them up.</b> The <b>Aligner</b> (<kbd>a</kbd>), <b>Mosaic Mode</b> off, so each star sits on the same pixel in every frame.</li>
-    <li><b>Choose your stars.</b> The two reference stars, and about eight more: the brightest few, any that look orange, and some fainter ones. Number them on a screenshot.</li>
-    <li><b>Exposure times.</b> In <b>File Info</b> (<kbd>i</kbd>), check each frame’s filter and exposure time.</li>
-    <li><b>Photometry.</b> Open the <b>Photometry</b> tool (<kbd>p</kbd>). Click each star in a V frame; the table gives its <b>Flux</b>, the counts with the sky taken away. Then the same stars in the B frame of the same length.</li>
-    <li><b>Short or long?</b> Use the long pair unless the star is saturated there; then the short pair. Take B and V from the same pair.</li>
-    <li><b>Record.</b> In the notebook, one row per star: its number, B counts, B time, V counts, V time.</li>
+    <li class="one">Open your four frames in one Afterglow session: {{IN-AFTERGLOW}}. Line them up in the <b>Aligner</b> (<kbd>a</kbd>), with <b>Mosaic Mode</b> off. <!--why-->Each star then sits on the same pixel in every frame.</li>
+    <li class="one">Choose your stars, and number them on a screenshot. <!--why-->Take the two reference stars and about eight more: the brightest few, any that look orange, and some fainter ones.</li>
+    <li class="one">Open the <b>Photometry</b> tool (<kbd>p</kbd>) and click each star in a V frame, then the same stars in the B frame of the same length. <!--why-->The table gives each star’s <b>Flux</b>: its counts with the sky taken away.</li>
+    <li class="one">Use the long pair for each star, unless it is saturated there: then use the short pair. <!--why-->B and V must come from the same pair.</li>
+    <li class="one"><!--in guide-->In the notebook, one row per star: its number, B counts, B time, V counts, V time. <!--why--><b>File Info</b> (<kbd>i</kbd>) gives each frame’s filter and exposure time.</li>
   </ol>
   <p><a class="go" href="../notebook.html?slot=skynet-star-colors" target="_blank" rel="noopener">Open the notebook ↗</a></p>
   <aside class="dig" data-title="How to tell a saturated star">

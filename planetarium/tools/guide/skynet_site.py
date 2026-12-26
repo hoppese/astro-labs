@@ -19,8 +19,8 @@ SITE = os.environ.get('SKYNET_SITE') or ('unc' if TERM in OLD_SITE_TERMS else 'g
 NAME = {'unc': 'skynet.unc.edu', 'go': 'skynetgo.org'}
 if SITE not in NAME: raise SystemExit(f'SKYNET_SITE is unc or go, not {SITE}')
 _a = lambda host: f'<a href="https://{host}" target="_blank" rel="noopener">{host}</a>'
-_STACK = ('<li><b>Line up every frame on its stars.</b> In the <b>Aligner</b> (<kbd>a</kbd>), select all the frames, of all the filters. Leave <b>Mosaic Mode</b> off (that is for the tiles of the Moon). Switch on <b>Enable Rotation</b> and <b>Enable Scale</b>. Use <b>Sources - Auto</b>, so it matches stars. <b>Submit</b>. Then flip through the frames: the stars must not move. Leave out a frame that jumps.</li>\n'
-          '    <li><b>Stack each filter by itself.</b> In the <b>Stacker</b>, select the lined-up frames of <b>one</b> filter. Leave <b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b> off (they are for the Moon too). <b>Submit</b>. You get one new file with “stack” in its name. Do the same for the other filters. Stacking makes faint gas and faint stars stand out of the noise.</li>')
+_STACK = ('<li class="one">Line up every frame, of all the filters, on its stars in the <b>Aligner</b> (<kbd>a</kbd>): select them all, set these, then <b>Submit</b>.<ul><li><b>Mosaic Mode</b> off (that is for the tiles of the Moon).</li><li><b>Enable Rotation</b> and <b>Enable Scale</b> on.</li><li><b>Sources - Auto</b>, so it matches stars.</li></ul><!--why-->Then flip through the frames: the stars must not move. Leave out a frame that jumps.</li>\n'
+          '    <li class="one">Stack each filter by itself in the <b>Stacker</b>: select the lined-up frames of <b>one</b> filter, leave <b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b> off (they are for the Moon too), then <b>Submit</b>. Do the same for the other filters. <!--why-->Each gives one new file with “stack” in its name. Stacking makes faint gas and faint stars stand out of the noise.</li>')
 #              name: (skynet.unc.edu, skynetgo.org)
 WORDS = {
     'SKYNET': (_a('skynet.unc.edu'), _a('skynetgo.org')),
@@ -34,6 +34,10 @@ WORDS = {
     # a copied request remembers everything: the telescopes, the repeats, the tiles
     'TELESCOPES': ('Click <b>Telescopes</b>. The copy still has the old ones ticked: untick them, and tick only those given in class for this target',
                    'In <b>Instrument access</b>, <b>Include only listed</b>: take out the old telescopes, and put in only those given in class for this target'),
+    'TELESCOPES-LIST': ('untick the old ones, which the copy still has, and tick only those given in class for this target',
+                        'in <b>Instrument access</b>, <b>Include only listed</b>, take out the old ones, and put in only those given in class for this target'),
+    'SUBMIT-COPY': ('<b>Save and Continue</b> to the <b>Review</b>, read every line, then press <b>Submit</b>. <!--why-->A copy remembers old settings: the target, filters, telescopes, times and account.',
+                    'Read every line and, when the checklist is all green, press <b>Submit</b>. <!--why-->A copy remembers old settings: the target, filters, telescopes, times and account.'),
     'ONCE': ('under <b>Advanced Options</b>, untick <b>Repeat this observation</b> if it is on', 'set <b>Epochs</b> to 1'),
     'REVIEW': ('<b>Save and Continue</b> to the <b>Review</b>. Read every line, because a copy remembers old settings: the target, filters, telescopes, times and account. Then <b>Submit</b>',
                'Read every line, because a copy remembers old settings: the target, filters, telescopes, times and account. When the checklist is all green, <b>Submit</b>'),

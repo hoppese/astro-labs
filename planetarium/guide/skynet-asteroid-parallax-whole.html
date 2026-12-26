@@ -221,14 +221,12 @@
     <figcaption><b>Two tracks, one instant.</b> On the other site’s track, mark where the asteroid was at the time of your frame. The shift joins the two. Made up.</figcaption>
   </figure>
   <ol class="steps">
-    <li><b>Positions.</b> In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), <b>Centroid clicks</b> on, click the asteroid. For each frame, write down the time (UTC, from <b>File Info</b>, to the second) and its <i>x</i> and <i>y</i> in pixels, from the table under the Plotter.</li>
-    <li><b>Check with a star.</b> Click a star near the asteroid, in a frame from each site. Its <i>x</i> and <i>y</i> should agree to a fraction of a pixel. If not, align again.</li>
-    <li><b>Same instant.</b> Choose a frame from one site, time <i>t</i>. On the other site’s track, take the frames just before and after, at <i>t</i><sub>1</sub> and <i>t</i><sub>2</sub>. The asteroid moves steadily, so:
-      <div class="eq"><div class="row"><i>fraction</i> = <span class="frac"><span><i>t</i> − <i>t</i><sub>1</sub></span><span><i>t</i><sub>2</sub> − <i>t</i><sub>1</sub></span></span></div>
+    <li class="one">Click the asteroid in every frame, in the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>) with <b>Centroid clicks</b> on. Write down its <i>x</i> and <i>y</i> in pixels, and the frame’s time. <!--why-->The table under the Plotter gives <i>x</i> and <i>y</i>. The time (UTC, to the second) is in <b>File Info</b>.</li>
+    <li class="one">Check with a star near the asteroid: click it in a frame from each site. <!--why-->Its <i>x</i> and <i>y</i> should agree to a fraction of a pixel. If they do not, align again.</li>
+    <li class="one">Choose a frame from one site, taken at time <i>t</i>, and work out where the other site saw the asteroid at that same instant. Use the other site’s frames just before and just after, at <i>t</i><sub>1</sub> and <i>t</i><sub>2</sub>: the asteroid moves steadily, so<div class="eq"><div class="row"><i>fraction</i> = <span class="frac"><span><i>t</i> − <i>t</i><sub>1</sub></span><span><i>t</i><sub>2</sub> − <i>t</i><sub>1</sub></span></span></div>
       <div class="row"><span><i>x</i> at time <i>t</i></span> = <span><i>x</i><sub>1</sub> + <i>fraction</i> × (<i>x</i><sub>2</sub> − <i>x</i><sub>1</sub>)</span> <span class="eqnote">and the same for <i>y</i></span></div></div></li>
-    <li><b>The shift in pixels.</b> The two positions differ by Δ<i>x</i> and Δ<i>y</i>. Work out the shift, by Pythagoras: √(Δ<i>x</i><sup>2</sup> + Δ<i>y</i><sup>2</sup>).</li>
-    <li><b>Into arcseconds.</b> Convert, yourself, with the image scale.</li>
-    <li><b>Again.</b> Repeat at two or three other instants. Average them; the spread is your uncertainty.</li>
+    <li class="one"><!--in guide-->Work out the shift, by Pythagoras: √(Δ<i>x</i><sup>2</sup> + Δ<i>y</i><sup>2</sup>). Convert it into arcseconds yourself, with the image scale. <!--why-->Δ<i>x</i> and Δ<i>y</i> are how much the two positions differ.</li>
+    <li class="one"><!--in afterglow-->Repeat at two or three other instants, and average the shifts. <!--why-->Their spread is your uncertainty.</li>
   </ol>
   <p><b>Your table.</b> You choose the columns: enough for someone to redo your arithmetic, from frame times and pixels to arcseconds. Say which site you filled in between.</p>
   <table class="rec" style="width:100%" aria-label="A blank table: you choose and name the columns">

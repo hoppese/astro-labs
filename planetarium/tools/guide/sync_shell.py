@@ -21,14 +21,9 @@ SAFE = """SAFETY = {
 """
 NOTE = '.safety { margin: 14px 0; padding: 10px 16px; border: 1px solid var(--note-line, #c9d8ea); border-radius: 10px; background: var(--note, #eef3f9); } .safety b { display: block; } .safety[data-safety="scope"] { background: var(--warn, #fbf0e6); border-color: var(--warn-line, #ecc9a3); }'
 PATCHES = {'build.py': [
-    # the safety note, in two levels (Seth, 2026-12-26: a standard warning is enough; telescopes are the greater danger): sun, day and screen are short and calm; scope is firmer
-    (("SAFETY = {\n", "def safety(arg"), SAFE),
-    ('aria-label="Safety: protect your eyes"', 'aria-label="Sun safety"'),
     ("or press <b>Send a picture</b> on the page you measured on, or paste a screenshot here", "or paste a screenshot here"),
     # one: the row is for one object (the first reading names it); name: the box that shows that name; mean: every further reading is averaged in
     ("'again', 'sameref')", "'again', 'sameref', 'one', 'name', 'mean')"),
-    # agree=w,0.1 words: two ways to the same number. When they are further apart than that, the words are said under the box
-    ("|not|in|claim|site)=", "|not|in|claim|site|agree)="),
 ], 'guide.js': [
     # these guides use one planetarium activity through several parts: a reading goes to the part that is open now, whichever part opened the planetarium
     ("(m.lab === LAB && m.step === steps[k].id && k === cur)", "(m.lab === LAB && k === cur)"),
@@ -65,7 +60,7 @@ PATCHES = {'build.py': [
     paint_();
   });
   // what the page says about one box: k is"""),
-    ("    items.append(li); li.scrollIntoView({ block: 'nearest' });\n  }\n  /** Which box?", "    const vw = x.i.dataset.of && F[x.i.dataset.of], to = vw && vw.view && vw.view.find(things(o.m)); if (to && to !== vw.value) { li.lastChild.remove(); li.append(btn(`Change the table to ${to}, and put it there`, () => { li.remove(); vw.view.to(to); receive([o.m], from); })); }\n    if (/not in this table$/.test(o.why)) li.lastChild.remove();\n    items.append(li); li.scrollIntoView({ block: 'nearest' });\n  }\n  /** Which box?"),
+    ("    if (/not in this table$/.test(o.why)) li.lastChild.remove();\n    items.append(li); news();", "    const vw = x.i.dataset.of && F[x.i.dataset.of], to = vw && vw.view && vw.view.find(things(o.m)); if (to && to !== vw.value) { li.lastChild.remove(); li.append(btn(`Change the table to ${to}, and put it there`, () => { li.remove(); vw.view.to(to); receive([o.m], from); })); }\n    if (/not in this table$/.test(o.why)) li.lastChild.remove();\n    items.append(li); news();"),
     # the planetarium opens at the step of its activity that goes with this part
     ("`#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}`", "`#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}${steps[cur].dataset.at ? '&at=' + steps[cur].dataset.at : ''}`"),
     # a faint star is renamed a few seconds after the click, when Gaia answers (“Gaia DR3 star, G 11.42”, then “Gaia DR3 4596…”): its B, G and R counts went into two rows.
@@ -110,101 +105,12 @@ PATCHES = {'build.py': [
     ("  const setting = (i, fx) => {", "  const suns = (on) => (on ? 'the Sun’s disk' : 'the stars');\n  const setting = (i, fx) => {"),
     ("return q ? `${FX[q[0]]} was", "return q && q[0] === 'sunDisk' ? `“Line up on” was set to ${suns(fx.sunDisk)} when it was measured. In the Two observers card, set “Line up on” to ${suns(!fx.sunDisk)}, then measure again` : q ? `${FX[q[0]]} was"),
     ("    if (/not in this table$/.test(o.why)) li.lastChild.remove();", "    if (/(not in this table|then measure again)$/.test(o.why)) li.lastChild.remove();"),
-    # “9.94e-5”, typed or worked out, is shown as 0.0000994 (it read “9.94e − 5”)
-    ("[a-z,]/i.test(t) && t && parse(t) === v ? t", "[a-z,]/i.test(t) && t && !/\\de[+-]?\\d/i.test(t) && parse(t) === v ? t"),
     # “Divide by the continuum” in the Spectrograph moves the peak
     ("refraction: 'Refraction' };", "refraction: 'Refraction', flat: 'Divide by the continuum' };"),
     ("return q && q[0] === 'sunDisk' ?", "return q && q[0] === 'flat' ? `“Divide by the continuum” was ${fx.flat ? 'ticked' : 'not ticked'} when it was read. ${fx.flat ? 'Take the tick away' : 'Tick it'} in the Spectrograph card, then measure again` : q && q[0] === 'sunDisk' ?"),
-    # a day typed month first (March 18, 2027 or 3/18/2027) is a day too: a reading can be tied to it (at=date), and a link can open the planetarium on it (t={date}, at noon)
-    ("    const m = /^([+-]?\\d{1,6})-(\\d{1,2})-(\\d{1,2})[ T,]+", "    const w = /^(?:[A-Z][a-z]+day,? +)?([A-Z][a-z]{2,8})\\.? +(\\d{1,2})(?:st|nd|rd|th)?,? +(\\d{4})$/i.exec(t), n = /^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4}|\\d{2})$/.exec(t), mo = w ? ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'].findIndex((x) => x.startsWith(w[1].toLowerCase().replace(/^sept$/, 'sep'))) : n ? n[1] - 1 : -1;\n    if (mo >= 0 && mo < 12) { const q = w || n, d = new Date(Date.UTC(+q[3] < 100 ? 2000 + +q[3] : +q[3], mo, +q[2], 12)); return d.getUTCMonth() === mo ? { s: d.getTime() / 1000, abs: true, day: true } : null; }\n    const m = /^([+-]?\\d{1,6})-(\\d{1,2})-(\\d{1,2})[ T,]+"),
-    ("` : `${words(m)}. It was read at another moment than ${nm(a[0])}`; };", "` : (boxTime(i, a[0]) || {}).day ? `${words(m)}. It was read on ${dayOf(m.time)}, and ${nm(a[0])} is another day. Set the planetarium to your day, then send it again` : `${words(m)}. It was read at another moment than ${nm(a[0])}`; };"),
-    ("(s, p, q) => { const b = F[p || q],", "(s, p, q) => { const b = F[p || q], d_ = b && b.dataset.text != null && when(b.value); if (d_ && d_.abs) return s.replace(/=.*/, '=' + new Date((d_.s + (d_.day ? 18000 : 0)) * 1000).toISOString().slice(0, 16) + 'Z'); const"),
-    # doing and reading, told apart; the calculator that moves (Seth, 2026-12-26). FOR THE COURSE'S SHELL TOO: take tools/guide/doing.py (build: captions(), steps(), will()), guide/doing.js + doing.css
-    # and guide/calc-move.js + calc-move.css as they are (they use only the shell's own classes), and the three small changes here, which give them what they need
-    ("days[tr.rowIndex - 1]", "days[tr.sectionRowIndex]"),
-    ("window.labGuide = { go, arrive,", "window.labGuide = { go, arrive, need, label, steps,"),
-    ("say.textContent = 'Numbers you send land in the shaded boxes. You can always type them yourself. ' + back();", "say.textContent = 'Numbers you send land in the shaded boxes. ' + back(); dispatchEvent(new Event('labguide'));"),
-    # the sum that is still to be done names what it gives, and its numbers keep their units: "Angular diameter = 360° × 124 s ÷ 88,900 s" (never its result)
-    ("  function spell(f, get, typed) {", "  function spell(f, get, typed, units) {"),
-    (".map((x) => show(x)).join(', ') : num(n); })", ".map((x) => show(x)).join(', ') : num(n) + (units ? units(n) : ''); })"),
-    ("if (!t) return { k: '', t: line + '…' };", r"if (!t) { const plain_ = !/\^|[a-z]\(/i.test(f), u_ = (q) => { const b = near(i)(q), u = b && b.dataset.unit; return !u || /\s/.test(u) || !/^[\d.,\s+-]+$/.test(b.value) || g(q) < 0 ? '' : /^[°′″%]$/.test(u) ? u : ' ' + u; }, own_ = i.closest('.grid') ? '' : label(i) + ' = '; return { k: '', t: own_ + spell(d.unit === '°' ? f.replace(/^360 \*/, '360° *') : f, g, (q) => (near(i)(q) || {}).value, plain_ ? u_ : null) + (own_ ? '' : ' = …') }; }"),
-    ("if (!Number.isFinite(v)) return { k: 'wait', t: 'Your numbers will appear here when the boxes it needs are filled in.' };", "if (!Number.isFinite(v)) return { k: 'wait', t: '' };"),
-    ("about(F[h.dataset.for]); put(w ? [w] : []);", "about(F[h.dataset.for]); put(w && w.t ? [w] : []);"),
-    # ---- a reading that was sent is never lost without a word, and never filed as something it is not (Seth's run of eclipse-timing, 2026-12-26: the shadow's radius, sent, was
-    # asked about in a box out of sight; then it was typed into the Moon's box, whose range took it). FOR THE COURSE'S SHELL TOO.
-    # what is wrong with a number for a box, by the box's own range (min=, max=) or a known slip (unlike=): asked BEFORE a sent number is filed, not only after
-    ("  function weigh(m, x) {", r"""  function outside(i, n) {
-    const d = i.dataset; if (d.text != null || !Number.isFinite(n)) return '';
-    const u = /^(.*?),([\d.]+) +(.*)$/.exec((d.unlike && !d.unlike.includes(';') ? d.unlike : '').trim()), v = u ? work(u[1], getter(i)) : NaN; if (Number.isFinite(v) && Math.abs(n - v) <= u[2] * Math.abs(v)) return u[3];
-    for (const [o, s] of [['min', -1], ['max', 1]]) if (d[o]) { const [, a, w] = /^(\S+) *(.*)$/.exec(d[o]); if ((n - Number(a)) * s > 0) return w || `${show(n)}${d.unit ? ' ' + d.unit : ''} cannot be right for “${label(i)}”`; }
-    return '';
-  }
-  function weigh(m, x) {"""),
-    # hard: it cannot be what this box asks for, so there is no “put it there anyway”. near: the box is for this very object, so its reason is the one to give
-    ("m.label, no = (why) => ({ s: -1, why });", "m.label, no = (why, z) => ({ s: -1, why, ...z });"),
-    ("    if (d.not && obj.some(", r"""    const of_ = own1(i, 'of'), its = !of_ || F[of_[0]] || of_[0] === 'row' || of_.some((q) => obj.some((o) => hit(q, o)));
-    if (m.kind === 'separation' && m.object && m.object === m.object2 && /\bcenter\b/.test(m.label) && /\bedge\b/.test(m.label)) return no(`This goes from the center of ${/^(sun|moon)$/i.test(m.object) ? 'the ' + m.object : /umbra$/i.test(m.object) ? 'the ' + m.object.toLowerCase() : m.object} to one edge: that is half the width. Click one edge, then the opposite edge, straight across`, { hard: true, near: its });
-    if (m.kind === 'separation' && m.object && m.object === m.object2 && !/\bedge\b/.test(m.label) && !/sky point/i.test(m.object) && !(of_ && of_.filter((q) => hit(q, m.object)).length > 1)) return no(`Both clicks took ${/^(sun|moon)$/i.test(m.object) ? 'the ' : ''}${m.object}. Zoom in, then click the two things one after the other`, { hard: true, near: its });
-    if (d.not && obj.some("""),
-    ("'This box asks for a width, from one edge to the other' : e ?", "'This box asks for a width, from one edge to the opposite edge' : e ?"),
-    ("Zoom in and click nearer the middle');", "Zoom in and click nearer the middle', { hard: true, near: its });"),
-    ("filter((w, k, a) => a.indexOf(w) === k).join(' and ')}`); s += 2; }", "filter((w, k, a) => a.indexOf(w) === k).join(' and ')}`, { hard: m.kind === 'separation' }); s += 2; }"),
-    ("    // moments that come in an order: second contact, third contact\n", "    if (m.kind !== 'time' && !x.p.words) { const c = L.convert(x.p.value, x.p.unit, d.unit), w = c && outside(i, c.value); if (w) return no(w, { near: its }); }\n    // moments that come in an order: second contact, third contact\n"),
-    ("const x = all.find((q) => q.i.value.trim() === '') || all[0]; ask = { m, k, w: [x], off: true, why: x.why };", "const by = all.filter((q) => q.near), l = by.length ? by : all, x = l.find((q) => q.i.value.trim() === '') || l[0]; ask = { m, k, w: [x], off: true, why: x.why, hard: x.hard };"),
-    # what the guide did with each sending, by its number: the planetarium reads it and says it beside its button (it listens for nothing)
-    ("  const putIn = (x) =>", r"""  const receipts = new Map(); let told = null, newsT = 0;
-  const receipt = (raw, ok, text) => { const id = raw && raw.extra && raw.extra.id; if (typeof id === 'string') { receipts.set(id, { ok, text }); if (receipts.size > 200) receipts.delete(receipts.keys().next().value); } };
-  /** Something arrived: the line of the tray stays in sight wherever the student is on the page, and a question until it is answered. */
-  const news = () => { tray.classList.add('news'); clearTimeout(newsT); newsT = setTimeout(() => (items.children.length ? news() : tray.classList.remove('news')), 15000); };
-  const stop_ = (t) => t + (/[.?!]$/.test(t) ? '' : '.');
-  const putIn = (x) =>"""),
-    ("const x = o.w[0], li = el('li', { class: 'ask odd' });\n", r"""const x = o.w[0], li = el('li', { class: 'ask odd' });
-    if (o.hard) { told = { ok: false, text: `Not accepted: ${stop_(o.why)}` }; li.classList.add('hard'); li.append(el('span', {}, `${words(o.m)}. Not accepted: ${stop_(o.why)}`), btn('OK', () => { li.remove(); say.textContent = 'Left out.'; paint(); })); items.append(li); news(); return; }
-    told = { ok: false, text: `Not filed yet: ${stop_(o.why)} The guide asks what to do with it.` };
-"""),
-    ("`${words(o.m)}. ${o.why}.`), btn('Leave it out'", "`${words(o.m)}. ${stop_(o.why)}`), btn('Leave it out'"),
-    ("$/.test(o.why)) li.lastChild.remove();\n    items.append(li); li.scrollIntoView({ block: 'nearest' });", "$/.test(o.why)) li.lastChild.remove();\n    items.append(li); news();"),
-    ("    items.append(li); li.scrollIntoView({ block: 'nearest' });\n  }\n  function picture", r"""    { const o = ask[0], x = o.w[0], v = x.i.value.trim(); told = { ok: false, text: o.w.length === 1 && v ? `Not filed yet: “${full(x.i)}” in the guide already holds ${v}. The guide asks: keep it, or replace it?` : 'Not filed yet: the guide asks which box it is for.' }; }
-    items.append(li); news();
-  }
-  function picture"""),
-    ("    for (const o of odd) { mismatch(o, from); tell.push('This one may not belong in this part. Look below.'); }", "    for (const o of odd) { mismatch(o, from); tell.push(o.hard ? 'A reading was not accepted.' : 'This one may not belong in this part.'); }"),
-    ("tell.push('Choose below where it goes.');", "tell.push(ask.every((o) => o.w.every((x) => x.i.value.trim())) ? 'There is a number in that box already.' : 'Choose where it goes.');"),
-    ("    say.textContent = tell.join(' '); refresh(); save();\n  }\n  const free", r"""    const w_ = got.length === 1 && about(got[0].i), bad_ = w_ && BAD[w_.k] ? ` But look at it: ${w_.t}` : '';
-    told = told || { ok: !!(got.length || out.some((o) => o.here)) && !bad_, text: got.length === 1 ? `Sent: it is in “${full(got[0].i)}” in the guide${inPart(got[0].k)}.${bad_}` : (none.length && !items.children.length ? 'Not accepted: ' : '') + tell.join(' ') };
-    say.textContent = tell.join(' '); news(); refresh(); save();
-  }
-  const free"""),
-    ("    if (!m.extra.key) { receive([m], from); return true; }", "    if (!m.extra.key) { told = null; receive([m], from); receipt(raw, !!told && told.ok, told ? told.text : say.textContent); return true; }"),
-    ("if (arrive(e.data, nameOf(e.data)) && e.origin === location.origin", r"""const o_ = L.clean(e.data); if (o_ && o_.lab && o_.lab !== LAB) { const w = 'Not accepted: the planetarium was opened by another guide. Open it with the button of this guide, then send again.'; receipt(e.data, false, w); say.textContent = w; tray.hidden = false; news(); return; }
-    if (arrive(e.data, nameOf(e.data)) && e.origin === location.origin"""),
-    ("got = out.filter((o) => o.i), odd", "got = out.filter((o) => o.i && !o.here), odd"),      # “went into” and “is already in the guide” were both said
-    # the same reading in the unit of the box beside it: “1.3243 deg = 79.458′”, else it cannot be compared with the number that is there
-    ("  const receipts = new Map();", r"""  const wordsIn = (m, x) => { const c = x && !x.p.words && m.kind !== 'time' ? L.convert(x.p.value, x.p.unit, x.i.dataset.unit) : null, u = x && x.i.dataset.unit; return words(m) + (c && c.changed ? ` = ${neat(x.i, x.p, c)}${/^[°′″]$/.test(u) ? '' : ' '}${u}` : ''); };
-  const receipts = new Map();"""),
-    ("el('span', {}, `${words(o.m)}${inPart(o.k)}. ${o.why ?", "el('span', {}, `${wordsIn(o.m, o.w[0])}${inPart(o.k)}. ${o.why ?"),
-    ("`${words(o.m)}. ${stop_(o.why)}`), btn('Leave it out'", "`${wordsIn(o.m, x)}. ${stop_(o.why)}`), btn('Leave it out'"),
-    # a copied reading can be pasted anywhere on the page, not only in the small box at the top
-    ("  // the other window covers the right side of this one", r"""  doc.addEventListener('paste', (e) => { const t = e.clipboardData ? e.clipboardData.getData('text/plain') : ''; if (e.target === ptext || !/^\s*ASTROLAB1\s*\S{20,}/.test(t)) return; e.preventDefault(); e.stopImmediatePropagation(); ptext.value = t; tray.hidden = false; pgo.click(); news(); }, true);
-
-  // the other window covers the right side of this one"""),
-    # a question that is not answered yet stays when the student looks at another part
-    ("if (k !== cur) items.replaceChildren(); cur = k;", "if (k !== cur) { items.querySelectorAll('li:not(.ask), li.hard').forEach((x) => x.remove()); if (!items.children.length) tray.classList.remove('news'); } cur = k;"),
-    ("need, label, steps,", "need, label, steps, receipts,"),
-    # agree=
-    ("return { k, t: line + { good:", "const ag = k === 'good' && /^(\\S+?),([\\d.]+) +(.*)$/.exec(d.agree || ''), av = ag ? g(ag[1]) : NaN; if (Number.isFinite(av) && Math.abs(v - av) > ag[2] * Math.abs(av)) return { k: 'miss', t: `${line}${t}. ${ag[3]}` }; return { k, t: line + { good:"),
-], 'guide.css': [
-    ('.tray li.ask {', '.tray.news { position: sticky; top: 0; z-index: 30; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); } .tray li.ask {'),
-    ((".safety { margin: 14px 0; padding: 10px 18px 12px; border: 4px solid #b00020;", "\n"), NOTE),
 ], 'link.js': [
-    # the public page names no preview address: a guide that is being tried out (http) reads a planetarium on its own host, whatever the port
-    (("  const PREVIEW = ", "  const MAX"), "  const HTTP = /^http:\\/\\/([\\w.-]+)(:\\d{1,5})?$/, host = (o) => (HTTP.exec(String(o)) || [])[1];      // a page that is being tried out, never the published one\n"),
-    ("(PREVIEW.test(origin) && PREVIEW.test(here))", "(!!host(origin) && host(origin) === host(here))"),
     ("['aberration', 'parallax', 'properMotion', 'lightTime', 'refraction'].filter", "['aberration', 'parallax', 'properMotion', 'lightTime', 'refraction', 'sunDisk', 'flat'].filter"),
     ("      if (str(m.extra.row, 60))", "      for (const k of ['place', 'place2']) if (Array.isArray(m.extra[k]) && m.extra[k].length === 2 && m.extra[k].every((x) => num(x) !== null)) out.extra[k] = m.extra[k].slice();      // where a faint star is: it keeps its place when its name changes\n      if (str(m.extra.row, 60))"),
-], 'tests/link.test.js': [
-    (("pre = '", ";\n"), "pre = 'http://preview.test:8877'"), (("for (const o of [pub, pre, ", "]) A.ok(L.originOk(o, pre)"), "for (const o of [pub, pre, 'http://preview.test:8112', 'http://preview.test'"), (("A.ok(!L.originOk('http", "));"), "A.ok(!L.originOk('http://preview.test', pub"),
-    (("'https://evil.com', 'http", ", 'null', ''"), "'https://evil.com', 'http://preview.test.evil.com', 'http://preview.tests:80', 'https://preview.test'"),
 ]}
 sha = lambda b: hashlib.sha256(b).hexdigest()
 def source(): return {f: open(os.path.join(FROM, f), 'rb').read() for f in FILES}

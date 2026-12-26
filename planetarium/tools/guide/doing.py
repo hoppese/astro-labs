@@ -8,6 +8,7 @@ Used by stepped_build.py on every stepped guide; it needs nothing else of this s
   will(html)             "You will: send 3 readings, work out 1 number, …" for the top of a part.
   buried(html)           for the author: actions that are still inside a paragraph, or a part with more than 7 steps (report only).
 
+A STEP WRITTEN BY HAND (best, and the only way to be sure): <li class="one">What to do, one or two sentences. <!--why-->What is only to be read.</li>
 TO WRITE A STEP: begin the sentence with the verb and end it where the action ends. Put the end state after a colon ("Press Mark time: row 1
 appears"). Put the reason in a sentence of its own. Where the place is not the one the guide is mostly in, say it once: <!--in guide-->,
 <!--in planetarium-->, <!--in skynet-->, <!--in afterglow-->, <!--in spreadsheet-->, <!--in outdoors-->, <!--in paper-->, <!--in web-->, <!--in computer--> before the sentence; it holds to the end of the step."""
@@ -159,6 +160,16 @@ def step(inner, home, log=None, now=None):
     elif head: items.insert(0, ['why', head]) if not items or items[0][0] != 'why' else items[0].__setitem__(1, head + ' ' + items[0][1].strip())
     return [[x[0], act(x[1]), x[2]] if x[0] == 'act' else x for x in items], len(acts)
 
+def one(inner, now):
+    """A step written by hand, <li class="one">: it stays one step. What to do, then <!--why--> and what is only to be read. A list or an equation in it stands where it is.
+    Its place is the one it names, or that of the step before it; <!--in guide--> and the like say otherwise."""
+    do, _, why = inner.partition('<!--why-->'); pl = re.search(r'<!--in (\w+)-->', do); out = []
+    if pl and pl[1] not in PLACE: raise SystemExit(f'DOING: <!--in {pl[1]}-->: one of {", ".join(PLACE)}')
+    at = pl[1] if pl else next((k for k, r in HINTS if k in ('afterglow', 'skynet') and re.search(r, strip(do), re.I)), now)
+    for kind, t in cutup(do): out.append(['act', t, at] if kind == 'text' and not out else ['block', t])
+    if why.strip(): out.append(['why', why.strip()])
+    return out
+
 def lis(ol):
     """The items of a list, without those of lists inside it: [(start, end of the inside)], and the tag of each."""
     out, d, st = [], 0, None
@@ -187,6 +198,7 @@ def steps(t, home, log=None, none=None):
         for a, z in lis(ol):
             inner = ol[a.end():z]; snd = re.search(r'data-send="([^"]*)"', a[0])
             if snd: items, k = [['act', re.sub(r'^<b>(?:Send it\.|Type it in:)</b> ?', '' if snd[1] == 'send-it' else 'Type in: ', inner), 'planetarium' if snd[1] == 'send-it' else 'guide']], 1
+            elif re.search(r'\bclass="one"', a[0]): items, k = one(inner, at if new.count('<li') else home), 1
             else: items, k = step(inner, home, log)
             if not k and none is not None: none.append(re.sub(r'\s+', ' ', strip(inner))[:110])
             li = False      # is there a step to put reading under?
@@ -341,7 +353,7 @@ def will(t, extra=''):
     n = lambda k: c.get(k, 0); acts = places(bare); out = [extra] if extra else []
     if marks: out.append('mark ' + many(marks, 'moment'))
     if n('send'): out.append('send ' + many(n('send'), 'reading'))
-    elif acts and (k := max(set(acts), key=acts.count)) != 'guide': out.append(f'do {many(acts.count(k), "step")} ' + PLACE[k][0].lower() + PLACE[k][1:])
+    elif acts and (k := max(dict.fromkeys(acts), key=acts.count)) != 'guide': out.append(f'do {many(acts.count(k), "step")} ' + PLACE[k][0].lower() + PLACE[k][1:])
     if n('calc'): out.append('work out ' + many(n('calc'), 'number'))
     if n('you') + n('from'): out.append('type in ' + many(n('you') + n('from'), 'box', 'boxes'))
     if n('slide'): out.append('move ' + many(n('slide'), 'slider'))

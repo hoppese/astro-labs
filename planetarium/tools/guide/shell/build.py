@@ -4,6 +4,7 @@
 Each <lab>/<name>.src.html (a small content file, see README.md) becomes <lab>/<name>.html: one part on the screen at a time.
 The build stops with GUIDE: ... when a block is not understood, when a part has no check, or when the times do not fit a class."""
 import glob, html, json, os, re, sys
+sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import doing      # noqa: E702  the numbered steps, and the words that say how each box is filled
 H = os.path.dirname(os.path.abspath(__file__)); F = os.path.dirname(H); esc = lambda t: html.escape(t, quote=True)
 CLASS_MIN = 69       # 80 minutes less the Kickoff (6) and the exit ticket (5)
 LIVE = 'https://hoppese.github.io/astro-labs/planetarium/guide/'       # the house style and the course calculator
@@ -17,6 +18,45 @@ def fnv(s):          # as astro-book src/bridge_steps.py: the right choice is no
 FUNCS = r'\b(abs|sqrt|cbrt|sin|cos|avg|ln|log|frac|most|least|firstof|lastof|yearly|interp|atan)\b'          # what a formula may use (guide.js FN)
 def cut(s): return [p.strip() for p in s.split('|')]
 # what a number can be at all, by what it is. A range is wide: it says that something cannot be, never what the answer is.
+# the names of the places a step can be in, besides doing.PLACE; the words at a box say what sends to it
+doing.PLACE.update(mosaic='On the page My block of Orion', checker='On the checker page')
+SKY = re.compile(r'^(?:separation|magnitude|position|time|altitude|azimuth)\b')
+def home(inner):
+    """Where the steps of a part are done: the first page it opens."""
+    m = re.search(r'<a class="go beside" href="([^"]*)"', inner); u = m[1] if m else ''
+    return 'planetarium' if 'planetarium' in u else 'skynet' if 'skynet' in u else 'checker' if 'checker' in u else 'mosaic' if 'student.html' in u else 'graph' if 'tool.html' in u else 'guide'
+def steps(t, at):
+    """Each <li> of an <ol class="steps"> is ONE numbered step, as it was written: what to do in plain ink, what is only to be read below it, muted.
+    The place is said once above a run of steps; <!--in graph--> at the start of a step changes it from there on. A step without anything to do is a line to read."""
+    n, now, none = 0, None, []
+    def one(m):
+        nonlocal n, now
+        out, open_, here = '<div class="steps">', False, at
+        if doing.strip(t[:m.start()]).strip() or n == 0: now = None
+        for a, z in doing.lis(m[0]):
+            inner = m[0][a.end():z]; c = re.match(r'\s*<!--in (\w+)-->', inner)
+            if c: here = c[1] if c[1] in doing.PLACE else fail(f'<!--in {c[1]}-->: one of {", ".join(doing.PLACE)}'); inner = inner[c.end():]
+            items, k = doing.step(inner, here); items = [list(x) for x in items]
+            if k and len(items) > 1 and items[0][0] == 'why' and items[1][0] == 'act': items[1][1] = items[0][1].strip() + ' ' + items[1][1].strip(); items.pop(0)      # a step never starts with a muted line beside its number
+            body = ''.join(f'<span class="do">{x[1].strip()}</span>' if x[0] == 'act' else f'<p class="why">{x[1].strip()}</p>' if x[0] == 'why' else x[1] for x in items)
+            body = re.sub(r'(?<=[.?!:)])((?:</\w+>)*)(?=[A-Z][a-z]+ )', r'\1 ', body)
+            body = body.replace('</span><span class="do">', '</span> <span class="do">')
+            if not k:
+                none.append(re.sub(r'\s+', ' ', doing.strip(inner))[:110]); body = re.sub(r'<p class="why">(.*?)</p>$', r'<p class="read">\1</p>', body, flags=re.S)
+                if open_: out += '</li></ol>'; open_ = False
+                out += body; continue
+            if here != now or not open_:
+                if open_: out += '</li></ol>'
+                if here != now: out += f'<p class="place">{doing.PLACE[here]}</p>'
+                now = here; out += f'<ol class="acts" start="{n + 1}">'; open_ = True
+            else: out += '</li>'
+            n += 1; out += f'<li class="act">{body}'
+        return out + ('</li></ol>' if open_ else '') + '</div>'
+    return re.sub(r'<ol class="steps">.*?</ol>', one, t, flags=re.S), none
+def sender(t):
+    """“Arrives when you press …”: the graph page's button has another name than the planetarium's."""
+    def one(r): return r[0] if SKY.match(doing.at(r[0], 'get') or '') else r[0].replace(doing.BY['send'], 'Arrives when you press Send my numbers to the guide.')
+    return re.sub(r'<tr><th scope="row">(?:(?!</tr>).)*?data-by="send".*?</tr>', one, t, flags=re.S)
 KIND = {'percent': ('0.0001 A share cannot be zero or less.', '100 A share cannot be more than 100%: that is all of it.'),
         'height': ('-90 A height runs from −90° (straight down) to 90° (straight up).', '90 A height runs from −90° (straight down) to 90° (straight up).'),
         'suns': ('0.001 A mass cannot be zero or negative.', '1000 That is too heavy for one star, or for what one star can leave behind.')}
@@ -103,7 +143,7 @@ def shot(arg, lines, used):
     p = cut(arg); a, o = options(p[2:]); return f'<div class="shot" data-shot="{p[0]}"{a}><p><b>Picture:</b> {p[1]}</p><p class="shotbar"><label class="mini">Choose a picture<input type="file" class="sr" accept="image/*"></label> <span>or paste a screenshot here (Ctrl or ⌘ and V).</span></p><img alt="Your picture: {esc(p[1])}" hidden></div>'
 def opener(arg, lines, used):
     p = cut(arg); return f'<p><a class="go beside" href="{esc(p[0])}" target="_blank" rel="opener">{p[1]} ↗</a></p>'
-# SAFETY: the warning of an activity in which the Sun is up, or is what the students look at. One wording for all guides, always open, never gray, on the hand-in sheet too (guide.js, guide.css).
+# SAFETY: the warning of an activity in which the Sun is up, or is what the students look at. One short, calm wording for all guides, always open, on the hand-in sheet too; scope is firmer.
 SAFETY = {
  'sun': '<b>Sun safety</b> Never look straight at the Sun, and never point binoculars, a telescope or a camera at it. By day you only look at shadows and spots of light.',
  'day': '<b>Sun safety</b> Never look straight at the Sun, and never point binoculars, a telescope or a camera at it.',
@@ -121,6 +161,7 @@ def practice(arg, lines, used):
 PSET = {}
 BLOCK = {'PRACTICE': practice, 'SAFETY': safety, 'CHECK': check, 'FIELDS': fields, 'GRID': grid, 'PLOT': plot, 'WRITE': write, 'SHOT': shot, 'OPEN': opener}
 
+NOTES, TITLES = [], {}
 def build(src):
     global where
     where = os.path.relpath(src, F); d = os.path.dirname(src); name = os.path.basename(src)[:-9]; t = open(src, encoding='utf8').read()
@@ -131,7 +172,7 @@ def build(src):
         if k not in meta: fail(f'the header needs "{k}:"')
     used = set(); lab = meta['lab']; PSET.clear()
     seen = DANGER.search(re.sub(r'<!--OPEN[^|]*', '', ' '.join([meta['title'], meta['question'], meta['lede'], body]))); sf = meta.get('safety', '')
-    if seen and not sf: fail(f'it speaks of “{seen[0]}”. The header needs "safety: sun" (the Sun is up), "safety: screen" (the Sun is only shown), or "safety: none" and why. With sun or screen, put <!--SAFETY sun--> at the top of part 1 and of each part done outdoors')
+    if seen and not sf: fail(f'it speaks of “{seen[0]}”. The header needs "safety: sun" (shadows and spots of light), "safety: day" (outdoors by day), "safety: scope" (a solar telescope), "safety: screen" (the Sun is only shown), or "safety: none" and why. Unless it is none, put <!--SAFETY sun--> at the top of part 1 and of each part done outdoors')
     if sf.startswith('none') and len(sf.split()) < 4: fail('safety: none needs its reason')
     if sf and not sf.startswith('none'):
         first = body.split('</h2>', 1)[-1].lstrip()
@@ -143,6 +184,7 @@ def build(src):
     if re.search(r'<!--[A-Z]', body): fail('unknown block ' + re.search(r'<!--[A-Z]\w*', body)[0])
     body = re.sub(r'<aside class="dig" data-title="([^"]*)">', r'<details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">\1</span></summary><div class="dig-body">', body)
     body = re.sub(r'<aside class="adv" data-title="([^"]*)" data-min="(\d+)">', r'<details class="adv"><summary><span class="dig-k">Advanced: work it out · about \2 more minutes</span> <span class="dig-t">\1</span></summary><div class="dig-body">', body).replace('</aside>', '</div></details>')
+    body = sender(doing.captions(body, lambda g: TITLES.get(g, g))); body = doing.earlier(body)
     secs = re.findall(r'<section id="([\w-]+)"([^>]*)>\s*<h2>(.*?)</h2>(.*?)</section>', body, re.S)
     if not secs or secs[-1][0] != 'handin': fail('the last section must be <section id="handin">')
     parts, out = {'ideas': 0, 'project': 0}, ''
@@ -152,6 +194,11 @@ def build(src):
         parts[part] += 0 if at.get('optional') else mn; plain = re.sub(r'<details class="adv">.*?</details>', '', inner, flags=re.S)
         opt = 'optional' in at
         if sid != 'handin' and not opt and 'class="rc"' not in plain: fail(f'section {sid} has no check')
+        if sid != 'handin':
+            inner, none = steps(inner, at.get('place') or home(inner)); hints = [f'no action: {x}' for x in none] + doing.buried(inner)
+            for x in hints: NOTES.append(f'{where} {sid}: {x}')
+            w = doing.will(inner, at.get('will', '')); s_ = re.match(r'\s*<div class="safety.*?</div>', inner, re.S); k_ = s_.end() if s_ else 0; inner = inner[:k_] + w + inner[k_:]
+        inner = re.sub(r'<table class="rec flds".*?</table>', doing.alltyped, inner, flags=re.S)
         if sid == 'handin': inner += '<div id="sheet"></div>'
         out += f'<section class="step" id="{sid}" data-title="{esc(re.sub("<[^>]+>", "", h2))}" data-part="{part}" data-min="{mn}"{" data-optional" if opt else ""}{f' data-skip="{at["skip"]}"' if "skip" in at else ""}><h2>{h2}{" <small>(optional)</small>" if opt else ""}</h2>{inner}</section>'
     lost = [f for f in PSET.get('v', {}) if f'data-f="{f}"' not in out]
@@ -166,15 +213,18 @@ def build(src):
     plan = f'<b>Today’s ideas:</b> {parts["ideas"]} minutes' + (f' ({talk[0]} of them a talk: {talk[1]})' if talk else '') + f'. <b>Project time:</b> {parts["project"]} minutes.' if parts['ideas'] else f'About {parts["project"]} minutes.'
     if 'plan' in meta: plan += ' ' + meta['plan']
     up = os.path.relpath(H, d)
+    out = re.sub(r'<!--(?:in|named) .*?-->', '', out)
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>{esc(meta["title"])} · Guide</title>{FONTS}'
-            f'<link rel="stylesheet" href="{LIVE}guide.css"><link rel="stylesheet" href="{LIVE}calc.css"><link rel="stylesheet" href="{up}/guide.css"><script defer src="{LIVE}calc.js" data-mount data-figs="6"></script></head><body class="sg">'
+            f'<link rel="stylesheet" href="{LIVE}guide.css"><link rel="stylesheet" href="{LIVE}calc.css"><link rel="stylesheet" href="{up}/guide.css"><link rel="stylesheet" href="{up}/doing.css"><link rel="stylesheet" href="{up}/calc-move.css"><script defer src="{LIVE}calc.js" data-mount data-figs="6"></script><script defer src="{up}/calc-move.js"></script></head><body class="sg">'
             f'<main data-guide="{esc(lab)}" data-spreadsheet="{esc(meta.get("spreadsheet", ""))}"><header><div class="eyebrow"><a href="{os.path.relpath(F, d)}/index.html">Guides</a> · {esc(meta["group"])}</div><h1>{meta["title"]}</h1><p class="bigq">{meta["question"]}</p><div class="first"><p class="lede">{meta["lede"]}</p><p class="plan">{plan}</p></div></header>'
-            f'{out}</main>{pset}<script src="{up}/link.js"></script><script src="{up}/guide.js"></script></body></html>\n')
+            f'{out}</main>{pset}<script src="{up}/link.js"></script><script src="{up}/guide.js"></script><script defer src="{up}/doing.js"></script></body></html>\n')
     open(os.path.join(d, name + '.html'), 'w', encoding='utf8').write(page)
     return dict(meta, path=os.path.relpath(os.path.join(d, name + '.html'), F), n=len(secs), ideas=parts['ideas'], project=parts['project'], total=total)
 
 if __name__ == '__main__':
-    done = [build(s) for s in sorted(glob.glob(f'{F}/*/*.src.html') + glob.glob(f'{H}/example/*.src.html'))]
+    srcs = sorted(glob.glob(f'{F}/*/*.src.html') + glob.glob(f'{H}/example/*.src.html'))
+    for s in srcs: q = open(s, encoding='utf8').read(); TITLES[re.search(r'^lab: *(.+)$', q, re.M)[1].strip()] = re.search(r'^title: *(.+)$', q, re.M)[1].strip()
+    done = [build(s) for s in srcs]
     order = [l.strip() for l in open(f'{H}/order.txt', encoding='utf8') if l.strip()]; by = {d['path']: d for d in done}; body = ''
     for l in order:
         if l.startswith('#'): body += ('</ul>' if body else '') + f'<h2>{esc(l[1:].strip())}</h2><ul class="labs">'; continue
@@ -184,4 +234,5 @@ if __name__ == '__main__':
     by = {k: v for k, v in by.items() if not k.startswith('shell/')}      # the pattern for authors is not on the students' list
     if by: where = 'order.txt'; fail(f'not listed: {", ".join(by)}')
     open(f'{F}/index.html', 'w', encoding='utf8').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>Guides, real data</title>{FONTS}<link rel="stylesheet" href="{LIVE}guide.css"><link rel="stylesheet" href="shell/guide.css"></head><body class="sg"><main><header><h1>Real-data guides</h1><p class="lede">Real measurements to work out yourself. Each guide opens one part at a time.</p></header>{body}</ul></main></body></html>\n')
+    if '--notes' in sys.argv: print('\n'.join(NOTES))
     for d in done: print(f'{d["path"]}: {d["n"]} parts, {d["ideas"]} + {d["project"]} min')

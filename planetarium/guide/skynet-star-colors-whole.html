@@ -18,11 +18,11 @@
     <p>A camera pixel can hold only so many counts. A long exposure shows the faint stars but fills up (<b>saturates</b>) on the bright ones, and a saturated star’s counts are wrong. The short exposure is for the bright stars, the long one for the faint.</p>
   </div></details><p>Every group asks for the same cluster, <b>one member</b> for the group: <b>M41</b> from Chile, or <b>M35</b> from North America, as given in class. Both are high in the evening when this project runs. The best nights are those near new Moon. You want four frames: a short and a long exposure through the <b>B</b> (blue) filter, and the same through <b>V</b> (visual).</p></div>
   <ol class="steps">
-    <li><b>Start an observation.</b> At <a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>, <b>My Observatory</b>, <b>Optical Observing</b>, <b>Add New Observation</b>.</li>
-    <li><b>Target.</b> In <b>Target Lookup</b>, type the cluster’s name (such as <kbd>messier 41</kbd>) and press <b>Search</b>. Put your group and the cluster in <b>Observation Name</b>. <b>Save and Choose Filters</b>.</li>
-    <li><b>Filters and telescopes.</b> Under <b>Johnson/Cousins</b>, tick <b>B</b> and <b>V</b>. <b>Save and Continue</b>. Tick the telescopes given in class. <b>Save and Continue</b>.</li>
-    <li><b>Exposures.</b> <b>Add Row</b> until there are four: B short, B long, V short, V long, with the <b># Exps</b> and <b>Duration (s)</b> given in class. Write all four times down. <b>Choose Exposure Efficiency</b>, <b>Select Time Account</b> and <b>Cancel exposures not taken before</b>: as given in class.</li>
-    <li><b>Submit.</b> <b>Save and Continue</b>, read the <b>Review</b>, then <b>Submit</b>. Check it every few days under <b>My Observatory</b>, <b>Optical Observing</b>.</li>
+    <li class="one">Start an observation at <a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>: <b>My Observatory</b>, <b>Optical Observing</b>, <b>Add New Observation</b>.</li>
+    <li class="one">Type the cluster’s name (such as <kbd>messier 41</kbd>) in <b>Target Lookup</b> and press <b>Search</b>. Put your group and the cluster in <b>Observation Name</b>, and press <b>Save and Choose Filters</b>.</li>
+    <li class="one">Tick <b>B</b> and <b>V</b> under <b>Johnson/Cousins</b>, and press <b>Save and Continue</b>. Then tick the telescopes given in class, and press <b>Save and Continue</b> again.</li>
+    <li class="one">Fill in the <b>Exposures</b> step, and write all four times down:<ul><li><b>Add Row</b> until there are four: B short, B long, V short, V long, with the <b># Exps</b> and <b>Duration (s)</b> given in class.</li><li><b>Choose Exposure Efficiency</b>, <b>Select Time Account</b> and <b>Cancel exposures not taken before</b>: as given in class.</li></ul></li>
+    <li class="one">Press <b>Save and Continue</b>, read the <b>Review</b>, then <b>Submit</b>. Check it every few days under <b>My Observatory</b>, <b>Optical Observing</b>.</li>
   </ol>
 </section>
 
@@ -79,13 +79,11 @@
     <figcaption><b>A star’s counts.</b> The circle holds the star and some sky; the ring tells how much of that is sky.</figcaption>
   </figure>
   <ol class="steps">
-    <li><b>Open your four frames.</b> In one Afterglow session: in <a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>, <b>Data Providers</b>, <b>Skynet</b>, <b>User Observations</b> (a group mate’s: <b>Group Observations</b>), the observation’s <b>Reduced</b> folder.</li>
-    <li><b>Line them up.</b> The <b>Aligner</b> (<kbd>a</kbd>), <b>Mosaic Mode</b> off, so each star sits on the same pixel in every frame.</li>
-    <li><b>Choose your stars.</b> The two reference stars, and about eight more: the brightest few, any that look orange, and some fainter ones. Number them on a screenshot.</li>
-    <li><b>Exposure times.</b> In <b>File Info</b> (<kbd>i</kbd>), check each frame’s filter and exposure time.</li>
-    <li><b>Photometry.</b> Open the <b>Photometry</b> tool (<kbd>p</kbd>). Click each star in a V frame; the table gives its <b>Flux</b>, the counts with the sky taken away. Then the same stars in the B frame of the same length.</li>
-    <li><b>Short or long?</b> Use the long pair unless the star is saturated there; then the short pair. Take B and V from the same pair.</li>
-    <li><b>Record.</b> In the notebook, one row per star: its number, B counts, B time, V counts, V time.</li>
+    <li class="one">Open your four frames in one Afterglow session: in <a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>, <b>Data Providers</b>, <b>Skynet</b>, <b>User Observations</b> (a group mate’s: <b>Group Observations</b>), the observation’s <b>Reduced</b> folder. Line them up in the <b>Aligner</b> (<kbd>a</kbd>), with <b>Mosaic Mode</b> off. <!--why-->Each star then sits on the same pixel in every frame.</li>
+    <li class="one">Choose your stars, and number them on a screenshot. <!--why-->Take the two reference stars and about eight more: the brightest few, any that look orange, and some fainter ones.</li>
+    <li class="one">Open the <b>Photometry</b> tool (<kbd>p</kbd>) and click each star in a V frame, then the same stars in the B frame of the same length. <!--why-->The table gives each star’s <b>Flux</b>: its counts with the sky taken away.</li>
+    <li class="one">Use the long pair for each star, unless it is saturated there: then use the short pair. <!--why-->B and V must come from the same pair.</li>
+    <li class="one"><!--in guide-->In the notebook, one row per star: its number, B counts, B time, V counts, V time. <!--why--><b>File Info</b> (<kbd>i</kbd>) gives each frame’s filter and exposure time.</li>
   </ol>
   <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">How to tell a saturated star</span></summary><div class="dig-body">
     <p>In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), draw a line through the star. A good star is a smooth peak. A saturated one has a flat top: its middle stopped counting. Saturation takes more light from B or from V, whichever is brighter, so the color comes out wrong too.</p>

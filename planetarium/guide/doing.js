@@ -13,7 +13,7 @@
   const open = new Set(), sent = $$('.fld[data-by="send"]'), key = (i) => { const g = i.closest('.grid'); return g ? 'g-' + g.dataset.g : i.dataset.f; };
   const typed = (i) => i.value.trim() !== '' && !G.M.src[i.dataset.f], locked = (i) => i.dataset.by === 'send' && !open.has(key(i)) && !typed(i) && !open.has(i.dataset.f), was = new Map();
   const lockAll = () => sent.forEach((i) => { const l = locked(i); i.classList.toggle('locked', l); if (l) i.setAttribute('aria-readonly', 'true'); else i.removeAttribute('aria-readonly'); if (l) was.set(i, i.value); });
-  const nudge = (i) => { const c = i.closest('.gridw, td'), b = c && c.querySelector('.type-instead'); if (b) { b.classList.remove('st-flash'); void b.offsetWidth; b.classList.add('st-flash'); } };
+  const nudge = (i) => { const c = i.closest('.gridw') || i.closest('td'), b = c && c.querySelector('.type-instead'); if (b) { b.classList.remove('st-flash'); void b.offsetWidth; b.classList.add('st-flash'); } };
   main.addEventListener('beforeinput', (e) => { if (e.target.matches('.fld') && locked(e.target)) { e.preventDefault(); nudge(e.target); } });
   // a phone's keyboard may write without asking first: what arrived before stays (only for a box that is not open for typing)
   main.addEventListener('input', (e) => { const i = e.target; if (e.isTrusted && i.matches('.fld') && i.dataset.by === 'send' && was.has(i) && i.classList.contains('locked')) { i.value = was.get(i); e.stopImmediatePropagation(); nudge(i); } }, true);

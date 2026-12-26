@@ -89,6 +89,14 @@
 <section id="request">
   <h2>Part A, step by step: ask for the images</h2>
   <p>On <a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>, signed in with the account you were given. Jupiter first.</p>
+  <ol class="steps">
+    <li class="one">Start a new observation: <b>My Observatory</b>, <b>Optical Observing</b>, then <b>Add New Observation</b> (the box on the right). <!--why-->The five steps are named at the top right: Target, Filters, Telescopes, Exposures, Review. To go back, click a step’s name there.</li>
+    <li class="one">Fill in the <b>Target</b> step, leave the rest as it is, and press <b>Save and Choose Filters</b>:<ul><li><b>Target Lookup:</b> type <kbd>jupiter</kbd> and press <b>Search</b>. The name and position fill in.</li><li><b>Observation Name:</b> add your initials (<i>jupiter SH</i>).</li><li><b>Min Target Elevation:</b> 20.</li></ul></li>
+    <li class="one">Tick the one filter given in class and press <b>Save and Continue</b>. Then tick the telescopes given in class, and press <b>Save and Continue</b> again. <!--why-->On the right, a telescope with a green tick has your filter.</li>
+    <li class="one">Fill in the <b>Exposures</b> step, and press <b>Save and Continue</b>:<ul><li><b>Choose Exposure Efficiency:</b> the choice given in class.</li><li><b>Add Exposures:</b> your filter, <b># Exps</b> 1, and <b>Duration (s)</b>, the time given in class.</li><li><b>Select Time Account:</b> the class’s account, as given in class.</li></ul><!--why--><b>Credits Required</b>, on the right, shows the cost.</li>
+    <li class="one">Read the <b>Review</b> through, then press <b>Submit</b>: your request is now in the list, marked <i>active</i>.</li>
+  </ol>
+  <h3>Then Venus and the Moon</h3>
   <div class="dig-pair"><details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">Why those numbers?</span></summary><div class="dig-body">
     <p>Each step of the grid moves the telescope by the spacing. A 10′ frame moved 390″ (6.5′) at a time overlaps its neighbor by 3.5′, and five steps cover 38′: enough for the Moon (about 30′) with room to spare.</p>
     <p>The times are as long as each camera can go on the Moon without saturating. Much shorter, and the shutter itself shows: it opens from the middle, so the middle of each tile gets more light than its edges.</p>
@@ -100,26 +108,8 @@
       <li><b>A telescope is missing</b> from the Telescopes step: it does not have your filter.</li>
     </ul>
   </div></details><ol class="steps">
-    <li><b>Start.</b> <b>My Observatory</b>, <b>Optical Observing</b>, then <b>Add New Observation</b> (the box on the right). The five steps are named at the top right: Target, Filters, Telescopes, Exposures, Review. To go back, click a step’s name there.</li>
-    <li><b>Target.</b> In <b>Target Lookup</b>, type <kbd>jupiter</kbd> and press <b>Search</b>. The name and position fill in. Add your initials to <b>Observation Name</b> (<i>jupiter SH</i>). Set <b>Min Target Elevation</b> to 20. Leave the rest. <b>Save and Choose Filters</b>.</li>
-    <li><b>Filters.</b> Tick the one filter given in class. On the right, a telescope with a green tick has that filter. <b>Save and Continue</b>.</li>
-    <li><b>Telescopes.</b> Tick the telescopes given in class. <b>Save and Continue</b>.</li>
-    <li><b>Exposures.</b>
-      <ul>
-        <li><b>Choose Exposure Efficiency:</b> the choice given in class.</li>
-        <li><b>Add Exposures:</b> your filter, <b># Exps</b> 1, and <b>Duration (s)</b>, the time given in class.</li>
-        <li><b>Select Time Account:</b> the class’s account, as given in class.</li>
-      </ul>
-      <b>Credits Required</b>, on the right, shows the cost. <b>Save and Continue</b>.</li>
-    <li><b>Review.</b> Read it through, then <b>Submit</b>. Your request is now in the list, marked <i>active</i>.</li>
-    <li><b>Venus, from the south only.</b> Make the same request again with <kbd>venus</kbd>, its own filter and time, and only the telescopes in Chile and Australia: Venus stands much higher there.</li>
-    <li><b>The Moon (one member of each group): a mosaic.</b> Make the same request with <kbd>moon</kbd>, and these changes:
-      <ul>
-        <li><b>Filters.</b> The Moon’s own filter, given in class.</li>
-        <li><b>Target.</b> <b>Min Target Elevation</b> 30, <b>Min Visible Hours</b> 0.75, <b>Min Moon Separation</b> 0. Under <b>Advanced Settings</b>, tick <b>Enable dithering</b> and set the grid and spacing for your telescope, from the table. This is what makes the telescope take tiles.</li>
-        <li><b>Telescopes.</b> One telescope only: the one whose spacing you used.</li>
-        <li><b>Exposures.</b> In <b>Choose Exposure Efficiency</b>, pick that same telescope (not “Generic”). One exposure for each tile: <b># Exps</b> 25 for a 5 × 5 grid, with the time from the table.</li>
-      </ul>
+    <li class="one">Ask for Venus the same way: type <kbd>venus</kbd>, use its own filter and time, and tick only the telescopes in Chile and Australia. <!--why-->Venus stands much higher there.</li>
+    <li class="one">Ask for the Moon as a mosaic, <b>one member</b> of each group: type <kbd>moon</kbd>, and make these changes:<ul><li><b>Filters:</b> the Moon’s own filter, given in class.</li><li><b>Target:</b> <b>Min Target Elevation</b> 30, <b>Min Visible Hours</b> 0.75, <b>Min Moon Separation</b> 0.</li><li><b>Target</b>, <b>Advanced Settings:</b> tick <b>Enable dithering</b>, and set the grid and spacing for your telescope, from the table. This makes the telescope take tiles.</li><li><b>Telescopes:</b> only the one whose spacing you used.</li><li><b>Exposures:</b> in <b>Choose Exposure Efficiency</b>, pick that same telescope (not “Generic”). One exposure for each tile: <b># Exps</b> 25 for a 5 × 5 grid, with the time from the table.</li></ul>
       <table class="rec" aria-label="Mosaic settings for the Moon, by telescope">
         <tr><th>Telescope</th><th>One frame</th><th>Grid</th><th>Spacing</th><th># Exps</th><th>Duration (s)</th></tr>
         <tr><td>Prompt5 (Chile)</td><td>10′</td><td>5 × 5</td><td>390″</td><td>25</td><td>0.1</td></tr>
@@ -343,11 +333,11 @@
       <li><b>Equalization</b>: makes neighboring tiles equally bright. <b>Multiplicative</b> does it by multiplying, <b>Additive</b> by adding, <b>Global</b> for all the tiles together. <b>Equalization Order</b> 0 changes a whole tile by one number.</li>
     </ul>
   </div></details><ol class="steps">
-    <li><b>Open all the tiles.</b> In <b>Afterglow</b> (<a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>), <b>Open Files</b>: <b>Skynet Robotic Telescope Network</b>, <b>User Observations</b>, your Moon observation, <b>Reduced Images</b>. Select all, and open. (A group mate’s: <b>Group Observations</b>.)</li>
-    <li><b>Clean them.</b> <b>Cosmetic Correction</b> tab: select all, <b>Submit</b>. This repairs bad pixels. It has to come before aligning.</li>
-    <li><b>Line them up.</b> <b>Aligner</b> tab: select all. Switch on <b>Mosaic Mode</b> with <b>Mosaic Search Radius</b> 1. Switch off <b>Rotation</b>, <b>Scale</b> and <b>Skew</b>. Choose <b>AKAZE</b>, with <b>Ratio Threshold</b> 0.4. <b>Submit</b>. A “Cannot Align Image” warning for a blank tile of dark sky is fine.</li>
-    <li><b>Combine them.</b> <b>Stacker</b> tab: select all, with an aligned tile first in the list. Switch on <b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b>; <b>Multiplicative Equalization</b> 99.9, <b>Equalization Order</b> 0. <b>Submit</b>. It takes a few minutes and makes one new file with “stack” in its name.</li>
-    <li><b>Inspect the seams.</b> A crater seen twice, or a step in the Moon’s edge, means a tile is off. Note where.</li>
+    <li class="one">Open all the tiles in <b>Afterglow</b> (<a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>): <b>Open Files</b>, <b>Skynet Robotic Telescope Network</b>, <b>User Observations</b>, your Moon observation, <b>Reduced Images</b>. Select all, and open. <!--why-->If a group mate asked for them, look under <b>Group Observations</b>.</li>
+    <li class="one">Clean them on the <b>Cosmetic Correction</b> tab: select all, then <b>Submit</b>. <!--why-->This repairs bad pixels. It has to come before aligning.</li>
+    <li class="one">Line them up on the <b>Aligner</b> tab: select all, set these, then <b>Submit</b>.<ul><li><b>Mosaic Mode</b> on, with <b>Mosaic Search Radius</b> 1.</li><li><b>Rotation</b>, <b>Scale</b> and <b>Skew</b> off.</li><li><b>AKAZE</b>, with <b>Ratio Threshold</b> 0.4.</li></ul><!--why-->A “Cannot Align Image” warning for a blank tile of dark sky is fine.</li>
+    <li class="one">Combine them on the <b>Stacker</b> tab: select all, with an aligned tile first in the list, set these, then <b>Submit</b>.<ul><li><b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b> on.</li><li><b>Multiplicative Equalization</b> 99.9, <b>Equalization Order</b> 0.</li></ul><!--why-->It takes a few minutes and makes one new file with “stack” in its name.</li>
+    <li class="one">Look along the seams of the new image, and note where a tile is off. <!--why-->A crater seen twice, or a step in the Moon’s edge, gives it away.</li>
   </ol></div>
   <p><b>Think about the seams.</b> A tile off by a few pixels: what fraction of the Moon is that? Would it matter today? Write it down: in February you look for a much smaller change.</p>
 </section>
@@ -355,14 +345,11 @@
 <section id="measure">
   <h2>Part B, step by step: measure in Afterglow</h2>
   <ol class="steps">
-    <li><b>Open your images.</b> For each observation: in <a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>, <b>Data Providers</b>, <b>Skynet</b>, <b>User Observations</b> (a group mate’s: <b>Group Observations</b>), the observation’s <b>Reduced</b> folder. Click an image in the file list. Moon first.</li>
-    <li><b>Look first.</b> Zoom with <kbd>=</kbd> and <kbd>-</kbd>. If the edge is not sharp, adjust the <b>Display</b> tool (<kbd>d</kbd>): try <b>Bright Target</b>. Blurred, cut off, or a flat white blob? Try another image.</li>
-    <li><b>The image scale.</b> In <b>File Info</b> (<kbd>i</kbd>), write down the <b>Size</b>, the <b>FOV</b>, and the date and time (UTC). Work out the scale. No FOV row? <b>Show Raw Header Data</b>, and <b>SECPIX</b> is the scale itself.</li>
-    <li><b>Measure across, in pixels.</b> In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), switch <b>Centroid clicks</b> off. Zoom in, click one edge, then the opposite edge, through the middle (the Moon: stitched, cusp to cusp). Read the <b>Length</b>.</li>
-    <li><b>Check the ends.</b> The brightness graph along your line is flat in the sky and jumps up at the object. An end out in the sky or well inside the bright part? Click again.</li>
-    <li><b>Repeat.</b> Three times each, from fresh clicks. Measure Jupiter along its stripes and at right angles, kept apart: is Jupiter round?</li>
-    <li><b>Turn pixels into an angle.</b> Yourself: arcseconds, then arcminutes and degrees. The Plotter’s arcseconds, if shown, are only a check.</li>
-    <li><b>Venus, if it is back.</b> Sketch it and measure it the same way. Keep it for March.</li>
+    <li class="one">Open your images, the Moon first: in <a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>, <b>Data Providers</b>, <b>Skynet</b>, <b>User Observations</b> (a group mate’s: <b>Group Observations</b>), the observation’s <b>Reduced</b> folder. Click one in the file list, zoom with <kbd>=</kbd> and <kbd>-</kbd>, and check that its edge is sharp. <!--why-->If it is not, try <b>Bright Target</b> in the <b>Display</b> tool (<kbd>d</kbd>). An image that is blurred, cut off or a flat white blob is no use: take another.</li>
+    <li class="one">Write down the <b>Size</b>, the <b>FOV</b>, and the date and time (UTC) from <b>File Info</b> (<kbd>i</kbd>), and work out the image scale. <!--why-->If there is no FOV row, press <b>Show Raw Header Data</b>: <b>SECPIX</b> is the scale itself.</li>
+    <li class="one">Measure across, in pixels: in the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), switch <b>Centroid clicks</b> off, zoom in, and click one edge, then the opposite edge, through the middle. Read the <b>Length</b>. <!--why-->The brightness graph along your line is flat in the sky and jumps up at the object: each end belongs at the jump. If one is out in the sky or well inside the bright part, click again.</li>
+    <li class="one">Measure each of these three times, from fresh clicks:<ul><li>the stitched Moon, cusp to cusp;</li><li>Jupiter, along its stripes;</li><li>Jupiter, at right angles to them;</li><li>Venus, if it is back. Sketch it too, and keep both for March.</li></ul></li>
+    <li class="one"><!--in guide-->Turn your pixels into an angle yourself: arcseconds, then arcminutes and degrees. <!--why-->The Plotter’s arcseconds, if shown, are only a check.</li>
   </ol>
   <p><b>Make your own table.</b> One row per measurement. You choose and name the columns, with the unit in each heading. Someone reading only your table should be able to redo your arithmetic.</p>
   <table class="rec" style="width:100%" aria-label="A blank table: you choose and name the columns">
