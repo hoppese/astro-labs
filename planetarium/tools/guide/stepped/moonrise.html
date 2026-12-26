@@ -72,7 +72,7 @@ at: idea=1 rise=1 time=1 day=3 result=4
   - first touches the Moon :: Then you would be off by half a Moon.
   -->
   <!--CHECK average
-  ? The lunar day is 24 h 50 min ___.
+  ? The lunar day in a book is right ___.
   + only on average ::
   - on every date :: It changes a little from date to date, which is why you time it yourself.
   -->
@@ -89,7 +89,7 @@ at: idea=1 rise=1 time=1 day=3 result=4
   <!--OLD steps 2.9-2.10-->
   <!--SEND the angle tool’s row-->
   <!--FIELDS The check
-  chk | Diameter from the angle tool | ′ | get=separation | of=Moon,edges | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead?
+  chk | Diameter from the angle tool | ′ | get=separation | of=Moon,edges | min=20 The Moon is never this small. Measure from edge to edge, straight across. | max=38 The Moon is never this wide. Did the angle tool catch another edge instead?
   pc | How far apart the two are | % | = abs(wm - chk) / chk * 100 | tol=0.1
   seed | Your seed (in the activity panel, under <i>About this measurement</i>) | | text
   -->

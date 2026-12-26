@@ -439,8 +439,10 @@ await (await import('./check-student.mjs')).checkStudent({ line });
   const dir = new URL('../js/dev/', import.meta.url);
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) execFileSync(process.execPath, ['--check', new URL(f, dir).pathname], { stdio: 'pipe' });
   line(); line('== Development modules (js/dev/): they parse =='); }
-line(); line('== 28. Labs: prompts, stopwatch, angle tool, what gives answers away (tools/check-labs.mjs; a failure throws) ==');
-await (await import('./check-labs.mjs')).checkLabs({ line });
+line(); line('== 28. Labs: prompts, stopwatch, angle tool, what gives answers away (private: check-labs.mjs; a failure throws) ==');
+// this check knows the results, so it stands in the private course repository: PLANETARIUM_KEYS=<that repository>/planetarium-keys
+if (process.env.PLANETARIUM_KEYS) { const { pathToFileURL } = await import('node:url'); await (await import(pathToFileURL(process.env.PLANETARIUM_KEYS + '/check-labs.mjs').href)).checkLabs({ line, root: new URL('../', import.meta.url) }); }
+else line('  SKIPPED: set PLANETARIUM_KEYS to the folder planetarium-keys of the private course repository');
 line(); line('== 35. Undo for a jump, Back to this step: what is put back (tools/check-undo.mjs; a failure throws) ==');
 await (await import('./check-undo.mjs')).checkUndo({ line });
 line(); line('== 30. Spectrograph: model spectra (Wien, Balmer at A, Doppler) and the Hipparcos types (tools/check-spectro.mjs; a failure throws) ==');

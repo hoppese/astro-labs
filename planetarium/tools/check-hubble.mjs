@@ -1,5 +1,5 @@
 // check-hubble.mjs: the Hubble-law lab (labs/presets.js 'hubble'): the model galaxy spectra (js/spectro.js makeGalaxy) carry the
-// catalogue's redshift in their lines, and the lab's galaxies give a sensible H0 with the diameter calibrated on M101. A failure throws.
+// catalogue's redshift in their lines. A failure throws. (The H0 the galaxies give: check-labs.mjs in the private course repository.)
 import { readFileSync } from 'node:fs';
 import * as S from '../js/spectro.js';
 
@@ -35,16 +35,9 @@ export async function checkHubble({ line }) {
   const kms = worst / 393.37 * S.C_KMS;
   if (worst > 0.15) fail(`calcium K found ${worst.toFixed(3)} nm from (1 + z) × 393.37 nm`);
   line(`  model galaxy spectra: calcium K at (1 + z) × 393.37 nm to within ${worst.toFixed(3)} nm (${Math.round(kms)} km/s) with the 1% noise; Hα emission in the spirals within ${worstHa.toFixed(3)} nm`);
-  // 2. the key: M101's diameter, then d = D / θ, a line through the origin
-  const m101 = by.get('NGC 5457'), rad = (arcmin) => arcmin / 60 * Math.PI / 180;
-  const D = 6.85 * rad(m101.maj);         // Mpc
-  let sxy = 0, sxx = 0;
-  for (const id of ids) { const o = by.get(id); if (!/^S/.test(o.hubble || '') || /^S0/.test(o.hubble)) fail(`${id} (${o.hubble}) is not a spiral`); const d = D / rad(o.maj), v = o.z * S.C_KMS; sxy += d * v; sxx += d * d; }
-  const H0 = sxy / sxx;
-  if (!(H0 > 60 && H0 < 80)) fail(`the key's H0 is ${H0.toFixed(1)} km/s/Mpc`);
-  const blue = by.get('NGC 224').z < 0;
-  if (!blue) fail('M31 is not blueshifted in the catalogue');
-  line(`  key: M101 ${m101.maj}′ at 6.85 Mpc, D = ${(D * 1000).toFixed(1)} kpc; the eleven spirals give H0 = ${H0.toFixed(1)} km/s/Mpc, 1/H0 = ${(977.8 / H0).toFixed(1)} billion years; M31 blueshifted`);
+  // 2. the eleven are spirals (what they give for H0 is checked in the private course repository)
+  for (const id of ids) { const o = by.get(id); if (!/^S/.test(o.hubble || '') || /^S0/.test(o.hubble)) fail(`${id} (${o.hubble}) is not a spiral`); }
+  if (!(by.get('NGC 224').z < 0)) fail('M31 is not blueshifted in the catalogue');
   // 3. the redshift stays hidden: object-panel rows, and the module and spectrograph hooks
   const hid = readFileSync(new URL('../js/labs/hidden.js', import.meta.url), 'utf8');
   if (!/hubble: \['redshift', 'c × z', 'radial velocity'\]/.test(hid) || !/redshiftHidden = \(\) => running.id === 'hubble'/.test(hid)) fail('hidden.js no longer hides the redshift in the hubble lab');

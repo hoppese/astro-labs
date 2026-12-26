@@ -2,11 +2,10 @@
 // The Bridges and class pages link to sections of the long guides (…/parallax.html#triangle). A part of the stepped guide with that
 // name opens if it is open already; a section that is now an activity of its own goes there; a part that is not open yet is shown to READ:
 // its words and figures, without its boxes and quick checks. Nothing is filled in, opened or saved. (A how-to step named in another guide.)
-// The long page states results: only the instructor's view (?preview=…) links to it. Nothing here sends a student there.
 (function () {
   'use strict';
   const main = document.querySelector('main[data-guide]'); if (!main) return;
-  const whole = main.dataset.whole.replace(/#.*/, ''), moved = JSON.parse(main.dataset.moved || '{}'), old = JSON.parse(main.dataset.old || '{}'), steps = [...main.querySelectorAll('section.step')].map((s) => s.id);
+  const moved = JSON.parse(main.dataset.moved || '{}'), old = JSON.parse(main.dataset.old || '{}'), steps = [...main.querySelectorAll('section.step')].map((s) => s.id);
   const to = () => {
     let h = decodeURIComponent(location.hash.slice(1)); if (!h || h.includes('=')) return;
     if (moved[h] && moved[h] !== location.pathname.split('/').pop()) { location.replace(moved[h]); return; }
@@ -34,8 +33,7 @@
   };
   let clicked = null; document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('main a[href^="#"]'); if (!a) return; clicked = a; e.preventDefault(); if (document.body.classList.contains('sg-read')) { const h = a.getAttribute('href').slice(1), s = part(old[h] || h); if (s) { s.classList.contains('reading') ? document.getElementById(old[h] || h).scrollIntoView({ block: 'center' }) : read(old[h] || h, s); return; } } if (!inside(a.getAttribute('href').slice(1))) location.hash = a.getAttribute('href'); });
   addEventListener('DOMContentLoaded', () => {
-    to(); const w = new URLSearchParams(location.search).get('preview'), t = document.querySelector('.st-teacher');
-    if (w && t) { const a = document.createElement('a'); a.href = `${whole}?preview=${encodeURIComponent(w)}${main.dataset.whole.replace(/^[^#]*/, '')}`; a.target = '_blank'; a.textContent = 'The long guide on one page'; t.append(' ', a, ' (states results)'); }
+    to();
   }); addEventListener('hashchange', to);
 })();
 

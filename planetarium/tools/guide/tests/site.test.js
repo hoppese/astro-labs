@@ -33,9 +33,11 @@ test('Skynet: every guide has its settings, and no value looks like a secret', (
   const fs = require('node:fs'), p = require('node:path'), t = fs.readFileSync(p.join(__dirname, '../skynet-settings.txt'), 'utf8'), have = [...t.matchAll(/^\[(\S+) \|/gm)].map((m) => m[1]).sort();
   assert.deepEqual(have, fs.readdirSync(p.join(__dirname, '../stepped')).filter((f) => /^skynet-.*html$/.test(f)).map((f) => f.slice(0, -5)).sort()); assert.doesNotMatch(t.replace(/^#.*$/gm, ''), /password\s*=\s*\S/i);
 });
-test('no page a student sees leads to the long guide', () => {
-  const fs = require('node:fs'), p = require('node:path'), d = p.join(__dirname, '../../../guide');
-  for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.html'))) { const t = fs.readFileSync(p.join(d, f), 'utf8'); assert.doesNotMatch(t, /href="[^"]*-whole\.html/, f); if (/-whole\.html$/.test(f)) assert.match(t, /noindex.*location\.replace/s, f); }
+test('the long guides, the instructor’s notes and the keys are not in this public repository', () => {
+  const fs = require('node:fs'), p = require('node:path'), root = p.join(__dirname, '../../..'), d = p.join(root, 'guide'), src = p.join(__dirname, '../src');
+  for (const f of fs.readdirSync(d)) { assert.doesNotMatch(f, /-whole\.html$/); if (f.endsWith('.html')) assert.doesNotMatch(fs.readFileSync(p.join(d, f), 'utf8'), /-whole\.html|data-whole|class="instr"/, f); }
+  for (const f of fs.readdirSync(src)) assert.doesNotMatch(fs.readFileSync(p.join(src, f), 'utf8'), /class="instr"|<summary>Instructor/, `${f}: notes for the instructor go in the private course repository (planetarium-keys)`);
+  for (const f of ['DAYLIGHT.md', 'LABS.md', 'tools/daylight.mjs', 'tools/check-labs.mjs']) assert.equal(fs.existsSync(p.join(root, f)), false, f); assert.doesNotMatch(fs.readFileSync(p.join(root, 'js/labs/presets.js'), 'utf8'), /TRUTH/);
 });
 // ---- one object to a row, one star to a table
 const FS = require('node:fs'), PA = require('node:path'), STEP = PA.join(__dirname, '../stepped'), files = FS.readdirSync(STEP).filter((f) => f.endsWith('.html'));

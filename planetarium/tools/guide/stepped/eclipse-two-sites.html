@@ -3,10 +3,6 @@ lab: eclipse-two-sites
 safety: screen
 at: idea=1 sky=1 shift=2 baseline=4 result=5
 -->
-<!--WORDS
-  the Sun is really 400 times farther than the Moon => the Sun is really hundreds of times farther than the Moon
-  The Sun, 400 times farther away, hardly shifts => The Sun, much farther away, hardly shifts
--->
 <section id="idea" data-part="project" data-min="8">
   <h2>The idea: the Moon’s shadow is narrow</h2>
   <!--OLD goal 1-3-->
@@ -45,7 +41,7 @@ at: idea=1 sky=1 shift=2 baseline=4 result=5
   <!--SEND each row of the angle tool-->
   <!--FIELDS The two angles
   p | Shift p, center to center | ° | get=separation | min=0.01 | max=1 | of=Moon,centers | fx=sunDisk:off
-  w | Sun’s width (dashed yellow) | ° | get=separation | min=0.515 The Sun is about half a degree wide, never this little. Did a click miss its edge? | max=0.552 The Sun is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Sun,edges
+  w | Sun’s width (dashed yellow) | ° | get=separation | min=0.35 The Sun is never this small. Measure from edge to edge, straight across. | max=0.8 The Sun is never this wide. Did the angle tool catch another edge instead? | of=Sun,edges
   f | Shift as a fraction of the Sun’s width | | = p / w | tol=0.02
   -->
   <!--CHECK well

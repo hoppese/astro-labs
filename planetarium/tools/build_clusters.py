@@ -63,7 +63,7 @@ def mist_turnoffs():
     BP-RP, from the MIST v1.2 isochrones (Choi et al. 2016, ApJ 823, 102; Dotter 2016, ApJS 222, 8), [Fe/H] = 0, v/vcrit = 0.4,
     no extinction, UBVRIplus photometry (Gaia_BP_DR2Rev - Gaia_RP_DR2Rev), from the MIST web interpolator at mist.science.
     Result on 2026-11-28 (log age: BP-RP0): 7.6 -0.336, 8.0 -0.224, 8.2 -0.170, 8.4 -0.114, 8.6 -0.052, 8.8 0.061, 9.0 0.246,
-    9.2 0.420, 9.4 0.541, 9.6 0.631, 9.8 0.726, 10.0 0.805. The lab turns each into this photometer's R/B (presets.js, check-labs)."""
+    9.2 0.420, 9.4 0.541, 9.6 0.631, 9.8 0.726, 10.0 0.805. The lab turns each into this photometer's R/B (presets.js; checked by the private check-labs)."""
     import re, zipfile
     ages = '7.6 8.0 8.2 8.4 8.6 8.8 9.0 9.2 9.4 9.6 9.8 10.0'
     form = urllib.parse.urlencode(dict(version='MIST1', v_div_vcrit='vvcrit0.4', age_scale='log10', age_type='list', age_list=ages, FeH_value='0',

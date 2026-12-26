@@ -316,7 +316,7 @@ about.js (shortcuts, teaching tools, Milky Way credit).
 # Tier 4: measuring tools and classic-measurement labs (third agent, 2026-11-23)
 
 Everything here lives in `js/labs/` and `css/labs.css` (the stylesheet is injected by `labs/index.js`; `index.html`
-is untouched). Instructor key with measured-vs-true values: `LABS.md`. `main.js` calls `initLabsSuite()` after
+is untouched). Instructor key with measured-vs-true values: LABS.md in the private course repository (planetarium-keys). `main.js` calls `initLabsSuite()` after
 `initExtras()`.
 
 ## Modules (js/labs/)
@@ -380,17 +380,7 @@ is untouched). Instructor key with measured-vs-true values: `LABS.md`. `main.js`
 - `tools/check.mjs`: sections 12–16.
 
 ## Correctness numbers (tools/check.mjs 12–16)
-- Lunar eclipse contacts vs `SearchLunarEclipse` for 2018-07-27, 2019-01-21, 2000-07-16, 2029-06-26, 2025-03-14:
-  all U1–U4 within 1 s. As drawn from Nairobi with the Moon's light time: U1 2 s later.
-- Transit contacts (criterion: centre distance = R_sun ± R_planet) vs `SearchTransit`, geocentric: Venus 2012, 1769,
-  1639 and Mercury 2019 within 2 s. Venus 1769 II–III: Tahiti 19,772 s, Vardø 21,175 s (23 min 23 s apart).
-- Io: half-light at 2025-10-01 15:03:36 and 2026-03-01 03:48:21 UTC; JPL Horizons partial-umbral phases
-  15:02:05–15:05:35 and 03:46:15–03:49:55 (queried 2026-11-23, geocentric, 10 s steps). Light time on vs off: 2658 s
-  = Jupiter's light time at 5.3266 au (c = 299,790 km/s).
-- Aberration of γ Dra 19.68″–20.81″ over a year; parallax 61 Cyg 0.287″, α Cen 0.755″, Barnard 0.548″ (= 1 / catalogue
-  distance); Barnard's proper motion 10.358″/yr.
-- Dichotomy at Tokyo 2026-12-17 04:35:21: Sun–Moon 89.8492° = 90° − asin(d_M / d_S). Sun at the 2026 March equinox in
-  the app's ecliptic of date: longitude 0.00002°, latitude 0.25″. Spica: 172.01°, 174.29°, 204.22° (50.0″/yr).
+Run `node tools/check.mjs`. The list of values is in the private course repository (planetarium-keys): some are what the labs measure.
 
 ## Known weak spots (this layer)
 - With refraction ON the Sun and Moon are still true circles, so limb contacts of a low Sun/Moon are a few arcseconds
@@ -535,7 +525,7 @@ Menus: `↑ ↓ Home End Esc` in the right-click menu; `↑ ↓ Enter Esc` in se
 New: `js/deepstars.js`, `tools/build_tycho.py`, `data/tycho/`. Edited: renderer.js (deep stars, `perf.stage`), main.js,
 objects.js, info.js, nav.js, input.js, picks.js, measure.js, ctxmenu.js, quiz.js, ui.js, extras.js, about.js, milkyway.js,
 render/{sky,density,stars,labels,planets}.js, labs/{setup,dock,events}.js, css/{app,extras,labs}.css,
-tools/frame-test.html (`app=` passes parameters to the frames, `bare=1`), LABS.md.
+tools/frame-test.html (`app=` passes parameters to the frames, `bare=1`).
 
 ---
 
@@ -1137,7 +1127,7 @@ Overrides: "Saturn's moons" (fit_saturn_moons.mjs is superseded and does not run
   ('lighter'); only the Sun's disc is laid over. So the dark Moon by day is exactly the sky's colour and shows only where it covers the Sun; a planet in transit has the
   sky's colour too. The Sun's glare is drawn last, over everything; its aureole is weaker below 8° (solar-filter look). Earthshine and the Moon's halo fade with
   the Sun's altitude (−11° to −4°). In an eclipse the umbra multiplies the Moon and the sky's share is put back.
-- `sun-moon-size` and `eclipse-two-sites` now have the atmosphere off (the Moon's limb is invisible by day). By mouse: Sun 31.927′, Moon 33.698′ as in LABS.md;
+- `sun-moon-size` and `eclipse-two-sites` now have the atmosphere off (the Moon's limb is invisible by day). Checked by mouse against the private key;
   by dispatched pointer events Venus 57.81″, Mercury 9.95″, Jupiter 38.38″, Saturn 18.88″, Mars 7.58″, each equal to its true diameter.
 - Panel tilts are planetocentric everywhere (Saturn has only "Ring tilt"). The object panel stops above the angle tool (`--mp-h`, measure.js): all 35 labs checked at
   1512 × 772, 1440 × 800 and 800 × 560 (iframes): no panel overlaps another.
@@ -1322,7 +1312,7 @@ Overrides the layout and Record paragraphs of "Lab notebook (2026-11-24)".
 - `labs/hidden.js`: `stepHidden`, `eventsHidden`, `groundStays`. `labs/events.js`: "Moon above your horizon"; for solar eclipses anywhere, what is seen from this place.
 - `labs/compare.js`: discs are always drawn (the Sun's in yellow), with a center cross; a Sun ghost snaps by its edge only. `labs/shadow.js moonLight()`: the eclipsed Moon's magnitude, halo and moonlight (umbra 1.6e-5, about -0.6 in totality; real ones vary by several magnitudes).
 - `render/planets.js`: Mercury and Venus near inferior conjunction: no glow, a faint outline of the dark side, the same inside and outside the Sun's edge. `render/labels.js`: names on the Sun or Moon get a dark plate. Magnifier: no names in it. Measurements are drawn last.
-- `tools/check-labs.mjs` (check.mjs 28).
+- `check-labs.mjs` (check.mjs 28; since 2026-12-26 in the private course repository (planetarium-keys)).
 
 ## Not tested
 Touch; Safari and Firefox; the phone layout only in a 390 x 760 iframe with a mouse. `jupiter-mass` was opened and one reading taken, not repeated. The two parallax notebook labs were only opened.
@@ -1368,7 +1358,7 @@ celestial north up; Earth-fixed -> EQJ by Greenwich apparent sidereal time and `
 Natural Earth (fetched only when the card opens, 96 kB gzipped); night shaded from the Moon. The sites are the real
 `frame.opos` (ellipsoid), the grid a sphere: they agree within the 0.19 deg of geodetic against geocentric latitude.
 A ruler reads km on the image plane. The labs no longer give the square-on baseline; students measure it. check-labs
-compares the picture with the answer key in LABS.md (within 1%). Seth's next wish: a floating view from other bodies
+compares the picture with the private answer key (within 1%). Seth's next wish: a floating view from other bodies
 (Moon, Sun, Jupiter, Io...), and a zoomed-out solar-system view with orbits.
 
 ## Looking from another body (2026-11-26)
@@ -1393,12 +1383,12 @@ js/notebook/seeing.js `see.seed`: the notebook's seed when one is open, else thi
 (1) the photometer's noise, (2) the standard-candle models' shifts (variables.js setModelSeed, from host.js applyObs; 0 = catalog values
 outside notebooks), (3) the angle tool's pointing error: each snapped end gets a seeded offset of 0.5 screen px (1σ each axis) at the
 zoom of the click (measure.js commit/eqjOf), so readings shrink in error as you zoom. The stopwatch is NOT jittered: a real student's
-key press already carries a real reaction time. The lab card shows "Your seed" in About; with instructor=1 (and &seed=<n>) it shows
-that seed's true values (presets.js TRUTH). Kepler labs: host.js readings 'sunlon' and 'elon' (J2000 ecliptic longitude; running.lonErr
-arcmin of seeded error per reading, 1′ there); tools/check-labs.mjs runs both procedures through the app's frames (keys in LABS.md).
+key press already carries a real reaction time. The lab card shows "Your seed" in About; that
+seed's true values: truth.mjs in the private course repository (planetarium-keys). Kepler labs: host.js readings 'sunlon' and 'elon' (J2000 ecliptic longitude; running.lonErr
+arcmin of seeded error per reading, 1′ there); check-labs.mjs runs both procedures through the app's frames (private).
 
 ## Standard candles: variables, supernovae, photometer (2026-11-26)
-js/variables.js holds the models (pure; tools/check-labs.mjs tests them). VARIABLES: 15 Cepheids and RR Lyrae by HIP, with GCVS 5.1
+js/variables.js holds the models (pure; the private check-labs.mjs tests them). VARIABLES: 15 Cepheids and RR Lyrae by HIP, with GCVS 5.1
 elements fetched from VizieR (Harvard mirror; CDS was down) on 2026-11-26: V max/min, epoch of maximum, period, M−m. The shape is ours:
 a cosine fall over (1 − M−m) of the cycle and a cosine rise over M−m (mean over a cycle = (max+min)/2). Polaris is drawn steady (its swing
 shrank). render/stars.js flags the variables per tier (WeakMap on the tier data) and replaces their magnitude in the loop (a fainter-
@@ -1408,7 +1398,7 @@ credits; between them a typical Ia or fast Type II shape, rise as x²(3−2x)), 
 render/transients.js after the deep stars, to the sky's physical limit (not the loaded tiles' depth); ref kind 'tr' in objects.js,
 info.js, nav.js and search.js. js/photometer.js: counts = 10^(−0.4 (m − 25)) with photon noise and 0.5% wobble, seeded by (notebook
 seed, clock second, object); shown as a Photometer row while a lab with `photometer: true` runs, and as the Record reading 'counts'.
-Five labs (group Standard candles); keys in LABS.md.
+Five labs (group Standard candles); keys in the private course repository (planetarium-keys).
 
 ## Solar-system view in 3D; discs that hide what is behind them (2026-11-26)
 js/orbitcam.js: vantage 'Above' is an orbit camera. The observer is `aboveAU` from a target (`abovePan`, or the body `aboveTarget`
@@ -1744,7 +1734,7 @@ pictures are read only when a frame touches a field. The CDS Pan-STARRS HiPS is 
 different scale per sky cell); the SDSS9 one is linear (nanomaggies per 0.396" pixel; checked against Gaia in every field).
 
 # The lab audit (2026-12-22)
-What was fixed and what Seth decides: `AUDIT-2026-12-22-labs.md`. Rule from now on: no guide asks for a sine, a tangent
+What was fixed and what Seth decides: AUDIT-2026-12-22-labs.md in the private course repository (planetarium-keys). Rule from now on: no guide asks for a sine, a tangent
 or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; and the Skynet project guides, not part of this job).
 - Guide sliders (`guide/guide.js`, GROUP F): `t-half`, `t-stick` (`data-h`, `data-r`), `t-spot`, `t-orbit`, `t-mars`, `t-far` (`data-rel="1"`
   for a gap between two clusters), `t-bright`, `t-counts`, `t-period`. Each takes a typed number (Enter) as well as the slider.

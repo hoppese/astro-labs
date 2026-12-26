@@ -75,7 +75,7 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
       </table>||go: , in <b>Configure</b>:<ul><li><b>Filters:</b> the Moon’s own filter, given in class.</li><li><b>Imaging Constraints, Field of View:</b> <b>Min FOV</b> (X and Y, arcminutes), <b>Max Tiles</b> and <b>Tile Overlap</b> (a fraction of a tile), as given in class. A Min FOV bigger than one frame makes Skynet take tiles.</li><li><b>Imaging Constraints, Pointing &amp; Tracking:</b> <b>Tracking Mode</b> <b>Target</b>, to follow the Moon. One <b>Sample</b>.</li><li><b>Observing Constraints:</b> <b>Min Elevation</b> 20° and <b>Max Sun Elevation</b> −10°.</li></ul><!--why-->If the instrument bar (telescopes that can still do it) drops to zero, ask before you submit.]]</li>
   </ol>
   <aside class="dig" data-title="[[unc: Why those numbers?||go: Why change the Observing Constraints?]]">
-    [[unc: <p>Each step of the grid moves the telescope by the spacing. A 10′ frame moved 390″ (6.5′) at a time overlaps its neighbor by 3.5′, and five steps cover 38′: enough for the Moon (about 30′) with room to spare.</p>
+    [[unc: <p>Each step of the grid moves the telescope by the spacing. A 10′ frame moved 390″ (6.5′) at a time overlaps its neighbor by 3.5′, and five steps cover 38′: enough for the whole Moon, with room to spare.</p>
     <p>The times are as long as each camera can go on the Moon without saturating. Much shorter, and the shutter itself shows: it opens from the middle, so the middle of each tile gets more light than its edges.</p>
     <p>The tiles must all be taken on one night, close together. Check that when the images come back.</p>||go: <p>Skynet starts every request with limits made for faint stars: the object at least 30° up, and the Sun at least 18° below the horizon (full darkness). The Moon and Venus are bright enough not to need that.</p>]]
   </aside>
@@ -241,19 +241,4 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
       <li>In the <a href="moonrise.html">moonrise</a> activity you measure the Moon’s angular size with nothing but a clock. Does it agree with your image?</li>
     </ul>
   </aside>
-  <details class="instr">
-    <summary>Instructor: to check <span class="sketch">to check</span></summary>
-    <ul>
-      <li>Spring 2027 is on skynet.unc.edu; later terms are on skynetgo.org (Seth, December 25, 2026). The setting is in tools/guide/skynet_site.py. [[unc: The request steps were walked through on the site on December 16, 2026, up to the Review step, without submitting; the watching steps are from existing observations.||go: The request steps follow Skynet’s public documentation and have not been tried.]]</li>
-      <li>Values to give in class. UNC’s Lab 1 uses: Jupiter U, 0.5 s; Venus U, 0.03 s; one exposure each; Exposure Efficiency “Generic 16-inch”; Min Target Elevation 20. On Dec 16 the site refused the Moon in V or B on Prompt5 and Prompt6 (longest allowed 0.02 s, shortest possible 0.03 s); Halpha and U allowed up to 0.28 s.</li>
-      <li>The time account: the default on the instructor’s login was the small one (12 credits), not the class’s. What the students’ shared logins show has not been seen.</li>
-      <li>The Moon mosaic follows MWU! Module 1A (Reichart): dithering grid and spacing, one telescope chosen both on the Telescopes step and as the Exposure Efficiency, 25 exposures, the durations in the table, then Cosmetic Correction, Aligner (Mosaic Mode, AKAZE) and Stacker in Afterglow. Not yet tried by us. His notes on the telescopes: Prompt5 best, Prompt6 great, Prompt2 okay, PROMPT-MO-1 poor (left out of our table). HSC (Hampden-Sydney, 42′ frame, 0.03 s) takes the whole Moon in one frame with no dithering, if the class’s logins can use it.</li>
-      <li>The Moon’s filter: Module 1A uses Halpha, OIII and U (for color); the site allowed Halpha and U on Prompt5 and Prompt6 up to 0.28 s and 0.2 s on Dec 16. For a black-and-white Moon, give Halpha. UNC’s Lab 1 single-region value (LoThru, 0.1 s) is not the mosaic’s.</li>
-      <li>A 25-tile mosaic is slow to open and stack when a whole class does it at once: Module 1A suggests loading the files before class.</li>
-      <li>Which southern telescopes the students’ logins can use for Venus (the instructor’s showed Prompt2, Prompt5, Prompt6, R-COP and PROMPT-MO-1 with V).</li>
-      <li>Stitching: Skynet’s documentation says its pipeline makes “the stack or mosaic” for a multi-frame request, so the Moon’s Results entry may already be stitched. The Afterglow stitching steps come from Afterglow Access’s open source code (June 2025), whose Aligner has a Mosaic Mode and whose Stacker then combines the aligned tiles. Neither has been tried on a Moon mosaic.</li>
-      <li>The measuring steps come from Skynet’s documentation (for opening images) and from Afterglow Access’s open source code of June 2025 (for the tool names, the File Info rows and the Plotter); they have not been tried in the live Afterglow.</li>
-      <li>That Skynet’s images carry SECPIX; Afterglow shows the FOV row only when they do.</li>
-    </ul>
-  </details>
 </section>

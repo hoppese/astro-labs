@@ -2,10 +2,10 @@
 // screen with the prompt: what to measure, never the answer.
 
 import { state, emit, on, set, homeLand } from '../state.js';
-import { LABS, GROUPS, labById, truthFor, stepName } from './presets.js';
+import { LABS, GROUPS, labById, stepName } from './presets.js';
 export { stepName };
 import { GUIDES } from './guides.js';
-import { INSTRUCTOR, stepHidden } from './hidden.js';
+import { stepHidden } from './hidden.js';
 import { see } from '../notebook/seeing.js';
 import { getModelSeed } from '../variables.js';
 import { applySetup } from './setup.js';
@@ -96,8 +96,6 @@ function renderCard() {
     (offer ? `<p class="lab-offer">You were here before: ${esc(resumeText(offer))}. <button class="btn" data-act="resume">Go back there</button></p>` : '') +
     (!all || L.notebook ? `<div class="lab-nav"><button class="btn" data-act="prev" aria-label="Previous step"${step ? '' : ' disabled'}>&lsaquo;</button><span>${esc(stepName(L, step))}</span><button class="btn" data-act="next" aria-label="Next step"${step < L.steps.length - 1 ? '' : ' disabled'}>&rsaquo;</button></div>${BACK_ROW}${dateRow(L)}<div class="lab-step">${stepText(L, step)}</div>`
       : `<div class="lab-nav"><span>All the steps</span></div>${BACK_ROW}${dateRow(L)}<div class="lab-all">${L.steps.map((s, k) => `<p><b>${esc(stepName(L, k, true))}</b> ${stepText(L, k)}</p>`).join('')}</div>`) +
-    // the instructor's key for THIS student's sky (their seed; open the lab with &seed=<their seed>&instructor=1)
-    (INSTRUCTOR && truthFor(L.id) ? `<p class="lab-truth"><b>Instructor, seed ${getModelSeed() || 'none (catalog values)'}:</b> ${truthFor(L.id)}</p>` : '') +
     `<details><summary>About this measurement, restart, links</summary><p><i>${esc(L.who)}.</i> ${L.about}</p>${see.seed > 0 ? `<p class="lab-seed">Your seed: <b>${see.seed}</b>. It makes your measurement errors${L.photometer ? ' and your sky' : ''} your own${link.inline ? '' : '; give it to your instructor with your results'}.</p>` : ''}` +
     `<div class="row"><button class="btn" data-act="restart" title="Put the date, place and view back to the start of this activity">Restart activity</button><button class="btn" data-act="list">All activities</button><button class="btn" data-act="link" title="Copy a link that opens this activity">Copy activity link</button>${L.notebook ? '' : `<button class="btn" data-act="all">${all ? 'One step at a time' : 'All steps at once'}</button>`}</div></details>`;
   sayStep(L);

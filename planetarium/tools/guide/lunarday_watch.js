@@ -11,11 +11,11 @@
   // screen angles in degrees, counterclockwise from the right
   function person(turn) { return LD.a1 + turn; }
   function moon(turn) { return LD.a1 + LD.step * turn / END; }
-  // the real averages: 24 h for the full turn, 50 min for the rest (50 only at the very end); rounded, because the drawing is not a measurement
+  // 24 h for the full turn, on average; the rest is what the student measures, so it is not given
   function clock(turn) {
     if (turn < 7.5) return '0 h';
     if (turn <= 360) return 'about ' + Math.round(turn / 15) + ' h';
-    var m = Math.floor(5 * (turn - 360) / LD.step + 1e-9) * 10; return 'about 24 h' + (m ? ' ' + m + ' min' : '');
+    return turn > 361 ? 'more than 24 h' : 'about 24 h';
   }
   function place(r, a) { return [LD.cx + r * Math.cos(a * D), LD.cy - r * Math.sin(a * D)]; }
   // the spiral arrow after a turn of t degrees

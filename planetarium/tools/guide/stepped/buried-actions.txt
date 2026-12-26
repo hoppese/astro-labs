@@ -10,7 +10,6 @@ cepheid-calibrate calibrators: in a paragraph: Choose the Cepheid here before yo
 cepheid-calibrate law: no action: Each Cepheid’s M. From its light curve, P and the average m. Here d is known and M is not: m − M = 5 log d10 p
 cepheid-calibrate law: no action: Your law. One row per Cepheid: log P and M. Graph M against log P (brighter up) and fit a straight line by han
 cepheid-calibrate andromeda: no action: Its light curve over two or three months: its period and average magnitude. It gives so few counts that its po
-cepheid-calibrate andromeda: no action: The distance. Your law gives V1’s M; the distance modulus gives Andromeda’s distance. Hubble found about 285,0
 clusters fit: no action: The columns to plot. The page turns your counts into a color (R counts divided by B counts) and a brightness (
 clusters fit: no action: The diagram. Color across, the Hyades magnitudes up. The Pleiades have their own mark. Why is the Pleiades’ se
 clusters praesepe: no action: Praesepe (if measured): fit it to the Hyades the same way. How far is it, and how old? Is it more like the Hya

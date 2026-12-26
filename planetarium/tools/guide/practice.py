@@ -99,7 +99,7 @@ add('skynet-alpha-cen', INV + 'The star is not the real Alpha Centauri.', {**gri
 
 # ---------------------------------------------------------------- sunlight guides: a made-up place at 43.7 degrees north
 LAT, SUN = 43.7, 'The board stood at a made-up place, not in Richmond: on a map it is at latitude 43.7° north and longitude 79.6° west. '
-# The real spring Sun of 2027 over that place: day of the year, declination, minutes ahead (+) or behind (-) the clock (planetarium/DAYLIGHT.md, Table 1)
+# The real spring Sun of 2027 over that place: day of the year, declination, minutes ahead (+) or behind (-) the clock (astronomy-engine)
 YEAR = [(25, -18.9, -12.2), (32, -17.0, -13.5), (39, -14.9, -14.1), (46, -12.6, -14.1), (53, -10.1, -13.5), (60, -7.5, -12.3), (67, -4.8, -10.7), (74, -2.0, -8.9), (81, .75, -6.8), (88, 3.5, -4.7), (95, 6.2, -2.7), (102, 8.8, -.8), (109, 11.3, .8), (116, 13.6, 2.2), (123, 15.8, 3.1), (128, 17.2, 3.4)]
 def year(d):
     for (p, *u), (q, *v) in zip(YEAR, YEAR[1:]):

@@ -1,6 +1,6 @@
 // labs/hidden.js: while a lab is running, the rows of the object panel (and the notebook's Record readings) that ARE what the
 // lab asks the student to find are not shown. Rows the prompt tells the student to read stay. The page opened with
-// instructor=1 shows everything; closing the lab brings everything back. The list, lab by lab, with reasons, is in LABS.md.
+// instructor=1 shows everything; closing the lab brings everything back. The list, lab by lab, with reasons, is in the private course repository.
 
 import { link } from '../lab-link/link.js';
 

@@ -15,14 +15,13 @@ def listing():
     labs = J(ROOT, 'planetarium', 'guide', 'labs.json'); done = {d['id']: d for d in J(HERE, 'stepped', 'status.json')}; full = sum(l['id'] in done for l in labs['labs'])
     out = f'<p><b>{full} of {len(labs["labs"])}</b> are done. Each part opens when the one before it is filled in. The instructor’s unlock is described in the private course repository.</p>'
     for g in labs['groups']:
-        out += f'<h2>{esc(g)}</h2><table><tr><th>Guide<th>State<th>Parts<th>Minutes<th></tr>'
+        out += f'<h2>{esc(g)}</h2><table><tr><th>Guide<th>State<th>Parts<th>Minutes</tr>'
         for l in labs['labs']:
             if l['group'] != g: continue
             d = done.get(l['id']); src = (l['guide'] or '').split('.html')[0]
-            state = '<b class="y">done</b>' if d else ('partly (its long page is, this section is not)' if src in done else 'not yet')
+            state = '<b class="y">done</b>' if d else ('partly (its main guide is, this section is not)' if src in done else 'not yet')
             state += ''.join(f'<br><small>{skynet_site.NAME[k]} steps to confirm: {esc(v)}</small>' for k, v in skynet_site.TO_CONFIRM.get(l['id'], {}).items())
-            links = f'<a href="{G}{d["source"]}-whole.html" onclick="const w = prompt(\'The long page states results. The instructor’s words:\'); if (w) location.href = this.href + \'?preview=\' + encodeURIComponent(w); return false">old long page (instructor)</a>' if d else ''
-            out += f'<tr><td><a href="{G}{d["id"] + ".html" if d else l["guide"]}">{l["title"]}</a><td>{state}<td>{d["parts"] if d else ""}<td>{d["minutes"] if d else ""}<td>{links}</tr>'
+            out += f'<tr><td><a href="{G}{d["id"] + ".html" if d else l["guide"]}">{l["title"]}</a><td>{state}<td>{d["parts"] if d else ""}<td>{d["minutes"] if d else ""}</tr>'
         out += '</table>'
     return ('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stepped guides: preview</title><style>body{font:16px/1.45 system-ui,sans-serif;max-width:1000px;margin:1.5em auto;padding:0 14px;background:#fff;color:#1d232b}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 7px;text-align:left}.y{color:#1d6b3a}a{color:#1f5fa8}h2{font-size:18px;margin:1.3em 0 .3em}</style>'
             '<h1>Planetarium guides, one part at a time</h1><p>A preview. Nothing here is published. The Skynet guides describe ' + skynet_site.NAME[skynet_site.SITE] + '.</p>' + out + '</html>').encode()

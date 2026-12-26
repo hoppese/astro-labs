@@ -2088,7 +2088,6 @@ W['hub-expand'] = {
 }
 // ================================================= end GROUP F
 
-if (new URLSearchParams(location.search).get('preview') === 'teacher') document.documentElement.classList.add('teacher');   // guide.css shows details.instr
 
 for (const fig of document.querySelectorAll('figure.ix[data-ix]')) mount(fig);
 

@@ -18,8 +18,8 @@ The code still says "lab" for both (lab ids, ?lab=, js/labs/): those names are n
 - A link to another lab's guide that does not exist yet is pointed at that lab in the planetarium instead.
 - ALIASES: labs covered by another lab's guide (a section of it). guide/<alias>.html is a small page that sends the reader
   there; the index links straight to the section, and the lab card links to the alias page.
-- STEPPED GUIDES (Seth, 2026-12-25): a guide with a file in stepped/ is shown one part at a time at guide/<id>.html, and the long
-  page is kept as guide/<id>-whole.html. The words stay in src/. See stepped_build.py.
+- STEPPED GUIDES (Seth, 2026-12-25): a guide with a file in stepped/ is shown one part at a time at guide/<id>.html. The words
+  stay in src/. See stepped_build.py. The long page is not published. To read one: LONG_GUIDES=<a folder outside this repository> python3 build.py.
 - DIG DEEPER (keeps a guide short; see dig_layout below and "dig deeper" in guide/guide.css). The main text holds only what a
   student needs to do the lab. Anything extra goes in a block placed right after the paragraph, list, figure or steps it
   belongs to:
@@ -28,10 +28,9 @@ The code still says "lab" for both (lab ids, ?lab=, js/labs/): those names are n
   in a column to the right of the main text, level with the thing it follows, and opens in place; on a narrow screen it is
   an ordinary closed fold right after that thing; printed, only its title shows unless it was opened. Several asides in a
   row share one spot. A guide with no aside looks exactly as before.
-  For notes to the instructor ("to check"), use one <details class="instr"><summary>Instructor: to check</summary>...</details>
-  at the end of the last section: closed, visible, out of the students' way.
+  Notes for the instructor, expected values and results go in the private course repository (planetarium-keys), never here.
 """
-import html, os, re, sys
+import html, os, re, sys, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skynet_site
 
@@ -66,7 +65,7 @@ TELESCOPE = [dict(id='skynet-first-images', title='Your first telescope images')
 GROUPS.append('Your own telescope images')
 LABS += [dict(t, group='Your own telescope images', who='With Skynet’s robotic telescopes and Afterglow (UNC-Chapel Hill)', scope=True) for t in TELESCOPE]
 # Daylight astronomy: outdoor work with the Sun (a pinhole gnomon, a window, the solar telescope). Not planetarium labs either;
-# not in the schedule (course_data.py) until Seth places them. Figures: daylight_figs.py. Instructor key: planetarium/DAYLIGHT.md.
+# not in the schedule (course_data.py) until Seth places them. Figures: daylight_figs.py. Instructor key: the private course repository (planetarium-keys).
 DAYLIGHT = [dict(id='day-noon', title='The noon project, part 1: local noon and true north'),
             dict(id='day-sun-climb', title='The noon project, part 2: the Sun’s climb and the tilt of the Earth'),
             dict(id='day-analemma', title='A window analemma: the Sun at the same clock time every week', who='Indoors, at a south-facing window'),
@@ -89,6 +88,10 @@ def kind(lid):
     """'project' or 'activity' (see WORDS above)."""
     return 'project' if BY[lid].get('scope') and lid not in ONE_SITTING else 'activity'
 KIND_WORD = {'project': 'Project', 'activity': 'Activity'}
+# the long guides on one page, for the instructor only: LONG_GUIDES names a folder outside this (public) repository
+PUBLIC = 'https://hoppese.github.io/astro-labs/planetarium/guide/'; LONG = os.path.realpath(os.environ['LONG_GUIDES']) if os.environ.get('LONG_GUIDES') else ''
+if LONG and (LONG + os.sep).startswith(os.path.realpath(os.path.join(HERE, '..', '..', '..')) + os.sep): raise SystemExit('LONG_GUIDES must be a folder outside this repository, which is public')
+if LONG: os.makedirs(LONG, exist_ok=True)
 ready = sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.html'))
 # lab id -> (the guide that covers it, the section id there)
 ALIASES = {'proxima-parallax': ('parallax', 'proxima'), 'barnard-parallax': ('parallax', 'barnard'),
@@ -238,11 +241,11 @@ def page(lab_id):
     js = (f'<script type="importmap">{{"imports": {{"./bodies.js": "./bodies.js?v={BV}"}}}}</script>'
           f'<script type="module" src="guide.js?v={JSV}"></script>') if 'class="ix"' in body else ''
     out += '<main>' + body + '</main></div>' + js + '</body></html>\n'
-    if lab_id in STEPPED:      # the stepped guide has this address (stepped_build.py). This long page states results: only for the instructor, whose words open it (as in shell/guide.js)
-        out = out.replace('<head>', '<head><meta name="robots" content="noindex"><script>(function(){var w=new URLSearchParams(location.search).get("preview")||"",h=0x811c9dc5;new TextEncoder().encode("guide|"+w).forEach(function(b){h^=b;h=Math.imul(h,0x01000193)>>>0});'
-                          'if(("0000000"+h.toString(16)).slice(-8)!=="61da4f23"){document.write("<style>body{display:none}</style>");location.replace("%s.html"+location.hash)}})()</script><noscript><style>main,.toc,.lede{display:none}</style></noscript>' % lab_id, 1)
-        out = out.replace('</header>', f'<p><a href="{lab_id}.html">Go through this guide one part at a time</a></p></header>', 1)
-    open(os.path.join(OUT, lab_id + ('-whole' if lab_id in STEPPED else '') + '.html'), 'w', encoding='utf8').write(out)
+    if lab_id in STEPPED:      # the stepped guide has this address (stepped_build.py). The long page is written only on request, and never into this public repository
+        if not LONG: return
+        out = re.sub(r'\b(href|src)="(?![a-z]+:|#|//)([^"]*)"', lambda m: f'{m[1]}="{urllib.parse.urljoin(PUBLIC, m[2])}"', out)
+        open(os.path.join(LONG, lab_id + '.html'), 'w', encoding='utf8').write(out); return
+    open(os.path.join(OUT, lab_id + '.html'), 'w', encoding='utf8').write(out)
 
 ADVANCED = {'kepler-earth', 'kepler-orbit', 'cepheid-calibrate'}      # the ones with adv: in stepped/
 def index():

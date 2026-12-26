@@ -92,7 +92,7 @@ def side():
     s.append(k.label(xe - 4, cy + r + 15, 'Earth', size='sm', anchor='middle', color='ink'))
     s.append(k.ray(xm, cy - 46, xm, cy + 46, 'orbit'))
     s.append(zoom_box(k, bx0, cy - bh, bx1, cy + bh))
-    s.append(k.label(14, cy + R + 44, 'not to scale: the real Sun is 109 times the Earth’s width and 23,000 Earth widths away', size='sm'))
+    s.append(k.label(14, cy + R + 44, 'not to scale: the real Sun is far wider and very much farther away', size='sm'))
     # ---- the magnified panel
     zx0, zy0 = Z(bx0, cy - bh); zx1, zy1 = Z(bx1, cy + bh)
     s.append(k.ray(bx0, cy + bh, zx0, zy0, 'guide') + k.ray(bx1, cy + bh, zx1, zy0, 'guide'))
@@ -221,7 +221,7 @@ def chord(hu_m, hp_m):
     s.append(k.label(cx, cy + rp - 12, 'penumbra', size=16, anchor='middle'))
     s.append(k.label(W - 6, H - 6, 'not to scale', size=15, weight=500, color='muted', anchor='end'))
     return k.svg(W, H, 'An off-center eclipse',
-                 'The Moon\'s path passes above the center of the Earth\'s shadow. The Moon is drawn seven times along it; only the middle one is wholly inside the umbra, coppery all over; its neighbours are partly coppery. Along this path the umbra is narrower than its full diameter.',
+                 'The Moon\'s path passes above the center of the Earth\'s shadow. The Moon is drawn seven times along it; only the middle one is wholly inside the umbra, coppery all over; its neighbors are partly coppery. Along this path the umbra is narrower than its full diameter.',
                  '\n'.join(s))
 
 

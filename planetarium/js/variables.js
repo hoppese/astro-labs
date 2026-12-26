@@ -1,5 +1,5 @@
 // variables.js: stars whose brightness changes, and two kinds of object the star catalog does not hold at all (a Cepheid in another
-// galaxy, supernovae). Pure: no DOM, no drawing (render/transients.js draws; tools/check-labs.mjs tests these functions).
+// galaxy, supernovae). Pure: no DOM, no drawing (render/transients.js draws; the private check-labs.mjs tests these functions).
 //
 // EVERY LIGHT CURVE HERE IS A MODEL, NOT A RECORD OF WHAT THE STAR DID. What is published and used as it stands:
 //   - Cepheids and RR Lyrae: the General Catalogue of Variable Stars (GCVS 5.1, Samus et al. 2017, VizieR B/gcvs, fetched 2026-11-26):
@@ -180,7 +180,7 @@ export function transientEqj(id, frame) { const v = vecs[id], b = frame.beta; re
 /** Model V magnitude at an instant (UTC ms), or null. */
 export const transientMagNow = (id, timeMs) => (TRANSIENT[id] ? transientMag(TRANSIENT[id], jdOf(timeMs)) : null);
 
-// ---- the instructor's view (labs.js, with instructor=1): this seed's true values ----------------------------------------------
+// ---- one seed's models, for the checks and the private key (nothing in the page uses them) ----------------------------------------------
 /** A catalog variable as this student's sky has it: period, mean magnitude, range. */
 export function varTruth(hip) {
   const v = VAR_BY_HIP.get(hip), j = jitterOf(hip, 'var'), mid = (v.max + v.min) / 2 + j.dm, half = (v.min - v.max) / 2 * j.amp;

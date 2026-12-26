@@ -37,7 +37,7 @@ function loadLand() {
   }).catch(() => { loading = false; });
 }
 
-/** Is the point (longitude, latitude, degrees) inside this land outline? Exported for tools/check-labs.mjs. */
+/** Is the point (longitude, latitude, degrees) inside this land outline? Exported for the checks. */
 export function inRing(ll, lon, lat) {
   let inside = false;
   for (let i = 0, j = ll.length - 2; i < ll.length; j = i, i += 2) if ((ll[i + 1] > lat) !== (ll[j + 1] > lat) && lon < (ll[j] - ll[i]) * (lat - ll[i + 1]) / (ll[j + 1] - ll[i + 1]) + ll[i]) inside = !inside;
@@ -45,7 +45,7 @@ export function inRing(ll, lon, lat) {
 }
 
 /** The geometry at this instant: image axes (EQJ unit vectors) r (right), u (up, toward celestial north), w (toward the
- *  viewer), the Sun's direction, the two sites in km on the image plane, and the matrix Earth-fixed -> EQJ. Exported for tools/check-labs.mjs. */
+ *  viewer), the Sun's direction, the two sites in km on the image plane, and the matrix Earth-fixed -> EQJ. Exported for the checks. */
 export function geometry(frame, bodies, from = sq.from, b2 = bodies2(frame)) {
   const geo = (b) => add(b.vecGeo, frame.opos);                       // from the Earth's center, au
   const w = unit(geo(bodies.byId[from]));

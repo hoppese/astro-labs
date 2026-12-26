@@ -47,7 +47,7 @@ at: idea=1 size=1 measure=1 result=4 overhead=5
   <!--GRID m | The Moon
   head: At
   col: d | Date and time (UTC) | | text | get=time | ask
-  col: s | Angular diameter | ′ | get=separation | at=d,3600 | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges | above=m_s_2; | ask
+  col: s | Angular diameter | ′ | get=separation | at=d,3600 | min=20 The Moon is never this small. Measure from edge to edge, straight across. | max=38 The Moon is never this wide. Did the angle tool catch another edge instead? | of=Moon,edges | above=m_s_2; | ask
   row: Perigee
   row: Apogee
   -->
@@ -81,8 +81,8 @@ at: idea=1 size=1 measure=1 result=4 overhead=5
   <!--OLD steps 2.5-->
   <!--OLD wrong 1-3-->
   <!--FIELDS One night
-  lo | Size soon after rising | ′ | get=separation | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges | ask
-  hi | Size when highest | ′ | get=separation | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges | ask
+  lo | Size soon after rising | ′ | get=separation | min=20 The Moon is never this small. Measure from edge to edge, straight across. | max=38 The Moon is never this wide. Did the angle tool catch another edge instead? | of=Moon,edges | ask
+  hi | Size when highest | ′ | get=separation | min=20 The Moon is never this small. Measure from edge to edge, straight across. | max=38 The Moon is never this wide. Did the angle tool catch another edge instead? | of=Moon,edges | ask
   -->
   <!--WRITE why | Why is it a little different?-->
   <!--CHECK near

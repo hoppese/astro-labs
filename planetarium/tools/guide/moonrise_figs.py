@@ -101,7 +101,7 @@ def lunarday():
 def lunarday_watch():
     """The same picture in motion, placed right after the still figure (which stays the resting state and the printed one): a "Watch it"
     button, a slider to turn the Earth by hand, and three moments said in words. The Earth, with the person on it, and the Moon both go
-    counterclockwise. The clock is the real average (24 h for the turn, about 50 min for the rest); the drawing is exaggerated.
+    counterclockwise. The clock gives 24 h for the turn and only “more” for the rest, which is measured; the drawing is exaggerated.
     The script is tools/guide/lunarday_watch.js; tests/lunarday.test.js checks it."""
     W, H, cx, cy, re, R, rm = (LD[n] for n in ('W', 'H', 'cx', 'cy', 're', 'R', 'rm'))
     k = B.Kit('mr2w')

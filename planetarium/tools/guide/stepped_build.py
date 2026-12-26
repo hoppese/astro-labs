@@ -1,9 +1,8 @@
 """tools/guide/stepped_build.py: the guides one part at a time (Seth, 2026-12-25). Run by tools/guide/build.py.
 
 Each stepped/<id>.html is a small content file in the course's shell format (tools/guide/shell, a copy: see sync_shell.py): <section>s
-with quick checks, tables, plots and a hand-in sheet. It becomes guide/<id>.html, and the long page it was made from is kept as
-guide/<id>-whole.html, for the instructor only: it was written to be read after the measurement and states results. It opens with the
-instructor's words (?preview=…, see the course's private repository); anyone else is sent to the stepped guide. A guide with no file in stepped/ keeps its long page at guide/<id>.html.
+with quick checks, tables, plots and a hand-in sheet. It becomes guide/<id>.html. The long page it was made from is not
+published (build.py, LONG_GUIDES). A guide with no file in stepped/ keeps its long page at guide/<id>.html.
 
 THE WORDS ARE NOT COPIED. A stepped file takes them from the long guide (src/<id>.html), so an edit there shows in both:
   <!--OLD steps 2.1-2.3-->        things of the section "steps" (numbers: python3 tools/guide/oldguide.py <id>); "all" for the whole section;
@@ -24,7 +23,7 @@ apart); ask (rows nothing tells apart: the student says which); again (measured 
 nth=2/4 (the second of four marks, by their times), after=c1 (a later moment than box c1), halfway=a,b/c,d (midway between two moments), bearing=x,y,12 (a direction, within
 12°), largest=Tahiti:c_D_1,Vardø:c_D_2 (the one named has the largest number), unlike=w / 2,0.03 words (a known slip; the words say which).
 agree=w,0.1 words: two ways to the same number: further apart than 10%, the words are said. A sent number outside min=, max= or caught by unlike= is asked about before it is filed.
-What a WIDTH of the Sun, the Moon, a planet or the shadow can be is known: give its real range (half an arcminute of room for the hand), with words, so that a radius does not pass.
+The range of a WIDTH of the Sun, the Moon, a planet or the shadow is just narrow enough that a radius does not pass, and never so narrow that it gives the width away.
 fits=sin(e),0.05 or fits=most(v_e),+0.3: a typed result against the student's OWN numbers (relative, or absolute with +); the message names the boxes, never the number.
 Lists in formulas: avg(t_c) most(t_c) least(t_c) firstof(t_c) lastof(t_c).
 A link to a section of the long guide goes to the part that took it (steps-site.js adds "Back to part N"); a link to another guide opens a tab of its own.
@@ -230,7 +229,6 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
         for a, (g, sec) in ALIASES.items():      # a section of the long guide that is an activity of its own
             if g == src and a != gid: out = out.replace(f'href="#{sec}"', f'href="{a}.html"')
         inside = set(re.findall(r'\bid="([\w-]+)"', re.sub(r'<section class="step" id="[\w-]+"', '', out)))      # a figure or a box; the parts' own names are looked up in took first
-        whole = f'{src}-whole.html'; anchor = f'{whole}#{ALIASES[gid][1]}' if gid in ALIASES else whole
         def goes(x):
             if x[1] in inside: return x[0]
             if x[1] in took: return f'href="#{took[x[1]]}"'
@@ -250,7 +248,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
         extra = ('' if BY[gid].get('scope') else '<p class="lost">Lost, or clicked something by mistake? <b>Back to this step</b> in the activity panel puts the date, place and view back; your measurements stay.</p>') + \
 ('' if not BY[gid].get('scope') or gid in THIS_TERM else '<p class="sketch-note">This project belongs to the second semester of the course (2027–28). Your professor gives its dates in class.</p>' if gid.startswith('skynet-') else '<p class="sketch-note">This one is not on the Spring 2027 calendar. If your class does it, the dates are given in class.</p>')
         page = (head(f'{title} · {KIND_WORD[k]} guide', strip(lede), calc=True).replace('</head><body>', f'<link rel="stylesheet" href="steps/guide.css?v={version("steps/guide.css")}"><link rel="stylesheet" href="steps-site.css?v={version("steps-site.css")}"><link rel="stylesheet" href="doing.css?v={version("doing.css")}"></head><body class="sg">') + band(k)
-            + f'<main data-guide="{gid}" data-spreadsheet="" data-whole="{anchor}" data-old="{esc(json.dumps(old_ids))}" data-moved="{esc(json.dumps(alias_ids))}"><header><div class="eyebrow"><a href="index.html">Guides</a> · {KIND_WORD[k]} · {esc(BY[gid]["group"])}</div><h1>{title}</h1>'
+            + f'<main data-guide="{gid}" data-spreadsheet="" data-old="{esc(json.dumps(old_ids))}" data-moved="{esc(json.dumps(alias_ids))}"><header><div class="eyebrow"><a href="index.html">Guides</a> · {KIND_WORD[k]} · {esc(BY[gid]["group"])}</div><h1>{title}</h1>'
             f'<div class="first"><p class="lede">{lede}</p>{adv}{needs}<p class="plan">{plan_line(each)} {meta.get("plan", "")}</p>{extra}</div></header>{out}</main>'
             '@@PRACTICE@@'
             f'<script src="steps-site.js?v={version("steps-site.js")}"></script><script src="steps/link.js?v={version("steps/link.js")}"></script><script src="steps/guide.js?v={version("steps/guide.js")}"></script><script defer src="doing.js?v={version("doing.js")}"></script>')

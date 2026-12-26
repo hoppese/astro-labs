@@ -89,12 +89,12 @@ def runaway():
     s.append(k.label(pts[-1][0] - 10, y1 - 4, 'off the chart, and without limit, as θ nears 90°', size='sm', anchor='end'))
     va = 1 / math.cos(math.radians(87))
     s.append(f'<circle cx="{f(X(87))}" cy="{f(Y(va))}" r="5" {B.paint("fill", "ink")}/>'
-             + k.label(X(87) - 10, Y(va) - 10, 'Aristarchus: 87° gives about 19', anchor='end'))
+             + k.label(X(87) - 10, Y(va) - 10, 'Aristarchus: 87°', anchor='end'))
     s.append(k.label((X(89) + X(90)) / 2, y0 - 10, 'the last degree', size='sm', anchor='middle', color='key'))
     s.append(k.label((x0 + x1) / 2, H - 6, 'θ, the angle from the Moon to the Sun', size='sm', anchor='middle'))
     s.append(f'<g transform="translate(22,{(y0 + y1) / 2}) rotate(-90)">{k.label(0, 0, "Sun’s distance over the Moon’s", size="sm", anchor="middle")}</g>')
     return k.svg(W, H, 'How the answer runs away near 90 degrees',
-                 'A graph of the Sun\'s distance divided by the Moon\'s, which is one over the cosine of theta, for theta from 80 to 90 degrees. It rises slowly at first and then shoots up without limit as theta approaches 90 degrees; the last degree is shaded. Aristarchus\'s 87 degrees gives about 19.',
+                 'A graph of the Sun\'s distance divided by the Moon\'s, which is one over the cosine of theta, for theta from 80 to 90 degrees. It rises slowly at first and then shoots up without limit as theta approaches 90 degrees; the last degree is shaded. Aristarchus\'s 87 degrees is marked.',
                  '\n'.join(s))
 
 

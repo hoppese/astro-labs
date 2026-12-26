@@ -33,7 +33,7 @@ left: apsides 6
   <!--SEND the Sun’s row in the angle tool, and the date in the Events finder (or the clock)-->
   <!--GRID sun | The Sun’s diameter
   col: d | Date | | text | get=time | ask
-  col: s | Sun’s diameter | ′ | get=separation | min=30.9 The Sun is about half a degree wide, never this little. Did a click miss its edge? | max=33.1 The Sun is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Sun,edges | at=d,172800 | above=sun_s_2; | ask
+  col: s | Sun’s diameter | ′ | get=separation | min=20 The Sun is never this small. Measure from edge to edge, straight across. | max=50 The Sun is never this wide. Did the angle tool catch another edge instead? | of=Sun,edges | at=d,172800 | above=sun_s_2; | ask
   row: Perihelion
   row: Aphelion
   -->

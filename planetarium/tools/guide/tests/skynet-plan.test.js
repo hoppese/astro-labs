@@ -1,7 +1,7 @@
 // Dates, telescope time, practice sets and settings of the Skynet and sunlight guides, read from the built pages (run build.py first).
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const HERE = path.join(__dirname, '..'), OUT = path.join(HERE, '..', '..', 'guide'), ids = JSON.parse(fs.readFileSync(path.join(HERE, 'stepped', 'status.json'))).map((d) => d.id);
-const page = (id) => fs.readFileSync(path.join(OUT, id + '.html'), 'utf8'), student = (id) => page(id).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<details class="instr[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+const page = (id) => fs.readFileSync(path.join(OUT, id + '.html'), 'utf8'), student = (id) => page(id).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
 const py = (code) => execFileSync('python3', ['-B', '-c', code], { cwd: HERE, encoding: 'utf8' });
 const LATER = py('import skynet_time as T; print(*[g for g, (s, *_) in T.PLAN.items() if s == 2], *T.ARCHIVE)').trim().split(' '), MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4 };
 const DATE = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? (Jan|Feb|Mar|Apr|May)[a-z]* (\d{1,2})\b(?:, (\d{4}))?/g;
@@ -23,7 +23,7 @@ const head = (id) => fs.readFileSync(path.join(HERE, 'stepped', id + '.html'), '
 test('a safety note opens every guide done in sunlight: short and once, the firmer one where the telescope is used', () => {
   for (const id of ids.filter((i) => /^safety: (?!none)/m.test(head(i)))) { const [kind, ...more] = /^safety: (.*)$/m.exec(head(id))[1].trim().split(/\s+/), secs = page(id).split('<section class="step" ').slice(1);
     secs.forEach((s, j) => { const n = /id="([\w-]+)"/.exec(s)[1]; assert.equal((s.match(/class="safety"/g) || []).length, !j || more.includes(n) ? 1 : 0, `${id} ${n}`); }); assert.match(secs[0], new RegExp(`^[^>]*><h2>[^]*?</h2><div class="safety" data-safety="${kind}" role="note"`), id); if (kind !== 'scope') assert.equal(more.length, 0, id);
-    assert.doesNotMatch(page(id), /<details(?:(?!<\/details>)[^])*class="safety"/, id); const w = path.join(OUT, id + '-whole.html'); if (fs.existsSync(w)) assert.match(fs.readFileSync(w, 'utf8'), /class="safety"/, id); }
+    assert.doesNotMatch(page(id), /<details(?:(?!<\/details>)[^])*class="safety"/, id); }
   for (const id of ids.filter((i) => i.startsWith('day-'))) assert.match(head(id), id === 'day-solar-telescope' ? /^safety: scope/m : /^safety: sun$/m, id); assert.match(SHEETJS, /\$\$\('\.safety', main\)/); });
 test('the build stops when a sunlight guide has no safety line', () => { const r = py("import re, stepped_build as S; print(bool(S.DANGER.search('watch the transit of Venus')), bool(S.DANGER.search('a laser')), bool(S.DANGER.search('the Moon rises')))"); assert.equal(r.trim(), 'True True False'); });
 test('the words of the safety notes', () => { assert.match(words(page('day-noon')), /Never look straight at the Sun, and never point binoculars, a telescope or a camera at it\./); const t = words(page('day-solar-telescope')); for (const w of [/Only your professor sets up and moves/, /checks the filter on the front/, /caps or removes the finder/, /never put a phone to the eyepiece/]) assert.match(t, w); for (const id of ids) assert.doesNotMatch(words(page(id)), /eye doctor|blind you/, id); });

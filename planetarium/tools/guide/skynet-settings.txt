@@ -42,7 +42,7 @@ Time Account =
 [skynet-jupiter-moons | request | request]
 Filter =
 Exposure time, in seconds =
-Your group’s telescope (its picture at least 11′ across; 20′ for Callisto) =
+Your group’s telescope (its picture at least 11′ across; 20′ or more for the outermost moon) =
 Exposure Efficiency =
 Time Account =
 Jupiter’s distance during the two weeks [box] =

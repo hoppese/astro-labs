@@ -18,9 +18,9 @@ test('both go counterclockwise, never back, and the Moon much more slowly', () =
   let was = 0; for (let t = 0.05; t <= L.RUN; t += 0.05) { const v = L.turnAt(t); assert.ok(v >= was); assert.ok(L.person(v) >= L.person(was) && L.moon(v) >= L.moon(was)); was = v; }
   near((L.moon(END) - L.moon(0)) / END, LD.step / END); const a = at(LD.R, L.moon(0)), b = at(LD.R, L.moon(END)); assert.ok(b[1] < a[1], 'up the screen, on the right');
 });
-test('the clock is the real average, rounded, and says about', () => {
-  assert.deepEqual([0, 90, 360, 375, END - 1, END].map(L.clock), ['0 h', 'about 6 h', 'about 24 h', 'about 24 h 30 min', 'about 24 h 40 min', 'about 24 h 50 min']);
-  for (let v = 8; v <= END; v++) assert.match(L.clock(v), /^about \d+ h( \d0 min)?$/);
+test('the clock is rounded, says about, and does not give the lunar day', () => {
+  assert.deepEqual([0, 90, 360, 375, END - 1, END].map(L.clock), ['0 h', 'about 6 h', 'about 24 h', 'more than 24 h', 'more than 24 h', 'more than 24 h']);
+  for (let v = 8; v <= END; v++) assert.match(L.clock(v), /^about \d+ h$|^more than 24 h$/);
 });
 test('the slider goes on where it was left', () => { for (const v of [0, 1, 100, 300, 359, 361, 380, END]) near(L.turnAt(L.timeAt(v)), v, 1e-3); });
 test('the same picture as the still figure at the end', () => {
