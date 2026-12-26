@@ -1,0 +1,161 @@
+# tools/guide/skynet-settings.txt: the settings the professor gives in class, for ALL the Skynet guides. ONE FILE.
+#
+# Fill in what comes after the "=" and run:  python3 tools/guide/build.py
+# Each guide shows its own lines in one marked box, "Given in class". A line with nothing after "=" becomes a box the student writes in; it is kept and printed.
+# [box] after a name: the guide has a number box of its own for it further on, so nothing is asked here until you fill it in.
+# THESE PAGES ARE PUBLIC, and so is this file. Put settings here (a filter, a time, a telescope), never a password, an account
+# number or a result the students are to measure.
+#
+# [guide | the part that shows the box | the part that shows the list "Every setting on the form" (only where a request is made)]
+# What it is for: setting = value          the words before the "=" are the row's name
+#
+# KNOWN SO FAR (UNC's own labs, and the walk through skynet.unc.edu of December 16, 2026); suggestions, none tried by the class:
+#   Jupiter, one picture:   filter U, 0.5 s, 1 exposure, Exposure Efficiency "Generic 16-inch"
+#   Venus:                  filter U, 0.03 s (the shortest the site allows), telescopes in Chile and Australia
+#   The Moon:               filter Halpha (V and B are refused: longer than the site's limit for the Moon); times in the guide's table
+#   The time account:       the site picks the first account by itself, which had only 12 credits on December 16
+
+[skynet-first-images | request | request]
+Jupiter: filter =
+Jupiter: exposure time, in seconds =
+Jupiter: telescopes =
+Venus: filter =
+Venus: exposure time, in seconds =
+Venus: telescopes (Chile and Australia only) =
+The Moon: filter =
+The Moon: telescope, and its exposure time =
+Jupiter and Venus: Exposure Efficiency =
+All three: Time Account =
+
+[skynet-moon-size | request | request]
+The Moon: filter, telescope and exposure time =
+Time Account =
+
+[skynet-venus-phases | request | request]
+Venus: filter =
+Venus: exposure time, in seconds =
+Venus: number of exposures =
+Venus: telescopes (Chile and Australia only) =
+Exposure Efficiency =
+Time Account =
+
+[skynet-jupiter-moons | request | request]
+Filter =
+Exposure time, in seconds =
+Your group’s telescope (its picture at least 11′ across; 20′ for Callisto) =
+Exposure Efficiency =
+Time Account =
+Jupiter’s distance during the two weeks [box] =
+
+[skynet-color-images | request | request]
+Red, green and blue filters =
+The Moon: exposure time in each filter =
+Jupiter: exposure time in each filter =
+Telescope =
+Exposure Efficiency =
+Time Account =
+Last date (Cancel exposures not taken before) =
+The labeled map of the Moon =
+
+[skynet-asteroid-parallax | request | request]
+The asteroid =
+Your night =
+The time window: start and end, in UTC =
+The two telescopes =
+Filter =
+Number of exposures, and exposure time in seconds =
+Exposure Efficiency =
+Time Account =
+The Aligner’s Mode: WCS, or Sources - Auto =
+The finder chart: where to look for the asteroid =
+The square-on baseline between the telescopes, in km [box] =
+The asteroid’s distance that night, in au [box] =
+
+[skynet-star-colors | request | request]
+Cluster: M41 or M35 =
+Telescopes =
+B: short and long exposure, in seconds =
+V: short and long exposure, in seconds =
+Number of exposures =
+Cancel exposures not taken before =
+Exposure Efficiency =
+Time Account =
+The finder chart =
+The reference stars, and their true ratios [box] =
+The class table (link) =
+
+[skynet-cluster-hr | request | request]
+The first and last date of the second request =
+B: short and long exposure, in seconds =
+V: short and long exposure, in seconds =
+The reference stars, and their true ratios =
+The finder chart =
+The class table (link) =
+
+[skynet-cluster-ages | request | request]
+The three clusters =
+Telescopes, for each =
+The older open cluster: B and V, short and long, in seconds [box] =
+The globular: B and V, short and long, in seconds [box] =
+Exposure Efficiency =
+Time Account =
+Catalog colors of the reference stars =
+Dust in front of each cluster [box] =
+
+[skynet-nebula-color | request | request]
+The dark-Moon week =
+Telescopes =
+Filters =
+Exposure time in each filter, in seconds =
+Number of exposures in each filter =
+Exposure Efficiency =
+Time Account =
+Your nebula’s distance [box] =
+Its gas’s outward speed =
+
+[skynet-spiral-galaxies | targets | targets]
+Telescopes =
+Exposure time in B, V and R, in seconds =
+Number of exposures in each filter =
+Cancel exposures not taken before =
+Exposure Efficiency =
+Time Account =
+Your galaxy’s distance, in light-years [box] =
+M101 only: the telescope with a wide field (about 30′ or more) =
+
+[skynet-rr-lyrae | request | request]
+Telescopes in Chile =
+Filter V: exposure time, in seconds =
+How many times to repeat =
+Cancel exposures not taken before =
+Exposure Efficiency =
+Time Account =
+The finder chart, and the comparison stars’ magnitudes =
+The dimming by dust, A_V [box] =
+
+[skynet-supernova | cepheid]
+The finder charts, and the comparison stars’ magnitudes =
+The dimming by dust, A_V, for each [box] =
+The second supernova =
+
+[skynet-alpha-cen | images]
+The three frames, and their dates =
+The correction, if your frames need one =
+
+[skynet-galaxy-mass | spectra]
+The link to the archive’s spectra =
+Andromeda’s tilt, as the number s (the sine of its tilt from face-on) [box] =
+Andromeda’s distance d [box] =
+The mass of its stars, from its light [box] =
+
+[skynet-milky-way-rotation | request | request]
+Your two longitudes [box] =
+Track: duration and integration time, in seconds =
+Time Account =
+The Sun’s distance from the center, R₀ [box] =
+The Sun’s orbital speed, V₀ [box] =
+The correction for the Earth’s own motion [box] =
+
+[skynet-observing-project | send | exposure]
+Exposure Efficiency =
+Time Account =

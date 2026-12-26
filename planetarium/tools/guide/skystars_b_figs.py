@@ -123,7 +123,7 @@ def tangent():
     s.append(f'<circle cx="{gx}" cy="{gy}" r="{f(Rt)}" {C.stroke("muted", 1.1, "4 5")}/>')
     s.append(f'<circle cx="{gx}" cy="{gy}" r="9" fill="#f0d9a8" stroke="#000" stroke-opacity="0.25"/>')
     s.append(lab(k, gx + 14, gy - 12, 'center of the Milky Way', color='ink'))
-    # seen from the north: the direction to the centre is up, and longitude l turns to the left (the way the Sun moves)
+    # seen from the north: the direction to the center is up, and longitude l turns to the left (the way the Sun moves)
     a = math.radians(90 + l)
     L = 330
     ex, ey = sx + L * math.cos(a), sy - L * math.sin(a)
@@ -145,12 +145,12 @@ def tangent():
     s.append(lab(k, tx + 14, ty + 18, 'tangent point', color='ink'))
     s.append(k.sun(sx, sy, 9))
     s.append(lab(k, sx + 14, sy + 22, 'the Sun, moving left', color='ink'))
-    s.append(k.label(150, 380, 'R = R₀ × sin l', size='md', anchor='middle', color='key'))
+    s.append(k.label(150, 380, 'R = R₀ × s', size='md', anchor='middle', color='key'))
     s.append(k.note(W, H, 'seen from the north · the galaxy turns clockwise · not to scale'))
     return k.svg(W, H, 'The tangent point',
                  'The Milky Way seen from the north, turning clockwise, with its center in the middle and the Sun on a circle of radius R-nought below it. A dashed line of sight leaves the Sun '
                  'at an angle l to the left of the direction to the center. The point on that line nearest the center is the tangent point, at a distance R from the center, '
-                 'with a right angle between R and the line of sight, so R equals R-nought times sine l. An orange arrow at the tangent point shows that gas on a circular '
+                 'with a right angle between R and the line of sight, so R equals R-nought times the number s for that longitude. An orange arrow at the tangent point shows that gas on a circular '
                  'orbit there moves straight along the line of sight, away from us.', '\n'.join(s))
 
 
@@ -178,7 +178,7 @@ def hi():
     s.append(lab(k, ch.x0 - 10, ch.y0 + 4, 'signal', anchor='end'))
     s.append(k.note(W, H, 'a made-up spectrum'))
     return k.svg(W, H, 'Reading the far edge of a hydrogen line',
-                 'A made-up 21 centimetre spectrum: signal against velocity away from us, from minus 40 to 160 kilometers per second. A tall hump near zero is gas near the Sun; '
+                 'A made-up 21 centimeter spectrum: signal against velocity away from us, from minus 40 to 160 kilometers per second. A tall hump near zero is gas near the Sun; '
                  'smaller humps at higher velocities are gas farther along the line of sight. The last hump falls to the noise at about 120; an orange dotted line marks where it '
                  'has fallen halfway, the place to read the far edge.', '\n'.join(s))
 
@@ -191,25 +191,25 @@ def m31():
     cx, cy, R, q, rot = 185, 160, 140, 0.30, 52   # long axis turned up to the right
     s.append(disc(k, cx, cy, R, q, rot, k.id('g')))
     pts = {}
-    for nm, t in (('A', -0.62), ('centre', 0), ('B', 0.62)):
+    for nm, t in (('A', -0.62), ('center', 0), ('B', 0.62)):
         x, y = cx + t * R * math.cos(math.radians(rot)), cy - t * R * math.sin(math.radians(rot))
         pts[nm] = (x, y)
         s.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="26" fill="none" stroke="#ffd27a" stroke-width="1.6" stroke-dasharray="5 4"/>')
     s.append(k.label(pts['A'][0] - 30, pts['A'][1] + 30, 'A', size='md', anchor='end', color='onsky', halo=False))
     s.append(k.label(pts['B'][0] + 30, pts['B'][1] - 18, 'B', size='md', color='onsky', halo=False))
-    s.append(k.label(pts['centre'][0] + 34, pts['centre'][1] + 18, 'centre', size='sm', color='onsky', halo=False))
+    s.append(k.label(pts['center'][0] + 34, pts['center'][1] + 18, 'center', size='sm', color='onsky', halo=False))
     s.append(k.label(185, 290, 'dashed circles: the radio beam', size='sm', anchor='middle', color='onsky', halo=False))
     # three made-up spectra
     x0, x1 = 420, 730
     g = lambda x, m, w, a: a * math.exp(-0.5 * ((x - m) / w) ** 2)
-    rows = (('A', 60, 0.62), ('centre', 120, 0.5), ('B', 180, 0.38))
+    rows = (('A', 60, 0.62), ('center', 120, 0.5), ('B', 180, 0.38))
     vx = lambda t: x0 + t * (x1 - x0)
     for i, (nm, y, m) in enumerate(rows):
         base = y + 32
         pts2 = []
         for j in range(201):
             t = j / 200
-            sig = g(t, 0.12, 0.018, 1.0) + g(t, m, 0.05 if nm == 'centre' else 0.035, 0.45 if nm == 'centre' else 0.6)
+            sig = g(t, 0.12, 0.018, 1.0) + g(t, m, 0.05 if nm == 'center' else 0.035, 0.45 if nm == 'center' else 0.6)
             pts2.append((vx(t), base - 34 * sig))
         s.append(f'<path d="{C.pp(pts2)}" {C.stroke("ink", 1.6)}/>')
         s.append(f'<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" {C.stroke("muted", 0.8)}/>')

@@ -74,6 +74,12 @@ function toVecs(flat) {
 }
 
 /** Load a star tier (idempotent). Returns a promise that resolves when it is usable. */
+/** Distances better than the catalog's (HYG: Hipparcos), for stars far enough that Hipparcos was off and whose distance a student works out or
+ *  a guide names. Parsecs by Hipparcos number. RR Lyrae: Hipparcos gave 289 pc, so a good result (about 250) looked wrong. */
+export const BETTER_DIST = {
+  95497: { pc: 251, by: 'Gaia DR3 (parallax 3.985 ± 0.027 mas)' },                         // RR Lyrae
+  98298: { pc: 2220, by: 'radio parallax (Miller-Jones and others 2021)' },                // Cygnus X-1; Hipparcos: 595 pc
+};
 export function loadTier(k) {
   const t = stars.tiers[k];
   if (!t) return Promise.resolve();
@@ -83,6 +89,7 @@ export function loadTier(k) {
       .then((buf) => {
         t.data = new Float32Array(buf);
         t.n = t.data.length / NF;
+        for (let o = 0; o < t.data.length; o += NF) { const q = BETTER_DIST[t.data[o + F.hip]]; if (q) t.data[o + F.dist] = q.pc; }
         t.vec = new Float64Array(t.n * 3);
         computeVecs(t, stars.epochYears || 0);
         t.loaded = true; t.failed = false;

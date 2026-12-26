@@ -1,0 +1,69 @@
+<!--
+lab: sun-apsides
+safety: screen
+at: idea=1 measure=1 result=3
+panel: events
+from: obliquity
+title: @
+lede: The Earth goes round the Sun on a slightly oval path. The Sun looks a little bigger when we are nearer. Measure its size in January and in July, and you know how oval the orbit is.
+hand: 1.3
+left: apsides 6
+-->
+<!--WORDS
+  arcminute (or in arcseconds): => arcminute:
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: a slightly oval orbit</h2>
+  <!--OLD apsides 1-5-->
+  <!--CHECK peri
+  ? At perihelion the Earth is ___ the Sun.
+  + nearest to ::
+  - farthest from :: That is aphelion.
+  -->
+  <!--CHECK season
+  ? The seasons come from ___.
+  + the tilt of the axis ::
+  - the distance to the Sun :: The Earth is nearest in January, in the northern winter.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="12">
+  <h2>The Sun’s size, twice</h2>
+  <!--OPEN-->
+  <!--OLD apsides 8.1-8.2-->
+  <!--SEND the Sun’s row in the angle tool, and the date in the Events finder (or the clock)-->
+  <!--GRID sun | The Sun’s diameter
+  col: d | Date | | text | get=time | ask
+  col: s | Sun’s diameter | ′ | get=separation | min=30.9 The Sun is about half a degree wide, never this little. Did a click miss its edge? | max=33.1 The Sun is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Sun,edges | at=d,172800 | above=sun_s_2; | ask
+  row: Perihelion
+  row: Aphelion
+  -->
+  <!--OLD apsides 10-->
+  <!--CHECK thr
+  ? You measure from one edge of the Sun to the other, ___.
+  + straight through the center ::
+  - anywhere :: A line that misses the center comes out too short.
+  -->
+  <!--CHECK keep
+  ? Between the two dates you ___ the row in the angle tool.
+  + keep :: The same small slip is then in both sizes, and mostly cancels.
+  - clear :: Read the second step again.
+  -->
+</section>
+<section id="result" data-part="project" data-min="8">
+  <h2>How oval?</h2>
+  <!--OLD apsides 8.3-->
+  <!--FIELDS Your results
+  e | e = (big − small) ÷ (big + small) | | = (sun_s_1 - sun_s_2) / (sun_s_1 + sun_s_2) | tol=0.06 | min=0 | max=0.15
+  pc | The Sun is wider in January by | % | = (sun_s_1 - sun_s_2) / sun_s_2 * 100 | tol=0.06 | min=0 | max=30
+  -->
+  <!--CHECK circ
+  ? An orbit with e = 0 is ___.
+  + a circle ::
+  - a long, thin oval :: That is e close to 1.
+  -->
+  <!--CHECK dig3
+  ? You keep at least three decimal places because the two sizes ___.
+  + differ by only a few percent ::
+  - are very large :: Compare your two numbers.
+  -->
+</section>

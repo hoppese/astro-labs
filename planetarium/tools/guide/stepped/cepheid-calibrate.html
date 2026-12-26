@@ -1,0 +1,158 @@
+<!--
+lab: cepheid-calibrate
+at: idea=1 calibrators=2 law=3 andromeda=5
+panel: counts pc
+from: cepheid-distance
+title: @
+lede: Build the period–luminosity law from eight Cepheids with parallaxes, then use it on Hubble’s Cepheid in Andromeda.
+adv: You need logarithms, and powers of ten with a decimal exponent. It takes more than one class, shared out in a group.
+hand: 1.3
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: one rung calibrates the next</h2>
+  <!--OLD calibrate 2-3-->
+  <!--OLD idea 10-->
+  <!--OLD leavitt 1-->
+  <!--CHECK ladder
+  ? An error in a lower rung ___.
+  + is carried into every rung above ::
+  - stays in that rung :: Look at the figure of the ladder.
+  -->
+  <!--CHECK known
+  ? For the eight calibrators you know the distance from ___.
+  + their parallaxes ::
+  - their periods :: That is what you want to be able to use later.
+  -->
+</section>
+<section id="calibrators" data-part="project" data-min="60">
+  <h2>Rung one: Cepheids with parallaxes</h2>
+  <!--OPEN-->
+  <!--OLD calibrate 5.1-5.2
+     The notebook holds one table: before the next Cepheid, <b>⋯</b> → <b>Clear this notebook…</b>: <b>Export CSV first</b>, then <b>Clear the rows only</b> (the columns and formulas stay). => 
+  -->
+  <p>Share the eight Cepheids out in your group: the law needs at least four. Choose the Cepheid here before you send its readings. Its comparison star goes in first.</p>
+  <!--VIEW cs | Which Cepheid? | cn cm ca d P am | d_n | δ Cephei; η Aquilae (η Aql); ζ Geminorum (Mekbuda); β Doradus (β Dor); ℓ Carinae (ℓ Car); X Sagittarii; Y Sagittarii; T Vulpeculae-->
+  <!--SEND the clock, and the counts in the star’s panel-->
+  <!--FIELDS This Cepheid’s comparison star
+  cn | Its name <small>(comes with its counts)</small> | | text
+  cm | Its magnitude, from its panel | | min=-2 | max=15
+  ca | Its average counts <small>(send several: the guide averages them)</small> | counts | get=custom | mean | of=cn | not=δ Cephei,η Aquilae (η Aql),ζ Geminorum (Mekbuda),β Doradus (β Dor),ℓ Carinae (ℓ Car),X Sagittarii,Y Sagittarii,T Vulpeculae
+  -->
+  <!--GRID d | One Cepheid’s light curve
+  head: Reading
+  col: j | Date | JD | get=time | of=cs
+  col: n | Counts | counts | get=custom | at=j,90 | of=cs
+  col: t | Days since the first | days | = j - d_j_1 | page
+  col: m | Magnitude | | = cm - 2.5 * log(n / ca) | page
+  col: f | Phase, with your period | | = frac(t / P) | page
+  rows: 60
+  need: 10
+  -->
+  <!--PLOT lc | The light curve, brighter up
+  x: d.t | days since the first reading
+  y: d.m | magnitude
+  flip: y
+  -->
+  <!--PLOT fold | Folded on your period
+  x: d.f | phase (part of a cycle)
+  y: d.m | magnitude
+  flip: y
+  slider: P | Period P | 2 | 60 | 0.01 | 25 | days
+  -->
+  <p>For the average, take whole cycles only: a part of a cycle left over pulls it up or down.</p>
+  <!--FIELDS This Cepheid’s result
+  am | Its average magnitude m, over whole cycles | | min=1 | max=9 | fits=avg(d_m),+0.25
+  -->
+  <!--CHECK compst
+  ? The comparison star may not be ___.
+  + a planet or another variable ::
+  - near the Cepheid :: Near is good.
+  -->
+</section>
+<section id="law" data-part="project" data-min="20">
+  <h2>Your law</h2>
+  <!--OLD calibrate 5.3-5.4
+    A new table (<b>Clear everything</b>, add two columns and type the rows in), one row per Cepheid: => One row per Cepheid:
+    and fit a <b>Straight line</b> by hand => and fit a straight line by hand, with the sliders
+  -->
+  <p>P and the average m are in the last part: choose each Cepheid there to see its numbers again.</p>
+  <!--GRID k | The calibrators
+  head: Cepheid
+  col: P | P | days | min=2 | max=70
+  col: m | Average m | | min=1 | max=9
+  col: d | Distance, from its panel | pc | get=custom | min=50 | max=5000 | of=row
+  col: l | log P | | = log(P) | tol=0.005
+  col: M | M = m − 5 log(d ÷ 10 pc) | | = m - 5 * log(d / 10) | tol=0.01 | min=-9 | max=0
+  row: δ Cephei
+  row: η Aquilae (η Aql)
+  row: ζ Geminorum (Mekbuda)
+  row: β Doradus (β Dor)
+  row: ℓ Carinae (ℓ Car)
+  row: X Sagittarii
+  row: Y Sagittarii
+  row: T Vulpeculae
+  need: 4
+  -->
+  <!--PLOT pl | M against log P, brighter up
+  x: k.l | log P
+  y: k.M | absolute magnitude M
+  flip: y
+  fit: s * (x - 1) + b
+  slider: s | Slope | -5 | 0 | 0.02 | -1 |
+  slider: b | M at a period of 10 days | -6 | -2 | 0.02 | -3 |
+  -->
+  <!--WRITE scat | How much do the stars scatter about your line, and why might they?-->
+  <!--CHECK nega
+  ? The more luminous a Cepheid, the ___ its M.
+  + more negative :: Magnitudes run backwards.
+  - more positive :: That would be fainter.
+  -->
+</section>
+<section id="andromeda" data-part="project" data-min="30">
+  <h2>Rung two: Andromeda</h2>
+  <!--OLD calibrate 8.1-8.2
+    It gives so few counts => It gives so few counts
+  -->
+  <!--FIELDS The comparison star
+  vn | Its name <small>(comes with its counts)</small> | | text
+  vm | Its magnitude, from its panel | | min=-2 | max=25
+  vc | Its average counts <small>(send several: the guide averages them)</small> | counts | get=custom | mean | of=vn | not=M31 V1
+  -->
+  <!--SEND the clock, and the counts in the star’s panel-->
+  <!--GRID v | M31 V1
+  head: Reading
+  col: j | Date | JD | get=time | of=M31 V1
+  col: n | Counts | counts | get=custom | at=j,90 | of=M31 V1
+  col: t | Days since the first | days | = j - v_j_1 | page
+  col: m | Magnitude | | = vm - 2.5 * log(n / vc) | page
+  col: f | Phase, with your period | | = frac(t / Q) | page
+  rows: 50
+  need: 15
+  -->
+  <!--PLOT vlc | M31 V1, brighter up
+  x: v.t | days since the first reading
+  y: v.m | magnitude
+  flip: y
+  -->
+  <!--PLOT vfold | Folded on your period
+  x: v.f | phase (part of a cycle)
+  y: v.m | magnitude
+  flip: y
+  slider: Q | Period of V1 | 5 | 60 | 0.05 | 12 | days
+  -->
+  <!--OLD calibrate 8.3
+    ; today’s value is about 765,000. Which way is yours off, and what in your calibration could push it that way? (Think about dust in front of your calibrators, and about the parallaxes.) => .
+  -->
+  <!--OLD calibrate 9-->
+  <!--FIELDS Andromeda
+  av | V1’s average magnitude | | min=5 | max=30 | fits=avg(v_m),+0.5
+  Mv | Its M, from your law | | = s * (log(Q) - 1) + b | tol=0.01
+  pc | Andromeda’s distance | pc | = 10 * 10^(0.2 * (av - Mv)) | tol=0.03 | min=100000 | max=5000000
+  -->
+  <!--WRITE off | Today’s value is about 765,000 pc. Which way is yours off, and what in your calibration could push it that way? (Think about dust in front of your calibrators, and about the parallaxes.)-->
+  <!--CHECK field
+  ? The comparison star should be ___.
+  + in the same field ::
+  - as bright as possible :: V1 is about 19th magnitude.
+  -->
+</section>

@@ -19,6 +19,7 @@ import { jovianEvents } from './jovian.js';
 import { ensure, jpl } from '../jpl.js';
 import { fmtClock } from '../timeutil.js';
 import { running, INSTRUCTOR, eventsHidden, rowHidden } from './hidden.js';
+import { wanted, sendOne } from '../lab-link/link.js';
 
 const DAY = 86400000;
 const ms = (t) => t.date.getTime();
@@ -139,6 +140,15 @@ export const ev = { cat: 'lunar', planet: 'Mars', anchor: null, first: null, pha
 let card = null, pending = '';
 const N = 8;
 
+/** For js/lab-link/: the events in the list as they are written there (date, and the time in UTC where the list shows one), to the same precision. */
+export function shownEvents() {
+  if (!card || !card.isOpen()) return [];
+  const cat = CATEGORIES.find((c) => c.id === ev.cat);
+  return ev.rows.map((e, i) => {
+    const p = e.clock ? wallParts(e.clock, state.loc.tz) : wallParts(e.t, 'UTC'), t = Date.UTC(2000, p.month - 1, p.day);
+    return { i, name: e.text, text: fmtDate(p) + (cat.utc ? ` ${hms(e.t).slice(0, 5)} UTC` : ''), t: cat.utc ? Math.floor(e.t / 60000) * 60000 : new Date(t).setUTCFullYear(p.year) };
+  });
+}
 /** Go to an event: clock (paused), target selected and centered. */
 export function jumpTo(e) {
   state.playing = false; emit('rate');
@@ -196,7 +206,7 @@ function refresh(soon = false) {
       // lists whose instant is no answer (a phase, an apsis, an opposition: a click goes there anyway) give it in UTC, so a table needs no clock arithmetic across a change to summer time
       const utc = cat.utc ? ` ${hms(e.t).slice(0, 5)} <small>UTC</small>` : '';
       return `<li><button data-i="${i}" title="Set the clock to ${e.end ? 'the middle of this event' : esc((cat.sets || 'this instant').split(/[(;.]/)[0].trim())}"><span class="when">${fmtDate(e.clock ? wallParts(e.clock, state.loc.tz) : wallParts(e.t, 'UTC'))}${utc}${times}</span><span class="what">${esc(e.text)}<span style="color:var(--muted)">${vis}</span></span>` +
-        (ev.instructor && e.detail ? `<span class="more">${esc(e.detail)}</span>` : '') + '</button></li>';
+        (ev.instructor && e.detail ? `<span class="more">${esc(e.detail)}</span>` : '') + '</button>' + (wanted('events') ? `<div class="ll-btns">${sendOne('ev:' + i, e.text + ', the date')}</div>` : '') + '</li>';
     }).join('') + '</ul>';
   }
   card.body.querySelector('.ev-out').innerHTML = list;

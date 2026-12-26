@@ -1,0 +1,72 @@
+<!--
+lab: precession-equinox
+at: idea=1 measure=1 result=3
+panel: eclon
+from: precession-pole
+title: @
+lede: The Earth’s axis swings slowly round, and the equinoxes slide along the ecliptic with it. Read one star’s position at the date of Timocharis and at the date of Hipparchus, and you find how long the equinox takes to go once round the sky.
+hand: 1.2
+left: equinox 8
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: the crossing point slides</h2>
+  <!--OLD equinox 1-7-->
+  <!--CHECK cross
+  ? An equinox is where the ecliptic crosses the ___.
+  + celestial equator ::
+  - horizon :: The horizon is different for everybody.
+  -->
+  <!--CHECK all
+  ? Every star’s ecliptic longitude ___.
+  + creeps up at the same rate :: Because the zero point moves.
+  - stays the same :: The zero point moves.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="12">
+  <h2>Spica at three dates</h2>
+  <!--OPEN-->
+  <!--OLD equinox 10.1-10.2-->
+  <!--OLD equinox 10.4-->
+  <!--SEND <b>Ecliptic longitude</b> in Spica’s panel, once at each date-->
+  <!--GRID sp | Spica
+  head: Observer
+  col: y | Year, as on the clock |
+  col: l | Ecliptic longitude of date | ° | get=position | min=150 | max=250 | of=Spica
+  col: g | Short of 180° by | ° | = 180 - l | tol=0.02
+  row: Timocharis | y=-293
+  row: Hipparchus | y=-128
+  row: You
+  hand: 3
+  -->
+  <!--CHECK first
+  ? Ecliptic longitude is the ___ number in <b>Ecliptic lon / lat</b>.
+  + first ::
+  - second :: That is the latitude, north or south of the ecliptic.
+  -->
+  <!--CHECK neg
+  ? A minus sign in your last column would mean that Spica is now ___ the autumn equinox.
+  + east of :: Its longitude is more than 180°.
+  - west of :: West of it, the longitude is less than 180°.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>Once round the sky</h2>
+  <!--OLD equinox 10.3-->
+  <!--FIELDS Timocharis to Hipparchus
+  d1 | Growth in longitude | ° | = sp_l_2 - sp_l_1 | tol=0.03
+  r1 | Degrees per century | ° | = d1 / 165 * 100 | min=0.2 | max=8
+  p1 | Once round the sky | years | = 360 / d1 * 165 | min=4000 | max=150000
+  -->
+  <!--FIELDS Hipparchus to today
+  d2 | Growth in longitude | ° | = sp_l_3 - sp_l_2 | tol=0.01
+  t2 | Years between | years | = sp_y_3 - sp_y_2 | tol=0.001
+  p2 | Once round the sky | years | = 360 / d2 * t2 | min=4000 | max=150000
+  -->
+  <!--OLD equinox 12-->
+  <!--WRITE trust | Which estimate do you trust more, and why?-->
+  <!--CHECK zero
+  ? You may subtract the clock’s year numbers directly because they ___.
+  + have a year 0 ::
+  - are all positive :: Two of yours are negative.
+  -->
+</section>

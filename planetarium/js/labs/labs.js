@@ -5,7 +5,7 @@ import { state, emit, on, set, homeLand } from '../state.js';
 import { LABS, GROUPS, labById, truthFor, stepName } from './presets.js';
 export { stepName };
 import { GUIDES } from './guides.js';
-import { INSTRUCTOR } from './hidden.js';
+import { INSTRUCTOR, stepHidden } from './hidden.js';
 import { see } from '../notebook/seeing.js';
 import { getModelSeed } from '../variables.js';
 import { applySetup } from './setup.js';
@@ -31,6 +31,8 @@ import { getBodies } from '../ephem.js';
 import { refHorApparent } from '../objects.js';
 import { flyTo } from '../nav.js';
 import { toggleCalc } from './calc.js';
+import { link } from '../lab-link/link.js';
+import { stepText } from './via-guide.js';
 
 export const lab = { current: null };
 // (each lab also puts back the viewer's own landscape, `land: homeLand()`, unless its setup forces one: the horizon labs want it flat)
@@ -45,7 +47,7 @@ export function setLabStep(k) { if (!lab.current) return; offer = null; step = M
 let starting = false;             // a lab is being set up: the sky is not at its date yet, nothing to remember
 export const offerOpen = () => starting || !!offer && Math.abs(state.timeMs - Date.parse(lab.current.setup.t)) < 1000;
 let offer = null;                 // where this student was the last time, when that is not where the lab starts
-export async function startLab(id, { extra = null, at = 0, fresh = false, marks = null } = {}) {
+export async function startLab(id, { extra = null, at = 0, fresh = false, marks = null, show = 0 } = {}) {      // show: the step to begin with, when a guide opened this page from a later part (the offer to go back stays)
   const L = labById(id);
   if (!L) return false;
   starting = true; offer = null; closed = null;
@@ -63,7 +65,7 @@ export async function startLab(id, { extra = null, at = 0, fresh = false, marks 
   { const m = /data-from="(\w+)"/.exec(L.steps.join(' ')); setSquareFrom(m ? m[1] : 'Moon'); }
   if (marks) restoreMarks(marks);
   emit('lab', L);                 // js/notebook/host.js opens the lab's notebook and sets its observing conditions
-  step = Math.max(0, Math.min(L.steps.length - 1, at)); offer = at || extra || fresh ? null : savedLab(id); starting = false; stepEntered(step); renderCard(); emit('labstep');
+  step = Math.max(0, Math.min(L.steps.length - 1, at || show)); offer = at || extra || fresh ? null : savedLab(id); starting = false; stepEntered(step); renderCard(); emit('labstep');
   card.open();
   // on a phone or in a small embed the prompt would hide the sky: start it folded (its title bar still names the lab)
   if (window.innerWidth <= 560 || window.innerHeight < (L.notebook ? 640 : 560)) card.root.classList.add('min');
@@ -73,6 +75,14 @@ export async function startLab(id, { extra = null, at = 0, fresh = false, marks 
   document.getElementById('sky').focus({ preventScroll: true });
   return true;
 }
+/** The clock steps this activity's own words ask for ("+1 month", ten or twenty times over), on its card: the date box covers the panels and the angle tool. */
+const KEYSTEP = { ']': 'day', '&gt;': 'h' };
+export function dateSteps(L) {
+  const t = L.steps.map((s, k) => s + stepText(L, k)).join(' '), out = new Set();
+  for (const m of t.matchAll(/<b>[+\u2212]\d+ ((?:min|h|day|week|month|year|Mars yr|yr))<\/b>|<kbd>(\]|&gt;)<\/kbd>/g)) { const u = m[1] ? /\d+ .*(?=<)/.exec(m[0])[0] : '1 ' + KEYSTEP[m[2]]; if (!stepHidden('+' + u)) out.add(u); }
+  return [...out].slice(0, 3);
+}
+const dateRow = (L) => { const l = dateSteps(L); return l.length ? `<div class="lab-date" role="group" aria-label="Step the date">${l.map((u) => ['\u2212', '+'].map((s) => `<button class="btn" data-do="stepdate" data-l="${s}${u}">${s}${u}</button>`).join('')).join('')}</div>` : ''; };
 function renderCard() {
   const L = lab.current; if (!L) return;
   const l = state.loc;
@@ -80,14 +90,15 @@ function renderCard() {
   card.title.textContent = L.title;
   card.body.innerHTML = `<h3>${esc(L.title)}</h3><div class="who">${esc(L.who)}</div>` +
     // the full guide (guide/<id>.html: background, diagrams from other points of view, the steps in detail), where there is one
-    (GUIDES.has(L.id) ? `<a class="lab-guide" href="guide/${L.id}.html" target="_blank" rel="noopener">Full guide: background, diagrams, step by step ↗</a>` : '') +
+    // (opened from the guide: it is already beside this window, and has the tables)
+    (link.inline ? `<p class="lab-via">Follow the steps in your guide. For each reading, press <b>Send to guide</b> beside it.</p>` : GUIDES.has(L.id) ? `<a class="lab-guide" href="guide/${L.id}.html" target="_blank" rel="noopener">Full guide: background, diagrams, step by step ↗</a>` : '') +
     // one step at a time, so that the prompt leaves the sky (and the stopwatch) free; its buttons above the text, so that they stay where they are
     (offer ? `<p class="lab-offer">You were here before: ${esc(resumeText(offer))}. <button class="btn" data-act="resume">Go back there</button></p>` : '') +
-    (!all || L.notebook ? `<div class="lab-nav"><button class="btn" data-act="prev" aria-label="Previous step"${step ? '' : ' disabled'}>&lsaquo;</button><span>${esc(stepName(L, step))}</span><button class="btn" data-act="next" aria-label="Next step"${step < L.steps.length - 1 ? '' : ' disabled'}>&rsaquo;</button></div>${BACK_ROW}<div class="lab-step">${L.steps[step]}</div>`
-      : `<div class="lab-nav"><span>All the steps</span></div>${BACK_ROW}<div class="lab-all">${L.steps.map((s, k) => `<p><b>${esc(stepName(L, k, true))}</b> ${s}</p>`).join('')}</div>`) +
+    (!all || L.notebook ? `<div class="lab-nav"><button class="btn" data-act="prev" aria-label="Previous step"${step ? '' : ' disabled'}>&lsaquo;</button><span>${esc(stepName(L, step))}</span><button class="btn" data-act="next" aria-label="Next step"${step < L.steps.length - 1 ? '' : ' disabled'}>&rsaquo;</button></div>${BACK_ROW}${dateRow(L)}<div class="lab-step">${stepText(L, step)}</div>`
+      : `<div class="lab-nav"><span>All the steps</span></div>${BACK_ROW}${dateRow(L)}<div class="lab-all">${L.steps.map((s, k) => `<p><b>${esc(stepName(L, k, true))}</b> ${stepText(L, k)}</p>`).join('')}</div>`) +
     // the instructor's key for THIS student's sky (their seed; open the lab with &seed=<their seed>&instructor=1)
     (INSTRUCTOR && truthFor(L.id) ? `<p class="lab-truth"><b>Instructor, seed ${getModelSeed() || 'none (catalog values)'}:</b> ${truthFor(L.id)}</p>` : '') +
-    `<details><summary>About this measurement, restart, links</summary><p><i>${esc(L.who)}.</i> ${L.about}</p>${see.seed > 0 ? `<p class="lab-seed">Your seed: <b>${see.seed}</b>. It makes your measurement errors${L.photometer ? ' and your sky' : ''} your own; give it to your instructor with your results.</p>` : ''}` +
+    `<details><summary>About this measurement, restart, links</summary><p><i>${esc(L.who)}.</i> ${L.about}</p>${see.seed > 0 ? `<p class="lab-seed">Your seed: <b>${see.seed}</b>. It makes your measurement errors${L.photometer ? ' and your sky' : ''} your own${link.inline ? '' : '; give it to your instructor with your results'}.</p>` : ''}` +
     `<div class="row"><button class="btn" data-act="restart" title="Put the date, place and view back to the start of this activity">Restart activity</button><button class="btn" data-act="list">All activities</button><button class="btn" data-act="link" title="Copy a link that opens this activity">Copy activity link</button>${L.notebook ? '' : `<button class="btn" data-act="all">${all ? 'One step at a time' : 'All steps at once'}</button>`}</div></details>`;
   sayStep(L);
   linkTerms(card.body);           // umbra, arcminute and the like: a definition on hover or click
@@ -97,13 +108,13 @@ function renderCard() {
 let saidStep = '';
 function sayStep(L) {
   const box = document.getElementById('srSay'), k = L.id + ':' + step; if (!box || k === saidStep) return; saidStep = k;
-  const t = document.createElement('div'); t.innerHTML = L.steps[step] || '';
+  const t = document.createElement('div'); t.innerHTML = stepText(L, step) || '';
   box.textContent = `${L.title}. ${stepName(L, step)}. ${t.textContent.replace(/\s+/g, ' ').trim()}`;
 }
 // "Back to this step" (js/labs/stepback.js): always on the card, also when it is folded (a copy in its title bar)
-const BACK_TIP = 'Put back the date, place and view as they were at your last clock step or measurement in this step. Your measurements stay.';
+const BACK_TIP = 'Go back to the date, place and view of your last clock step or measurement in this step; when you are there already, to those the step began with. Your measurements stay.';
 const BACK_ROW = `<div class="lab-back"><button class="btn" data-act="back" title="${BACK_TIP}">&#8630; Back to this step</button><button class="btn linkish" data-act="stepstart" hidden title="Put back the date, place and view as they were when this step began. Your measurements stay.">Start of step</button><button class="btn linkish" data-act="calc" title="The course calculator: it reads angles such as 40° 27′ 05″, clock times and dates">Calculator</button><button class="btn linkish lab-restart" data-act="restart" title="Put the date, place and view back to the start of this activity (Ctrl/Cmd+Z undoes it)">Restart activity</button></div>` +
-  '<p class="lab-lost">Lost? <b>Back to this step</b> puts the date, place and view back.</p>';
+  '<p class="lab-lost">Lost? <b>Back to this step</b> goes back to where you last measured or stepped the clock. Press it again for the date this step began with.</p>';
 /** Back where the student was (a reload, or "Go back there"): the lab at that step, then the exact state and the step's memory when they were stored. */
 export async function resumeAt(o) {
   await startLab(o.id, { extra: o.setup, at: o.step, marks: o.marks });
@@ -150,6 +161,7 @@ const DO = {
     for (const id of ['stopwatch', 'compare', 'events', 'corrections']) { const o = getCard(id); if (o && o.isOpen()) o.root.classList.add('min'); }
     c.open(); const d = getDock(); d.scrollTop = Math.min(d.scrollTop, card.root.offsetTop);
   },
+  stepdate: (b) => emit('step-date', b.dataset.l),      // ui.js: the date box's own steps
   goto: (b) => { state.playing = false; emit('rate'); setTime(Date.parse(b.dataset.t)); },
   nextring: (b) => emit('nextring', b.dataset.cl),      // js/labs/clusters.js: the next ringed star of a cluster
   // the Hubble's-law activity's step opens its table (js/hubble.js; also the flask menu and H)

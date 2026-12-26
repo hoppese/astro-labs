@@ -1,0 +1,85 @@
+<!--
+lab: skynet-spiral-galaxies
+-->
+<section id="targets" data-part="project" data-min="14">
+  <h2>Part A. Your galaxy</h2>
+  <!--OLD goal 1-4-->
+  <!--OLD targets 1-6-->
+  <!--FIELDS Your galaxy
+  n | Your galaxy | | text
+  b | Every filter back, same telescope, same night? | | text | opt
+  -->
+  <!--CHECK april
+  ? These galaxies are up most of the night because they are ___.
+  + opposite the Sun in the sky ::
+  - near the Sun in the sky :: Then they would be up by day.
+  -->
+  <!--CHECK field
+  ? M101 is 29′ wide. A telescope with a field of 10′ would show ___.
+  + only its middle :: You could not measure across it.
+  - all of it, but smaller :: The field is how much sky fits in one picture.
+  -->
+  <!--CHECK face
+  ? M83, M51 and M101 show their arms because they are ___.
+  + nearly face-on ::
+  - nearly edge-on :: That is the Sombrero.
+  -->
+</section>
+<section id="combine" data-part="project" data-min="16">
+  <h2>Part B. Make the picture</h2>
+  <!--OLD combine all-->
+  <!--SHOT pic | your color picture | opt-->
+  <!--WRITE cap | Its caption: filters, balance, telescope-->
+  <!--CHECK burn
+  ? You bring up the faint outer arms without ___.
+  + burning out the middle ::
+  - using the blue filter :: You need all three.
+  -->
+</section>
+<section id="size" data-part="project" data-min="18">
+  <h2>How big is it?</h2>
+  <!--OLD size 1-3-->
+  <!--WRITE rule | Your edge rule-->
+  <!--GRID m | The long axis, three times
+  head: Try
+  col: p | Long axis | pixels
+  rows: 3
+  hand: 2
+  -->
+  <!--OLD size 4-7-->
+  <!--FIELDS Your galaxy
+  k | Image scale | ″ per pixel | min=0.05 | max=10
+  p | Average long axis | pixels | = avg(m_p) | tol=0.002
+  a | Angle | ″ | = p * k | tol=0.01
+  r | Angle in radians | radians | = a / 206265 | tol=0.01 | keep
+  d | Distance (given in class) | light-years
+  D | True width | light-years | = r * d | tol=0.01 | min=3000 | max=2000000
+  q | Your galaxy ÷ Milky Way | | = D / 100000 | tol=0.01
+  -->
+  <!--OLD size 8-10-->
+  <!--WRITE hub | Does the assumption that big spirals are all one size hold? By how much would it have put each distance wrong?-->
+  <!--CHECK long
+  ? You measure the long axis because a tilt does not change it. The ___ axis gets shorter.
+  + short ::
+  - long :: Look at the figure.
+  -->
+  <!--CHECK edge2
+  ? You use ___ on both sides.
+  + the same rule for the edge ::
+  - whichever edge looks sharper :: A galaxy has no sharp edge.
+  -->
+</section>
+<section id="read" data-part="project" data-min="12">
+  <h2>Shape and color</h2>
+  <!--OLD read 1-2-->
+  <!--WRITE s1 | Is the bulge the same color as the arms? Which is bluer?-->
+  <!--WRITE s2 | Where are stars being born now, and where are they mostly old?-->
+  <!--WRITE s3 | What could the pink knots be? Where is the dust?-->
+  <!--WRITE s4 | The arms: how many, how tightly wound? A bar? (M51: the blob? M104: the dust?)-->
+  <!--WRITE two | How does your galaxy compare with the Milky Way, and where in it are stars being born? (Two sentences.)-->
+  <!--CHECK hot
+  ? The hottest, blue stars live ___.
+  + only a few million years :: So where they are, stars are being born.
+  - longer than the Sun :: They burn their fuel fast.
+  -->
+</section>

@@ -145,8 +145,10 @@ export function drawShadow(ctx) {
     R.labels.add(c.x + ru * 0.7071, c.y - ru * 0.7071, 'Umbra', 'grid', 50, { gap: 5, color: '#ff9a78' });
     R.labels.add(c.x + rp * 0.7071, c.y - rp * 0.7071, 'Penumbra', 'grid', 49, { gap: 5, color: '#ffb999' });
   } else R.labels.add(c.x, c.y, "Earth's shadow", 'grid', 50, { gap: Math.max(rp, 4) + 4, color: '#ff9a78' });
+  // limbOnly: only the outlines can be measured. Their center used to take a click meant for the edge of a Moon that lies near it (the row then read
+  // “Umbra limb → Umbra”, the shadow's radius, and passed for the Moon's width in a student's table)
   setTargets('shadow', [
-    { x: c.x, y: c.y, r: ru, type: 'shadow', id: 'umbra' },
-    { x: c.x, y: c.y, r: rp, type: 'shadow', id: 'penumbra' },
+    { x: c.x, y: c.y, r: ru, type: 'shadow', id: 'umbra', limbOnly: true },
+    { x: c.x, y: c.y, r: rp, type: 'shadow', id: 'penumbra', limbOnly: true },
   ]);
 }

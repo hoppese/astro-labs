@@ -1,0 +1,61 @@
+<!--
+lab: proper-motion
+at: idea=1 measure=1 result=4
+from: parallax
+title: @
+lede: The stars are not fixed. Barnard’s star walks across the sky faster than any other. Mark where it is now and where it is ten years on, and you have its speed across our line of sight.
+hand: 1.3
+needs: The distance of Barnard’s star, from the <a href="barnard-parallax.html">Barnard’s star parallax</a> activity.
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: the part across the line of sight</h2>
+  <!--OLD proper-motion 2-7-->
+  <!--CHECK across
+  ? Only the part of the velocity ___ moves the star on the sky.
+  + across our line of sight ::
+  - along our line of sight :: That part shows as a Doppler shift.
+  -->
+  <!--CHECK farslow
+  ? The same speed gives a farther star ___ drift.
+  + a smaller ::
+  - a bigger :: Farther things seem to move more slowly.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="12">
+  <h2>Ten years</h2>
+  <!--OPEN-->
+  <!--OLD proper-motion 9.1-9.3-->
+  <!--SEND the clock, and the angle tool’s row-->
+  <!--FIELDS Your two clicks
+  d1 | First date | | text | get=time
+  d2 | Second date | | text | get=time | after=d1
+  n | Years apart | years | between=d1,d2
+  s | Separation | ″ | get=separation | min=15 | max=600
+  -->
+  <!--CHECK snap
+  ? <b>Snap</b> is off so that your click marks ___.
+  + a place on the sky ::
+  - the star itself :: Then both clicks would land on the star.
+  -->
+  <!--CHECK whole
+  ? You step by whole years so that ___ cancels.
+  + parallax :: The Earth is back in the same place. (Here parallax is switched off as well; on the real sky it is not.)
+  - the proper motion :: That is what you measure.
+  -->
+</section>
+<section id="result" data-part="project" data-min="8" data-skip="No distance for Barnard’s star yet? It comes from the Barnard’s star parallax activity. You can fill it in later.">
+  <h2>How fast?</h2>
+  <!--AGAIN proper-motion 6-->
+  <!--OLD proper-motion 9.4-9.5-->
+  <!--FIELDS Barnard’s star
+  mu | Proper motion μ | ″ per year | = s / n | tol=0.01 | min=2 | max=40
+  d | Distance | pc | from=barnard-parallax.d | min=1 | max=100000
+  v | Speed across | km/s | = 4.74 * mu * d | tol=0.01 | min=10 | max=600
+  -->
+  <!--OLD proper-motion 11-->
+  <!--CHECK notall
+  ? This is ___ the star’s whole speed through space.
+  + only a part of :: The part along our line of sight comes from a spectrum.
+  - always more than :: The whole is never smaller than a part.
+  -->
+</section>

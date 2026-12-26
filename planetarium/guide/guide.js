@@ -177,8 +177,9 @@ function typedSlider(lab, inp, sl, s, update) {
   box.type = 'text'; box.inputMode = 'decimal'; box.autocomplete = 'off'; box.className = 'ix-num'; box.setAttribute('aria-label', sl.label.replace(/<[^>]+>/g, '') + ', number'); out.replaceWith(box);
   lab.classList.add('ix-stepped', 'ix-typed'); lab.htmlFor = inp.id;
   const set = (v) => { s[sl.key] = v; if (sl.on) sl.on(s); update(); };
-  const read = () => { const v = parseFloat(box.value.replace(/[\u2212\u2013]/g, '-').replace(/[^0-9.eE+-]/g, '')); return Number.isFinite(v) ? v : null; };
-  box.addEventListener('focus', () => box.select());
+  const read = () => { const w = box.value.replace(/[\u2212\u2013]/g, '-').replace(/[^0-9.eE+-]/g, ''), v = w === '' ? NaN : Number(w); return Number.isFinite(v) ? v : null; };      // “89.89.87” is no number, not 89.89
+  let fresh = false; box.addEventListener('focus', () => { fresh = true; box.select(); }); box.addEventListener('blur', () => { fresh = false; });
+  box.addEventListener('click', () => { if (fresh) box.select(); fresh = false; });      // (the end of the click that gave it the focus would put the caret into the old number)
   box.addEventListener('input', () => { const v = read(); if (v != null && v >= (sl.lo ?? sl.min) && v <= (sl.hi ?? sl.max)) set(v); });
   const done = () => { const v = read(); if (v != null) set(clamp(v, sl.lo ?? sl.min, sl.hi ?? sl.max)); box.value = sl.fmt ? sl.fmt(s[sl.key]) : String(s[sl.key]); };
   box.addEventListener('change', done);
@@ -2017,11 +2018,11 @@ W['hub-expand'] = {
   // ---- Kepler's triangle with the student's three angles; a circle to drag through the crossing
   W['t-mars'] = {
     title: 'Your three angles, drawn to scale', w: 760, h: 520,
-    state: { g: 60, a: 90, b: 90, ea: true, eb: false, r: 1.2 },
+    state: { g: 50, a: 80, b: 150, ea: true, eb: true, r: 1.2 },
     sliders: [{ key: 'a', label: 'Angle 1: Sun to Mars on date 1 (degrees)', min: 0, max: 180, step: 0.1, typed: true, fmt: (v) => f(v, 1) },
       { key: 'g', label: 'Angle 2: how far short of two laps the Earth is (degrees)', min: 0, max: 120, step: 0.1, typed: true, fmt: (v) => f(v, 1) },
       { key: 'b', label: 'Angle 3: Sun to Mars one Mars year later (degrees)', min: 0, max: 180, step: 0.1, typed: true, fmt: (v) => f(v, 1) }, { key: 'r', label: 'Radius of the blue circle round the Sun (au): put it through the crossing', min: 0.5, max: 3, step: 0.01, typed: true, fmt: (v) => f(v, 2) }],
-    toggles: [{ key: 'ea', label: 'Date 1: Mars is east (left) of the Sun' }, { key: 'eb', label: 'One Mars year later: Mars is east (left) of the Sun' }],
+    toggles: [{ key: 'ea', label: 'Date 1: Mars is east (left) of the Sun. No tick: west (right).' }, { key: 'eb', label: 'One Mars year later: Mars is east (left) of the Sun. No tick: west (right).' }],
     render(s) {
       const cx = 380, cy = 262, U = 100, e2 = 250, e1 = e2 + s.g, P1 = at(cx, cy, U, e1), P2 = at(cx, cy, U, e2);
       const ray = (P, dir, el, east, c) => { const a = dir + 180 + (east ? el : -el), q = at(...P, 900, a); return line(...P, ...q, c, 2); };
@@ -2032,7 +2033,12 @@ W['hub-expand'] = {
       for (const [P, n, a] of [[P1, 'Earth, date 1', e1], [P2, 'Earth, one Mars year later', e2]]) { const q = at(cx, cy, U + 16, a); o += `<circle cx="${f(P[0])}" cy="${f(P[1])}" r="7" fill="#3b7dd8"/>` + txt(q[0], q[1] + 10, n, { size: 13, anchor: Math.cos(a * D2R) < 0 ? 'end' : 'start' }); }
       return o + txt(752, 512, 'from above the Earth’s North Pole, to scale · the gray circle is the Earth’s orbit, 1 au', { anchor: 'end', size: 12, color: MU });
     },
-    readout: (s) => `<p>The two sight lines cross where Mars is. Set the dashed blue circle so that it runs through the crossing: its radius, <b>${f(s.r, 2)} au</b>, is then Mars’s distance from the Sun.</p><p>Change one angle by half a degree. How far does the crossing move? If the lines do not cross on the page, check the two east/west boxes.</p>`,
+    readout(s) {
+      const ray = (g, el, east) => { const P = at(0, 0, 1, g), q = at(0, 0, 1, g + 180 + (east ? el : -el)); return [P, q]; }, [P, u] = ray(250 + s.g, s.a, s.ea), [Q, v] = ray(250, s.b, s.eb);
+      const D = u[0] * v[1] - u[1] * v[0], dx = Q[0] - P[0], dy = Q[1] - P[1], m = (dx * v[1] - dy * v[0]) / D, n = (dx * u[1] - dy * u[0]) / D;
+      if (!(Math.abs(D) > 1e-6 && m > 0 && n > 0)) return '<p><b>These two sight lines never cross.</b> Check which side of the Sun Mars was on, each time (the two boxes), and the three angles.</p>';
+      return `<p>The two sight lines cross where Mars is. Set the dashed blue circle so that it runs through the crossing: its radius, <b>${f(s.r, 2)} au</b>, is then Mars’s distance from the Sun.</p><p>Change one angle by half a degree. How far does the crossing move?</p>`;
+    },
   };
 
   // ---- magnitudes without logarithms: a difference in magnitudes is a number of times brighter, and a number of times farther
@@ -2041,7 +2047,7 @@ W['hub-expand'] = {
   W['t-far'] = {
     title: 'From a difference in magnitudes to a distance', w: 760, h: 120,
     state: { m: 8, M: 3 }, init: (d) => (d.rel ? { rel: true, m: 1, M: 0 } : {}),     // data-rel: a gap between two clusters, no parsecs
-    sliders: [{ key: 'm', label: 'How bright it looks: the magnitude you measured, <i>m</i>', relLabel: 'The gap between the two clusters, Δ<i>m</i>', min: -2, max: 30, step: 0.01, typed: true, lo: -30, hi: 40, fmt: (v) => f(v, 2) }, { key: 'M', label: 'How bright it would look from 10 parsecs: its absolute magnitude, <i>M</i>', relHide: true, min: -22, max: 18, step: 0.01, typed: true, lo: -30, hi: 30, fmt: (v) => f(v, 2) }],
+    sliders: [{ key: 'm', label: 'How bright it looks: the magnitude you measured, <i>m</i>', relLabel: 'The gap in magnitudes, Δ<i>m</i>', min: -2, max: 30, step: 0.01, typed: true, lo: -30, hi: 40, fmt: (v) => f(v, 2) }, { key: 'M', label: 'How bright it would look from 10 parsecs: its absolute magnitude, <i>M</i>', relHide: true, min: -22, max: 18, step: 0.01, typed: true, lo: -30, hi: 30, fmt: (v) => f(v, 2) }],
     render(s) {
       const d = s.m - s.M, X = (v) => 60 + (clamp(v, -5, 35) + 5) / 40 * 650; let o = line(60, 60, 710, 60, MU, 1.4);
       for (let v = -5; v <= 35; v += 5) o += line(X(v), 55, X(v), 65, MU, 1.2) + txt(X(v), 82, v, { anchor: 'middle', size: 13, color: MU }) + txt(X(v), 46, v < 0 ? '1/' + words(10 ** (-v / 5)) : '×' + words(10 ** (v / 5)), { anchor: 'middle', size: 12, color: A });

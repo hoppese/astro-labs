@@ -1,0 +1,114 @@
+<!--
+lab: sn-types
+at: idea=1 compare=2 follow=3 which=4 lum=6
+panel: counts
+from: sn-ia
+title: @
+lede: The Pinwheel Galaxy, M101, had two bright supernovae twelve years apart. Neither tells you what kind it was. Follow the light of both for three months, and their curves will.
+hand: 1.2
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: two kinds of explosion</h2>
+  <!--OLD sn-types 2-6
+    a white dwarf blown apart (<a href="#idea">above</a>), with no hydrogen. => a white dwarf (the small, dense core that a star like the Sun leaves behind) blown apart, with no hydrogen.
+  -->
+  <!--CHECK plateau
+  ? A Type II stays nearly level for months: a ___.
+  + plateau ::
+  - peak :: Every supernova has one of those.
+  -->
+  <!--CHECK dwarf
+  ? A Type Ia is ___.
+  + a white dwarf blown apart ::
+  - the collapse of a massive star :: That is a Type II.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="7">
+  <h2>A comparison star for both dates</h2>
+  <!--OPEN-->
+  <!--OLD sn-types 7.1-->
+  <!--SEND the counts in the star’s panel-->
+  <!--FIELDS The comparison star
+  cn | Comparison star, and its magnitude | | text
+  c1 | Its counts in 2011 | counts | get=custom | not=SN | day=2011-10-10,75
+  c2 | Its counts in 2023 | counts | get=custom | not=SN | day=2023-07-05,75 | like=c1 0.1
+  -->
+  <!--CHECK steady
+  ? Its counts on the two dates should be ___.
+  + the same, nearly ::
+  - twelve times apart :: It is a steady star.
+  -->
+</section>
+<section id="follow" data-part="project" data-min="35">
+  <h2>Follow each supernova for three months</h2>
+  <!--OLD sn-types 7.2
+     One at a time. Keep one table: <b>Name</b> is among the things Record can copy, so each row says which star it is. => One at a time, each in its own table.
+    then record its counts => then send the time and its counts
+  -->
+  <p>SN 2011fe was found on August 24, 2011, and SN 2023ixf on May 19, 2023. Use the photometer’s <b>Clear</b> setting for both: there are no color measurements for them here.</p>
+  <!--SEND the clock, and the counts in the supernova’s panel-->
+  <!--GRID a | SN 2011fe
+  head: Reading
+  col: j | Date | JD | get=time | of=SN 2011fe
+  col: n | Counts | counts | get=custom | at=j,90 | of=SN 2011fe
+  col: t | Days since discovery | days | = j - a_j_1 | page
+  rows: 25
+  need: 12
+  -->
+  <!--GRID b | SN 2023ixf
+  head: Reading
+  col: j | Date | JD | get=time | of=SN 2023ixf
+  col: n | Counts | counts | get=custom | at=j,90 | of=SN 2023ixf
+  col: t | Days since discovery | days | = j - b_j_1 | page
+  rows: 25
+  need: 12
+  -->
+  <!--CHECK first
+  ? Your readings are closer together in ___.
+  + the first two weeks :: The rise is quick.
+  - the last month :: Little changes then.
+  -->
+</section>
+<section id="which" data-part="project" data-min="12">
+  <h2>Which is which?</h2>
+  <!--OLD sn-types 7.3
+    Add a column: date minus discovery date (the Julian Date of that supernova’s first row). Graph counts against it with <b>Log scale, vertical</b> ticked in <b>Graph options</b>: => The last column is the date minus the discovery date. The graph has a log scale up the side:
+    Untick the other supernova’s rows to see one curve at a time, and sketch => Sketch
+  -->
+  <!--PLOT both | Counts against days since discovery
+  x: a.t | days since discovery
+  y: a.n | SN 2011fe
+  y: b.n | SN 2023ixf | b.t
+  log: y
+  -->
+  <!--SHOT sk | your sketch of the two curves | opt-->
+  <!--OLD sn-types 7.4-->
+  <!--GRID r | What the curves say
+  head: Supernova
+  col: d | Days from discovery to peak | days | min=0 | max=95
+  col: p | Counts at the peak | counts | fits=most(a_n),0.05;most(b_n),0.05
+  col: m | Times fainter a month after the peak | | min=1 | max=100000
+  col: q | Times fainter in the month after that | | min=1 | max=100000
+  col: k | Type | | text | claim=Ia:r_m_1>r_m_2,II:r_m_1<r_m_2;Ia:r_m_2>r_m_1,II:r_m_2<r_m_1
+  row: SN 2011fe
+  row: SN 2023ixf
+  -->
+  <!--CHECK logup
+  ? On this graph, each equal step up means ___.
+  + so many times brighter ::
+  - so many counts more :: That is an ordinary scale.
+  -->
+</section>
+<section id="lum" data-part="project" data-min="6">
+  <h2>How much more luminous?</h2>
+  <!--OLD sn-types 7.5-->
+  <!--FIELDS The ratio
+  q | Bigger peak ÷ smaller peak | | min=1 | max=100000 | fits=most(r_p)/least(r_p),0.05
+  -->
+  <!--WRITE trust | Which kind would you trust as a standard candle, and why?-->
+  <!--CHECK samed
+  ? You may compare the peak counts directly because the two are ___.
+  + at the same distance :: In the same galaxy.
+  - of the same kind :: They are not.
+  -->
+</section>

@@ -1,0 +1,123 @@
+<!--
+lab: aberration
+at: idea=1 year=2 wave=3 off=4 result=5
+panel: posnorth
+from: romer
+title: @
+lede: In 1727 James Bradley was looking for a star’s parallax and found something else: every star traces a small yearly ellipse, because the Earth moves while the light comes down the telescope. The size of that ellipse gives the speed of light.
+hand: 1.2
+left: aberration 11.2; aberration 11.3
+-->
+<section id="idea" data-part="project" data-min="10">
+  <h2>The idea: rain on a moving telescope</h2>
+  <!--OLD aberration 2-7-->
+  <!--OLD aberration 9-->
+  <!--CHECK lean
+  ? A moving telescope must lean ___.
+  + the way it moves :: Like your umbrella when you walk.
+  - backward :: Then the light would hit the side of the tube.
+  -->
+  <!--CHECK notpar
+  ? Aberration and parallax are ___ apart.
+  + three months :: They are at right angles.
+  - a full year :: Open “Why the wrong times of year?”
+  -->
+</section>
+<section id="year" data-part="project" data-min="20">
+  <h2>A year of readings</h2>
+  <!--OPEN-->
+  <!--OLD aberration 11.1
+    , and the notebook open => 
+  -->
+  <p>Each month send <b>Moved north</b> to this guide: how far north of its average place the star seems to be, in arcseconds; south is negative. Then press <b>+1 month</b> (on the activity’s card) and send again, for a year.</p>
+  <!--SEND <b>Moved north</b> in the star’s panel-->
+  <!--GRID n | γ Draconis, month by month
+  head: Date
+  col: y | Date as a decimal year | yr
+  col: n | North, aberration on | ″ | get=position | of=γ Draconis (Eltanin) | is=north | fx=aberration:on | min=-60 | max=60
+  row: March 21, 2026 | y=2026.216
+  row: April 21 | y=2026.301
+  row: May 21 | y=2026.383
+  row: June 21 | y=2026.468
+  row: July 21 | y=2026.551
+  row: August 21 | y=2026.635
+  row: September 21 | y=2026.720
+  row: October 21 | y=2026.803
+  row: November 21 | y=2026.888
+  row: December 21 | y=2026.970
+  row: January 21, 2027 | y=2027.055
+  row: February 21 | y=2027.140
+  row: March 21, 2027 | y=2027.216
+  need: 9
+  -->
+  <!--CHECK southneg
+  ? A minus sign means the star is ___ of its average place.
+  + south ::
+  - north :: North is plus.
+  -->
+  <!--CHECK step1
+  ? From reading to reading you step the clock by ___.
+  + one month ::
+  - one hour :: The star moves over the year, not over the night.
+  -->
+</section>
+<section id="wave" data-part="project" data-min="10">
+  <h2>The wave</h2>
+  <p>Move the sliders until the wave follows your points and the sum of squared residuals is as small as you can get it. (A residual is how far a point is from the curve, up or down.) The wave’s <i>amplitude</i> is half the whole swing.</p>
+  <!--PLOT wave | North against the date, and the wave you move
+  x: n.y | date (years)
+  y: n.n | north (arcseconds)
+  fit: y0 + A * sin(360 * (x - c))
+  slider: A | Amplitude | 5 | 30 | 0.05 | 10 | ″
+  slider: y0 | Middle value | -30 | 30 | 0.1 | 5 | ″
+  slider: c | Date it crosses the middle, going up | 2026 | 2027 | 0.002 | 2026.1 | yr
+  -->
+  <!--FIELDS The extremes
+  mon | The months of the extremes | | text
+  -->
+  <!--CHECK per
+  ? The wave’s period is held at ___.
+  + one year :: The Earth’s own period.
+  - one month :: That is the step between readings.
+  -->
+</section>
+<section id="off" data-part="project" data-min="10">
+  <h2>Switch it off</h2>
+  <!--OLD aberration 11.4-->
+  <!--GRID o | γ Draconis, aberration off
+  head: Date
+  col: n | North, aberration off | ″ | get=position | of=γ Draconis (Eltanin) | is=north | fx=aberration:off | min=-60 | max=60
+  row: March 21, 2026
+  row: June 21
+  row: September 21
+  row: December 21
+  row: March 21, 2027
+  need: 4
+  -->
+  <!--WRITE left | What is left, and how big is it?-->
+  <!--CHECK corr
+  ? You switch it off in the ___ card.
+  + Corrections ::
+  - Stopwatch :: That one keeps time.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>The speed of light</h2>
+  <!--OLD aberration 8
+    (step 5 says how to correct for it) => (the step below says how to correct for it)
+  -->
+  <!--OLD aberration 11.5-->
+  <!--FIELDS Your speed of light
+  v | The Earth’s speed | km/s | = 2 * 3.14159 * 149600000 / (365.25 * 24 * 3600) | tol=0.01
+  al | The full angle α | ″ | = A / 0.97 | tol=0.01 | fits=(most(n_n)-least(n_n))/2/0.97,0.15
+  r | α in radians | radians | = al / 206265 | tol=0.01 | keep
+  sl | Speed of light | km/s | = v / r | tol=0.01 | min=100000 | max=1000000
+  -->
+  <aside class="dig" data-title="When you have your α: what others measure"><p>The full angle is the same for every star. Astronomers call it the <i>constant of aberration</i>. When you have yours, look up today’s value and compare.</p></aside>
+  <!--OLD aberration 12-->
+  <!--CHECK orbit
+  ? The Earth’s speed is the length of ___ divided by a year.
+  + its orbit ::
+  - its equator :: That is for its daily turning.
+  -->
+</section>

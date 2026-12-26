@@ -1,0 +1,122 @@
+<!--
+lab: rr-lyrae
+at: idea=1 compare=1 hours=5 curve=6 distance=7
+panel: counts
+from: cepheid-distance
+title: @
+lede: An RR Lyrae star pulses in well under a day, and all of its kind give out nearly the same light. One long night’s readings, and you have its distance.
+hand: 1.2
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: nearly all the same luminosity</h2>
+  <!--OLD rr-lyrae 2-4
+    The rest is as for δ Cephei. => 
+  -->
+  <!--OLD idea 4-8
+    use this slider => the slider in the last part does it
+  -->
+  <!--CHECK same
+  ? You need no period for the distance, because RR Lyrae stars ___.
+  + all have nearly the same luminosity ::
+  - are all at the same distance :: Only those in one cluster are.
+  -->
+  <!--CHECK old
+  ? RR Lyrae stars are ___.
+  + old, low-mass stars ::
+  - young, heavy stars :: Those are the Cepheids.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="8">
+  <h2>The comparison star</h2>
+  <!--OPEN-->
+  <!--OLD rr-lyrae 5.1
+    <b>Photometer and comparison star,</b> as for δ Cephei: click => <b>Photometer and comparison star.</b> Click
+    , set up the notebook (record <b>Hours since the activity’s start</b>) => 
+  -->
+  <!--SEND the counts in the star’s panel-->
+  <!--FIELDS The comparison star
+  cn | Comparison star <small>(its name comes with its counts)</small> | | text
+  cm | Its magnitude | | min=-2 | max=15
+  -->
+  <!--GRID c | Its counts, one second apart
+  head: Reading
+  col: n | Counts | counts | get=custom | of=cn | not=RR Lyrae
+  rows: 6
+  need: 4
+  -->
+  <!--FIELDS Its average
+  ca | Average counts | counts | = avg(c_n) | tol=0.002
+  -->
+  <!--CHECK why
+  ? You compare with a steady star because every exposure ___.
+  + differs a little :: As at a real telescope.
+  - is exactly the same :: Read it twice and see.
+  -->
+</section>
+<section id="hours" data-part="project" data-min="22">
+  <h2>Every hour, for a day and a half</h2>
+  <!--OLD sampling 1-3
+    The Notebook does this for you (<b>Graph options</b>, <b>Fold by a period</b>). => This guide does it for you: see the column <b>Phase</b>.
+  -->
+  <!--OLD rr-lyrae 5.2
+    , then <b>Record</b>, => , then send the time and the counts,
+  -->
+  <!--SEND the clock, and the counts in RR Lyrae’s panel-->
+  <!--GRID d | RR Lyrae
+  head: Reading
+  col: j | Date | JD | get=time | of=RR Lyrae
+  col: n | Counts | counts | get=custom | at=j,90 | of=RR Lyrae
+  col: t | Hours since the first | h | = (j - d_j_1) * 24 | page
+  col: f | Phase, with your period | | = frac(t / P) | page
+  rows: 40
+  need: 20
+  -->
+  <!--PLOT lc | The light curve
+  x: d.t | hours since the first reading
+  y: d.n | counts
+  -->
+  <!--CHECK hourly
+  ? Once a night would be hopeless because the star goes round ___.
+  + more than once between your readings ::
+  - too slowly :: It takes well under a day.
+  -->
+</section>
+<section id="curve" data-part="project" data-min="10">
+  <h2>The light curve</h2>
+  <!--OLD rr-lyrae 5.3
+    and fold by a period as for δ Cephei => and fold them by a period: move the slider until all the cycles fall on one clean curve
+  -->
+  <!--PLOT fold | Folded on your period
+  x: d.f | phase (part of a cycle)
+  y: d.n | counts
+  slider: P | Period P | 6 | 24 | 0.02 | 9 | h
+  -->
+  <!--OLD photometry 2-->
+  <!--FIELDS RR Lyrae
+  up | Rise time | h | below=P
+  dn | Fade time | h | below=P | fits=P-up,0.2
+  av | Average | counts | fits=avg(d_n),0.25
+  m | Average m | | min=5 | max=12 | fits=cm-2.5*log(av/ca),+0.1
+  -->
+  <!--CHECK fast
+  ? The brightening takes ___ the fading.
+  + less time than :: A quick rise and a slow fade.
+  - longer than :: Look at your folded curve.
+  -->
+</section>
+<section id="distance" data-part="project" data-min="8">
+  <h2>The distance</h2>
+  <!--OLD rr-lyrae 5.4-5.5-->
+  <!--OLD idea 9-->
+  <!--FIELDS The distance
+  dm | m − M, with M = +0.6 | | = m - 0.6 | tol=0.01
+  pc | Distance | pc | min=50 | max=1500 | fits=10*10^(dm/5),0.08
+  px | Parallax distance (after closing the activity) | pc | opt | min=50 | max=1500
+  -->
+  <!--WRITE think | Why are they the tool of choice for the globular clusters and the center of our Galaxy?-->
+  <!--CHECK hundred
+  ? An RR Lyrae star gives out about ___ of a Cepheid’s light.
+  + a hundredth ::
+  - a hundred times :: The Cepheids are the bright ones.
+  -->
+</section>

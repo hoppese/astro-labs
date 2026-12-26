@@ -1,0 +1,124 @@
+<!--
+lab: skynet-color-images
+-->
+<!--WORDS
+  </b>, as above. => </b>, as in part 5.
+  the period used above => the period used in part 3
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>A camera that sees only brightness</h2>
+  <!--OLD goal 1-4-->
+  <!--OLD filters 1-4-->
+  <!--WRITE fig | In the figure, which part is brightest through the red filter? Through the blue?-->
+  <!--CHECK gray
+  ? Each of the three pictures is ___.
+  + gray :: It records only how much light.
+  - already in color :: The color comes when you combine them.
+  -->
+  <!--CHECK white
+  ? A white part is ___.
+  + equally bright in all three ::
+  - bright only in the red one :: That is a reddish part.
+  -->
+</section>
+<section id="request" data-part="project" data-min="7">
+  <h2>Part A. Ask for three filters</h2>
+  <!--OLD request 1-4-->
+  <!--FIELDS Your three filters
+  tr | Red exposure | s | min=0.001 | max=3600
+  tg | Green exposure | s | min=0.001 | max=3600
+  tb | Blue exposure | s | min=0.001 | max=3600
+  back | Did all three come back, same night, same telescope? | | text | opt
+  -->
+  <!--CHECK dup
+  ? For the second and third filter you ___.
+  [[unc: + add a row, with its own time ::||go: + duplicate the row and change the filter ::]]
+  - use the same time for all three :: The three times need not be the same.
+  -->
+</section>
+<section id="lineup" data-part="project" data-min="12">
+  <h2>Why the three must be lined up</h2>
+  <!--OLD lineup 1-5-->
+  <!--FIELDS Jupiter’s spin
+  gap | Red to blue | min | min=0 | max=1440
+  fr | Fraction of a turn | | = gap / (9 * 60 + 56) | tol=0.02
+  deg | In degrees | ° | = fr * 360 | tol=0.02
+  rad | Jupiter’s radius | ″ | min=10 | max=30
+  mv | A middle feature moves | ″ | = rad * deg / 57.3 | tol=0.03
+  sc | Image scale | ″ per pixel | min=0.05 | max=10
+  px | In pixels | pixels | = mv / sc | tol=0.03
+  -->
+  <!--WRITE spin | Does Jupiter’s spin matter for your color picture? Why? (One sentence.)-->
+  <!--CHECK rim
+  ? A red rim on one side and a blue one on the other is ___.
+  + the camera’s, not the object’s :: The pictures are not lined up.
+  - the object’s real color :: Real colors do not follow the edges.
+  -->
+</section>
+<section id="stitch" data-part="project" data-min="45" data-skip="No Moon mosaics of your own?">
+  <h2>The Moon groups: three mosaics to put together (before class)</h2>
+  <p>The Moon came back as tiles in each of three filters. Each filter’s tiles make one Moon, as in the <a href="skynet-first-images.html#stitch">first-images project</a>. That is about 15 minutes for each filter, most of it waiting. Share the three out in your group and do them at home. A Jupiter group goes on without this part.</p>
+  <!--FIELDS Your three Moons
+  st | Which filter each of you put together | | text
+  -->
+  <!--CHECK three
+  ? From the tiles you make ___.
+  + three Moons, one for each filter :: They are combined in the next part.
+  - one Moon from all the tiles at once :: Then the filters would be mixed before they have a color.
+  -->
+</section>
+<section id="combine" data-part="project" data-min="12">
+  <h2>Combine the three in Afterglow</h2>
+  <!--OLD combine 1
+    For the Moon, before class, stitch each filter’s tiles into one Moon ( => For the Moon, the three stitched Moons from part 4 (
+  -->
+  <!--CHECK feat
+  ? For the Moon and Jupiter the Aligner’s mode is ___.
+  + Features :: It matches craters and stripes.
+  - stars :: There are none to match.
+  -->
+  <!--CHECK blend
+  ? The three layers are added up with the blend mode ___.
+  + Screen ::
+  - Overwrite :: Read “Give each layer its color” again.
+  -->
+</section>
+<section id="balance" data-part="project" data-min="12">
+  <h2>What “true color” can and cannot mean</h2>
+  <!--OLD truecolor 1-6-->
+  <!--SHOT b1 | Balance 1, with a one-line caption | opt-->
+  <!--SHOT b2 | Balance 2, with a one-line caption | opt-->
+  <!--WRITE cap | Your two captions: say honestly how the colors were set-->
+  <!--WRITE chg | What changed between the two? What stayed the same? Which is closer to what your eye would see?-->
+  <!--CHECK choice
+  ? Any balance is ___.
+  + a choice :: So you say what you chose.
+  - simply right or wrong :: Nothing in the gray pictures says how strong each color is.
+  -->
+</section>
+<section id="moon" data-part="project" data-min="12">
+  <h2>Part B. The Moon: are the dark plains all the same rock?</h2>
+  <!--OLD moon 1-7-->
+  <!--SHOT ratio | your ratio picture | opt-->
+  <!--WRITE maria | Do all the maria come out the same shade? Which differ from which?-->
+  <!--WRITE patch | Does a single mare have patches? How do the highlands compare?-->
+  <!--WRITE kinds | How many kinds of mare could you claim, and how sure are you?-->
+  <!--CHECK bright
+  ? In the ratio picture, bright means ___.
+  + redder than average :: Red divided by blue.
+  - higher ground :: The shadows mostly vanish.
+  -->
+</section>
+<section id="jupiter" data-part="project" data-min="10">
+  <h2>Part C. Jupiter: one filter at a time</h2>
+  <!--OLD jupiter 1-3-->
+  <!--WRITE belts | Through which filter do the belts stand out most? Least?-->
+  <!--WRITE spot | Is there a spot? Through which filter is it darkest?-->
+  <!--WRITE feat2 | Which features have a color, and which come out gray? Was your spin sentence right?-->
+  <!--WRITE moons | Which dots are its moons? Are they the same color as each other? As Jupiter?-->
+  <!--CHECK eye
+  ? To see one filter alone you use ___.
+  + the eye button beside each layer ::
+  - the Aligner :: That lines the pictures up.
+  -->
+</section>

@@ -1,0 +1,110 @@
+<!--
+lab: skynet-nebula-color
+needs: Your group’s three-filter request from the <a href="skynet-color-images.html">color-images</a> project.
+-->
+<section id="targets" data-part="project" data-min="10">
+  <h2>Part A. Choose your nebula</h2>
+  <!--OLD goal 1-4-->
+  <!--OLD targets 1-3-->
+  <!--FIELDS Your nebula
+  n | Your nebula | | text
+  k | Star birth or star death? | | text
+  -->
+  <!--CHECK moon
+  ? A nebula is faint, so the request goes in for ___.
+  + a week of dark Moon ::
+  - a week of full Moon :: Moonlight would hide it.
+  -->
+  <!--CHECK death
+  ? A planetary nebula is ___.
+  + gas thrown off by a dying star ::
+  - a cloud where planets form :: The name is old and misleading.
+  -->
+</section>
+<section id="request" data-part="project" data-min="8">
+  <h2>Ask for the images</h2>
+  <!--OLD targets 4-->
+  <!--FIELDS Your request
+  b | Did every filter come back, from the same telescope? | | text | opt
+  -->
+  <!--CHECK south
+  ? The copied request has the old telescopes. You ___.
+  + change them to those for your target :: The Owl never gets high in Chile, and Carina never rises in North America.
+  - leave them as they are :: Then a target of the other half of the sky waits for ever.
+  -->
+  <!--CHECK again
+  ? You start from ___.
+  + your three-filter request, resubmitted ::
+  - a new one for each filter :: Copy the one that worked.
+  -->
+</section>
+<section id="colors" data-part="project" data-min="8">
+  <h2>What the colors mean</h2>
+  <!--OLD colors 1-5-->
+  <!--WRITE guess | Your guess: where will the oxygen glow, nearer the hot star or farther out?-->
+  <!--CHECK red
+  ? Hydrogen glows mostly ___.
+  + red ::
+  - green-blue :: That is oxygen.
+  -->
+  <!--CHECK blue
+  ? A blue haze is ___.
+  + starlight scattered by dust :: As in our own sky.
+  - hot hydrogen :: Hydrogen lands in the red filter.
+  -->
+</section>
+<section id="combine" data-part="project" data-min="20">
+  <h2>Part B. Combine your picture</h2>
+  <!--OLD combine all-->
+  <!--SHOT pic | your color picture | opt-->
+  <!--WRITE cap | Its caption: the filters, which color you gave each, and how you balanced-->
+  <!--CHECK stack
+  ? Stacking makes the faint gas ___.
+  + stand out of the noise ::
+  - change color :: It only makes the picture cleaner.
+  -->
+  <!--CHECK starc
+  ? You check the balance with ___.
+  + the stars :: A field of all-green stars means a layer is too strong.
+  - the frame number :: Open “Why stars come out round and colored”.
+  -->
+</section>
+<section id="read" data-part="project" data-min="10">
+  <h2>Read the colors</h2>
+  <!--OLD read 1-->
+  <!--SHOT mark | your marked screenshot, or your sketch | opt-->
+  <!--WRITE r1 | Which star lights it?-->
+  <!--WRITE r2 | Where does the hydrogen glow, and where the oxygen? Was your guess right?-->
+  <!--WRITE r3 | Any dark lanes or blue haze? Where?-->
+  <!--WRITE r4 | What shape is it, and what might have shaped it?-->
+  <!--CHECK layer
+  ? To see where one gas glows, you show ___.
+  + one layer alone ::
+  - all three together :: Then the colors mix.
+  -->
+</section>
+<section id="size" data-part="project" data-min="12">
+  <h2>How big is it?</h2>
+  <!--OLD size 1-5-->
+  <!--FIELDS Your nebula
+  k2 | Image scale | ″ per pixel | min=0.05 | max=10
+  w | What did you measure? | | text
+  p | From edge to edge, average of three | pixels
+  a | Angle | ″ | = p * k2 | tol=0.01
+  r | Angle in radians | radians | = a / 206265 | tol=0.01 | keep
+  d | Distance (given in class) | light-years
+  D | True width | light-years | = r * d | tol=0.01 | min=0.05 | max=3000
+  q | In Sun-to-nearest-star distances | | = D / 4.2 | tol=0.01
+  -->
+  <!--FIELDS Carina or the Rosette only: the whole nebula
+  wa | Its width in the catalog | ″ | opt | min=60 | max=8000
+  wd | Its true width | light-years | = wa / 206265 * d | tol=0.01 | opt | min=0.05 | max=3000
+  -->
+  <!--WRITE edge | How did you choose the edge? Could the whole nebula hold one star, or a whole cluster?-->
+  <!--WRITE which | Is your nebula star birth or star death, and what in your picture shows it? (Two sentences.)-->
+  <!--CHECK cl
+  ? For the edges, <i>Centroid clicks</i> is ___.
+  + off ::
+  - on :: It would jump to the nearest star.
+  -->
+</section>

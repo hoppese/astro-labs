@@ -26,6 +26,7 @@ import { spectroPins } from '../labs/spectrograph.js';
 import { setModelSeed } from '../variables.js';
 import { starRecord, starApparentEqj } from '../catalog.js';
 import { notebookKey } from './keys.js';
+import { stepText, guideHasTables } from '../labs/via-guide.js';
 
 const q = new URLSearchParams(location.search);
 const num = (k) => { const v = parseFloat(q.get(k)); return Number.isFinite(v) ? v : null; };
@@ -39,7 +40,7 @@ const r3 = (v, n) => +v.toFixed(n);
 // ---- raw readings -----------------------------------------------------------------------------------------------------
 /** Everything Record can copy: what the instruments show right now. Nothing derived. A reading taken to a fixed number
  *  of decimals is text ("12.80"), so that its last zero is kept. */
-function readings() {
+export function readings() {
   const out = [], t = state.timeMs, jd = t / 86400000 + 2440587.5, p = wallParts(t, 'UTC');
   out.push({ key: 'year', group: 'Clock', label: 'Date as a decimal year', unit: 'yr', kind: 'data', value: (2000 + (jd - 2451545) / 365.25).toFixed(5), sig: 0 });
   out.push({ key: 'jd', group: 'Clock', label: 'Julian Date', unit: 'd', kind: 'data', value: jd.toFixed(5), sig: 0 });
@@ -85,7 +86,7 @@ function readings() {
     out.push({ key: 'elon', group: 'Ecliptic longitudes (J2000)' + (err ? `, as measured: about ${err}′ of error` : ''), label: 'The selected object', unit: 'deg', kind: 'data', value: ref && ref.kind !== 'con' ? lonOf(ref, 2) : null, sig: 0, why: why3 }); }
   // where the selected star is among the distant stars, from its own place at the activity's start (labs with `posErr`: 61 Cygni, aberration):
   // read off the sky as a position circle would, with a small error of its own for each clock second
-  if (running.posErr != null) { const o = starOffset(ref, frame, bodies), g = 'Selected star: how far it has moved since the start', w = ref ? 'the selected object is not a star' : why3;
+  if (running.posErr != null) { const o = starOffset(ref, frame, bodies), g = 'Selected star: how far it is from its average place', w = ref ? 'the selected object is not a star' : why3;
     for (const [key, k, label] of [['poseast', 0, 'To the east (west is negative)'], ['posnorth', 1, 'To the north (south is negative)']]) out.push({ key, group: g, label, unit: 'arcsec', kind: 'data', value: o ? o[k].toFixed(2) : null, sig: 0, why: w }); }
   { const f = phot.filter, n = ref ? photoCounts(ref, bodies) : null;
     out.push({ key: 'counts', group: 'Photometer (selected object)', label: 'Counts in one exposure' + (f === 'clear' ? ' (no filter)' : ` (${f} filter)`), unit: 'counts', kind: 'data', value: n, sig: 0, why: ref ? (f === 'clear' ? 'nothing to measure there' : filterWaiting(ref) ? 'measuring… (the catalog of star types is loading; try again in a moment)' : 'nothing in the catalog to model its color from') : why3 });
@@ -186,7 +187,7 @@ function showLab() {
   const box = panel && panel.querySelector('.nbp-lab'); if (!box) return;
   const L = lab.current && lab.current.notebook ? lab.current : null; if (!L) { box.innerHTML = ''; return; }
   const k = labStep(), n = L.steps.length;
-  box.innerHTML = `<summary><span>Activity: ${labStepName() || `step ${k + 1} of ${n}`}</span><button type="button" class="nav" data-step="-1" aria-label="Previous step"${k ? '' : ' disabled'}>&lsaquo;</button><button type="button" class="nav" data-step="1" aria-label="Next step"${k < n - 1 ? '' : ' disabled'}>&rsaquo;</button></summary><div class="in">${L.steps[k]}</div>`;
+  box.innerHTML = `<summary><span>Activity: ${labStepName() || `step ${k + 1} of ${n}`}</span><button type="button" class="nav" data-step="-1" aria-label="Previous step"${k ? '' : ' disabled'}>&lsaquo;</button><button type="button" class="nav" data-step="1" aria-label="Next step"${k < n - 1 ? '' : ' disabled'}>&rsaquo;</button></summary><div class="in">${stepText(L, k)}</div>`;
 }
 function subtitle() {
   if (!api) return;
@@ -266,9 +267,9 @@ export function initNotebookHost() {
   on('lab', (L) => {
     const nl = !!(L && L.notebook);
     root.classList.toggle('nb-lab', nl);
-    info.classList.remove('gone'); info.classList.toggle('fold', nl);
+    info.classList.remove('gone'); info.classList.toggle('fold', nl && !guideHasTables(L));      // (with a guide, its Send buttons are what the student needs)
     state.keepTracked = nl && state.tracking; shown = state.selected;
-    if (L && L.notebook) openNotebook({ slot: 'lab:' + L.id, obs: L.obs || null, lab: L, template: L.template || null, folded: mode() === 'over' });
+    if (L && L.notebook) openNotebook({ slot: 'lab:' + L.id, obs: L.obs || null, lab: L, template: L.template || null, folded: mode() === 'over' || guideHasTables(L) });
     else { labNow = null; if (active) { see.enabled = false; emit('render'); } else if (panel) tabBtn.hidden = true; }
   });
   on('measure', () => { see.noMarker = active && measure.byEye && measure.active; if (active && panel) subtitle(); });

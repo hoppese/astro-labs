@@ -228,7 +228,6 @@ def altitude():
     a = math.atan2(hh, rr) / D
     s.append(k.arc(bx + 20 + rr, by, 50, 180 - a, 180, kind='key', label='a', lr=64))
     s.append(k.label(bx + 6, 80, 'On the board', size='lg'))
-    s.append(k.label(bx + 6, 104, 'tan a = h ⁄ r', size='md', color='key'))
     s.append(k.label(bx + 20, by - hh - 10, 'hole', size='sm', anchor='middle') + k.label(bx + 20 + rr, by - 14, 'spot', size='sm', anchor='middle'))
     # right panel: the cut through the Earth
     cx, cy, R = 470, 250, 110
@@ -258,7 +257,7 @@ def altitude():
     s.append(k.ray(Px, Py, Px + 120 * zx, Py + 120 * zy, 'guide') + k.label(Px + 126 * zx, Py + 126 * zy, 'zenith', size='sm'))
     tx, ty = math.sin(phi * D), math.cos(phi * D)           # along the horizon, toward the equator side (south)
     s.append(k.ray(Px - 90 * tx, Py - 90 * ty, Px + 130 * tx, Py + 130 * ty, 'line'))
-    s.append(k.label(Px + 136 * tx, Py + 136 * ty + 16, 'horizon, toward the south', size='sm'))
+    s.append(k.label(W - 12, Py + 136 * ty + 18, 'horizon, toward the south', size='sm', anchor='end'))
     s.append(k.marker(Px, Py, 4.5))
     s.append(k.label(Px - 10, Py + 20, 'you', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
     s.append(k.ray(Px + 200 * ux, Py - 200 * uy, Px, Py, 'light', width=2.2))
@@ -266,7 +265,7 @@ def altitude():
     s.append(k.label(330, H - 44, 'a = 90° − φ + δ', size='md', color='key'))
     s.append(k.note(W, H, 'cut through the Earth · φ latitude, δ the Sun’s declination · angles not to scale'))
     return k.svg(W, H, 'The noon altitude',
-                 'Two panels. Left, on the board: a right triangle with the hole at height h above the foot, the spot a distance r away, and the Sun\'s altitude a at the spot, in orange; tan a = h over r. Right, a cut through the Earth at noon: the equator, the axis, a place at latitude phi, its zenith and its horizon toward the south. Sunlight arrives in parallel rays from the right at an angle delta, the Sun\'s declination, above the equator\'s plane. The Sun\'s altitude a at the place, in orange, between the horizon and the sunlight, is 90 degrees minus phi plus delta.',
+                 'Two panels. Left, on the board: a right triangle with the hole at height h above the foot, the spot a distance r away, and the Sun\'s altitude a at the spot, in orange. Right, a cut through the Earth at noon: the equator, the axis, a place at latitude phi, its zenith and its horizon toward the south. Sunlight arrives in parallel rays from the right at an angle delta, the Sun\'s declination, above the equator\'s plane. The Sun\'s altitude a at the place, in orange, between the horizon and the sunlight, is 90 degrees minus phi plus delta.',
                  '\n'.join(s))
 
 

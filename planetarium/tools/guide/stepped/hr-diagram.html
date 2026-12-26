@@ -1,0 +1,147 @@
+<!--
+lab: hr-diagram
+at: idea=1 how=1 alhena=2 stars=3 diagram=6 size=7
+panel: counts pc
+left: steps 2.1
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: two numbers per star</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-2-->
+  <!--CHECK back
+  ? On an H–R diagram the hot stars are on the ___.
+  + left :: Temperature runs backwards.
+  - right :: Look at the frame again.
+  -->
+  <!--CHECK log
+  ? On a log scale, each grid step is ___.
+  + a factor :: 1, 10, 100, 1,000.
+  - the same amount added :: That is an ordinary scale.
+  -->
+</section>
+<section id="how" data-part="project" data-min="9">
+  <h2>Temperature and luminosity</h2>
+  <!--OLD temperature 1-2
+    Here the Notebook does it for all the stars at once, with a formula you type just as it stands (step 4). => Here the guide does it for all the stars at once, with a formula.
+  -->
+  <!--OLD luminosity 1-5-->
+  <!--CHECK quarter
+  ? A star twice as far looks ___ as bright.
+  + a quarter :: So you multiply by the distance squared.
+  - half :: The light spreads both up and across.
+  -->
+  <!--CHECK compare
+  ? Every star is compared with ___.
+  + Alhena ::
+  - Polaris :: Read the paragraph on the comparison star.
+  -->
+</section>
+<section id="alhena" data-part="project" data-min="5">
+  <h2>The comparison star</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.2-->
+  <!--SEND the G counts, in the star’s panel-->
+  <!--GRID a | Alhena
+  head: Reading
+  col: g | G counts | counts | get=custom | is=G filter | of=Alhena
+  rows: 6
+  need: 4
+  -->
+  <!--FIELDS Alhena
+  ga | Average G counts | counts | = avg(a_g) | tol=0.002
+  -->
+  <!--CHECK each
+  ? You read Alhena several times because ___.
+  + every star’s luminosity depends on it ::
+  - it changes its color :: It is a steady star.
+  -->
+</section>
+<section id="stars" data-part="project" data-min="40">
+  <h2>Twenty stars and the Sun</h2>
+  <!--OLD steps 2.3
+    , and <b>Record</b>. If Record asks about another object, click <b>Record</b> again. => , and send the three counts and the distance to this guide.
+  -->
+  <!--SEND each count, and <b>Distance</b>, in the star’s panel-->
+  <p>The guide works out the last three columns. They use the formulas of these steps:</p>
+  <!--OLD steps 2.4-2.5
+    <b>Add Column</b> ▸ <b>Calculate from other columns…</b>, named <i>T in K</i>. Type this exactly: => The formula:
+    One more column, named <i>L in Suns</i>. Type => The formula:
+  -->
+  <!--GRID s | Twenty stars and the Sun
+  head: Star
+  col: b | B counts | counts | get=custom | is=B filter | of=row
+  col: g | G counts | counts | get=custom | is=G filter | of=row
+  col: r | R counts | counts | get=custom | is=R filter | of=row
+  col: d | Distance | pc | get=custom | min=0 | max=3000 | of=row
+  col: T | T | K | = 9410 / (0.98 - ln(b / r)) | page
+  col: L | L | Suns | = 14.5 * g / ga * (d / 10)^2 | page
+  col: R | R | Suns | = sqrt(L) / (T / 5772)^2 | page
+  row: Aldebaran
+  row: Bellatrix
+  row: Betelgeuse
+  row: Capella
+  row: Castor
+  row: χ¹ Ori
+  row: Groombridge 1618
+  row: Lalande 21185
+  row: Mirzam
+  row: Polaris
+  row: Pollux
+  row: Procyon
+  row: Ran (ε Eri)
+  row: Regulus
+  row: Rigel
+  row: σ Ori
+  row: Sirius
+  row: Tabit (π³ Ori)
+  row: Van Maanen’s Star
+  row: Wezen
+  row: the Sun
+  need: 12
+  -->
+  <!--FIELDS Too hot for the formula
+  hot | All the stars above 10,000 K, by name | | text
+  -->
+  <!--CHECK sun
+  ? You check your work with the row of ___.
+  + the Sun :: Its luminosity should be about 1.
+  - Betelgeuse :: You do not know its values beforehand.
+  -->
+</section>
+<section id="diagram" data-part="project" data-min="12">
+  <h2>The diagram</h2>
+  <!--OLD steps 2.6
+    Graph luminosity (up) against temperature (across). In <b>Graph options</b> put both axes on a log scale and flip the horizontal one, so hot is on the left. => The graph has luminosity up and temperature across, both on log scales, with hot on the left.
+  -->
+  <!--PLOT hr | Luminosity against temperature
+  x: s.T | temperature (K), hot on the left
+  y: s.L | luminosity (Suns)
+  log: x | y
+  flip: x
+  names: 1
+  -->
+  <!--WRITE band | Where do most stars lie? Where is the Sun? Which stars are off the band, and where?-->
+  <!--CHECK up
+  ? A star high up on the diagram ___.
+  + gives out much light ::
+  - is far away :: The distance has been taken out.
+  -->
+</section>
+<section id="size" data-part="project" data-min="12">
+  <h2>How big?</h2>
+  <!--OLD size 1-3-->
+  <!--OLD steps 2.7
+    <i>R in Suns</i> as => The last column of the table in <a href="#stars">the part on the twenty stars</a> is
+  -->
+  <!--WRITE big | Which are the biggest stars, and where are they? Which stars are the Sun’s size?-->
+  <!--FIELDS Two sizes
+  bet | Betelgeuse, in Suns | Suns | min=100 | max=4000 | fits=s_R_3,0.1
+  vm | Van Maanen’s Star, in Earths (the Sun is 109) | Earths | min=0.2 | max=12 | fits=s_R_19*109,0.1
+  -->
+  <!--OLD steps 4-->
+  <!--CHECK same
+  ? Two stars have the same temperature. The one with 100 times the luminosity is ___ as wide.
+  + 10 times :: 100 times the area.
+  - 100 times :: Area goes as the width squared.
+  -->
+</section>

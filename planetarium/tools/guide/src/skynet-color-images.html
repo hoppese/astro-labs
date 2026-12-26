@@ -6,14 +6,14 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
   <h2>What you will find out</h2>
   <p>How a color picture is made from three gray ones, and what the colors of the Moon and Jupiter can tell you. Three short parts:</p>
   <ul>
-    <li><b>Part A</b> (Mon 12 April, about 7 minutes): your group asks for the Moon or Jupiter through three filters, as given in class.</li>
-    <li><b>Part B</b> (Mon 26 April, about 12 minutes): the Moon in color.</li>
-    <li><b>Part C</b> (Wed 28 April, about 10 minutes): Jupiter in color.</li>
+    <li><b>Part A</b> (about two weeks before Part B): your group asks for the Moon or Jupiter through three filters, as given in class.</li>
+    <li><b>Part B</b> (in class): the Moon in color.</li>
+    <li><b>Part C</b> (in the next class): Jupiter in color.</li>
   </ul>
   <p>Groups swap pictures, so everyone does both the Moon and Jupiter. You need your group’s images, Afterglow, a notebook and a calculator. This project builds on the <a href="skynet-first-images.html">first-images project</a>.</p>
   <aside class="dig" data-title="Where this project comes from: Skynet’s MWU! curriculum, Modules 1A and 1D">
     <p>Making color pictures of the Moon and the planets from red, green and blue images, and comparing a quick percentile color balance with other ways of balancing, follows Modules 1A (the Moon, as a mosaic, with its colors saturated to show different lunar minerals) and 1D (the planets, percentile against photometric color balance) of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). The way of working, requesting your own images and measuring them in Afterglow, follows <b><i>Our Place In Space!</i></b>, the earlier curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021). The text, figures and questions here are written for this course, including the ratio picture, the spin estimate and the two balances; neither curriculum’s materials are reproduced.</p>
-    <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). Jupiter’s rotation period is a standard value.</p>
+    <p>Skynet ({{SKYNET}}) and Afterglow are run by UNC-Chapel Hill. {{STEPS-FROM}} Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). Jupiter’s rotation period is a standard value.</p>
   </aside>
 </section>
 
@@ -34,17 +34,17 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
   <h2>Part A, step by step: three filters</h2>
   <p>Copy an earlier request: a Moon mosaic from the <a href="skynet-moon-size.html">Moon project</a>, or your Jupiter from the <a href="skynet-first-images.html">first images</a>.</p>
   <ol class="steps">
-    <li><b>Copy the request.</b> On the page of your group’s Moon mosaic, or your Jupiter, open the <b>…</b> menu and choose <b>Resubmit as new observation</b>.</li>
-    <li><b>The first filter.</b> On <b>Data requests</b>, set <b>Filters</b> to the red filter given in class, <b>Exposure</b> to <b>Fixed</b> with the red time, and <b>Samples</b> as given.</li>
-    <li><b>Two more filters.</b> <b>Duplicate</b> that row twice. Change the copies to green and blue, each with its own exposure time. Write all three times down.</li>
-    <li><b>The Moon: leave Configure alone.</b> The Moon comes back as three mosaics, one per filter.</li>
-    <li><b>Configuration.</b> Name it with your group, the object and “RGB”. <b>Epochs</b> 1. <b>Cancel on</b>: Sunday 25 April for the Moon, Monday 26 April for Jupiter.</li>
-    <li><b>Review and submit.</b> The checklist must be all green.</li>
+    <li><b>Copy the request.</b> On the page of your group’s Moon mosaic, or your Jupiter, {{RESUBMIT}}.</li>
+    <li>[[unc: <b>Three filters.</b> Click <b>Filters</b> at the top right and tick the three given in class. The Moon and Jupiter are too bright for the wide red, green and blue filters, so narrow ones stand in: <b>Halpha</b> for red, <b>OIII</b> for green, <b>U</b> for blue. Keep the telescope, if it has all three; if it does not, ask before you change it (the tiles are set for that telescope).||go: <b>The first filter.</b> On <b>Data requests</b>, set <b>Filters</b> to the red filter given in class, <b>Exposure</b> to <b>Fixed</b> with the red time, and <b>Samples</b> as given.]]</li>
+    <li>[[unc: <b>A row for each.</b> On <b>Exposures</b>, <b>Add Row</b> until there are three: a filter, its {{HOW-MANY}} and its own <b>Duration (s)</b> in each.||go: <b>Two more filters.</b> <b>Duplicate</b> that row twice. Change the copies to green and blue, each with its own exposure time.]] Write all three times down.</li>
+    <li><b>The Moon: leave [[unc: the dithering||go: Configure]] alone.</b> [[unc: It needs 25 exposures in <b>each</b> filter. ||go: ]]The Moon comes back as three mosaics, one per filter.</li>
+    <li>[[unc: <b>Name and last date.</b> On <b>Target</b>, name it with your group, the object and “RGB”. Under <b>Advanced Options</b>, untick <b>Repeat this observation</b> and <b>Delay the start</b> if your copy has them, tick <b>All exposures on same telescope</b>, and set {{CANCEL-ON}}||go: <b>Configuration.</b> Name it with your group, the object and “RGB”. <b>Epochs</b> 1. <b>Cancel on</b>]]: the last date given in class.</li>
+    <li><b>Review and submit.</b> [[unc: Three filters, three times, one telescope: then <b>Submit</b>.||go: The checklist must be all green, then <b>Submit</b>.]]</li>
   </ol>
   <aside class="dig" data-title="Why three exposure times?">
-    <p>The filters let through different amounts of light, and the camera is more sensitive to some colors than others. So the three times need not be the same. (Skynet’s documentation also advises one request per filter, made with <b>Duplicate</b>.)</p>
+    <p>The filters let through different amounts of light, and the camera is more sensitive to some colors than others. So the three times need not be the same.[[unc: ||go:  (Skynet’s documentation also advises one request per filter, made with <b>Duplicate</b>.)]]</p>
   </aside>
-  <p>A few days later: did all three filters come back, on the same night, from the same telescope? Write it down.</p>
+  <p>A few days later: did all three filters come back, on the same night, from the same telescope? Write it down. If one filter is missing or spoiled, one member asks for all three again: colors only fit together when the pictures are from one night.</p>
 </section>
 
 <section id="lineup">
@@ -55,7 +55,7 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
     <figcaption><b>Lined up, and not lined up.</b> Shifted pictures give a red rim on one side and a blue one on the other. That color is the camera’s, not the object’s.</figcaption>
   </figure>
   <aside class="dig" data-title="Why the object shifts between filters">
-    <p>In between, the filter wheel turns and the camera reads out. The Moon also moves against the stars, and the telescope has to follow it (the Moon projects set <b>Tracking Mode</b> to Target for this). Before you trust any color, look at the edges: a color that runs along every edge on one side is the camera’s, not the object’s.</p>
+    <p>In between, the filter wheel turns and the camera reads out. The Moon also moves against the stars, and the telescope has to follow it[[unc: .||go:  (the Moon projects set <b>Tracking Mode</b> to Target for this).]] Before you trust any color, look at the edges: a color that runs along every edge on one side is the camera’s, not the object’s.</p>
   </aside>
   <p>Jupiter also <b>spins</b> while the filters change. Is that enough to matter? Work it out before you look:</p>
   <ol>
@@ -71,7 +71,7 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
 <section id="combine">
   <h2>Combining the three in Afterglow</h2>
   <ol class="steps">
-    <li><b>Open the three filters.</b> Open them in one Afterglow session (<b>Open in Afterglow…</b> from the <b>…</b> menu). For the Moon, before class, stitch each filter’s tiles into one Moon (<a href="skynet-first-images.html#stitch">first-images project</a>), or use Skynet’s mosaic if it made one.</li>
+    <li><b>Open the three filters.</b> Open them in one Afterglow session: {{IN-AFTERGLOW}}. For the Moon, before class, stitch each filter’s tiles into one Moon (<a href="skynet-first-images.html#stitch">first-images project</a>)[[unc: .||go: , or use Skynet’s mosaic if it made one.]]</li>
     <li><b>Line them up.</b> In the <b>Aligner</b> (<kbd>a</kbd>), select the three pictures. As <b>Mode</b>, choose <b>Features</b>: it matches craters and stripes. Leave <b>Mosaic Mode</b> off. <b>Submit</b>.</li>
     <li><b>Group them.</b> In the file list, tick the three aligned pictures; in the menu (<b>⋮</b>) above it choose <b>Group selected files</b>. You get one file with three <b>layers</b>.</li>
     <li><b>Give each layer its color.</b> Right-click each layer: <b>Color Map</b>, then <b>Red</b>, <b>Green</b> or <b>Blue</b> to match its filter. Then <b>Blend Mode</b>, <b>Screen</b>, so the three add up.</li>
@@ -108,7 +108,7 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
     <li><b>Look at it.</b> Bright means redder than average, dark means bluer. Craters and shadows mostly vanish. In the <b>Display</b> tool, move <b>Background Level</b> and <b>Saturation Level</b> closer together until the differences show.</li>
     <li><b>Check it is the Moon’s.</b> A pattern along the Moon’s edge, or along every crater rim on the same side, is a misalignment.</li>
   </ol>
-  <p>With a labeled map of the Moon’s near side, look at the dark, smooth plains, the <b>maria</b> (“seas”), and the bright highlands:</p>
+  <p>With a labeled map of the Moon’s near side (given in class), look at the dark, smooth plains, the <b>maria</b> (“seas”), and the bright highlands:</p>
   <ol>
     <li>Do all the maria come out the same shade? Which differ from which? Name them, or mark them on a sketch.</li>
     <li>Does a single mare have patches of more than one shade? Where are the boundaries?</li>
@@ -161,7 +161,7 @@ lede: A telescope camera records only brightness. Photograph the Moon or Jupiter
   <details class="instr">
     <summary>Instructor: to check <span class="sketch">to check</span></summary>
     <ul>
-      <li>Before 12 April: the Part A steps follow Skynet’s public documentation and have not been tried. Check the names of the red, green and blue filters on the class’s telescopes (often called R, V and B); an exposure time for each filter on the Moon and on Jupiter, from a test request; and whether the three filters of one observation are taken one after the other, on the same telescope, on the same night (the documentation says requests keep the order they were added, but not that they are scheduled together).</li>
+      <li>Before April 12: the Part A steps follow Skynet’s public documentation and have not been tried. Check the names of the red, green and blue filters on the class’s telescopes (often called R, V and B); an exposure time for each filter on the Moon and on Jupiter, from a test request; and whether the three filters of one observation are taken one after the other, on the same telescope, on the same night (the documentation says requests keep the order they were added, but not that they are scheduled together).</li>
       <li>The Afterglow steps here and in Parts B and C come from Afterglow Access’s open source code (June 2025), not from trying the live site: <b>Group selected files</b> in the file list’s menu, <b>Color Map</b> and <b>Blend Mode</b> in a layer’s right-click menu, the eye button that hides a layer, <b>Color Composite Tools</b> and the level settings in the Display tool, and <b>Pixel Operations</b>. Which Aligner mode lines up three planet frames is not known; MWU! Module 1D aligns planets on a single source.</li>
       <li>That <b>Layer Scale</b> is shown per layer in the Display tool for a grouped file. The Composite Tools also offer <b>Neutralize Background</b>, which makes the sky gray for you.</li>
       <li>That Pixel Operations accepts the layers of a grouped file; if not, students divide the two aligned single-filter files before grouping.</li>

@@ -1,0 +1,192 @@
+<!--
+lab: binaries
+at: algolidea=1 eclipse=2 curve=4 period=5 spicaidea=6 spica=6 waves=9 masses=10
+panel: counts
+left: algol-steps 2.2; spica-steps 1.3
+-->
+<section id="algolidea" data-part="project" data-min="9">
+  <h2>Part A: an eclipsing binary</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD algol 1-10-->
+  <!--CHECK dim
+  ? Algol fades when ___.
+  + a darker companion passes in front of it ::
+  - it runs out of light :: It recovers after some hours.
+  -->
+  <!--CHECK half
+  ? The minimum is halfway between two times with ___.
+  + the same counts :: One on the way down, one on the way up.
+  - the same hour :: Look at the figure.
+  -->
+</section>
+<section id="eclipse" data-part="project" data-min="22">
+  <h2>Follow the eclipse</h2>
+  <!--OPEN-->
+  <!--OLD algol-steps 2.1-->
+  <!--OLD algol-steps 2.3
+    and <b>Record</b> in turn => and send the time and the counts in turn
+     Graph counts against time (<b>Graph and model</b> tab). => 
+  -->
+  <!--SEND the clock, and the counts in Algol’s panel-->
+  <!--GRID e | The first eclipse
+  head: Reading
+  col: j | Date | JD | get=time | of=Algol
+  col: n | Counts | counts | get=custom | at=j,90 | of=Algol
+  col: h | Hours | h | = (j - e_j_1) * 24 | page
+  rows: 30
+  need: 20
+  -->
+  <!--PLOT lc | Algol’s light
+  x: e.h | hours since your first reading
+  y: e.n | counts
+  -->
+  <!--CHECK sel
+  ? While you step the clock you keep ___ selected.
+  + Algol ::
+  - the comparison star :: Nothing is compared here.
+  -->
+</section>
+<section id="curve" data-part="project" data-min="10">
+  <h2>Read the curve</h2>
+  <!--OLD algol-steps 2.4-->
+  <!--PLOT lcb | Algol’s light, from the last part
+  x: e.h | hours since your first reading
+  y: e.n | counts
+  -->
+  <!--FIELDS The first eclipse
+  out | Counts outside the eclipse | counts | fits=most(e_n),0.1
+  bot | Counts at the bottom | counts | below=out | fits=least(e_n),0.15
+  lost | Share of the light lost | | = 1 - bot / out | tol=0.03 | min=0 | max=1 Write it as a decimal, not as a percent.
+  len | Length, first drop to full light | h | min=2 | max=30
+  a1 | Pair 1: t₁ | h
+  b1 | Pair 1: t₂ | h
+  a2 | Pair 2: t₁ | h
+  b2 | Pair 2: t₂ | h
+  min | Minimum: the average of the two halfway times | h | = (a1 + b1 + a2 + b2) / 4 | tol=0.005
+  -->
+  <!--CHECK steep
+  ? You use the sides of the dip because they are ___.
+  + steep :: The bottom is flat-ish, so its middle is hard to see.
+  - fainter :: Read the paragraph on the minimum again.
+  -->
+</section>
+<section id="period" data-part="project" data-min="20">
+  <h2>The next eclipse, and the period</h2>
+  <!--OLD algol-steps 2.5
+    , Record, and => , send, and
+  -->
+  <!--GRID f | The second eclipse
+  head: Reading
+  col: j | Date | JD | get=time | of=Algol
+  col: n | Counts | counts | get=custom | at=j,90 | of=Algol
+  col: h | Hours since the first reading of all | h | = (j - e_j_1) * 24 | page
+  rows: 30
+  need: 16
+  -->
+  <!--PLOT lc2 | The second eclipse
+  x: f.h | hours since your first reading of all
+  y: f.n | counts
+  -->
+  <!--FIELDS The period
+  c1 | Pair 1: t₁ | h
+  d1 | Pair 1: t₂ | h
+  c2 | Pair 2: t₁ | h
+  d2 | Pair 2: t₂ | h
+  min2 | Minimum | h | = (c1 + d1 + c2 + d2) / 4 | tol=0.005
+  out2 | Counts outside the eclipse | counts | opt
+  bot2 | Counts at the bottom | counts | opt | below=out2 | like=bot 0.25
+  P | Period | h | = min2 - min | tol=0.005 | min=24 | max=150
+  Pd | Period | days | = P / 24 | tol=0.005 | min=1 | max=7
+  -->
+  <!--CHECK per
+  ? The period is the time from ___.
+  + one minimum to the next ::
+  - the first drop to full light :: That is the length of the eclipse.
+  -->
+</section>
+<section id="spicaidea" data-part="project" data-min="10">
+  <h2>Part B: a double-lined binary</h2>
+  <!--OLD spica 1-16-->
+  <!--CHECK away
+  ? A line at a longer wavelength than at rest means the star is ___.
+  + moving away ::
+  - coming nearer :: Then the light is squeezed.
+  -->
+  <!--CHECK heavy
+  ? The heavier star moves ___.
+  + more slowly :: On the smaller circle.
+  - faster :: Look at the figure.
+  -->
+</section>
+<section id="spica" data-part="project" data-min="25">
+  <h2>Spica’s two lines</h2>
+  <!--OLD spica-steps 1.1
+     In a new notebook (<b>⋯</b> → <b>Clear this notebook…</b>, exporting Algol’s table first) you start Spica clean. => 
+  -->
+  <!--OLD spica-steps 1.2
+    Add <b>Pin 1</b> and <b>Pin 2</b> (the pinned wavelengths) to what Record copies (<b>Change</b>, under Record) as <i>pin 1</i> and <i>pin 2</i>, with the hours; untick the counts. => 
+    , and <b>Record</b>. => , and send the time and both pins.
+  -->
+  <!--SEND the clock, and each pin in the Spectrograph card-->
+  <!--GRID s | Spica at eight times
+  head: Reading
+  col: j | Date | JD | get=time | of=Spica
+  col: a | Pin 1, deep | nm | get=custom | at=j,90 | min=580 | max=595 | of=Spica | is=pin 1
+  col: b | Pin 2, shallow | nm | get=custom | at=j,90 | min=580 | max=595 | of=Spica | is=pin 2
+  col: h | Hours | h | = (j - s_j_1) * 24 | page
+  col: v | v₁ = c × (λ − 587.56) ÷ 587.56 | km/s | = 300000 * (a - 587.56) / 587.56 | tol=0.03
+  col: w | v₂ | km/s | = 300000 * (b - 587.56) / 587.56 | tol=0.03
+  rows: 8
+  hand: 1
+  -->
+  <!--CHECK deep
+  ? At every time you pin the ___ dip first.
+  + deep :: So pin 1 is always the same star.
+  - shallow :: Then the two stars would change places in your table.
+  -->
+</section>
+<section id="waves" data-part="project" data-min="12">
+  <h2>The two waves</h2>
+  <!--OLD spica-steps 1.4
+    Lay a <b>Sine wave</b> model with that period (<b>Model</b>, under the graph; type the period in <i>P</i>) over each set of points, one at a time as the <b>Vertical axis</b>, and read its <b>amplitude</b>: => Move the sliders until each wave follows its points; the period is held at 96.3 hours. The amplitudes are
+  -->
+  <!--PLOT w1 | The deep-lined star
+  x: s.h | hours
+  y: s.v | v₁ (km/s)
+  fit: g1 + K1 * sin(360 * (x - x1) / 96.3)
+  slider: K1 | K₁ | 20 | 300 | 1 | 60 | km/s
+  slider: g1 | Middle value | -100 | 100 | 1 | 40 | km/s
+  slider: x1 | Hour it crosses the middle, going up | 0 | 96.3 | 0.3 | 0 | h
+  -->
+  <!--PLOT w2 | The shallow-lined star
+  x: s.h | hours
+  y: s.w | v₂ (km/s)
+  fit: g2 + K2 * sin(360 * (x - x2) / 96.3)
+  slider: K2 | K₂ | 20 | 300 | 1 | 60 | km/s
+  slider: g2 | Middle value | -100 | 100 | 1 | 40 | km/s
+  slider: x2 | Hour it crosses the middle, going up | 0 | 96.3 | 0.3 | 0 | h
+  -->
+  <!--CHECK opp
+  ? When one star comes toward us, the other ___.
+  + goes away :: They are on opposite sides of the center of mass.
+  - comes toward us too :: Look at the figure of the two circles.
+  -->
+</section>
+<section id="masses" data-part="project" data-min="12">
+  <h2>Weigh the two stars</h2>
+  <!--OLD spica-steps 1.5-->
+  <!--FIELDS Spica
+  q | M₁ ÷ M₂ | | = K2 / K1 | tol=0.02 | min=0.3 | max=5
+  tot | M₁ + M₂ | Suns | = (K1 + K2)^3 * 4.01 / 6830000 | tol=0.03 | min=3 | max=80
+  m2 | M₂ | Suns | = tot / (1 + q) | tol=0.03 | min=1 | max=50
+  m1 | M₁ | Suns | = tot - m2 | tol=0.03 | min=1 | max=50
+  -->
+  <!--OLD spica-steps 1.6-->
+  <!--WRITE think | Why would astronomers rather have a binary that is double-lined and eclipsing? What does an eclipse tell about the tilt?-->
+  <!--OLD spica-steps 4-->
+  <!--CHECK up
+  ? The mass ratio is the speed ratio ___.
+  + upside down ::
+  - squared :: The heavier star is the slower one.
+  -->
+</section>

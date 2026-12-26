@@ -1,0 +1,158 @@
+<!--
+lab: skynet-supernova
+left: cepheid 6.3; sn 7
+-->
+<!--WORDS
+  Part 1 => Part A
+  Part 2 => Part B
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: each rung calibrates the next</h2>
+  <!--OLD goal 1-3
+    Afterglow, the notebook and a calculator => Afterglow and a calculator
+  -->
+  <!--OLD idea all-->
+  <!--CHECK rung
+  ? Every rung carries ___.
+  + the errors of the ones below ::
+  - no errors at all :: It is built on the rung below.
+  -->
+  <!--CHECK cloud
+  ? In every frame you compare the star with ___.
+  + a steady star in the same frame ::
+  - the same star on another night :: Then clouds would spoil it.
+  -->
+</section>
+<section id="cepheid" data-part="project" data-min="35">
+  <h2>Part A. A Cepheid in the Large Magellanic Cloud</h2>
+  <!--OLD cepheid 1-5-->
+  <!--OLD cepheid 6.1-6.2-->
+  <!--FIELDS The comparison star
+  cm | Its magnitude (given in class) | | min=0 | max=25
+  -->
+  <!--GRID c | The Cepheid, frame by frame
+  head: Frame
+  col: t | Days since the first frame | days
+  col: n | Cepheid’s Flux | counts
+  col: a | Comparison’s Flux | counts
+  col: m | Magnitude | | = cm - 2.5 * log(n / a) | page
+  rows: 60
+  need: 10
+  hand: 1
+  -->
+  <!--CHECK longer
+  ? A longer period means a ___ Cepheid.
+  + more luminous ::
+  - fainter :: Read the law again.
+  -->
+</section>
+<section id="period" data-part="project" data-min="15">
+  <h2>Its period</h2>
+  <!--OLD cepheid 6.4-->
+  <!--PLOT lc | The Cepheid, brighter up
+  x: c.t | days since the first frame
+  y: c.m | magnitude
+  flip: y
+  fit: m0 - A * sin(360 * (x - x0) / P)
+  slider: P | Period P | 2 | 60 | 0.05 | 8 | days
+  slider: A | Amplitude | 0 | 1.5 | 0.01 | 0.2 | magnitudes
+  slider: m0 | Middle value | 10 | 18 | 0.02 | 13 |
+  slider: x0 | Day it crosses the middle, getting brighter | 0 | 60 | 0.1 | 0 | days
+  -->
+  <!--OLD cepheid 7-->
+  <!--CHECK count
+  ? You find the period from two maxima ___.
+  + as far apart as you can :: Then divide by the number of cycles.
+  - next to each other :: That works, but not as well.
+  -->
+</section>
+<section id="lmc" data-part="project" data-min="14">
+  <h2>The Cloud’s distance</h2>
+  <!--OLD cepheid 6.5-6.7-->
+  <!--FIELDS The Large Magellanic Cloud
+  m | Average magnitude m | | min=9 | max=19 | fits=avg(c_m),+0.5
+  M | M, from the graph of the law in part 2 | | min=-9 | max=-2 | fits=interp(P, [2, -2.35], [3, -2.78], [4, -3.08], [6, -3.51], [8, -3.81], [10, -4.05], [14, -4.41], [20, -4.78], [30, -5.21], [45, -5.64], [60, -5.94]),+0.08
+  Av | Dust, A_V (given in class) |
+  mod | m − A_V − M | | = m - Av - M | tol=0.001
+  q | How many times 10 pc, from the slider in part 1 | | = 10^(0.2 * mod) | tol=0.02
+  pc | Distance | pc | = q * 10 | tol=0.01 | min=5000 | max=500000
+  ly | Distance | light-years | = pc * 3.26 | tol=0.01 | min=16000 | max=1700000
+  -->
+  <!--WRITE howm | How did you find the average? If your group measured different Cepheids, do they agree?-->
+  <!--CHECK dust
+  ? You take the dust’s dimming off m because dust makes the star look ___.
+  + too faint ::
+  - too bright :: It blocks light.
+  -->
+</section>
+<section id="first" data-part="project" data-min="30">
+  <h2>Part B. A supernova, calibrated</h2>
+  <!--OLD sn 1-6-->
+  <!--FIELDS Its comparison star
+  c2 | Its magnitude (given in class) | | min=0 | max=25
+  -->
+  <!--GRID s | SN 2017cbv
+  head: Frame
+  col: t | Days since the first frame | days
+  col: n | Supernova’s Flux | counts
+  col: a | Comparison’s Flux | counts
+  col: m | Magnitude | | = c2 - 2.5 * log(n / a) | page
+  rows: 40
+  need: 8
+  hand: 2
+  -->
+  <!--PLOT sl | SN 2017cbv, brighter up
+  x: s.t | days since the first frame
+  y: s.m | magnitude
+  flip: y
+  -->
+  <!--FIELDS SN 2017cbv
+  dt | Date of the peak | | text
+  m1 | Peak magnitude | | min=5 | max=22 | fits=least(s_m),+0.3
+  f1 | Fade in the 15 days after | magnitudes | min=0 | max=5
+  Mp | M at the peak | | = m1 - 30.55 | tol=0.003
+  d1 | Distance of NGC 5643 (slider in part 1: m − M is 30.55) | Mpc | = 10 * 10^(0.2 * 30.55) / 1000000 | tol=0.02
+  -->
+  <!--CHECK where
+  ? The distance modulus 30.55 comes from ___.
+  + Cepheids in the same galaxy ::
+  - the supernova itself :: You calibrate the supernova with it.
+  -->
+</section>
+<section id="second" data-part="project" data-min="25">
+  <h2>A second supernova, farther away</h2>
+  <!--named d1=Distance of NGC 5643; Mp=Absolute magnitude at the peak-->
+  <!--OLD sn 8-15-->
+  <!--FIELDS Its comparison star
+  c3 | Its magnitude (given in class) | | min=0 | max=25
+  -->
+  <!--GRID z | The second supernova
+  head: Frame
+  col: t | Days since the first frame | days
+  col: n | Supernova’s Flux | counts
+  col: a | Comparison’s Flux | counts
+  col: m | Magnitude | | = c3 - 2.5 * log(n / a) | page
+  rows: 40
+  need: 6
+  hand: 2
+  -->
+  <!--PLOT zl | The second supernova, brighter up
+  x: z.t | days since the first frame
+  y: z.m | magnitude
+  flip: y
+  -->
+  <!--FIELDS The second galaxy
+  dt2 | Date of the peak | | text
+  m2 | Peak magnitude | | min=5 | max=25 | fits=least(z_m),+0.3
+  f2 | Fade in the 15 days after | magnitudes | min=0 | max=5
+  rat | d₂ ÷ d₁, from the slider above | | = 10^(0.2 * (m2 - m1)) | tol=0.02
+  d2 | Its distance | Mpc | = d1 * rat | tol=0.01 | min=1 | max=3000
+  chk | The other way: from M at the peak | Mpc | = 10 * 10^(0.2 * (m2 - Mp)) / 1000000 | tol=0.02
+  -->
+  <!--WRITE else | Which numbers came from someone else’s rung, and how would an error in them carry into your answers? (Two sentences.)-->
+  <!--CHECK cancel
+  ? The ratio works because the two supernovae have ___.
+  + the same luminosity, or nearly ::
+  - the same distance :: Then there would be nothing to find.
+  -->
+</section>

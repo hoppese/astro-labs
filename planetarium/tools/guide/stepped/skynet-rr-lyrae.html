@@ -1,0 +1,128 @@
+<!--
+lab: skynet-rr-lyrae
+left: curve 1
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: a standard candle</h2>
+  <!--OLD goal 1-4
+    Afterglow, the notebook, a calculator => Afterglow, a calculator
+  -->
+  <!--OLD idea all-->
+  <!--CHECK cand
+  ? A standard candle is a star whose ___ you know without its distance.
+  + luminosity ::
+  - age :: Read the first lines again.
+  -->
+  <!--CHECK check
+  ? Every RR Lyrae star in the cluster should give ___.
+  + nearly the same distance :: They are all in the cluster.
+  - a different distance :: They are all in the same cluster.
+  -->
+</section>
+<section id="request" data-part="project" data-min="12">
+  <h2>Part A. One image an hour, for a week</h2>
+  <!--OLD request 1-3-->
+  <!--FIELDS Your log
+  log | What came back | | text | opt
+  -->
+  <!--CHECK chile
+  ? Omega Centauri is far south, so you ask telescopes in ___.
+  + Chile ::
+  - North America :: It hardly rises there.
+  -->
+  <!--CHECK hour
+  ? One image a night would show ___.
+  + a slow wave that is not there ::
+  - the true wave, only rougher :: Try the figure above.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="50">
+  <h2>Part B. Measure your star, frame by frame</h2>
+  <!--OLD measure all-->
+  <!--FIELDS Your star
+  me | Your RR Lyrae star | | text
+  c1 | Magnitude of comparison star 1 | | min=0 | max=25
+  c2 | Magnitude of comparison star 2 | | min=0 | max=25
+  -->
+  <!--OLD curve 3.1-->
+  <!--GRID s | Your star, frame by frame
+  head: Frame
+  col: t | Days since your moment | days
+  col: n | Your star’s Flux | counts
+  col: a | Comparison 1 | counts
+  col: b | Comparison 2 | counts
+  col: m | Magnitude, from star 1 | | = c1 - 2.5 * log(n / a) | page
+  col: q | Magnitude, from star 2 | | = c2 - 2.5 * log(n / b) | page
+  col: f | Phase (you find the period in part 4) | | = frac(t / P) | page
+  rows: 70
+  need: 12
+  hand: 1
+  -->
+  <!--WRITE skip | The frames you skipped, and why | opt-->
+  <!--CHECK cloud
+  ? A thin cloud dims ___.
+  + your star and the comparison stars together :: So the comparison takes it out.
+  - only your star :: They are in the same frame.
+  -->
+</section>
+<section id="curve" data-part="project" data-min="22">
+  <h2>The light curve and the period</h2>
+  <!--OLD curve 2-->
+  <!--OLD curve 3.2-3.3
+    Graph magnitude against time; <b>Flip vertical axis</b> so brighter is higher. => The graph has brighter higher.
+  -->
+  <!--PLOT lc | The light curve, brighter up
+  x: s.t | days since your moment
+  y: s.m | magnitude
+  flip: y
+  fit: m0 - A * sin(360 * (x - x0) / P)
+  slider: P | Period P | 0.2 | 1.2 | 0.0005 | 0.9 | days
+  slider: A | Amplitude | 0 | 1 | 0.01 | 0.2 | magnitudes
+  slider: m0 | Middle value | 10 | 18 | 0.02 | 14 |
+  slider: x0 | Day it crosses the middle, getting brighter | 0 | 1.2 | 0.005 | 0 | days
+  -->
+  <!--OLD curve 3.4
+    Under <b>Model</b>, <b>Sine wave</b>. Start => The curve under the points is a sine wave. Start
+    , with <b>Show residuals under the graph</b> on, => ,
+  -->
+  <!--OLD curve 3.5
+    In a spreadsheet, work out each point’s phase: <span class="frac"><span>time − time of a maximum</span><span>period</span></span>, keeping only the part after the decimal point (in most spreadsheets, <code>MOD(t - t0, P) / P</code>). => The guide works out each point’s phase for your period: the time divided by the period, keeping only the part after the decimal point. It counts from your moment, so the maximum may fall anywhere along the axis.
+  -->
+  <!--PLOT fold | Folded on your period
+  x: s.f | phase (part of a cycle)
+  y: s.m | magnitude
+  flip: y
+  -->
+  <!--OLD curve 4-->
+  <!--FIELDS Your period
+  dP | P can move by | days
+  -->
+  <!--CHECK two
+  ? If two periods fit almost as well, you decide by ___.
+  + folding :: On the wrong one, the nights do not land on one curve.
+  - taking the shorter one :: Either could be right.
+  -->
+</section>
+<section id="distance" data-part="project" data-min="12">
+  <h2>The average, and the distance</h2>
+  <!--OLD curve 3.6-->
+  <!--OLD distance 1-3-->
+  <!--FIELDS Omega Centauri
+  m | Average magnitude m | | min=9 | max=19 | fits=avg(s_m),+0.4
+  Av | Dust, A_V (given in class) |
+  mz | m₀ = m − A_V | | = m - Av | tol=0.001
+  mod | m₀ − M | | = mz - 0.6 | tol=0.001
+  q | How many times 10 pc, from the slider in part 1 | | = 10^(0.2 * mod) | tol=0.02
+  pc | Distance | pc | = q * 10 | tol=0.01 | min=500 | max=60000
+  ly | Distance | light-years | = pc * 3.26 | tol=0.01 | min=1600 | max=200000
+  cl | The class’s average | pc | opt | min=1 | max=1000000
+  -->
+  <!--WRITE avg | How did you find the average?-->
+  <!--WRITE pool | Do the class’s distances agree, within the spread you expect? If M were off by 0.2, by what percent would the distance change?-->
+  <!--WRITE two2 | Why do the period and the folding matter, even though the luminosity does not need the period? (Two sentences.)-->
+  <!--CHECK dusty
+  ? Dust makes the cluster look ___.
+  + fainter, and so too far :: So you take it off first.
+  - brighter, and so too near :: It blocks light.
+  -->
+</section>

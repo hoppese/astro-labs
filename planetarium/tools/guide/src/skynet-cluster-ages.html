@@ -8,13 +8,31 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
   <p>You need your team’s B and V images, your table and diagram from the <a href="skynet-cluster-hr.html">H–R diagram project</a>, Afterglow, the notebook, a calculator, and the numbers given in class: a few stars’ catalog colors in each field, and how much dust lies in front of each cluster. Do the planetarium’s <a href="clusters.html">Star clusters</a> activity first: it is the practice run.</p>
   <aside class="dig" data-title="Where this project comes from: Skynet’s MWU! curriculum">
     <p>Imaging two open clusters and a globular cluster in two filters, and dating them from their color–magnitude diagrams, follows Module 2 of Skynet’s <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students fit model isochrones to their diagrams by eye; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024). This version, with the turnoff read by hand and the age from a mass ratio, is written for this course; the text, figures and questions are this course’s own, and MWU!’s materials are not reproduced.</p>
-    <p>Skynet (<a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>) and Afterglow are run by UNC-Chapel Hill. The steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>) and Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>, December 2026). The main-sequence masses are from E. Mamajek’s table of main-sequence stars (Pecaut &amp; Mamajek 2013, updated online).</p>
+    <p>Skynet ({{SKYNET}}) and Afterglow are run by UNC-Chapel Hill. {{STEPS-FROM}} Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>, December 2026). The main-sequence masses are from E. Mamajek’s table of main-sequence stars (Pecaut &amp; Mamajek 2013, updated online).</p>
   </aside>
 </section>
 
 <section id="request">
-  <h2>Request your three clusters</h2>
-  <p>Each team asks for the three clusters given in class: a young open cluster (M41 or M35 again), an older one (M67), and a globular. Ask for each as in <a href="skynet-star-colors.html#request">Part A of the star-colors project</a>: B and V, a short and a long exposure in each, the telescopes given in class, and your team and the cluster in the name. Every few days, check under <b>Results</b>. Log what came back. You measure the M41 or M35 frames first, in the <a href="skynet-cluster-hr.html">H–R diagram project</a>.</p>
+  <h2>Request your clusters</h2>
+  <p>Your team dates three clusters: a young open one (M41 or M35, whose frames you have from the <a href="skynet-cluster-hr.html">H–R diagram project</a>), an older open one, and a globular. So you ask for <b>two</b> new ones, four frames each: a short and a long exposure through B, and the same through V.</p>
+  <table class="rec" style="width:100%">
+    <tr><th>Cluster</th><th>RA, Dec</th><th>Telescopes in</th></tr>
+    <tr><td>The older open cluster: M67</td><td>8h&nbsp;51m, +11°&nbsp;49′</td><td>Chile or North America</td></tr>
+    <tr><td>The globular: NGC 6397</td><td>17h&nbsp;41m, −53°&nbsp;40′</td><td>Chile only (it never gets above the haze in North America)</td></tr>
+  </table>
+  <aside class="dig" data-title="Why this globular?">
+    <p>You need the stars at the turnoff, and in a globular those are faint: most globulars are tens of thousands of light-years away. NGC 6397 is one of the two nearest. Its turnoff stars look several times brighter than those of most famous globulars, bright enough for a small telescope and a few minutes.</p>
+  </aside>
+  <ol class="steps">
+    <li><b>Copy your last request.</b> On the page of your team’s H–R diagram request, {{RESUBMIT}}.</li>
+    <li><b>The target.</b> [[unc: Click <b>Target</b>. In <b>Target Lookup</b>, type the new cluster’s name and press <b>Search</b>. Check its position against the table.||go: Type the new cluster’s name and pick it from the list. Check its position against the table.]]</li>
+    <li><b>The filters stay:</b> <b>B</b> and <b>V</b>.</li>
+    <li><b>The telescopes.</b> {{TELESCOPES}}.</li>
+    <li><b>Four exposures.</b> B short, B long, V short, V long, one of each, with the times given in class for <b>this</b> cluster. The globular’s long ones are longer: its turnoff is faint. Write all the times down.</li>
+    <li><b>New nights, new name.</b> {{START-AFTER}} and {{CANCEL-ON}}: the dates given in class. Name it with your team and the cluster.</li>
+    <li><b>Submit.</b> {{REVIEW}}. Then the same again for the other cluster.</li>
+    <li><b>Watch them.</b> Every few days, look under {{MY-LIST}}. All four frames of a cluster must be from one night and one telescope. Log what came back.</li>
+  </ol>
 </section>
 
 <section id="idea">
@@ -25,10 +43,12 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
     <figcaption><b>Young and old.</b> In an older cluster the top of the main sequence is gone, and a few red giants sit above and to the right of the turnoff.</figcaption>
   </figure>
   <h3>The color, calibrated in magnitudes</h3>
-  <p>You make color and brightness from B and V counts as in the H–R project. For your new clusters the color correction is done in magnitudes, from catalog colors given in class:</p>
-  <div class="eq">
+  <p>You make color and brightness from B and V counts as in the H–R project. For your new clusters the color correction is done in magnitudes, from catalog colors given in class. The guide’s tables turn your two counts into <i>b</i> − <i>v</i>, your star’s <b>instrumental color</b>: you type counts, and add or take away.</p>
+  <aside class="dig" data-title="The formula, for those who know logarithms">
+    <div class="eq">
     <div class="row"><i>b</i> − <i>v</i> = −2.5 log <span class="frac"><span>B counts</span><span>V counts</span></span> <span class="eqnote">(your star’s instrumental color)</span></div>
   </div>
+  </aside>
   <p>Your camera and filters are not quite the catalog’s, so <i>b</i> − <i>v</i> is off from the true B&nbsp;−&nbsp;V by a fixed amount, the same for every star in the frame. A star whose B&nbsp;−&nbsp;V the catalog gives tells you that amount:</p>
   <div class="eq"><div class="row"><span>B&nbsp;−&nbsp;V</span> = <span>(<i>b</i> − <i>v</i>)</span> + <i>Z</i>, <span class="so">with</span> <i>Z</i> = <span>(B&nbsp;−&nbsp;V)<sub>catalog</sub></span> − <span>(<i>b</i> − <i>v</i>)<sub>that star</sub></span></div></div>
   <p>Use two or three such stars and average their <i>Z</i>. The brightness, <i>v</i>, can stay instrumental: only the color of the turnoff matters here.</p>
@@ -36,11 +56,12 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
 
 <section id="measure">
   <h2>Measure the stars</h2>
-  <p>You already have one cluster, M41 or M35, from the H–R project: keep its table. For each of the others:</p>
+  <p>You already have one cluster, M41 or M35, from the H–R project. The other two are measured in the same way.</p>
   <ol class="steps">
-    <li><b>Measure 30 to 40 stars.</b> Bright to faint, near the cluster’s middle, as in the <a href="skynet-cluster-hr.html#measure">H–R project</a>: the four frames lined up, your stars numbered, the B and V <b>Flux</b> of each from the same pair of frames (the long pair unless the star is saturated there). Split them in your team.</li>
-    <li><b>The reference stars.</b> Measure the stars whose catalog color was given in class, in the same frames.</li>
-    <li><b>Record.</b> One row per star: its number, which pair, B counts, V counts. Then two formula columns: <i>b</i> − <i>v</i>, and <i>v</i> as in the H–R project.</li>
+    <li><b>Open the four frames</b> of the cluster in one Afterglow session: {{IN-AFTERGLOW}}. Line them up: <b>Aligner</b> (<kbd>a</kbd>), select all four, <b>Mosaic Mode</b> off, <b>Sources - Auto</b>, <b>Submit</b>.</li>
+    <li><b>Number your stars.</b> On the long V frame, choose 25 to 30 stars, from bright to faint, with room round each. Number them on a printout or a screenshot, and split them in your team. Include the reference stars given in class.</li>
+    <li><b>Which pair?</b> For each star use the two <b>long</b> frames, B and V. Is the star saturated there, its middle flat and full? Then use the two <b>short</b> frames. Never mix a long with a short.</li>
+    <li><b>Measure.</b> In the <b>Photometry</b> tool (<kbd>p</kbd>), click the star in the B frame and in the V frame of that pair. Type the two <b>Flux</b> values as Afterglow gives them, and the pair: 1 for long, 2 for short. The guide divides by the exposure times.</li>
   </ol>
 </section>
 
@@ -51,17 +72,19 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
     <li><b>The true color.</b> Work out <i>Z</i> from the reference stars. Add a column: <i>b</i> − <i>v</i> + <i>Z</i>.</li>
     <li><b>Take out the dust.</b> Dust in front of the cluster makes every star redder by the same amount, E(B&nbsp;−&nbsp;V), given in class. Add a column: B&nbsp;−&nbsp;V − E(B&nbsp;−&nbsp;V). (Your H–R project colors are already dust-free, because the reference stars’ true ratios you used there were given dust-free: skip this step for that cluster.)</li>
     <li><b>The graph.</b> Your dust-free color across, <i>v</i> up. In <b>Graph options</b>, tick <b>Flip vertical axis</b>, so brighter is higher.</li>
-    <li><b>Find the bands.</b> Sketch the main sequence by eye. Mark any giants.</li>
-    <li><b>Read the turnoff.</b> Find the bluest star still on the main sequence band. Write down its dust-free color, and how far either way you could reasonably put it.</li>
+    <li><b>Find the bands.</b> Sketch the main sequence by eye. Mark any giants. In the globular, also look for the <b>horizontal branch</b>: a row of stars far above the turnoff that runs over to the <b>blue</b> side. They are old stars that were red giants already and now burn helium. They are not the main sequence, however blue they are.</li>
+    <li><b>Read the turnoff.</b> Go up the main sequence from the faint end. Where it bends over to the right, toward the giants, is the turnoff: find the bluest star of the band there. Write down its dust-free color, and how far either way you could reasonably put it.</li>
   </ol>
   <figure>
     <!--FIG:sa_redden-->
     <figcaption><b>Dust moves the whole diagram</b>, redder and fainter. Take the reddening out before you read the turnoff.</figcaption>
   </figure>
+  <p><b>No main sequence in the globular?</b> If you see only giants and the horizontal branch, your frames did not reach down to the turnoff. Do not take the bluest star instead. Leave the globular’s turnoff empty, and say that it is fainter than your faintest star.</p>
   <aside class="dig" data-title="Stars that fool you">
     <ul>
       <li>A star <b>well above</b> the band has already left it, even if it is not yet red.</li>
-      <li>A <b>blue straggler</b> sits bluer and brighter than the turnoff, most likely two stars that merged. Not the turnoff.</li>
+      <li><b>Horizontal-branch stars</b>, in the globular, are blue and about 25 times as bright as the turnoff stars (3 to 4 magnitudes). They left the main sequence long ago.</li>
+      <li>A <b>blue straggler</b> sits a <b>little</b> bluer and brighter than the turnoff, up to about 2 magnitudes, on the line where the main sequence used to go on. It is most likely two stars that merged. There are only a few. Not the turnoff.</li>
       <li>A <b>double star</b> looks brighter than a single star of its color, so it sits a little above the band.</li>
     </ul>
   </aside>
@@ -72,6 +95,7 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
   <p>On the main sequence, a star’s color tells its mass. Read your turnoff star’s mass from this table, going between rows in proportion:</p>
   <table class="rec" aria-label="The color and mass of main-sequence stars">
     <tr><th>B&nbsp;−&nbsp;V, dust-free</th><td>−0.16</td><td>−0.11</td><td>0.00</td><td>0.16</td><td>0.30</td><td>0.44</td><td>0.60</td><td>0.65</td></tr>
+    <tr><th>The same color as a true ratio, B ÷ V</th><td>1.16</td><td>1.11</td><td>1.00</td><td>0.86</td><td>0.76</td><td>0.67</td><td>0.58</td><td>0.55</td></tr>
     <tr><th>Mass (Suns)</th><td>4.7</td><td>3.4</td><td>2.2</td><td>1.9</td><td>1.6</td><td>1.3</td><td>1.06</td><td>1.00</td></tr>
   </table>
   <p>A heavier star has more fuel but burns it much faster. Its time on the main sequence goes roughly as its mass to the power −2.5. The Sun’s is about 10 billion years. Ratio first:</p>
@@ -122,12 +146,12 @@ lede: Early in the semester your team asked a robotic telescope for two open clu
   <details class="instr">
     <summary>Instructor: to check <span class="sketch">to check</span></summary>
     <ul>
-      <li><b>Targets: for Seth to confirm.</b> The schedule has M67 and M41 with the globular NGC 2808, from Chile, requested in mid-February 2028. The open clusters are well placed then (worked out for Cerro Tololo: M41 above 30° for about 5 hours of the dark night in mid-February, M67 about 6). For the globular, NGC 3201 is suggested instead of NGC 2808: its horizontal branch is about 1.5 magnitudes brighter (Harris catalog, V = 14.8 against 16.2), so its turnoff, about 3.5 magnitudes below that, is near V = 18 rather than nearly 20, which a 16-inch telescope reaches far more easily; it is up 8 hours of the dark night in mid-February. M41 is wide (half its members within about 20′ of the middle): check the field of view, or use the more compact NGC 2477.</li>
-      <li>The exposure times for the short and long frames in B and V, on the telescopes the class uses; the telescopes to list in <b>Configuration</b>; that Skynet’s target search finds each cluster by name.</li>
+      <li><b>Can the turnoff be reached? (worked out December 2026.)</b> For a 16-inch telescope, dark sky, 2.5″ circle: at NGC 6397’s turnoff (V about 16.4, B about 17.0; Alcaino et al. 1997 give V = 16.45, B − V = 0.55, E(B − V) about 0.17) V 60 s and B 120 s give a signal about 50 and 70 times the noise, a color good to about 0.03; one magnitude fainter it is about 0.05. At NGC 3201’s turnoff (V about 18.2) the same frames give 13 and 17 times the noise, a color good only to 0.1, and at NGC 2808’s (nearly 20) nothing. So the guide names NGC 6397, and the planned long exposures for it are V 120 s and B 240 s, which put the main sequence well below the turnoff in the frame. Its horizontal branch is at V about 13, all on the blue side. It is well placed from Chile before dawn: above 30° for about 2.6 hours at the end of a mid-February night, more each week after. The times are estimates: check them on one test frame.</li>
+      <li><b>Targets: for Seth to confirm.</b> The schedule has M67 and M41 with the globular NGC 2808, from Chile, requested in mid-February 2028. The open clusters are well placed then (worked out for Cerro Tololo: M41 above 30° for about 5 hours of the dark night in mid-February, M67 about 6). The globular is now NGC 6397 (see above); the schedule needs the same change. M41 is wide (half its members within about 20′ of the middle): check the field of view, or use the more compact NGC 2477.</li>
+      <li>The exposure times for the short and long frames in B and V, on the telescopes the class uses; the telescopes to give; that Skynet’s target search finds each cluster by name.</li>
       <li>The reference stars and their catalog B&nbsp;−&nbsp;V (for example from APASS), two or three per field; and E(B&nbsp;−&nbsp;V) for each cluster (in the instructor values).</li>
       <li>The request steps follow Skynet’s public documentation and have not been tried. The Afterglow steps come from Afterglow Access’s open source code (the Photometry tool, key <kbd>p</kbd>, with Flux and Mag columns), not from trying the live site. Afterglow’s photometry can also calibrate magnitudes against a catalog; this guide has students do the color calibration by hand.</li>
-      <li>Whether the class’s images reach the globular’s turnoff at all: it needs the longest exposures the class can get.</li>
-      <li>The request, measuring and diagram steps now point to the star-colors and H–R guides (classes 6 and 19) instead of repeating them. The M41 or M35 table is reused from the H–R project, which (Seth, December 2026) measures the teams’ class-9 frames with a fresh ratio correction from reference stars given dust-free. Its colors are therefore already dust-free, so the dust step is skipped for it; M67 and the globular get <i>Z</i> from catalog colors (with dust in them) and then E(B&nbsp;−&nbsp;V) taken out once. A team that fell back on the class-1 frames in the H–R project used the star-colors correction, from the same dust-free reference values: the same rule holds.</li>
+      <li>The request and measuring steps are written out here and match this guide’s own table. The M41 or M35 table is reused from the H–R project, which (Seth, December 2026) measures the teams’ class-9 frames with a fresh ratio correction from reference stars given dust-free. Its colors are therefore already dust-free, so the dust step is skipped for it; M67 and the globular get <i>Z</i> from catalog colors (with dust in them) and then E(B&nbsp;−&nbsp;V) taken out once. A team that fell back on the class-1 frames in the H–R project used the star-colors correction, from the same dust-free reference values: the same rule holds.</li>
     </ul>
   </details>
 </section>

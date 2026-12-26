@@ -1,0 +1,126 @@
+<!--
+lab: barnard-parallax
+at: idea=1 measure=2 path=6 fit=7
+panel: pa
+from: parallax
+title: @
+lede: Barnard’s star crosses the sky faster than any other. Measure where it is month after month, and two motions come out: a steady drift, and a small yearly wave whose size gives the star’s distance.
+hand: 1.2
+left: part2 10.3; part2 10.4; part2 10.5; part2 10.6
+-->
+<!--WORDS
+  with your loop or graphs and working, and what Bessel had to untangle => with your graphs, the parallax and the distance
+  What can go wrong in Part 2 => What can go wrong
+  Part 2: the three-star table => The table
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: a big drift with a small wave on it</h2>
+  <!--OLD part2 13
+    The same steps as for Proxima, from Richmond. (Short of time? Do Proxima only.) => You measure from Richmond.
+    (used <a href="#proper-motion">below</a>) => (used in the activity “A star that moves”)
+  -->
+  <!--OLD part2 1-3-->
+  <!--OLD triangle 5-->
+  <!--CHECK wavesize
+  ? The distance comes from the size of the ___.
+  + wave ::
+  - drift :: That is the star’s own motion.
+  -->
+  <!--CHECK record
+  ? Barnard’s star has the largest ___ of any star.
+  + drift across the sky ::
+  - brightness :: It is a faint star.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="30">
+  <h2>Measure, month by month</h2>
+  <!--OPEN-->
+  <!--OLD part2 10.1-10.2
+    near Proxima => near Barnard’s star
+  -->
+  <p>Send both to this guide. Click the <b>reference star first</b>, then the star in the middle. Then press <b>+1 month</b> (on the activity’s card), measure again from the same reference star, and send again. Go on for a year and a half: 12 dates or more.</p>
+  <!--SEND <b>Separation</b> and <b>Position angle</b>, both in the angle tool’s row-->
+  <p>East and north are the two sides of the triangle in the activity panel, counted here from your first date. The guide works them out from your two readings.</p>
+  <!--GRID m | Barnard’s star, from the reference star
+  head: Date
+  col: y | Date as a decimal year | yr
+  col: s | Separation | ″ | get=separation | to=Barnard | sameref | fx=parallax:on,properMotion:on | min=1 | max=900
+  col: a | Position angle | ° | get=angle | to=Barnard | sameref | fx=parallax:on,properMotion:on | min=-360 | max=360
+  col: e | Moved east | ″ | = s * sin(a) - m_s_1 * sin(m_a_1) | page
+  col: n | Moved north | ″ | = s * cos(a) - m_s_1 * cos(m_a_1) | page
+  row: March 1, 2026 | y=2026.162
+  row: April 1 | y=2026.247
+  row: May 1 | y=2026.329
+  row: June 1 | y=2026.414
+  row: July 1 | y=2026.496
+  row: August 1 | y=2026.581
+  row: September 1 | y=2026.666
+  row: October 1 | y=2026.748
+  row: November 1 | y=2026.833
+  row: December 1 | y=2026.915
+  row: January 1, 2027 | y=2027.000
+  row: February 1 | y=2027.085
+  row: March 1 | y=2027.162
+  row: April 1 | y=2027.247
+  row: May 1 | y=2027.329
+  row: June 1 | y=2027.414
+  row: July 1 | y=2027.496
+  row: August 1, 2027 | y=2027.581
+  need: 12
+  -->
+  <!--FIELDS The reference star
+  ref | Where your reference star sits | | text
+  -->
+  <!--CHECK sameref
+  ? On every date you measure from ___.
+  + the same reference star ::
+  - the nearest star that day :: Then the steps would mean nothing.
+  -->
+  <!--CHECK cross
+  ? In the magnifier you place the cross on ___.
+  + the center of the star’s image ::
+  - its edge :: Each image is a slightly blurred disk.
+  -->
+</section>
+<section id="path" data-part="project" data-min="8">
+  <h2>Look at the path</h2>
+  <!--PLOT path | Its path on the sky
+  x: m.e | east (arcseconds)
+  y: m.n | north (arcseconds)
+  -->
+  <p>The path drifts (proper motion) and swings (parallax). Compare two dates a year apart: the swing is back where it was, so what is left is the drift.</p>
+  <!--FIELDS The drift
+  de | East, in one year | ″ | fits=yearly(m_y,m_e),+0.5 | min=-15 | max=15
+  dn | North, in one year | ″ | fits=yearly(m_y,m_n),+0.5 | min=-15 | max=15
+  -->
+  <!--CHECK yearapart
+  ? Two dates a year apart differ only by ___.
+  + the drift ::
+  - the parallax :: The Earth is back in the same place.
+  -->
+</section>
+<section id="fit" data-part="project" data-min="12">
+  <h2>Fit the curve by hand</h2>
+  <p>The curve knows where the star is and where the Earth was on each date. It does not know how far the star is. Set the drift first, to your number from the last part. Then move the slider <i>p</i> until the curve swings as much as your points do and the sum of squared residuals is as small as you can get it. (A residual is how far a point is from the curve, up or down.) Then try the starting place and the drift a little, and <i>p</i> once more.</p>
+  <!--PLOT wave | East against the date, and the curve you move
+  x: m.y | date (years)
+  y: m.e | east (arcseconds)
+  fit: x0 + mu * (x - 2026.162) + p * (1.0 * cos(280.6 + 360 * (x - 2026) + 1.9 * sin(360 * (x - 2026) - 2.5)) - 0.0088 * sin(280.6 + 360 * (x - 2026) + 1.9 * sin(360 * (x - 2026) - 2.5)))
+  slider: p | Parallax p | 0.02 | 1.5 | 0.005 | 0.2 | ″
+  slider: mu | Drift, eastward | -6 | 6 | 0.01 | 1 | ″ per year
+  slider: x0 | Starting place | -2 | 2 | 0.01 | 0 | ″
+  -->
+  <!--FIELDS Barnard’s star
+  d | Distance | pc | = 1 / p | tol=0.01 | min=0.3 | max=20
+  ly | Distance | light-years | = d * 3.26 | tol=0.01 | min=1 | max=60
+  -->
+  <!--OLD part2 15
+    <b>narrow</b> gives finer steps. => The arrow keys give the finest steps.
+    untick its row. It stays in the table but leaves the graph and the fit. => clear its boxes, measure that date again and send it again.
+  -->
+  <!--CHECK pslider
+  ? The slider p changes how much the curve ___.
+  + swings ::
+  - drifts :: That is the second slider.
+  -->
+</section>

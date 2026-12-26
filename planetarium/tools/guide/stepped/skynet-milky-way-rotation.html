@@ -1,0 +1,124 @@
+<!--
+lab: skynet-milky-way-rotation
+left: curve 2
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: a radio line, and its Doppler shift</h2>
+  <!--OLD goal 1-4-->
+  <!--OLD idea 1-4-->
+  <!--CHECK lower
+  ? Gas moving away from us is heard at a ___ frequency.
+  + lower ::
+  - higher :: That is gas moving toward us.
+  -->
+  <!--CHECK dust
+  ? We hear gas from all across the disk because radio waves ___.
+  + pass straight through the dust ::
+  - travel faster than light :: Nothing does.
+  -->
+</section>
+<section id="tangent" data-part="project" data-min="9">
+  <h2>Which gas, how far from the center?</h2>
+  <!--OLD tangent all-->
+  <!--CHECK edge
+  ? The tangent point belongs to ___ of the line.
+  + the far edge :: The highest velocity.
+  - the tallest hump :: That is where most of the gas is.
+  -->
+  <!--CHECK close
+  ? The tangent point is where the line of sight passes ___.
+  + closest to the center ::
+  - closest to the Sun :: Look at the figure.
+  -->
+</section>
+<section id="request" data-part="project" data-min="14">
+  <h2>Part A. Ask for your spectra</h2>
+  <!--OLD request 1-3-->
+  <!--FIELDS Your two longitudes
+  l1 | First longitude | ° | min=15 The method works for the longitudes of the class list, 15° to 70°. | max=70 The method works for the longitudes of the class list, 15° to 70°.
+  l2 | Second longitude | ° | min=15 The method works for the longitudes of the class list, 15° to 70°. | max=70 The method works for the longitudes of the class list, 15° to 70°.
+  -->
+  <!--CHECK day
+  ? A radio telescope can work ___.
+  + by day and through clouds ::
+  - only on clear nights :: Radio waves pass through clouds.
+  -->
+  <!--CHECK plane
+  ? The galactic latitude b is ___.
+  + 0°, in the plane of the Milky Way ::
+  - 90° :: That is straight out of the disk.
+  -->
+</section>
+<section id="read" data-part="project" data-min="20">
+  <h2>Part B. Read the far edge by hand</h2>
+  <!--OLD read 1-3-->
+  <!--FIELDS Given in class
+  k1 | Correction for the Earth’s motion, first spectrum | km/s | min=-200 | max=200
+  k2 | Correction, second spectrum | km/s | min=-200 | max=200
+  -->
+  <!--GRID f | The far edge
+  head: Spectrum
+  col: f | Frequency of the far edge | MHz | min=1410 | max=1430
+  col: a | Where it starts to fall | MHz
+  col: b | Where it reaches the noise | MHz
+  col: v | c × (f₀ − f) ÷ f₀ | km/s | = 300000 * (1420.406 - f) / 1420.406 | tol=0.02
+  row: First longitude
+  row: Second longitude
+  hand: 1
+  -->
+  <!--FIELDS With the correction
+  v1 | First: velocity of the edge | km/s | = f_v_1 + k1 | tol=0.02
+  v2 | Second: velocity of the edge | km/s | = f_v_2 + k2 | tol=0.02
+  -->
+  <!--WRITE humps | How many humps? Which is gas near the Sun?-->
+  <!--CHECK last
+  ? You read ___.
+  + the last hump before the noise :: Where it has fallen halfway.
+  - the tallest hump :: That is not the far edge.
+  -->
+</section>
+<section id="curve" data-part="project" data-min="12">
+  <h2>Your points on the curve</h2>
+  <!--FIELDS Given in class
+  R0 | The Sun’s distance from the center, R₀ | kpc | min=1 | max=100
+  V0 | The Sun’s speed, V₀ | km/s | min=0 | max=1000
+  -->
+  <!--OLD curve 1-->
+  <!--FIELDS Your two rows
+  s1 | First: the number s, from the table in part 2 | | min=0 | max=1 | fits=interp(l1, [15, 0.259], [20, 0.342], [25, 0.423], [30, 0.500], [35, 0.574], [40, 0.643], [45, 0.707], [50, 0.766], [55, 0.819], [60, 0.866], [65, 0.906], [70, 0.940]),0.004
+  ra | First: R = R₀ × s | kpc | = R0 * s1 | tol=0.01
+  va | First: V = v of the edge + V₀ × s | km/s | = v1 + V0 * s1 | tol=0.01 | min=30 | max=700
+  s2 | Second: the number s | | min=0 | max=1 | fits=interp(l2, [15, 0.259], [20, 0.342], [25, 0.423], [30, 0.500], [35, 0.574], [40, 0.643], [45, 0.707], [50, 0.766], [55, 0.819], [60, 0.866], [65, 0.906], [70, 0.940]),0.004
+  rb | Second: R | kpc | = R0 * s2 | tol=0.01
+  vb | Second: V | km/s | = v2 + V0 * s2 | tol=0.01 | min=30 | max=700
+  -->
+  <!--CHECK sun
+  ? We add V₀ × s because ___.
+  + the Sun moves too ::
+  - the Earth spins :: That was in the correction.
+  -->
+</section>
+<section id="class" data-part="project" data-min="14">
+  <h2>The class’s rotation curve</h2>
+  <!--GRID c | The class table. You can paste a whole block of cells
+  head: Row
+  col: R | R | kpc | min=0 | max=100
+  col: V | V | km/s | min=0 | max=1000
+  rows: 26
+  need: 6
+  -->
+  <!--PLOT rot | The Milky Way’s rotation curve
+  x: c.R | R, distance from the center (kpc)
+  y: c.V | V (km/s)
+  -->
+  <!--OLD curve 3-5-->
+  <!--SHOT hand | the class graph drawn by hand, with error bars | opt-->
+  <!--WRITE q1 | Does V rise, fall, or stay about level as R grows?-->
+  <!--WRITE q2 | If the mass sat mostly in the bright middle, what shape would the curve have?-->
+  <!--WRITE q3 | Is that what you found? If not, where would the mass have to be? (Two sentences.)-->
+  <!--CHECK planets
+  ? In the solar system the planets farther out go ___.
+  + slower :: Almost all the mass is in the middle.
+  - faster :: Compare Mercury and Neptune.
+  -->
+</section>

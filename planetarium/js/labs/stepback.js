@@ -14,8 +14,9 @@
 
 import { state, on, emit } from '../state.js';
 import { jump } from '../undo.js';
-import { capture, restore, same, forStorage } from './snapshot.js';
+import { capture, restore, same, differences, forStorage } from './snapshot.js';
 import { running } from './hidden.js';
+import { wallParts, fmtDate } from '../timeutil.js';
 
 const mem = { begin: null, here: null, wandered: false, step: 0 };
 const backs = [];      // what the memory was before each "Back" (so that an Undo of a Back puts it back too)
@@ -39,9 +40,11 @@ export function setMemo(m, step) {
 
 /** Back to where the student was last working in this step (which = 'here'), or to the start of the step ('begin'). */
 export async function backToStep(which = 'here') {
+  // already at the last clock step or measurement: the button would do nothing, and the student wants the date the step began with
+  if (which === 'here' && mem.begin && mem.here && mem.here !== mem.begin && !mem.wandered && atRest(capture(), mem.here)) which = 'begin';
   const s = which === 'begin' ? mem.begin : mem.here;
   if (!s || !running.id) return false;
-  await jump(which === 'begin' ? `Back to the start of step ${mem.step + 1}` : `Back to step ${mem.step + 1}`, () => restore(s), { kind: 'back' });
+  await jump(which === 'begin' || s === mem.begin ? `Back to the start of step ${mem.step + 1}, ${dayOf(s)}` : `Back to your last reading or clock step, ${dayOf(s)}. Press again for the start of the step`, () => restore(s), { kind: 'back' });
   if (which === 'begin') mem.here = mem.begin;
   // the object the step is about comes back with its panel, also when the student had closed the panel
   if (!state.selected && mem.begin && mem.begin.selected) { state.selected = { ...mem.begin.selected }; emit('selection'); }
@@ -50,6 +53,12 @@ export async function backToStep(which = 'here') {
   sync();
   return true;
 }
+/** Nothing to go back to, as the student sees it: the same moment and place, and a view that has at most crept (a followed place drifts by a hair). */
+function atRest(a, b) {
+  const d = differences(a, b).filter((k) => k !== 'hold' && k !== 'rate' && !k.startsWith('cam.')), f = b.cam.fov, off = (n) => Math.abs(((a.cam[n] - b.cam[n] + 540) % 360) - 180);
+  return !d.length && Math.abs(a.cam.fov / f - 1) < 0.02 && off('lat') < f / 10 && off('lon') * Math.cos(b.cam.lat * Math.PI / 180) < f / 10;
+}
+const dayOf = (s) => fmtDate(wallParts(s.t ?? s.timeMs ?? state.timeMs, state.loc.tz));
 export const stepMemory = () => mem;      // (for the checks)
 
 // (taken after the next picture: a followed object is put back in the middle of the view by the frame after a clock step)

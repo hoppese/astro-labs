@@ -1,0 +1,97 @@
+<!--
+lab: eclipse-two-sites
+safety: screen
+at: idea=1 sky=1 shift=2 baseline=4 result=5
+-->
+<!--WORDS
+  the Sun is really 400 times farther than the Moon => the Sun is really hundreds of times farther than the Moon
+  The Sun, 400 times farther away, hardly shifts => The Sun, much farther away, hardly shifts
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: the Moon’s shadow is narrow</h2>
+  <!--OLD goal 1-3-->
+  <!--OLD idea 1-4-->
+  <!--CHECK umbra
+  ? In the umbra the eclipse is ___.
+  + total ::
+  - partial :: That is the penumbra.
+  -->
+  <!--CHECK sunstill
+  ? From Atlanta the ___ is shifted.
+  + Moon ::
+  - Sun :: It is much farther away, and hardly shifts.
+  -->
+</section>
+<section id="sky" data-part="project" data-min="8">
+  <h2>What you will see</h2>
+  <!--OLD sky 1-3-->
+  <!--OPEN-->
+  <!--OLD steps 2.1-->
+  <!--WRITE covered | Is Atlanta’s Sun covered? About how much of it is left?-->
+  <!--CHECK blue
+  ? The dashed blue circle is ___.
+  + Atlanta’s Moon ::
+  - Richmond’s Sun :: The Sun is yellow.
+  -->
+  <!--CHECK lineup
+  ? You leave the two views lined up on ___.
+  + the stars ::
+  - the Sun :: Then the yellow circle hides behind the Sun.
+  -->
+</section>
+<section id="shift" data-part="project" data-min="10">
+  <h2>Measure the shift</h2>
+  <!--OLD steps 2.2-2.3-->
+  <!--SEND each row of the angle tool-->
+  <!--FIELDS The two angles
+  p | Shift p, center to center | ° | get=separation | min=0.01 | max=1 | of=Moon,centers | fx=sunDisk:off
+  w | Sun’s width (dashed yellow) | ° | get=separation | min=0.515 The Sun is about half a degree wide, never this little. Did a click miss its edge? | max=0.552 The Sun is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Sun,edges
+  f | Shift as a fraction of the Sun’s width | | = p / w | tol=0.02
+  -->
+  <!--CHECK well
+  ? To snap to a center you click ___.
+  + well inside the disk ::
+  - right at the edge :: There it snaps to the limb.
+  -->
+  <!--CHECK hip
+  ? Hipparchus knew only ___.
+  + the fraction of the Sun ::
+  - the shift in degrees :: He had no telescope to measure it. He knew what fraction of the Sun was left at Alexandria.
+  -->
+</section>
+<section id="baseline" data-part="project" data-min="7">
+  <h2>The baseline</h2>
+  <!--OLD steps 2.4-->
+  <!--SEND the ruler, under the picture of the Earth-->
+  <!--FIELDS The baseline
+  b | Square-on baseline, Richmond to Atlanta | km | get=custom | min=100 | max=2000
+  -->
+  <!--CHECK moonsees
+  ? The picture shows the Earth as seen from ___.
+  + the Moon ::
+  - the Sun :: Leave the choice as it is.
+  -->
+  <!--CHECK slant
+  ? The map distance between the towns would be ___.
+  + too long :: It is slanted to the Moon.
+  - too short :: The slanted line is the longer one.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>From the shift to the distance</h2>
+  <!--OLD triangle 1-4-->
+  <!--OLD steps 2.5-->
+  <!--FIELDS The Moon’s distance
+  r | Shift in radians | radians | = p / 57.3 | tol=0.01 | keep
+  d | Distance | km | = b / r | tol=0.01 | min=100000 | max=1500000
+  R | Distance in Earth radii | | = d / 6371 | tol=0.01 | min=15 | max=250
+  R2 | From the two-observer activity | | from=lunar-parallax.R | opt
+  -->
+  <!--OLD steps 4-->
+  <!--WRITE compare | How do your two distances compare?-->
+  <!--CHECK small
+  ? The shift is small, so you ___.
+  + measure each angle more than once ::
+  - measure only the baseline :: The angle is the hard part.
+  -->
+</section>

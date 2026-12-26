@@ -1,0 +1,84 @@
+<!--
+lab: day-eratosthenes
+safety: sun
+-->
+<section id="idea" data-part="project" data-min="6">
+  <h2>The idea: two places, one Sun</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-4-->
+  <!--CHECK zz
+  ? z is the Sun’s angle from ___.
+  + straight up :: z = 90° − a.
+  - the horizon :: That is a, the altitude.
+  -->
+  <!--CHECK ns
+  ? What counts is the ___ distance between the two places.
+  + north–south ::
+  - east–west :: Each of you measures at your own noon, so east–west does no harm.
+  -->
+</section>
+<section id="baseline" data-part="project" data-min="10">
+  <h2>How far apart?</h2>
+  <!--OLD baseline 1-3-->
+  <!--FIELDS Plan the baseline
+  err | How well you know one altitude | ° | min=0 | max=10
+  err2 | The error of θ: 1.4 × that | ° | = 1.4 * err
+  need | θ must be at least (for 10%) | ° | = err2 / 0.1
+  km | So your partner must be north or south by | km | = need * 111
+  -->
+  <!--CHECK farther
+  ? The farther apart you are, the ___ the error matters.
+  + less :: The error stays the same, and θ grows.
+  - more :: The error is the same whether you are near or far.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="25">
+  <h2>Measure, and swap numbers</h2>
+  <!--OLD steps 1-3-->
+  <p>Making the marks takes one hour outdoors, before class. The minutes at the top are for measuring them and swapping numbers.</p>
+  <!--GRID p | The two places
+  head: Place
+  col: d | Date | | text
+  col: h | h | cm
+  col: r | Shortest r | cm
+  col: a | Altitude a | ° | min=0 | max=90 | fits=atan(h/r),+4
+  col: z | z = 90 − a | ° | = 90 - a | tol=0.01
+  row: Richmond
+  row: Partner
+  hand: 2
+  -->
+  <!--OLD no-partner 1-2-->
+  <!--CHECK day
+  ? You and your partner measure on ___.
+  + the same day ::
+  - any two days :: The Sun’s declination changes from day to day.
+  -->
+  <!--CHECK noon
+  ? Each of you measures at ___.
+  + your own local noon ::
+  - 12:00 on the same clock :: Noon comes at different clock times.
+  -->
+  <!--CHECK short
+  ? The r you use is ___.
+  + the shortest one, with longer ones before and after it ::
+  - the first one you marked :: Then the Sun was still climbing.
+  -->
+</section>
+<section id="result" data-part="project" data-min="12">
+  <h2>How big is the Earth?</h2>
+  <!--named p_z_1=Richmond’s z; p_z_2=Your partner’s z; err2=The error of θ-->
+  <p>θ is the difference between your two values of z, and the circumference is 360° ÷ θ times the north–south distance.</p>
+  <!--FIELDS The Earth
+  th | θ, the difference (without a minus sign) | ° | = abs(p_z_1 - p_z_2) | tol=0.03 | min=0.5 | max=90
+  dist | North–south distance, from the map’s scale, in kilometers (miles × 1.61) | km | min=1 | max=20000
+  circ | Circumference of the Earth | km | = 360 / th * dist | min=10000 | max=150000
+  epc | Error of θ, in percent | % | = err2 / th * 100 | tol=0.05
+  -->
+  <!--WRITE how | How do you know how big the Earth is? How sure are you?-->
+  <!--OLD steps 5-->
+  <!--CHECK scale
+  ? You read the distance from the map’s ___.
+  + scale ::
+  - latitudes :: Those were found by people who already knew the size of the Earth.
+  -->
+</section>

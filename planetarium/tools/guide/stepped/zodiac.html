@@ -1,0 +1,113 @@
+<!--
+lab: zodiac
+at: idea=1 year=1 result=4
+panel: eclat
+from: synodic
+title: @
+lede: The Moon and the planets never wander far from the Sun’s yearly path among the stars. How narrow is the band they keep to, and what does that say about the shape of the solar system?
+hand: 1.2
+left: zodiac 1
+-->
+<!--WORDS
+  <b>Read the latitude</b> of each. => <b>Read the latitude of each.</b>
+-->
+<section id="idea" data-part="project" data-min="5">
+  <h2>The idea: one plane, seen from inside</h2>
+  <!--OLD zodiac 2-4-->
+  <!--CHECK sunp
+  ? The yellow line, the ecliptic, is ___.
+  + the Sun’s yearly path ::
+  - the Moon’s path :: The Moon keeps near it, but not on it.
+  -->
+  <!--CHECK beta
+  ? A minus sign on the ecliptic latitude means the body is ___ the ecliptic.
+  + south of ::
+  - west of :: Latitude is north or south.
+  -->
+</section>
+<section id="year" data-part="project" data-min="36">
+  <h2>A year, month by month</h2>
+  <!--OPEN-->
+  <!--OLD zodiac 5.1-5.3-->
+  <!--SEND <b>Ecliptic latitude</b> in the body’s panel, once a month-->
+  <!--FIELDS Your two bodies
+  b1 | First body | | text
+  b2 | Second body, if there is time | | text | opt
+  -->
+  <!--GRID l1 | Ecliptic latitude of your first body
+  head: Reading
+  col: m | Months on |
+  col: b | Latitude β | ° | get=position | of=b1 | pace=30.44 | min=-20 | max=20
+  row: 0 | m=0
+  row: 1 | m=1
+  row: 2 | m=2
+  row: 3 | m=3
+  row: 4 | m=4
+  row: 5 | m=5
+  row: 6 | m=6
+  row: 7 | m=7
+  row: 8 | m=8
+  row: 9 | m=9
+  row: 10 | m=10
+  row: 11 | m=11
+  row: 12 | m=12
+  need: 8
+  -->
+  <!--GRID l2 | Ecliptic latitude of your second body
+  head: Reading
+  col: m | Months on |
+  col: b | Latitude β | ° | opt | get=position | of=b2 | pace=30.44 | min=-20 | max=20
+  row: 0 | m=0
+  row: 1 | m=1
+  row: 2 | m=2
+  row: 3 | m=3
+  row: 4 | m=4
+  row: 5 | m=5
+  row: 6 | m=6
+  row: 7 | m=7
+  row: 8 | m=8
+  row: 9 | m=9
+  row: 10 | m=10
+  row: 11 | m=11
+  row: 12 | m=12
+  need: 0
+  -->
+  <!--PLOT lat | Your two bodies through the year
+  x: l1.m | months
+  y: l1.b | first body (degrees)
+  y: l2.b | second body
+  -->
+  <!--OLD zodiac 7-->
+  <!--CHECK second
+  ? The latitude is the ___ number in <b>Ecliptic lon / lat</b>.
+  + second ::
+  - first :: That is the longitude, along the ecliptic.
+  -->
+  <!--CHECK onebody
+  ? You do ___ at a time.
+  + one body :: The panel follows the body you chose.
+  - all six bodies :: Read the third step again.
+  -->
+</section>
+<section id="result" data-part="project" data-min="8">
+  <h2>How narrow is the band?</h2>
+  <!--OLD zodiac 5.4-->
+  <!--GRID ex | The largest latitudes (your group’s together; a dash where there is none)
+  head: Body
+  col: n | Largest north (+) | ° | text | min=0 North is +. | max=20
+  col: s | Largest south (−) | ° | text | min=-20 | max=0 South is −.
+  row: Moon
+  row: Mercury
+  row: Venus
+  row: Mars
+  row: Jupiter
+  row: Saturn
+  need: 2
+  -->
+  <!--CHECK nearer
+  ? The same tilt looks like a bigger angle when the planet is ___.
+  + near the Earth ::
+  - far away :: Nearer looks bigger.
+  -->
+  <!--WRITE shape | What does the band say about the shape of the solar system?-->
+</section>

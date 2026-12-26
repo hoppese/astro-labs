@@ -1,0 +1,114 @@
+<!--
+lab: star-colors
+at: idea=1 look=1 stars=4 temperature=5
+panel: counts
+hand: 1.1,2
+left: goal 1; goal 2; steps 2.3; steps 2.5
+title: The colors of the stars
+lede: Heat a poker and it glows dull red, then orange, then yellow-white: the hotter, the bluer. Stars do the same. Measure eleven stars through a blue and a red filter, and read their temperatures from their color.
+-->
+<!--WORDS
+  calculation the figure makes => calculation the figure in part 1 makes
+  The activity panel (its step 6) gives a table => The table below gives
+-->
+<!--WORDS
+  What can go wrong in Part 1 => What can go wrong
+  <li>Part 1: the table => <li>The table
+  (Part 1) against => (this activity) against
+  (Part 2). Where => (<a href="star-spectra.html">the spectra activity</a>). Where
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: hotter is bluer</h2>
+  <!--OLD goal 3-->
+  <!--OLD idea 1-5-->
+  <!--CHECK blue
+  ? A blue star has a ___ ratio of B counts to R counts.
+  + big ::
+  - small :: That is a red star.
+  -->
+  <!--CHECK hot
+  ? A hotter body gives out ___ at every wavelength.
+  + more light :: And most of the extra is blue.
+  - less light :: Look at the curves again.
+  -->
+</section>
+<section id="look" data-part="project" data-min="6">
+  <h2>The photometer: look first</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.2-->
+  <!--FIELDS Look first
+  more | Which lets through more of Rigel’s light, B or R? | | text
+  more2 | And of Betelgeuse’s? | | text
+  -->
+  <!--CHECK counts
+  ? The photometer shows ___.
+  + the counts one exposure collects ::
+  - the star’s temperature :: That is for you to find.
+  -->
+</section>
+<section id="stars" data-part="project" data-min="22">
+  <h2>Eleven stars</h2>
+  <!--OLD steps 2.4
+    , then <b>Record</b> (top of the notebook). If Record asks about another object, click <b>Record</b> again. => , and send each count to this guide.
+  -->
+  <!--SEND the counts in the star’s panel: first B, then R-->
+  <!--GRID t | Eleven stars
+  head: Star
+  col: b | B counts | counts | get=custom | is=B filter | of=row
+  col: r | R counts | counts | get=custom | is=R filter | of=row
+  col: q | B ÷ R | | = b / r | tol=0.01
+  row: Aldebaran
+  row: Alnitak
+  row: Bellatrix
+  row: Betelgeuse
+  row: Capella
+  row: Castor
+  row: Polaris
+  row: Pollux
+  row: Procyon
+  row: Rigel
+  row: Sirius
+  -->
+  <!--CHECK order
+  ? You divide ___.
+  + B counts by R counts ::
+  - R counts by B counts :: Then a blue star would have a small ratio.
+  -->
+</section>
+<section id="temperature" data-part="project" data-min="15">
+  <h2>From the ratio to the temperature</h2>
+  <!--OLD table 1-5-->
+  <!--OLD steps 2.6
+    in the activity panel (its step 6), in proportion => below, in proportion
+  -->
+  <table class="rec narrow" aria-label="The ratio a blackbody gives at each temperature"><tr><th>B ÷ R</th><th>Temperature (K)</th></tr><tr><td>0.12</td><td>3,000</td></tr><tr><td>0.18</td><td>3,500</td></tr><tr><td>0.25</td><td>4,000</td></tr><tr><td>0.33</td><td>4,500</td></tr><tr><td>0.41</td><td>5,000</td></tr><tr><td>0.56</td><td>6,000</td></tr><tr><td>0.70</td><td>7,000</td></tr><tr><td>0.82</td><td>8,000</td></tr><tr><td>1.03</td><td>10,000</td></tr><tr><td>1.19</td><td>12,000</td></tr><tr><td>1.36</td><td>15,000</td></tr><tr><td>1.55</td><td>20,000</td></tr><tr><td>1.66</td><td>25,000</td></tr><tr><td>1.74</td><td>30,000</td></tr><tr><td>1.84</td><td>40,000</td></tr></table>
+  <p>Do three stars yourself: Betelgeuse, Capella and Sirius. The guide then does the same for the other eight, from your own ratios, and shows its working when you click a box.</p>
+  <!--GRID k | The temperatures
+  head: Star
+  col: q | Your ratio, from the last part | 
+  col: T | Temperature | K | = interp(q, [0.12,3000], [0.18,3500], [0.25,4000], [0.33,4500], [0.41,5000], [0.56,6000], [0.70,7000], [0.82,8000], [1.03,10000], [1.19,12000], [1.36,15000], [1.55,20000], [1.66,25000], [1.74,30000], [1.84,40000]) | tol=0.02 | min=1500 | max=80000
+  row: Betelgeuse | q=@t_q_4
+  row: Capella | q=@t_q_5
+  row: Sirius | q=@t_q_11
+  row: Aldebaran | q=@t_q_1
+  row: Alnitak | q=@t_q_2
+  row: Bellatrix | q=@t_q_3
+  row: Castor | q=@t_q_6
+  row: Polaris | q=@t_q_7
+  row: Pollux | q=@t_q_8
+  row: Procyon | q=@t_q_9
+  row: Rigel | q=@t_q_10
+  hand: 3
+  -->
+  <!--WRITE order2 | Your stars in order of their ratio, largest first-->
+  <!--WRITE one | How many kelvin is 1% near 3,500 K, and near 30,000 K?-->
+  <!--OLD steps 3
+    <li><b>Recording before both filters.</b> Record copies the <i>last</i> exposure through each filter, so a row can carry the previous star’s count.</li> => 
+    <li><b>Closing the notebook.</b> The tab <b>Open the notebook</b> (right edge) brings it back, with your rows.</li> => 
+  -->
+  <!--CHECK third
+  ? A ratio a third of the way from one row to the next has a temperature ___.
+  + a third of the way between the two rows ::
+  - equal to the nearer row’s :: Go between them in proportion.
+  -->
+</section>

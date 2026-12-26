@@ -1,0 +1,93 @@
+<!--
+lab: moon-apsides
+at: idea=1 size=1 measure=1 result=4 overhead=5
+-->
+<!--WORDS
+  The filled-in table, with your working. => The filled-in table, and <i>e</i>.
+  <b>Extra.</b> On one night => <b>On one night</b>
+  (See below.) => (The figure below shows it.)
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: an oval, with the Earth off-center</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-3-->
+  <!--CHECK peri
+  ? At perigee the Moon is ___.
+  + nearest ::
+  - farthest :: That is apogee.
+  -->
+  <!--CHECK e0
+  ? A circle has an eccentricity of ___.
+  + 0 ::
+  - 1 :: Close to 1 is a long, thin oval.
+  -->
+</section>
+<section id="size" data-part="project" data-min="6">
+  <h2>Nearer looks bigger</h2>
+  <!--OLD size 1-4-->
+  <!--OLD ecc 1-3-->
+  <!--CHECK upside
+  ? The ratio of the sizes is the ratio of the distances ___.
+  + upside down ::
+  - squared :: Twice as far looks half as big.
+  -->
+  <!--CHECK nod
+  ? To find the eccentricity you need ___.
+  + only the two angles ::
+  - the Moon’s distance in kilometers :: It cancels.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="14">
+  <h2>Measure the Moon, near and far</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.3-->
+  <!--SEND the Moon’s row in the angle tool, and beside the clock-->
+  <p>The clock shows local time. What you send is written in UTC.</p>
+  <p>To type it yourself, click the clock: the UTC time is at the bottom.</p>
+  <!--GRID m | The Moon
+  head: At
+  col: d | Date and time (UTC) | | text | get=time | ask
+  col: s | Angular diameter | ′ | get=separation | at=d,3600 | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges | above=m_s_2; | ask
+  row: Perigee
+  row: Apogee
+  -->
+  <!--CHECK acrossc
+  ? You measure straight across the Moon’s ___.
+  + middle ::
+  - lit edge :: Any other line is too short.
+  -->
+  <!--CHECK samerow
+  ? At apogee you ___.
+  + just read the same row :: It follows the Moon.
+  - start again with two new clicks :: The same small slip in both sizes mostly cancels.
+  -->
+</section>
+<section id="result" data-part="project" data-min="7">
+  <h2>The ratio and the eccentricity</h2>
+  <!--OLD steps 2.4-->
+  <!--FIELDS Your results
+  q | Distance at apogee ÷ distance at perigee | | = m_s_1 / m_s_2 | tol=0.003 | min=1 | max=1.5
+  e | Eccentricity e | | = (m_s_1 - m_s_2) / (m_s_1 + m_s_2) | tol=0.04 | min=0 | max=0.25
+  -->
+  <p>The Moon’s oval changes a little from month to month, so the <i>e</i> of one month can differ from the average in a table of the planets and moons.</p>
+  <!--CHECK bigger
+  ? The ratio is bigger than 1 because apogee is ___.
+  + farther ::
+  - nearer :: Look at the figure in part 1.
+  -->
+</section>
+<section id="overhead" data-part="project" data-min="7">
+  <h2>Overhead is nearer</h2>
+  <!--OLD steps 2.5-->
+  <!--OLD wrong 1-3-->
+  <!--FIELDS One night
+  lo | Size soon after rising | ′ | get=separation | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges | ask
+  hi | Size when highest | ′ | get=separation | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges | ask
+  -->
+  <!--WRITE why | Why is it a little different?-->
+  <!--CHECK near
+  ? With the Moon overhead you are ___ to it.
+  + one Earth radius nearer ::
+  - one Earth radius farther :: Look at the orange line.
+  -->
+</section>

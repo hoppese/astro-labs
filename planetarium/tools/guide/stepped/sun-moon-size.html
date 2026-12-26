@@ -1,0 +1,94 @@
+<!--
+lab: sun-moon-size
+safety: screen
+at: idea=1 measure=1 ratio=2 others=3
+panel: events
+needs: How many times farther the Sun is than the Moon, from the <a href="half-moon.html">half-Moon</a> activity.
+-->
+<!--WORDS
+  to the Moon’s, with your working. => to the Moon’s.
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: the same angle</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-7-->
+  <!--CHECK same
+  ? Two things look the same size when they fill the same ___.
+  + angle ::
+  - distance :: The Sun and the Moon are at very different distances.
+  -->
+  <!--CHECK scaled
+  ? If two things look equally big, the one 5 times farther away is ___ times wider.
+  + 5 :: One triangle is a scaled-up copy of the other.
+  - 25 :: Look at the two triangles again.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="10">
+  <h2>Measure both disks</h2>
+  <!--OLD edges 1-2-->
+  <!--OPEN-->
+  <!--OLD steps 2.1-->
+  <!--SEND each row of the angle tool-->
+  <!--OLD steps 3-->
+  <!--GRID ph | The Sun and the Moon during the eclipse
+  head: When
+  col: s | Sun’s angular diameter | ′ | get=separation | min=30.9 The Sun is about half a degree wide, never this little. Did a click miss its edge? | max=33.1 The Sun is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Sun,edges
+  col: m | Moon’s angular diameter | ′ | get=separation | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges
+  row: partial phase (the start)
+  -->
+  <!--CHECK names
+  ? Both ends of a row must name ___.
+  + the same body :: Sun limb → Sun limb, or Moon limb → Moon limb.
+  - the Sun and the Moon :: That would be the distance between them.
+  -->
+  <!--CHECK opp
+  ? You click one edge, then ___.
+  + the opposite edge :: Through the center, that is a full diameter.
+  - the center :: That is only a radius.
+  -->
+</section>
+<section id="ratio" data-part="project" data-min="8" data-skip="No number from the half-Moon activity yet? You can fill it in later.">
+  <h2>The ratio of the true diameters</h2>
+  <!--AGAIN idea 7-->
+  <!--OLD steps 2.2-->
+  <!--FIELDS The Sun in Moon widths
+  dist | How many times farther the Sun is than the Moon | times | from=half-moon.far | min=1 | max=100000
+  r | Sun’s angular size ÷ Moon’s angular size | | = ph_s_1 / ph_m_1 | tol=0.01 | min=0.7 | max=1.4
+  wide | Sun’s diameter ÷ Moon’s diameter | times | = r * dist
+  -->
+  <!--CHECK bring
+  ? The number of times farther comes from ___.
+  + the half-Moon activity ::
+  - this eclipse :: An eclipse shows the two angles, not the distances.
+  -->
+  <!--CHECK near1
+  ? When the two disks look the same size, the first factor is about ___.
+  + 1 ::
+  - 100 :: Divide two nearly equal numbers.
+  -->
+</section>
+<section id="others" data-part="project" data-min="12">
+  <h2>Totality, and an annular eclipse</h2>
+  <!--OLD steps 2.3-2.4-->
+  <!--SEND each row of the angle tool, at each eclipse, and beside the clock for the date-->
+  <!--GRID two | Two more moments
+  head: When
+  col: d | Date | | text | get=time | ask
+  col: s | Sun’s angular diameter | ′ | get=separation | min=30.9 The Sun is about half a degree wide, never this little. Did a click miss its edge? | max=33.1 The Sun is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Sun,edges | at=d,43200 | ask
+  col: m | Moon’s angular diameter | ′ | get=separation | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead? | of=Moon,edges | at=d,43200 | ask
+  col: b | Which is bigger? | | text | largest=Sun:s,Moon:m
+  row: totality
+  row: an annular eclipse
+  -->
+  <!--CHECK cover
+  ? In a total eclipse the Sun is ___.
+  + completely covered ::
+  - left as a bright ring :: That is an annular eclipse.
+  -->
+  <!--CHECK hidden
+  ? At totality you read the old rows because ___.
+  + the Sun’s edge is hidden :: The rows follow the Sun and the Moon as the clock moves.
+  - the angle tool is switched off :: It still works. What is behind the Moon now?
+  -->
+  <!--WRITE agree | Does the bigger disk at totality agree with the eclipse being total? Why might the sizes change from one eclipse to another?-->
+</section>

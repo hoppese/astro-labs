@@ -1,0 +1,115 @@
+<!--
+lab: star-spectra
+at: idea=1 lines=1 sort=3 peaks=4 compare=5
+from: star-colors
+title: @
+lede: Spread the light of a star into a spectrum, and dark lines appear in it. Sort ten stars by their lines, as Annie Jump Cannon did, then find their temperatures from where each spectrum is brightest. Do the two orders agree?
+hand: 1.2
+-->
+<!--WORDS
+  What can go wrong in Part 2 => What can go wrong
+  <li>Part 2: the table => <li>The table
+  your color temperatures from Part 1? => your color temperatures from “<a href="star-colors.html">The colors of the stars</a>”?
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: a smooth glow with dark lines</h2>
+  <!--OLD spectra 2-6-->
+  <!--CHECK lines
+  ? The dark lines are made by atoms in the star’s ___.
+  + cooler outer layers ::
+  - hot center :: The light comes from deeper down, and the outer layers take some of it.
+  -->
+  <!--CHECK depth
+  ? On a flat continuum, a dip whose bottom reads 0.7 is ___ deep.
+  + 0.3 :: 1 minus the reading.
+  - 0.7 :: That is what is left, not what is missing.
+  -->
+</section>
+<section id="lines" data-part="project" data-min="18">
+  <h2>The lines of ten stars</h2>
+  <!--OPEN-->
+  <!--OLD spectra-steps 1.1-1.2-->
+  <!--GRID s | Ten stars
+  head: Star
+  col: l | Lines seen (and how deep) | | text
+  row: Aldebaran
+  row: Alnitak
+  row: Bellatrix
+  row: Betelgeuse
+  row: Capella
+  row: Castor
+  row: Polaris
+  row: Procyon
+  row: Rigel
+  row: Sirius
+  -->
+  <!--CHECK hyd
+  ? A line at 656 nm belongs to ___.
+  + hydrogen ::
+  - sodium :: Its line is at 589 nm.
+  -->
+</section>
+<section id="sort" data-part="project" data-min="10">
+  <h2>Sort them</h2>
+  <!--OLD spectra 7-11-->
+  <!--OLD spectra-steps 1.3-->
+  <!--FIELDS Your sequence
+  seq | The ten stars in order, each with its letter | | text
+  -->
+  <!--CHECK seven
+  ? In Cannon’s sequence the lines change ___.
+  + gradually from one letter to the next ::
+  - at random :: That is why there is one order.
+  -->
+  <!--CHECK cool
+  ? The saw-tooth bands of molecules come ___ in the sequence.
+  + last ::
+  - first :: The helium lines come first.
+  -->
+</section>
+<section id="peaks" data-part="project" data-min="16">
+  <h2>Where is each spectrum brightest?</h2>
+  <!--OLD wien 1-4-->
+  <!--OLD spectra-steps 1.4-->
+  <!--SEND the pin, in the Spectrograph card, if you pin the peak-->
+  <!--GRID p | The peaks
+  head: Star
+  col: w | Peak wavelength (300 where it still rises there) | nm | get=custom | min=250 | max=1100 | of=row | fx=flat:off
+  col: T | 2,898,000 ÷ peak (more than this, where it still rises) | K | = 2898000 / w | tol=0.01
+  row: Aldebaran
+  row: Alnitak
+  row: Bellatrix
+  row: Betelgeuse
+  row: Capella
+  row: Castor
+  row: Polaris
+  row: Procyon
+  row: Rigel
+  row: Sirius
+  -->
+  <!--FIELDS The hottest
+  rank | The stars that still rise at 300 nm, hottest first | | text
+  -->
+  <!--CHECK over
+  ? You read the peak ___.
+  + over the dips :: The dips are light taken away.
+  - at the bottom of the deepest dip :: That is a line, not the glow.
+  -->
+  <!--CHECK short
+  ? The hotter the star, the ___ the wavelength of its peak.
+  + shorter ::
+  - longer :: Look at the equation.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="8">
+  <h2>Compare</h2>
+  <!--OLD spectra-steps 1.5-->
+  <p>No color temperatures yet? Compare the two orders you have here, and say so.</p>
+  <!--WRITE cmp | Is the order of the lines the order of temperature? Which way does it run? How do these compare with your color temperatures?-->
+  <!--OLD spectra-steps 2-->
+  <!--CHECK way
+  ? You compare two orders: by ___.
+  + lines, and by temperature ::
+  - name, and by brightness :: Neither tells how hot a star is.
+  -->
+</section>

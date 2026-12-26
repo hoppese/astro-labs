@@ -785,6 +785,8 @@ export function deepRecord(ref) {
   return s;
 }
 export const deepName = (ref) => { const s = deepRecord(ref); return s.id ? 'Gaia DR3 ' + s.id : 'Gaia DR3 star, G ' + s.mag.toFixed(2); };
+/** Its catalog place (J2000 axes, degrees): the same before and after the online look-up gives it its full name (js/lab-link/). */
+export const deepPlace = (ref) => { const s = deepRecord(ref); return [+s.ra0.toFixed(5), +s.dec0.toFixed(5)]; };
 export const deepKey = (ref) => 'g' + ref.t.key + ':' + ref.i;
 /** Apparent parallax (mas) of a deep star for objects.js (0 when Gaia has none or it is negative). */
 export const deepParallax = (ref) => { const w = ref.t.plx[ref.i]; return w > 0 ? w : 0; };

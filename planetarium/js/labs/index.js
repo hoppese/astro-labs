@@ -33,6 +33,8 @@ import { reloadedLab, initResume } from './resume.js';
 import { marks } from './stopwatch.js';
 import { toggleCalc } from './calc.js';
 import { initNotebookHost, toggleNotebook, notebookOpen } from '../notebook/host.js';
+import { initLabLink } from '../lab-link/index.js';
+import { link as guide } from '../lab-link/link.js';      // (a guide opened this page: at which step)
 
 const FLASK = '<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.200 9.200A1.800 1.800 0 0 0 6.400 21h11.200a1.800 1.800 0 0 0 1.600-2.800L14 9V3"/><path d="M7.600 15h8.800"/></svg>';
 
@@ -54,6 +56,7 @@ const MENU = [
   { id: 'measure', ico: '&#8736;', label: 'Measure an angle', k: 'R', run: () => toggleMeasure(), on: () => measure.active },
   { id: 'calc', ico: '&#8776;', label: 'Calculator · angles, times, big numbers', run: () => toggleCalc() },
   { id: 'notebook', ico: '&#9638;', label: 'Notebook · table, graph, model', run: () => toggleNotebook(), on: () => notebookOpen() },
+  { id: 'lablink', ico: '&#8614;', label: 'Send to guide', card: 'lablink' },
   null,
   { id: 'link', ico: '&#128279;', label: 'Copy link to this view', run: copyLink },
 ];
@@ -131,7 +134,7 @@ export function initLabsSuite() {
   document.head.appendChild(link);
   initShadow();
   initLabs();                     // the lab card sits at the top of the dock
-  initStopwatch(); initEvents(); initCompare(); initSquareOn(); initTrails(); initCorrections(); initSpectrograph();
+  initStopwatch(); initEvents(); initCompare(); initSquareOn(); initTrails(); initCorrections(); initSpectrograph(); initLabLink();
   addOverlay(drawShadow); addOverlay(drawTrail); addOverlay(drawCompare);
   initClusters(); addOverlay(drawClusters);
   buildMenu();
@@ -160,7 +163,7 @@ export function initLabsSuite() {
   const back = reloadedLab();       // a reload: back to the step, the date and the view (not only to the notebook)
   initResume();
   if (back && (id ? back.id === id : !extra)) { if (back.atStart) startLab(back.id); else resumeAt(back); }
-  else if (id && labById(id)) startLab(id, { extra });
+  else if (id && labById(id)) startLab(id, { extra, show: guide.lab === id && guide.at ? guide.at - 1 : 0 });
   else if (extra) applySetup(extra);
   else if (id === 'list') openLabsList();
 

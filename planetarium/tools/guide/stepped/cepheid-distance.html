@@ -1,0 +1,138 @@
+<!--
+lab: cepheid-distance
+at: idea=1 leavitt=1 compare=2 nights=5 period=6 distance=7
+panel: counts
+title: How far is δ Cephei?
+hand: 1.1,2
+left: goal 1; goal 2; goal 3; steps 3.3; calibrate 4; calibrate 7
+lede: A lamp of known wattage tells you how far away it is from how bright it looks. Henrietta Leavitt found a kind of star whose wattage you can read from a clock: the slower it pulses, the more light it gives out. Time its pulse, measure how bright it looks, and the inverse-square law gives its distance.
+-->
+<section id="idea" data-part="project" data-min="12">
+  <h2>The idea: a standard candle</h2>
+  <!--OLD idea 1-8
+    use this slider => the slider in the last part does it
+  -->
+  <!--OLD idea 10-11-->
+  <!--CHECK candle
+  ? A standard candle is a star whose ___ you can know without its distance.
+  + luminosity ::
+  - color :: Every star’s color can be seen.
+  -->
+  <!--CHECK five
+  ? Five magnitudes fainter is the same star ___ farther.
+  + 10 times :: 100 times less light.
+  - 5 times :: Read “Magnitudes” again.
+  -->
+</section>
+<section id="leavitt" data-part="project" data-min="9">
+  <h2>Leavitt’s law</h2>
+  <!--OLD leavitt 1-3
+    the law is this graph. Set your period and read the absolute magnitude. => the law is a line on a graph. In the last part you will set your own period on it and read the absolute magnitude.
+  -->
+  <!--OLD leavitt 5-7-->
+  <!--CHECK slow
+  ? The longer a Cepheid’s period, the ___ it is.
+  + more luminous ::
+  - fainter :: Read the law again.
+  -->
+  <!--CHECK max
+  ? The period is the time from ___.
+  + maximum to maximum ::
+  - brightest to faintest :: That is only part of a cycle.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="10">
+  <h2>A comparison star</h2>
+  <!--OLD photometry 1
+    whose magnitude its panel gives: => whose magnitude its panel gives.
+  -->
+  <!--OLD photometry 3-->
+  <!--OPEN-->
+  <!--OLD steps 2-->
+  <!--OLD steps 3.1-3.2-->
+  <!--SEND the counts in the star’s panel-->
+  <!--FIELDS The comparison star
+  cn | Comparison star <small>(its name comes with its counts)</small> | | text
+  cm | Its magnitude | | min=-2 | max=15
+  -->
+  <!--GRID c | Its counts, one second apart
+  head: Reading
+  col: n | Counts | counts | get=custom | of=cn | not=δ Cephei
+  rows: 6
+  need: 4
+  -->
+  <!--FIELDS Its average
+  ca | Average counts | counts | = avg(c_n) | tol=0.002
+  -->
+  <!--CHECK steady
+  ? The comparison star must be ___.
+  + steady ::
+  - another variable :: Then you could not tell which one changed.
+  -->
+</section>
+<section id="nights" data-part="project" data-min="25">
+  <h2>Night after night</h2>
+  <!--OLD sampling 1-3
+    The Notebook does this for you (<b>Graph options</b>, <b>Fold by a period</b>). => This guide does it for you: see the column <b>Phase</b>.
+  -->
+  <!--OLD steps 3.4
+    Step a day (<kbd>]</kbd>; <kbd>&gt;</kbd> steps an hour), press <b>Record</b>. => Step the clock one day at a time (the key <kbd>]</kbd>; the key <kbd>&gt;</kbd> steps one hour), and send the time and the counts.
+  -->
+  <!--SEND the clock, and the counts in δ Cephei’s panel-->
+  <!--GRID d | δ Cephei
+  head: Reading
+  col: j | Date | JD | get=time | of=δ Cephei
+  col: n | Counts | counts | get=custom | at=j,90 | of=δ Cephei
+  col: t | Days since the first | days | = j - d_j_1 | page
+  col: f | Phase, with your period | | = frac(t / P) | page
+  rows: 36
+  need: 15
+  -->
+  <!--PLOT lc | The light curve
+  x: d.t | days since the first reading
+  y: d.n | counts
+  -->
+  <!--CHECK often
+  ? You read a variable star ___ per cycle.
+  + several times ::
+  - once :: Then the joined-up dots show a false, slower wave.
+  -->
+</section>
+<section id="period" data-part="project" data-min="10">
+  <h2>The period</h2>
+  <!--OLD steps 3.5
+    In the <b>Graph and model</b> tab, graph counts against date. You see several cycles. In <b>Graph options</b> tick <b>Fold by a period</b>: a slider appears under the graph. => The graph in the last part shows several cycles. The one below is folded by a period, with a slider under it.
+  -->
+  <!--PLOT fold | Folded on your period
+  x: d.f | phase (part of a cycle)
+  y: d.n | counts
+  slider: P | Period P | 2 | 12 | 0.01 | 9 | days
+  -->
+  <!--CHECK right
+  ? With the right period, the cycles ___.
+  + fall on one clean curve ::
+  - spread out evenly :: That is a wrong period.
+  -->
+</section>
+<section id="distance" data-part="project" data-min="12">
+  <h2>The distance</h2>
+  <!--OLD steps 3.6-3.8-->
+  <!--OLD photometry 2-->
+  <!--OLD leavitt 4-->
+  <!--OLD idea 9-->
+  <!--FIELDS δ Cephei
+  av | Average counts over whole cycles | counts | fits=avg(d_n),0.2
+  m | Average apparent magnitude m | | min=1 | max=8 | fits=cm-2.5*log(av/ca),+0.1
+  M | Absolute magnitude M, from the law | | min=-7 | max=0 | fits=-2.43*(log(P)-1)-4.05,+0.15
+  pc | Distance | pc | min=50 | max=1500 | fits=10*10^((m-M)/5),0.08
+  ly | Distance | light-years | = pc * 3.26 | tol=0.01 | min=160 | max=5000
+  px | Parallax distance (after closing the activity) | pc | min=50 | max=1500
+  -->
+  <!--WRITE how | How did you find the period and the average?-->
+  <!--OLD steps 5-->
+  <!--CHECK whole
+  ? You average the counts over ___.
+  + whole cycles ::
+  - the brightest nights :: The star spends longer faint than bright.
+  -->
+</section>

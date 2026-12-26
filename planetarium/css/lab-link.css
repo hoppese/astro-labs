@@ -1,0 +1,22 @@
+/* lab-link.css: the "Send to guide" buttons beside a reading, and their card (js/lab-link/) */
+.ll-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.mp-row > .ll-btns, .sw-list li > .ll-btns { grid-column: 1 / -1; } .sw-list li > .ll-btns { grid-column: 2 / -1; }
+.sw-total .ll-btns { justify-content: flex-start; }
+.ll-b { min-height: 24px; padding: 2px 8px; border-radius: 7px; border: 1px solid rgba(232, 184, 106, 0.6); background: rgba(232, 184, 106, 0.1); color: #ffe2a8; font: 600 11.5px var(--font); cursor: pointer; white-space: nowrap; }
+.ll-b:hover { background: rgba(232, 184, 106, 0.24); }
+.ll-b.quiet { border-color: var(--line-strong); background: none; color: #cfd9e5; } .ll-b.quiet:hover { background: rgba(255, 255, 255, 0.1); }
+.ll-row { display: grid; grid-template-columns: 1fr auto auto; gap: 1px 5px; align-items: center; padding: 5px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.ll-n { grid-column: 1; color: #cfd9e5; overflow-wrap: anywhere; } .ll-v { grid-column: 1; font: 600 11.5px var(--mono); color: #fff; overflow-wrap: anywhere; }
+.ll-row .ll-b { grid-row: 1 / span 2; } .ll-row .ll-b:nth-of-type(1) { grid-column: 2; } .ll-row .ll-b:nth-of-type(2) { grid-column: 3; }
+#card-lablink h4 { margin: 9px 0 3px; font: 700 12px var(--font); color: var(--accent); }
+.ll-line textarea { display: block; width: 100%; margin-top: 3px; background: rgba(0, 0, 0, 0.3); color: var(--text); border: 1px solid var(--line-strong); border-radius: 7px; font: 400 11px var(--mono); }
+.infopanel td .ll-btns { font-family: var(--font); } .spg-read .ll-one, .spec-read .ll-one { margin-left: 4px; }
+.sw-new { margin-bottom: 4px; }
+.ev-list .ll-btns { margin: 0 0 6px 8px; }
+/* the clock's button takes two short lines, so that the bar keeps room for the angle tool; on a phone, one */
+.ll-clock { flex: none; padding: 3px 9px; line-height: 1.15; font-size: 12px; } .ll-clock span { display: block; }
+/* the bar is fullest when a guide opened the page and the clock shows EST or EDT: narrower buttons, and the angle tool never scrolls out of it */
+@media (min-width: 1000px) { .ll-inline .toolbar { justify-content: flex-start; } .toolbar .tool[data-key="measure"] { position: sticky; right: 0; background: #0a0f18; box-shadow: -8px 0 8px #0a0f18; } }
+@media (min-width: 1000px) and (max-width: 1640px) { .ll-inline .tool { width: 31px; } .ll-inline .toolbar { gap: 2px; } .ll-inline .toolbar .gap { margin: 0 2px; } .ll-inline .bottombar .clock .wd { display: none; } .ll-inline .timebox { gap: 5px; } }
+@media (pointer: coarse) { .ll-b { min-height: 36px; } }
+.ll-ans { flex: 1 0 100%; color: #cfd9e5; font: 400 12px/1.35 var(--font); white-space: normal; }

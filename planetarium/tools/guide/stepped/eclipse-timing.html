@@ -1,0 +1,144 @@
+<!--
+lab: eclipse-timing
+safety: screen
+at: shadow=1 contacts=1 first=1 rest=3 width=6 earth=7
+-->
+<!--WORDS
+  Here a small effect (above). => Here a small effect (see “A chord, not a diameter” in part 2).
+-->
+<section id="shadow" data-part="project" data-min="6">
+  <h2>Shadows from a big light</h2>
+  <!--OLD goal 1-3-->
+  <!--OLD shadow 1-4
+    From the shadow to the Earth => From the shadow to the Earth, later in this guide
+  -->
+  <!--CHECK umb
+  ? Where the Earth hides the whole Sun, the shadow is called the ___.
+  + umbra ::
+  - penumbra :: There only part of the Sun is hidden.
+  -->
+  <!--CHECK narrow
+  ? Behind the Earth, the umbra gets ___.
+  + narrower ::
+  - wider :: That is the penumbra.
+  -->
+</section>
+<section id="contacts" data-part="project" data-min="8">
+  <h2>The four contacts, and how the timing works</h2>
+  <!--OLD contacts 1-3-->
+  <!--OLD method 1-7-->
+  <!--CHECK u1
+  ? At U1 the Moon ___.
+  + first touches the umbra ::
+  - is completely covered :: That is U2.
+  -->
+  <!--CHECK one
+  ? From U1 to U2 the Moon’s leading edge moves ___.
+  + one Moon diameter ::
+  - one Earth diameter :: Look at the figure of the four contacts.
+  -->
+</section>
+<section id="first" data-part="project" data-min="8">
+  <h2>First contact, and the shape of the shadow</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-->
+  <!--SEND <b>Mark 1</b> in the Stopwatch card-->
+  <!--GRID t | The contacts
+  head: Contact
+  col: at | Date and time | | text | get=time | nth=1/4
+  row: U1
+  -->
+  <!--OLD shape 1-4-->
+  <!--OLD steps 2.2-->
+  <!--FIELDS The shape
+  eye | How wide is the whole shadow circle, by eye? | Moon diameters | min=1 | max=10
+  -->
+  <!--WRITE edge | Is the edge ever straight? Ever curved the other way?-->
+  <!--CHECK bite
+  ? The bite to wait for is ___.
+  + almost black :: The dull gray before it is the penumbra.
+  - pale gray :: That is the penumbra. Wait a little longer.
+  -->
+  <!--CHECK back1
+  ? <kbd>Shift</kbd> + <kbd>↓</kbd> moves the clock ___.
+  + back one minute ::
+  - on by an hour :: Read the first step again.
+  -->
+</section>
+<section id="rest" data-part="project" data-min="12">
+  <h2>The other three contacts</h2>
+  <!--OLD steps 2.3-2.5-->
+  <!--SEND each mark in the Stopwatch card-->
+  <!--GRID u | The other contacts
+  head: Contact
+  col: at | Date and time | | text | get=time | nth=2/4;3/4;4/4 | after=t_at_1;u_at_1;u_at_2
+  row: U2
+  row: U3
+  row: U4
+  -->
+  <!--OLD steps 4-->
+  <!--CHECK total
+  ? Between U2 and U3 the Moon is ___.
+  + completely inside the umbra :: That is totality.
+  - completely outside it :: That is before U1 and after U4.
+  -->
+  <!--CHECK long
+  ? Totality in this eclipse lasts ___.
+  + well over an hour ::
+  - about a minute :: That is more like a solar eclipse.
+  -->
+</section>
+<section id="width" data-part="project" data-min="10">
+  <h2>How wide is the shadow?</h2>
+  <!--OLD steps 2.6
+    Fill in the table and use the formulas above. => Send each time, or type it in seconds.
+  -->
+  <!--GRID i | Times between the contacts
+  head: Interval
+  col: s | Seconds | s | get=time | between=t_at_1,u_at_1;t_at_1,u_at_2;u_at_2,u_at_3;u_at_1,u_at_3 | like=;;i_s_1 0.05;i_s_2 0.05 | min=300 | max=40000
+  row: U1 → U2 (one Moon diameter)
+  row: U1 → U3 (the whole umbra)
+  row: U3 → U4 (one Moon diameter)
+  row: U2 → U4 (the whole umbra)
+  -->
+  <!--SEND the time between the two marks you pressed (such as “mark 1 to mark 3”)-->
+  <!--FIELDS The shadow in Moon diameters
+  w1 | (U1 → U3) ÷ (U1 → U2) | | = i_s_2 / i_s_1 | min=1.1 | max=7
+  w2 | (U2 → U4) ÷ (U3 → U4) | | = i_s_4 / i_s_3 | min=1.1 | max=7
+  w | The average | Moon diameters | = (w1 + w2) / 2 | min=1.1 | max=7
+  -->
+  <!--CHECK cancel
+  ? Dividing one time by the other makes the Moon’s ___ cancel.
+  + speed ::
+  - color :: Read the method in part 2 again.
+  -->
+  <!--CHECK pair
+  ? The second pair of times is a ___ on the first.
+  + check :: Then you average the two.
+  - replacement :: You use both.
+  -->
+</section>
+<section id="earth" data-part="project" data-min="10">
+  <h2>From the shadow to the Earth</h2>
+  <!--OLD taper 1-5-->
+  <!--FIELDS The Moon and the Earth
+  earth | Earth’s diameter | Moon diameters | = w + 1 | min=2 | max=8
+  moon | Moon’s size as a fraction of the Earth’s | | = 1 / earth | tol=0.03 | min=0.1 | max=0.6
+  -->
+  <!--OLD steps 2.7
+    Measure the umbra and the Moon edge to edge with the angle tool (<kbd>R</kbd>; click near an edge to snap, away from where the edges cross). Do the timing, the measurement and your estimate by eye agree? => Measure the umbra with the angle tool (<kbd>R</kbd>): click its outline, then the opposite side of it, away from the Moon. Then measure the Moon, the dark red disk inside the outline, the same way. The words at the pointer say what a click will take, and the two rows must read <b>Umbra limb → Umbra limb</b> and <b>Moon limb → Moon limb</b>.
+  -->
+  <!--SEND each row of the angle tool-->
+  <!--FIELDS Check by measuring
+  mu | Umbra, edge to edge | ′ | get=separation | of=Umbra,edges | unlike=42,0.15 This looks like the shadow’s radius. Measure from edge to edge, straight across. | min=75 The umbra is never this narrow at the Moon. Click its outline on two opposite sides. | max=95 The umbra is never this wide at the Moon. Did a click take the outer, dashed outline (the penumbra)?
+  mm | Moon, edge to edge | ′ | get=separation | of=Moon,edges | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch the shadow’s edge instead?
+  mr | Umbra ÷ Moon | Moon diameters | = mu / mm | agree=w,0.1 This and the average from your timing differ by more than 10 percent. Measure the umbra and the Moon again, each from edge to edge, before you answer below. | min=1.1 | max=7
+  -->
+  <!--CHECK taper1
+  ? At the Moon, the umbra is narrower than the Earth by ___.
+  + one Moon diameter ::
+  - half an Earth :: Look at the figure again.
+  -->
+  <p>Two answers agree when they differ by no more than about 5 to 10 percent. The shadow’s edge is fuzzy, and you judge each contact by eye.</p>
+  <!--WRITE three | Do the timing, the measurement and your estimate by eye agree?-->
+</section>

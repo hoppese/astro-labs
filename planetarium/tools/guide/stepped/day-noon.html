@@ -1,0 +1,151 @@
+<!--
+lab: day-noon
+safety: sun
+-->
+<!--WORDS
+  <b>You need:</b> the class’s noon board => <b>You need:</b> the class’s noon board (in the figure)
+-->
+<section id="gnomon" data-part="project" data-min="10">
+  <h2>The pinhole gnomon</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD when all-->
+  <!--OLD gnomon 1-4-->
+  <!--CHECK hole
+  ? What counts on the gnomon is the ___.
+  + hole :: Its height, and the point straight under it.
+  - stick :: The stick need not even be upright.
+  -->
+  <!--CHECK foot
+  ? The point on the board straight under the hole is called the ___.
+  + foot ::
+  - tip :: Look at the figure again.
+  -->
+</section>
+<section id="setup" data-part="project" data-min="10">
+  <h2>Check the board</h2>
+  <!--OLD gnomon 5-10-->
+  <!--FIELDS The board
+  h | h, the height of the hole | cm | min=5 This box is in centimeters. | max=60 The hole is about 30 cm up. This box is in centimeters: 10 mm is 1 cm.
+  h2 | h, measured a second time | cm | min=5 This box is in centimeters. | max=60 The hole is about 30 cm up. This box is in centimeters: 10 mm is 1 cm. | like=h 0.05
+  -->
+  <!--CHECK level
+  ? You check with the spirit level in ___.
+  + two directions, at right angles ::
+  - one direction :: The board could still slope the other way.
+  -->
+  <!--CHECK plumb
+  ? You find the foot with ___.
+  + a plumb line ::
+  - a compass :: The compass comes later.
+  -->
+  <!--CHECK move
+  ? In class, if the board is not level, you ___.
+  + write it down and tell your professor ::
+  - push a wedge under it :: The morning marks were made with the board as it stands.
+  -->
+</section>
+<section id="circles" data-part="project" data-min="6">
+  <h2>Equal altitudes, not the shortest shadow</h2>
+  <!--OLD circles 1-7-->
+  <!--CHECK sym
+  ? The spot crosses a circle in the morning and in the afternoon, ___ noon.
+  + the same time either side of ::
+  - both before :: The Sun’s path is symmetric about noon.
+  -->
+  <!--CHECK why2
+  ? The shortest shadow is a poor clock because near noon the spot ___.
+  + hardly moves away from the stick ::
+  - moves too fast :: Look at the flat part of the curve.
+  -->
+</section>
+<section id="data" data-part="project" data-min="26">
+  <h2>Getting the marks</h2>
+  <!--OLD data 1-3-->
+  <!--FIELDS The day
+  date | Date, with the year | | text
+  zone | Your clock: EST (before March 14) or EDT (from March 14) | | text | claim=EST:noon<13.1,EDT:noon>13.1
+  -->
+  <!--GRID c | The circles
+  head: Circle
+  col: r | Radius | cm | min=5 This box is in centimeters. | max=110 The board is only 90 cm deep. This box is in centimeters: 10 mm is 1 cm.
+  col: a | Morning t₁ | h:min:s | min=5 That is before sunrise. | max=13.7 The first mark is before local noon.
+  col: b | Afternoon t₂ | h:min:s | min=12 Use a 24-hour clock: add 12 hours to an afternoon time, so 3:05:10 is 15:05:10. | max=21 The Sun is down by then.
+  col: n | Noon, halfway (in hours, or as a clock time) | h | = (a + b) / 2 | tol=0.0005 | min=10 | max=15
+  rows: 8
+  need: 2
+  hand: 8
+  -->
+  <p>Type a clock time as you read it, such as 10:58:20, on a <b>24-hour clock</b>: 3:05:10 in the afternoon is 15:05:10. Write both times from the same clock, EST or EDT.</p>
+  <!--FIELDS Your noon
+  noon | The average of your noons | h | = avg(c_n) | tol=0.0005 | min=10 | max=15
+  spread | The spread: latest noon minus earliest | min | fits=(most(c_n)-least(c_n))*60,+0.3
+  r | r, from the foot to the noon spot | cm | min=5 This box is in centimeters. | max=95 The board is only 90 cm deep. This box is in centimeters: 10 mm is 1 cm.
+  -->
+  <!--OLD data 5-->
+  <!--CHECK mark
+  ? You mark the moment when ___ sits on the circle.
+  + the center of the spot ::
+  - the edge of the spot :: The center is what the circles are for.
+  -->
+  <!--CHECK sec
+  ? You write each time to the ___.
+  + second ::
+  - hour :: Read the first step again.
+  -->
+</section>
+<section id="north" data-part="project" data-min="8">
+  <h2>True north</h2>
+  <!--OLD north 1-2-->
+  <!--FIELDS The compass
+  comp | The compass points away from your line by | °
+  compW | Which way: east or west of it? | | text
+  -->
+  <!--CHECK mid
+  ? True north goes from the foot through the ___ of the line between the two marks.
+  + midpoint ::
+  - morning end :: Halfway between the marks is noon.
+  -->
+  <!--SHOT line | your sheet with the north line (or hand the sheet in)-->
+</section>
+<section id="longitude" data-part="project" data-min="8">
+  <h2>Longitude from the clock</h2>
+  <!--OLD longitude 1-4-->
+  <!--FIELDS Your longitude
+  dst | Hours to subtract: 0 if your clock showed EST, 1 if it showed EDT | h | min=0 | max=1
+  nst | Your noon in standard time | h | = noon - dst | tol=0.001 | min=11.8 That is far too early for standard time here. Subtract an hour only if your clock showed EDT. | max=13.2 That is far too late for standard time here. Did your clock show EDT? Then subtract one hour.
+  lon | Longitude, west | ° | = 75 + (nst - 12) * 60 / 4 | tol=0.001 | min=50 | max=130
+  map | Longitude on a map, west | ° | min=50 | max=130
+  gap | The gap between the two, in minutes of time (4 minutes per degree) | min | = abs(lon - map) * 4 | tol=0.08 | min=0 Without a sign here: only how big the gap is. | max=40 That is more than half an hour. Was your clock on daylight time (EDT)? Then subtract one hour from your noon first.
+  late | Is your longitude west or east of the map’s? | | text | claim=west:lon>map,east:lon<map
+  -->
+  <p><b>West</b> means that the Sun crossed late, behind the clock. <b>East</b> means that it crossed early. “The leftover: the equation of time” above says why.</p>
+  <!--CHECK four
+  ? One degree of longitude farther west makes noon ___ later.
+  + 4 minutes ::
+  - 1 hour :: 24 hours for 360°.
+  -->
+  <!--CHECK dst
+  ? From March 14 you first ___ one hour.
+  + subtract :: The clock then shows daylight time.
+  - add :: Daylight time is one hour ahead.
+  -->
+</section>
+<section id="latitude" data-part="project" data-min="10">
+  <h2>Latitude from the noon Sun</h2>
+  <!--OLD latitude 1-7-->
+  <!--FIELDS Your latitude
+  alt | The Sun’s noon altitude a, from the drawing | ° | min=0 | max=90 | fits=atan(h/r),+4
+  dec | δ, the Sun’s declination (<b>Dec</b> in the planetarium) | ° | get=position | of=Sun | at=date | min=-23.5 | max=23.5
+  lat | Latitude: 90 − a + δ | ° | = 90 - alt + dec | min=24 That is far outside the United States. Look at h, r and δ again. | max=50 That is far outside the United States. Look at h, r and δ again.
+  mapL | Latitude on a map | ° | min=24 | max=50
+  -->
+  <p>The button opens the planetarium at noon on the date that you wrote in part 4.</p>
+  <!--OPEN ../?target=Sun&t={date}&send=decd&lat=39.83&lon=-84.89&place=Richmond&tz=America/Indiana/Indianapolis | Open the planetarium at the Sun, from Richmond-->
+  <!--SEND [declination of date] the row <b>RA / Dec (of date)</b> of the Sun’s panel: that is δ-->
+  <!--CHECK eqx
+  ? On the March equinox the Sun is on the celestial equator, so δ is ___.
+  + zero ::
+  - 90° :: That would put the Sun at the celestial pole.
+  -->
+  <!--WRITE how | How do you know where north is, and when noon is, without a map or a compass?-->
+</section>

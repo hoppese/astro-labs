@@ -1,0 +1,112 @@
+<!--
+lab: day-analemma
+safety: sun
+-->
+<!--WORDS
+  (made through the semester, below) => (made through the semester: the next part says how)
+-->
+<section id="idea" data-part="project" data-min="6">
+  <h2>The set-up</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD setup 1-2-->
+  <!--CHECK two
+  ? The marks show how high the Sun is, and whether it is ___.
+  + ahead of or behind the clock ::
+  - brighter or fainter :: Read the first lines again.
+  -->
+  <!--CHECK higher
+  ? A higher hole makes the spot move ___ between weeks.
+  + farther ::
+  - less :: Read “The hole” again.
+  -->
+</section>
+<section id="marks" data-part="project" data-min="8">
+  <h2>The marks: the same clock time, every week</h2>
+  <!--OLD marks 1-5-->
+  <!--FIELDS Your marks
+  time | The standard time of the marks (Richmond: 12:40 pm EST) | | text
+  -->
+  <!--CHECK hour
+  ? After March 14 the mark is made ___ on the clock.
+  + one hour later :: The clocks have jumped, not the Sun.
+  - at the same reading :: Then the marks would jump across the floor.
+  -->
+  <!--CHECK missed
+  ? If it is cloudy, you ___.
+  + try the next day, at the same time ::
+  - mark it an hour later :: A mark at the wrong time is worse than none.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="35">
+  <h2>Measuring the marks</h2>
+  <!--OLD measure 1-->
+  <!--SHOT guess | your sketch of the marks, and your guess of how they go on | opt-->
+  <!--OLD measure 2.1-2.3-->
+  <!--OLD measure 4-6-->
+  <!--FIELDS The hole
+  H | The hole’s height H | cm
+  -->
+  <!--GRID m | The marks
+  head: Mark
+  col: d | Date | | text
+  col: n | Days since the first mark | days
+  col: i | d, along the north line | cm
+  col: D | D, straight | cm | unlike=D + 0 * sqrt(i * 0.99 - D),0.001 D is the straight distance to the mark. It cannot be shorter than d.
+  col: a | Altitude a, from the drawing | ° | min=0 | max=90 | fits=atan(H/D),+4
+  rows: 16
+  need: 5
+  hand: 1
+  -->
+  <h3>Ahead of the clock, or behind?</h3>
+  <!--OLD meaning 1.2-1.3-->
+  <!--OLD meaning 2-3-->
+  <!--GRID e | Ahead or behind, in minutes (the same marks, in the same order)
+  head: Mark
+  col: s | s, sideways (east +, west −) | cm | min=-500 | max=500
+  col: u | s₁₀, ten minutes later (east +, west −) | cm | min=-500 | max=500
+  col: v | Sideways move in one minute: (s₁₀ − s) ÷ 10 | cm per min | = (u - s) / 10 | tol=0.02 | min=0.05 The spot moves from west to east, so this is more than zero. Look at the signs of s and s₁₀. | max=20
+  col: k | Minutes ahead (+) or behind (−): s ÷ that | min | = s / v | tol=+0.4 | min=-40 | max=40
+  rows: 16
+  need: 5
+  hand: 1
+  -->
+  <!--CHECK east
+  ? A mark east of the north line means that the Sun was ___ the clock.
+  + ahead of :: It had already crossed to the west, so its spot is in the east.
+  - behind :: Its spot goes from west to east. East of the line it has crossed already.
+  -->
+  <!--CHECK under
+  ? Both distances start from ___.
+  + the mark under the hole ::
+  - the window sill :: Use the plumb line.
+  -->
+  <!--CHECK dstraight
+  ? D is measured ___.
+  + straight along the floor to the mark ::
+  - up to the hole :: That height is H.
+  -->
+</section>
+<section id="meaning" data-part="project" data-min="20">
+  <h2>What the marks show</h2>
+  <!--OLD meaning 1.1-->
+  <!--PLOT up | Altitude against the date
+  x: m.n | days since the first mark
+  y: m.a | degrees
+  -->
+  <!--PLOT side | Sideways shift against the date
+  x: m.n | days since the first mark
+  y: e.s | cm (east +)
+  -->
+  <!--WRITE ran | Which way does the Sun run in February? In May?-->
+  <!--PLOT eot | Minutes ahead or behind, against the date
+  x: m.n | days since the first mark
+  y: e.k | minutes (ahead +)
+  -->
+  <!--OLD meaning 4-->
+  <!--CHECK perfect
+  ? If the Sun kept perfect time, the marks (always at 12:40 pm EST) would drift sideways ___.
+  + not at all ::
+  - every week :: The sideways drift is the Sun running fast or slow.
+  -->
+  <!--WRITE know | How do you know the Sun is not a perfect clock? (Two sentences.)-->
+</section>

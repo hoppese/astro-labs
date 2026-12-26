@@ -1,0 +1,138 @@
+<!--
+lab: hubble
+at: velocity=1 ruler=1 tools=1 near=1 eleven=3 law=5
+panel: size
+left: steps 5; steps 3.5
+-->
+<section id="velocity" data-part="project" data-min="9">
+  <h2>A velocity from a spectrum</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-7-->
+  <!--CHECK red
+  ? A line shifted toward the red means the galaxy is ___.
+  + moving away ::
+  - coming nearer :: That shifts it toward the blue.
+  -->
+  <!--CHECK lab
+  ? Δλ is the measured wavelength minus ___.
+  + the wavelength in a laboratory ::
+  - the wavelength of the next line :: Read the equation again.
+  -->
+</section>
+<section id="ruler" data-part="project" data-min="8">
+  <h2>A distance from a size</h2>
+  <!--OLD idea 8-12-->
+  <!--OLD idea 13-18-->
+  <!--CHECK ruler
+  ? You assume that every big spiral is ___.
+  + about as large as M101 ::
+  - as far away as M101 :: Then none would look smaller.
+  -->
+  <!--CHECK half
+  ? A galaxy that looks half as big is ___.
+  + twice as far ::
+  - half as far :: Farther looks smaller.
+  -->
+</section>
+<section id="tools" data-part="project" data-min="6">
+  <h2>The two tools</h2>
+  <!--OLD tools 1-->
+  <!--OLD tools 2-3
+    <b>Label the lines</b> names them. => <b>Label the lines</b> shows where they are in a laboratory, not where this galaxy has them.
+  -->
+  <p>You keep the table and the graph here in the guide, so you need the Hubble’s-law table only if you want to look round. The <b>search box</b> finds every galaxy.</p>
+  <!--CHECK bottom
+  ? You pin a wavelength at the ___ of a line.
+  + bottom ::
+  - edge :: A tenth of a nanometer is about 80 km/s.
+  -->
+</section>
+<section id="near" data-part="project" data-min="15">
+  <h2>Three nearby galaxies</h2>
+  <!--OPEN-->
+  <!--OLD steps 2-->
+  <!--OLD steps 3.1-3.2-->
+  <!--SEND the pin, in the Spectrograph card, and <b>Size</b> in the galaxy’s panel-->
+    <!--GRID n | Three nearby galaxies
+  head: Galaxy
+  col: k | K line | nm | get=custom | min=380 | max=430 | of=row | unlike=397,0.0015 This is near the H line, the right-hand one of the pair. K is the left-hand one.
+  col: s | Shift: K − 393.37 | nm | = k - 393.37 | tol=0.02
+  col: v | v | km/s | = 300000 * s / 393.37 | tol=0.02
+  col: a | Size θ | ′ | get=custom | of=row | min=0.05 | max=400
+  row: M101
+  row: M 82
+  row: M 31
+  -->
+  <!--WRITE odd | What is odd about M 31?-->
+  <!--CHECK khpair
+  ? Calcium K and H are the ___ pair at the blue end.
+  + deepest ::
+  - faintest :: Look for the two deep dips.
+  -->
+</section>
+<section id="eleven" data-part="project" data-min="35">
+  <h2>Eleven more</h2>
+  <!--OLD steps 3.3
+    Open the Hubble’s-law table (<kbd>H</kbd>). In <b>1 · Choose galaxies</b>, set <b>Brighter than</b> to Any, type each name in <b>Name</b> and tick its box: => Find each of these with the search box:
+    For each, click its name, press => For each, press
+    , and type it in its <b>V km/s</b> box in <b>2 · My table &amp; plot</b> (press <kbd>Tab</kbd> to keep it) => , and send it to the table below
+  -->
+  <!--OLD steps 3.4
+    open <b>Estimate distances from angular size</b> (under the table), type your <i>D</i> and press <b>Fill empty rows</b>. => so each one’s distance is D divided by its θ.
+  -->
+  <!--FIELDS The ruler
+  D | M101’s true diameter D | kpc | = n_a_1 / 60 / 57.3 * 6850 | tol=0.01 | min=5 | max=300
+  -->
+  <!--GRID g | Eleven more, and any of your own
+  head: Galaxy
+  col: k | K line | nm | get=custom | min=380 | max=430 | of=row | one
+  col: s | Shift | nm | = k - 393.37 | tol=0.01
+  col: v | v | km/s | = 300000 * s / 393.37 | tol=0.01
+  col: a | Size θ | ′ | get=custom | of=row | one | min=0.05 | max=400
+  col: d | d = D ÷ θ | Mpc | = D / 1000 / (a / 60 / 57.3) | tol=0.02 | min=1 | max=1500
+  row: NGC 2955
+  row: NGC 2998
+  row: NGC 3646
+  row: NGC 3891
+  row: NGC 4254 (M 99)
+  row: NGC 4662
+  row: NGC 4921
+  row: NGC 5533
+  row: NGC 5908
+  row: NGC 5987
+  row: NGC 6195
+  row: Your own 1
+  row: Your own 2
+  row: Your own 3
+  need: 8
+  -->
+  <!--CHECK pair
+  ? To be sure you have the K line, you look for ___.
+  + the pair, K and H :: The same distance apart as before.
+  - the first dip after 393.37 nm :: It may be another line.
+  -->
+</section>
+<section id="law" data-part="project" data-min="12">
+  <h2>The Hubble law</h2>
+  <p>Move the slider until the line from the origin runs through the middle of your points. Its slope is <i>H</i>₀.</p>
+  <!--PLOT hub | Velocity against distance
+  x: g.d | distance (Mpc)
+  zero: x
+  y: g.v | velocity (km/s)
+  fit: H * x
+  slider: H | Slope, H₀ | 20 | 150 | 0.5 | 130 | km/s per Mpc
+  -->
+  <!--OLD steps 3.6-->
+  <!--FIELDS The age
+  age | 1/H₀ | billion years | = 3.086e19 / H / 3.156e7 / 1000000000 | tol=0.01 | min=3 | max=60
+  -->
+  <!--OLD steps 3.7-->
+  <!--WRITE think | Where would the three nearby galaxies sit on your plot, and why do they not follow the law?-->
+  <!--WRITE small | If spirals were really 20% smaller than M101, what would that do to your H₀?-->
+  <!--OLD steps 6-->
+  <!--CHECK origin
+  ? The line must go through ___.
+  + the origin :: A galaxy at no distance has no speed away.
+  - your highest point :: Then one galaxy decides everything.
+  -->
+</section>

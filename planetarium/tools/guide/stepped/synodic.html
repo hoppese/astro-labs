@@ -1,0 +1,99 @@
+<!--
+lab: synodic
+doing: outer=guide venus=guide
+at: idea=1 mars=1 outer=5 venus=6
+panel: events
+title: @
+hand: 1.1,2
+left: goal 2
+lede: The Earth and the other planets all go round the Sun, the inner ones faster. Every so often the Earth catches up with an outer planet and passes it, like a runner lapping a slower one on a track. Time the laps, and you can work out how long the planet takes to go round the Sun, although you are riding on a moving Earth.
+-->
+<section id="idea" data-part="project" data-min="10">
+  <h2>The idea: the Earth laps the planet</h2>
+  <!--OLD goal 1-->
+  <!--OLD goal 3-4-->
+  <!--OLD idea 1-7-->
+  <!--CHECK opp
+  ? At opposition, the ___ is in the middle.
+  + Earth :: The Sun on one side, the planet on the other.
+  - planet :: That is an inferior conjunction.
+  -->
+  <!--CHECK lap
+  ? From one opposition to the next, the Earth gains exactly ___.
+  + one lap ::
+  - one year :: It takes more than a year.
+  -->
+</section>
+<section id="mars" data-part="project" data-min="14">
+  <h2>Mars: a run of oppositions</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.2-->
+  <!--SEND each date, in the Events finder-->
+  <!--GRID op | Mars’s oppositions, in order
+  head: Number
+  col: d | Date | | text | get=time | of=Mars | is=opposition
+  col: g | Days since the one before | days | opt | between=;op_d_1,op_d_2;op_d_2,op_d_3;op_d_3,op_d_4;op_d_4,op_d_5;op_d_5,op_d_6;op_d_6,op_d_7;op_d_7,op_d_8;op_d_8,op_d_9
+  rows: 9
+  need: 6
+  -->
+  <!--CHECK only
+  ? You write down only the lines that say ___.
+  + opposition ::
+  - conjunction :: The planet is then on the far side of the Sun.
+  -->
+  <!--CHECK more
+  ? To see later dates, press ___.
+  + Later ▶ ::
+  - Now :: Read the first step again.
+  -->
+  <!--WRITE equal | Are the intervals all the same?-->
+  <!--OLD steps 3-->
+</section>
+<section id="outer" data-part="project" data-min="18">
+  <h2>The periods of Mars, Jupiter and Saturn</h2>
+  <!--OLD steps 2.3-2.5-->
+  <!--GRID out | Outer planets
+  head: Planet
+  col: a | First date | | text | get=time | is=opposition
+  col: b | Last date | | text | get=time | after=a | is=opposition
+  col: n | Number of intervals |
+  col: D | Days, first to last | days | between=a,b
+  col: S | S | days | = D / n | tol=0.0005 | keep | fits=avg(op_g),0.07;; | min=365.3 For an outer planet S is longer than a year. Count the intervals again. | max=1500
+  col: P | P = 1 / (1/365.25 − 1/S) | days | = 1 / (1/365.25 - 1/S) | tol=0.01
+  col: y | P | years | = P / 365.25
+  row: Mars
+  row: Jupiter
+  row: Saturn
+  hand: 1
+  -->
+  <!--CHECK fewer
+  ? Eight dates make ___ intervals.
+  + seven ::
+  - eight :: Count the gaps between your fingers.
+  -->
+  <p><b>Expect one poor result.</b> With exact dates and exact sums, one of the outer planets still comes out several percent off. It is not a mistake of yours.</p>
+  <!--WRITE hard | Which outer planet do you trust least by this method, and why? Compare the years your dates cover with the time the planet needs for one orbit. | opt-->
+  <!--WRITE slow | Jupiter’s and Saturn’s synodic periods are only a little over a year. Why does that make sense for slow planets?-->
+</section>
+<section id="venus" data-part="project" data-min="10">
+  <h2>Venus, the inner runner</h2>
+  <!--OLD steps 2.6-->
+  <!--GRID inn | Venus
+  head: Planet
+  col: a | First date | | text | get=time | is=inferior
+  col: b | Last date | | text | get=time | after=a | is=inferior
+  col: n | Number of intervals |
+  col: D | Days, first to last | days | between=a,b
+  col: S | S | days | = D / n | tol=0.0005 | min=100 | max=1500
+  col: P | P = 1 / (1/365.25 + 1/S) | days | = 1 / (1/365.25 + 1/S) | tol=0.005 | min=50 | max=365
+  row: Venus (inferior conj.)
+  hand: 1
+  -->
+  <!--OLD steps 2.7-->
+  <!--CHECK plus
+  ? For an inner planet the rule has a ___ sign.
+  + plus :: Venus is the faster runner.
+  - minus :: That is for the outer planets.
+  -->
+  <!--WRITE pace | Which assumption is not quite right for Mars? Where in its orbit is Mars at the long and the short intervals?-->
+</section>

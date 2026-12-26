@@ -1,0 +1,90 @@
+<!--
+lab: canopus
+at: idea=1 measure=1 result=3 air=4
+panel: alt
+from: eratosthenes
+left: canopus 9
+title: The size of the Earth from a star: Posidonius and Canopus
+lede: From Rhodes, Canopus only just skims the horizon; from Alexandria, farther south, it climbs higher. The difference of its altitudes is the angle between the two cities at the Earth’s center, and that gives the size of the Earth.
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: a southern star from two places</h2>
+  <!--OLD canopus 2-8
+    the first part of this page => the Eratosthenes activity
+    href="#idea" => href="eratosthenes.html"
+  -->
+  <!--CHECK higher
+  ? Seen from farther south, Canopus climbs ___.
+  + higher ::
+  - less high :: Look at the figure: Alexandria is farther south.
+  -->
+  <!--CHECK para
+  ? Starlight comes the same way to both cities because the star is so ___.
+  + far away ::
+  - bright :: What counts is its distance.
+  -->
+  <!--FIELDS Posidonius’s Earth
+  cp | Circumference from θ = one forty-eighth of a circle, and 5000 stadia | stadia | min=100000 | max=600000
+  -->
+</section>
+<section id="measure" data-part="project" data-min="12">
+  <h2>Canopus from Rhodes and from Alexandria</h2>
+  <!--OPEN-->
+  <!--OLD canopus 10.1-10.2-->
+  <!--SEND [altitude] the row <b>Az / Alt</b> of Canopus’s panel, once in each city-->
+  <!--GRID city | Canopus on the meridian
+  head: City
+  col: t | That city’s clock | time | text | opt | get=time
+  col: a | Altitude | ° | get=position.alt | min=0 | max=30 | of=Canopus | fx=refraction:off
+  row: Rhodes
+  row: Alexandria
+  -->
+  <!--CHECK green
+  ? You read the altitude when Canopus is ___.
+  + on the green line :: There it is highest.
+  - just rising :: Wait until it is on the meridian.
+  -->
+  <!--CHECK back
+  ? After you swap to Alexandria, you have to step ___.
+  + back :: Canopus is already past the green line there.
+  - on by a day :: Read the second step again.
+  -->
+</section>
+<section id="result" data-part="project" data-min="8">
+  <h2>Work it out</h2>
+  <!--OLD canopus 10.3-->
+  <!--FIELDS The Earth from your angle
+  th | θ, the difference | ° | = city_a_2 - city_a_1 | tol=0.02 | min=1 | max=20
+  c48 | One forty-eighth of a circle | ° | = 360 / 48
+  circ | Circumference from your θ | stadia | = 360 / th * 5000 | min=90000 | max=1200000
+  -->
+  <!--CHECK whole
+  ? A whole circle is ___.
+  + 360° ::
+  - 48° :: He took one part in 48 of a circle.
+  -->
+</section>
+<section id="air" data-part="project" data-min="8">
+  <h2>What the air does</h2>
+  <!--OLD canopus 10.4-->
+  <!--SEND [altitude] Canopus’s panel, at Rhodes-->
+  <!--FIELDS With refraction on
+  aR | Altitude at Rhodes, refraction on | ° | get=position.alt | fx=refraction:on | of=Canopus | site=Rhodes | min=0 | max=30
+  lift | How much the air lifts it | ° | = aR - city_a_1 | tol=0.05 | min=0 | max=3
+  thR | θ again | ° | = city_a_2 - aR | tol=0.02 | min=1 | max=20
+  -->
+  <!--OLD canopus 12-->
+  <!--CHECK low
+  ? The air bends starlight most when the star is ___.
+  + near the horizon ::
+  - overhead :: There the light comes straight down through the air.
+  -->
+  <!--WRITE pos | Is the new θ nearer to Posidonius’s angle, or farther? Would he have seen the star lifted?-->
+</section>
+<section id="handin" data-part="project" data-min="2">
+  <h2>Your hand-in sheet</h2>
+  <p>Look it over. Then press <b>Print, or save as PDF</b> and upload the file to Moodle.</p>
+  <!--OLD handin 1.2
+    For the Canopus activity: its table => Your table
+  -->
+</section>

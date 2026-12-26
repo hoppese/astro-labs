@@ -1,0 +1,172 @@
+<!--
+lab: skynet-first-images
+doing: stitch=afterglow
+-->
+[[unc: <!--WORDS
+  The request steps below are => The request steps in part 3 are
+-->||go: ]]
+<section id="start" data-part="project" data-min="6">
+  <h2>What you will find out</h2>
+  <!--OLD goal 1-4-->
+  <!--OLD robotic 1-3-->
+  <!--CHECK days
+  ? Between asking and measuring there are ___.
+  + days :: So you ask today for images you use next week.
+  - a few seconds :: Look at the figure again.
+  -->
+  <!--CHECK three
+  ? You ask for the Moon, Jupiter and ___.
+  + Venus ::
+  - Mars :: Read the last lines again.
+  -->
+</section>
+<section id="settings" data-part="project" data-min="6">
+  <h2>Exposure, filter and mosaic</h2>
+  <!--OLD exposure 1-3-->
+  <!--OLD mosaic 1-4-->
+  <!--CHECK sat
+  ? Too long an exposure makes a bright object ___.
+  + a flat white blob :: That is saturation.
+  - too faint to see :: That is too short an exposure.
+  -->
+  <!--CHECK tile
+  ? The Moon needs a mosaic because it is ___.
+  + wider than one camera frame ::
+  - too faint :: The Moon is very bright.
+  -->
+</section>
+<section id="request" data-part="project" data-min="15">
+  <h2>Part A: ask for the images</h2>
+  <!--OLD request 1-4-->
+  <!--FIELDS What you asked for
+  jf | Jupiter: filter | | text
+  je | Jupiter: exposure time | s | min=0.001 | max=3600
+  vf | Venus: filter | | text
+  ve | Venus: exposure time | s | min=0.001 | max=3600
+  mf | The Moon (one member of the group): filter | | text | opt
+  mt | The Moon (one member of the group): telescope | | text | opt
+  me | The Moon: exposure time for each tile | s | opt | min=0.001 | max=3600
+  -->
+  <!--CHECK elev
+  ? [[unc: For Jupiter you set <b>Min Target Elevation</b> to ___.||go: You set the exposure to ___.]]
+  + [[unc: 20 ::||go: Fixed, with the time given in class ::]]
+  - [[unc: 90 :: That is straight overhead: it would hardly ever be taken.||go: Target SNR :: That guesses, for a faint star.]]
+  -->
+  <!--CHECK south
+  ? Venus is asked for only in Chile and Australia because there it ___.
+  + stands much higher ::
+  - is always dark :: Read the step about Venus again.
+  -->
+  <!--CHECK act
+  ? After <b>Submit</b> your request is marked ___.
+  + active :: It is waiting for a dark, clear sky.
+  - completed :: That comes when the image has been taken.
+  -->
+</section>
+<section id="watch" data-part="project" data-min="5">
+  <h2>Watch your request (until next class)</h2>
+  <p>Your answers stay in this browser, on this computer. Come back to this page on the same one.</p>
+  <!--OLD watch 1-3-->
+  <!--GRID log | Your log
+  head: Day
+  col: d | Date | | text
+  col: s | What the page said | | text
+  rows: 8
+  need: 1
+  -->
+  <!--CHECK once
+  ? You look at the page ___.
+  + once a day ::
+  - once a minute :: The telescope waits for the night and for clear sky.
+  -->
+  <!--WRITE sooner | Next week: compare logs. Why did some images come back sooner? | opt-->
+</section>
+<section id="scale" data-part="project" data-min="10">
+  <h2>Part B: pixels and the image scale</h2>
+  <!--OLD scale 1-8-->
+  <!--CHECK onepix
+  ? The image scale is the angle covered by ___.
+  + one pixel ::
+  - the whole image :: That is the field of view.
+  -->
+  <!--CHECK arcs
+  ? One arcminute is ___ arcseconds.
+  + 60 ::
+  - 3,600 :: That is a whole degree.
+  -->
+</section>
+<section id="stitch" data-part="project" data-min="15" data-skip="No tiles of the Moon to put together?">
+  <h2>Put the Moon back together</h2>
+  <!--OLD stitch 1-5-->
+  <!--WRITE seams | A tile off by a few pixels: what fraction of the Moon is that? Would it matter today?-->
+  <!--CHECK before
+  ? <b>Cosmetic Correction</b> comes ___ aligning.
+  + before ::
+  - after :: Read the second step again.
+  -->
+  <!--CHECK twice
+  ? A crater you see twice means ___.
+  + a tile is off ::
+  - the Moon turned :: Read the last step again.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="20">
+  <h2>Measure in Afterglow</h2>
+  <!--OLD partial 1-3-->
+  <!--OLD measure 1-2-->
+  <!--SHOT table | your table (or upload it with this sheet)-->
+  <p>From your own table:</p>
+  <!--FIELDS The Moon and Jupiter
+  mfov | Moon: width of the field of view (one tile) | ″ | min=100 That is very small for a camera. Is it in arcminutes? 1′ is 60″. | max=36000
+  mpx | Moon: width of that image | pixels
+  ms | Moon: image scale | ″ per pixel | = mfov / mpx
+  mp | Moon, cusp to cusp, average | pixels
+  ma | Moon’s angular width | ″ | = mp * ms | min=900 | max=3600
+  jfov | Jupiter: width of the field of view | ″ | min=100 That is very small for a camera. Is it in arcminutes? 1′ is 60″. | max=36000
+  jpx | Jupiter: width of that image | pixels
+  js | Jupiter: image scale | ″ per pixel | = jfov / jpx
+  jp | Jupiter, along its stripes, average | pixels
+  jq | Jupiter, at right angles, average | pixels
+  ja | Jupiter’s angular width, along its stripes | ″ | = jp * js | min=15 | max=100
+  -->
+  <!--WRITE round | Is Jupiter round?-->
+  <!--CHECK cusp
+  ? On a Moon that is not full, you measure ___.
+  + from cusp to cusp :: That is a full diameter at any phase.
+  - to the line between light and dark :: That line moves as the phase changes.
+  -->
+  <!--CHECK thrice
+  ? You measure each width ___.
+  + three times, from fresh clicks ::
+  - once :: Read the step <b>Repeat</b> again.
+  -->
+</section>
+<section id="ratio" data-part="project" data-min="6">
+  <h2>How many Jupiters across the Moon?</h2>
+  <!--OLD ratio 1-3-->
+  <!--FIELDS The ratio
+  mj | Moon’s angular width ÷ Jupiter’s | times | = ma / ja | min=8 | max=250
+  -->
+  <!--WRITE pixr | What if you divided the two pixel counts instead? When would that be right, and when wrong?-->
+  <!--CHECK unit
+  ? Before you divide, both widths must be ___.
+  + in the same unit ::
+  - in kilometers :: Any unit of angle will do, if it is the same.
+  -->
+</section>
+<section id="bigfar" data-part="project" data-min="10">
+  <h2>Big and far, or small and near</h2>
+  <!--OLD bigfar 1-7-->
+  <p>No pictures, so no ratio of your own? Work the steps with a made-up one, 50, and say so on your sheet.</p>
+  <!--FIELDS The chain
+  mk | Your ratio from the part before (or the made-up one) | times | min=8 | max=250 | like=mj 0.03
+  c1 | Jupiter’s true width ÷ the Moon’s | times | = 142984 / 3474
+  c4 | So Jupiter is farther than the Moon by | times | min=50 | max=10000 | fits=c1*mk,0.05
+  -->
+  <!--WRITE chain | The four steps, each in a sentence.-->
+  <!--CHECK wedge
+  ? A ball three times as wide and three times as far looks ___.
+  + the same size :: It fills the same wedge.
+  - three times as wide :: Look at the figure again.
+  -->
+</section>

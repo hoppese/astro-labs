@@ -1,0 +1,87 @@
+Steps to look at by hand: no action found in the step, an instruction inside a paragraph of more than two sentences, or two in one line (written by the build; a report, not an error):
+aberration year: no action: The star. The activity puts you at Greenwich on March 21, 2026, with γ Draconis (Eltanin) followed, zoomed far
+analemma place: no action: Where the 8 sits. It is not centered on the meridian. “12:00 Eastern Standard Time” is one clock time for a wh
+barnard-parallax measure: in a paragraph: Send both to this guide.
+binaries masses: no action: The masses. The ratio from K2K1, the total from Kepler’s third law (do not forget the cube), and from both, ea
+binaries masses: no action: Think. Why would astronomers rather have a binary that is double-lined and eclipsing, like Algol? What does an
+cepheid-calibrate calibrators: no action: Eight calibrators. δ Cephei, η Aquilae, ζ Geminorum, β Doradus, ℓ Carinae, X Sagittarii, Y Sagittarii and T Vu
+cepheid-calibrate calibrators: no action: Light curves. For each: a steady comparison star near it (not a planet or another variable), averaged, then th
+cepheid-calibrate calibrators: in a paragraph: Choose the Cepheid here before you send its readings.
+cepheid-calibrate law: no action: Each Cepheid’s M. From its light curve, P and the average m. Here d is known and M is not: m − M = 5 log d10 p
+cepheid-calibrate law: no action: Your law. One row per Cepheid: log P and M. Graph M against log P (brighter up) and fit a straight line by han
+cepheid-calibrate andromeda: no action: Its light curve over two or three months: its period and average magnitude. It gives so few counts that its po
+cepheid-calibrate andromeda: no action: The distance. Your law gives V1’s M; the distance modulus gives Andromeda’s distance. Hubble found about 285,0
+clusters fit: no action: The columns to plot. The page turns your counts into a color (R counts divided by B counts) and a brightness (
+clusters fit: no action: The diagram. Color across, the Hyades magnitudes up. The Pleiades have their own mark. Why is the Pleiades’ se
+clusters praesepe: no action: Praesepe (if measured): fit it to the Hyades the same way. How far is it, and how old? Is it more like the Hya
+day-eratosthenes measure: no action: Who? That hour is before our 2:30 pm class. In Richmond your professor or two volunteers make the marks, and t
+day-noon setup: 9 steps in one part: join some
+day-solar-telescope session: 11 steps in one part: join some
+hr-diagram how: in a paragraph: Hotter stars than that come out too cool: mark them.
+hr-diagram diagram: no action: The diagram. The graph has luminosity up and temperature across, both on log scales, with hot on the left. Whe
+hr-diagram size: no action: The sizes. The last column of the table in the part on the twenty stars is sqrt([L in Suns]) / ([T in K] / 577
+hubble tools: in a paragraph: Zoom starts at 385–410 nm; type your own range in the two boxes.
+hubble eleven: no action: Distances. Calibrate the ruler: M101’s panel gives its Size (the first number, in arcminutes). M101 is 6.85 Mp
+hubble law: no action: Think. Where would M101, M 82 and M 31, at a few million parsecs, sit on your plot, and why do nearby galaxies
+kepler-earth circle: no action: The Earth’s places. Formula columns (Add Column › Calculate from other columns; type λ0 as a number from row 1
+parallax cygni: no action: The star. The activity centers 61 Cygni A in a tiny field, with proper motion and aberration off, so only para
+parallax cygni: in a paragraph: Then press +1 month (on the activity’s card) and send both again, 12 times.
+parallax loop: no action: The distance in parsecs is 1 over p in arcseconds; 1 parsec is 3.26 light-years.
+precession-equinox result: no action: The rate. How many degrees per century did the longitude grow? How long does the equinox take to go once round
+precession-pole then: no action: 2701 BC, at Giza. The clock shows −2700 (astronomers count a year 0). The blue grid is that date’s, centered o
+precession-pole life: no action: Your lifetime. The last step of the activity panel (top right) gives the pole’s period P round its circle. How
+proper-motion measure: no action: The star. The activity opens on Barnard’s star in a tiny field, from Richmond, with only proper motion on.
+proper-motion result: no action: The proper motion: the separation over the number of years.
+proxima-parallax measure: in a paragraph: Send both to this guide.
+romer august: no action: The delay is the time between the two marks (click the two mark numbers in the Stopwatch card).
+rr-lyrae distance: no action: Think: an RR Lyrae star gives out about a hundredth of a Cepheid’s light. Why are they still the tool of choic
+skynet-alpha-cen align: no action: The image scale, in arcseconds per pixel: the width of the picture in arcseconds divided by its width in pixel
+skynet-alpha-cen measure: no action: The shift in pixels. Δx = xAug − xno parallax, and the same for Δy. By Pythagoras, the shift is √(Δx2 + Δy2).
+skynet-alpha-cen measure: no action: Into arcseconds, yourself, with the image scale.
+skynet-asteroid-parallax measure: 9 steps in one part: join some
+skynet-cluster-ages request: no action: The filters stay: B and V.
+skynet-cluster-ages request: 10 steps in one part: join some
+skynet-cluster-ages globular: in a paragraph: Its middle is too crowded: choose stars well outside it.
+skynet-cluster-ages diagram: no action: The graph. Your dust-free color across, v up. Brighter is higher.
+skynet-cluster-ages age: in a paragraph: On the calculator (the round button), type a mass of 3.0 as 10 × 3.0^−2.5.
+skynet-cluster-hr measure: no action: Photometry. For each star, the Flux in V and in B, from the long pair unless the star is saturated there; then
+skynet-cluster-hr measure: no action: Color. Your ratio times the new correction gives the true ratio. That is the star’s color: above 1 is blue, we
+skynet-cluster-hr measure: no action: Brightness. The star’s V counts per second. Nothing more to work out.
+skynet-cluster-hr measure: in a paragraph: Type the counts as Afterglow gives them, and which pair of frames they are from: 1 for the long pair, 2 for th
+skynet-cluster-hr diagram: no action: A temperature scale. Along the top, mark the colors of four rows of the star-colors table and write their temp
+skynet-color-images request: no action: Review and submit. Three filters, three times, one telescope: then Submit.
+skynet-color-images balance: in a paragraph: Choose on purpose, and say what you chose.
+skynet-first-images request: 12 steps in one part: join some
+skynet-first-images stitch: 8 steps in one part: join some
+skynet-first-images measure: 15 steps in one part: join some
+skynet-galaxy-mass speed: no action: How far out. Each end is 1.5° from the center. With Andromeda’s distance d (given in class, or yours from the 
+skynet-jupiter-moons request: 8 steps in one part: join some
+skynet-jupiter-moons fit: no action: Your graph. Time across, distance up. It draws itself from the table.
+skynet-jupiter-moons fit: no action: The model. Sine wave: A the amplitude (half the swing), P the period, y₀ the middle value, c the day the wave 
+skynet-milky-way-rotation request: no action: New radio observation. On skynet.unc.edu, My Observatory, Radio Observing, Add New Observation. The telescope 
+skynet-milky-way-rotation request: no action: The receiver. Current Receiver must say L-band: if not, stop and tell your professor. High Resolution Mode; Ce
+skynet-moon-size measure: 9 steps in one part: join some
+skynet-moon-size fit: no action: The model. The curve is a sine wave. Its sliders set the middle value, the amplitude (half the swing), the per
+skynet-nebula-color request: no action: The exposures. On Exposures, one row for each filter, and no old rows: # Exps and the longer time given in cla
+skynet-nebula-color request: 12 steps in one part: join some
+skynet-nebula-color combine: 10 steps in one part: join some
+skynet-nebula-color size: no action: Into an angle. Pixels times the scale, then into radians.
+skynet-rr-lyrae measure: no action: Your star’s magnitude, from each comparison star. The two values should agree; if a frame’s do not, note it.
+skynet-rr-lyrae measure: no action: Time as a number. Days since a moment you choose: 1 hour is 0.0417 day. Say which moment.
+skynet-spiral-galaxies targets: no action: The exposures. On Exposures, one row for each filter, and no old rows: # Exps and the time given in class.
+skynet-spiral-galaxies targets: 9 steps in one part: join some
+skynet-spiral-galaxies combine: 9 steps in one part: join some
+skynet-spiral-galaxies size: no action: Scale. Your image’s scale in arcseconds per pixel (first-images project).
+skynet-spiral-galaxies size: no action: Into an angle. Pixels times the scale, into radians.
+skynet-star-colors request: 8 steps in one part: join some
+skynet-star-colors measure: 8 steps in one part: join some
+skynet-star-colors correct: no action: Your ratios. The last column in part 3.
+skynet-supernova lmc: no action: The average magnitude m, over whole cycles. Say how you found it.
+skynet-supernova first: no action: The light curve. Frames from discovery to about two months later. In each, the supernova’s and a comparison st
+skynet-supernova first: no action: The fade. How many magnitudes it fades in the 15 days after the peak (you will compare it with the second supe
+skynet-supernova first: no action: Its luminosity. Mpeak = mpeak − 30.55. And NGC 5643’s distance from 30.55, in millions of parsecs (Mpc).
+skynet-venus-phases measure: 9 steps in one part: join some
+sn-ia calibrate: no action: Calibrate: its absolute magnitude at the peak, from M101’s distance modulus, 29.19.
+sn-types lum: no action: How much more luminous? Both are at the same distance, so divide one’s peak counts by the other’s: that is how
+star-colors look: no action: The photometer. The activity opens at Richmond on a February evening with Rigel selected and the notebook open
+zodiac result: no action: The largest. What is the largest latitude, north or south, each one reaches? What does that say about the shap

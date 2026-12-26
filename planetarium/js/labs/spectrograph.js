@@ -14,6 +14,7 @@ import { selectAllOnFocus } from '../xui.js';
 import { loadTypes, typeOfHip, makeStar, makeGalaxy, makeBinary, SB2 } from '../spectro.js';
 import { jdOf } from '../variables.js';
 import { see } from '../notebook/seeing.js';
+import { link, sendOne } from '../lab-link/link.js';
 import { spectroHidden, redshiftHidden } from './hidden.js';
 
 const GALAXY = new Set(['G', 'GPair', 'GTrpl', 'GGroup']);
@@ -115,8 +116,10 @@ function draw() {
   if (sp.labels && !spectroHidden()) {
     ctx.fillStyle = '#e8b86a'; ctx.strokeStyle = 'rgba(232,184,106,0.5)'; ctx.textAlign = 'left';
     let lastX = -99;
-    for (const ln of [...sp.star.lines].filter((q) => q.depth > 0.12 && q.obs > sp.lo && q.obs < sp.hi).sort((a, b) => a.obs - b.obs)) {
-      const X = x(ln.obs); ctx.beginPath(); ctx.moveTo(X, M.t); ctx.lineTo(X, M.t + 6); ctx.stroke();
+    // in the Hubble activity a label on the shifted line would BE the measurement: the ticks stand at the laboratory wavelengths instead
+    const rest = redshiftHidden(), at = (q) => (rest ? q.lab : q.obs);
+    for (const ln of [...sp.star.lines].filter((q) => q.depth > 0.12 && at(q) > sp.lo && at(q) < sp.hi).sort((a, b) => at(a) - at(b))) {
+      const X = x(at(ln)); ctx.beginPath(); ctx.moveTo(X, M.t); ctx.lineTo(X, M.t + 6); ctx.stroke();
       if (X - lastX > 22) { ctx.save(); ctx.translate(X + 2, M.t + 8); ctx.rotate(Math.PI / 2); ctx.fillText(ln.name, 0, 0); ctx.restore(); lastX = X; }
     }
   }
@@ -146,7 +149,7 @@ function readout() {
   if (!sp.star) { read.innerHTML = ''; return; }
   const f = (l) => `λ <b>${l.toFixed(sp.hi - sp.lo < 30 ? 3 : 2)}</b> nm, ${sp.rect ? 'relative' : 'brightness'} <b>${value(l).toFixed(3)}</b>`;
   let html = sp.hover != null ? f(sp.hover) : 'Point at the spectrum to read it; click to pin.';
-  sp.pins.forEach((p, i) => { html += `<br>pin ${i + 1}: ${f(p)}`; });
+  sp.pins.forEach((p, i) => { html += `<br>pin ${i + 1}: ${f(p)}${link.inline ? ' ' + sendOne('nb:pin' + (i + 1), 'pin ' + (i + 1)) : ''}`; });
   if (sp.pins.length === 2) html += `<br>difference: <b>${Math.abs(sp.pins[1] - sp.pins[0]).toFixed(3)}</b> nm`;
   read.innerHTML = html;
 }
@@ -173,7 +176,7 @@ function build() {
     `<span class="spg-zoom"${sp.view === 'zoom' ? '' : ' hidden'}><input type="number" data-k="lo" step="any" value="${sp.lo}" aria-label="From (nm)"> to <input type="number" data-k="hi" step="any" value="${sp.hi}" aria-label="To (nm)"> nm</span>`);
   const chks = el('div', {},
     `<label class="chk"><input type="checkbox" data-k="rect"${sp.rect ? ' checked' : ''}><span>Divide by the continuum<small>The lines against a flat 1, for measuring their depths and positions.</small></span></label>` +
-    `<label class="chk"><input type="checkbox" data-k="labels"${sp.labels ? ' checked' : ''}${hide ? ' disabled' : ''}><span>Label the lines${hide ? '<small>Not during this activity: identifying them is the task.</small>' : ''}</span></label>`);
+    `<label class="chk"><input type="checkbox" data-k="labels"${sp.labels ? ' checked' : ''}${hide ? ' disabled' : ''}><span>Label the lines${redshiftHidden() ? ' where they are in a laboratory' : ''}${hide ? '<small>Not during this activity: identifying them is the task.</small>' : ''}</span></label>`);
   const pinRow = el('div', { class: 'row' }, '<button class="btn" data-act="clear" type="button">Clear pins</button>');
   const foot = el('p', { class: 'hint' }, sp.star && sp.star.galaxy
     ? 'A <b>model</b> galaxy spectrum built from the galaxy’s cataloged redshift and Hubble type (OpenNGC), not an observed one.'
@@ -187,7 +190,7 @@ function lamAt(e) {
 }
 
 /** For the notebook's Record (js/notebook/host.js): the pinned wavelengths (nm), in the order pinned, and whose spectrum, or null. */
-export function spectroPins() { return card && card.isOpen() && sp.star ? { name: sp.name, pins: sp.pins.slice() } : null; }
+export function spectroPins() { return card && card.isOpen() && sp.star ? { name: sp.name, flat: !!sp.rect, pins: sp.pins.slice() } : null; }
 
 export function initSpectrograph() {
   card = makeCard('spectro', 'Spectrograph', { onOpen: render });

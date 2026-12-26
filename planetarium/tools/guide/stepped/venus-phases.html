@@ -1,0 +1,67 @@
+<!--
+lab: venus-phases
+at: idea=1 months=1 compare=4
+panel: lit dist
+from: elongation
+title: @
+lede: In 1610 Galileo saw through his telescope that Venus has phases, like the Moon, and changes size. Follow it for most of a year, and see which picture of the solar system can explain both.
+hand: 1.2
+left: venus-phases 1
+-->
+<section id="idea" data-part="project" data-min="6">
+  <h2>Two pictures of Venus’s motion</h2>
+  <!--OLD venus-phases 2-4-->
+  <!--CHECK size
+  ? Twice as far away, Venus looks ___ as big.
+  + half ::
+  - twice :: Farther looks smaller.
+  -->
+  <!--CHECK ptol
+  ? In Ptolemy’s picture Venus stays ___.
+  + between us and the Sun :: On a small circle whose center is on the line to the Sun.
+  - beyond the Sun :: Look at the right side of the figure.
+  -->
+</section>
+<section id="months" data-part="project" data-min="22">
+  <h2>Month by month</h2>
+  <!--OPEN-->
+  <!--OLD venus-phases 5.1-5.3-->
+  <!--SEND <b>Illuminated</b>, <b>Distance</b> and the angle tool’s row, and beside the clock for the date, each month-->
+  <!--GRID v | Venus through the year
+  head: Month
+  col: d | Date | | text | get=time
+  col: l | Lit | % | get=custom | at=d,43200 | min=0 | max=100 | of=Venus
+  col: s | Angular diameter | ″ | get=separation | at=d,43200 | min=9 Venus is never this small in the sky. Measure from edge to edge, straight across. | max=68 Venus is never this wide in the sky. Measure from edge to edge, straight across. | of=Venus
+  col: r | Distance, from the panel | au | get=custom | at=d,43200 | min=0.25 | max=1.75 | of=Venus
+  col: c | Diameter × distance | | = s * r | min=5 | max=50
+  rows: 12
+  need: 6
+  hand: 1
+  -->
+  <!--CHECK tips
+  ? You measure Venus’s width from ___.
+  + one tip of the lit part to the other :: That is always the whole width of the disk.
+  - the bright edge to the dark side :: The dark side is only a dim gray disk.
+  -->
+  <!--CHECK stop
+  ? You go on until Venus has ___.
+  + passed between us and the Sun :: It is then a thin crescent, and starts to fill again.
+  - become full :: It starts out nearly full.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="10">
+  <h2>Phase against size</h2>
+  <!--PLOT ps | Size against phase
+  x: v.l | lit (%)
+  y: v.s | arcseconds
+  -->
+  <!--OLD venus-phases 5.4-->
+  <!--OLD venus-phases 7-->
+  <!--WRITE check | What did the last column do, month after month? What does that say?-->
+  <!--WRITE earth | Can the Earth-centered system produce a nearly full Venus?-->
+  <!--CHECK fuller
+  ? A nearly full Venus must be ___.
+  + beyond the Sun :: We then see its sunlit side.
+  - between us and the Sun :: Then its dark side faces us.
+  -->
+</section>

@@ -1,0 +1,85 @@
+<!--
+lab: eratosthenes
+doing: result=guide
+safety: screen
+at: idea=1 noon=1 measure=1 result=4
+panel: alt
+hand: 1.1,2
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: parallel sunlight</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-6-->
+  <!--CHECK rays
+  ? The Sun’s rays arrive parallel because the Sun is so ___.
+  + far away ::
+  - hot :: What counts is its distance.
+  -->
+  <!--CHECK up
+  ? “Straight up” points a different way in each city because the Earth is ___.
+  + round ::
+  - turning :: It would be so even if the Earth stood still.
+  -->
+</section>
+<section id="noon" data-part="project" data-min="6">
+  <h2>Measuring the angle: the Sun at noon</h2>
+  <!--OLD noon 1-5-->
+  <!--CHECK merid
+  ? At local noon the Sun crosses the ___.
+  + meridian :: The north–south line through the point overhead.
+  - horizon :: That is sunrise and sunset.
+  -->
+  <!--CHECK zen
+  ? The distance from the zenith is 90° minus the ___.
+  + altitude ::
+  - latitude :: Look at the figure again.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="12">
+  <h2>Two noons, one day</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.3-->
+  <p>Both cities are read on one clock here, so local noon is not at 12:00 in either.</p>
+  <!--GRID city | The noon Sun in two cities
+  head: City
+  col: t | Local noon | clock time | text | opt | get=time
+  col: a | Sun’s altitude | ° | get=position.alt | of=Sun | fx=refraction:off | min=0 | max=90 | below=;city_a_1
+  col: z | Distance from the zenith: 90 − altitude | ° | = 90 - a | tol=0.002
+  row: Syene
+  row: Alexandria
+  hand: 2
+  -->
+  <!--SEND [altitude] the row <b>Az / Alt</b> of the Sun’s panel (left), and <b>Send to guide</b> beside the clock, once in each city-->
+  <!--CHECK zero
+  ? The Sun is on the green line when <b>Hour angle</b> reads ___.
+  + 00h 00m 00s ::
+  - 12h 00m 00s :: That is midnight.
+  -->
+  <!--CHECK swap
+  ? To stand in the other city, press ___.
+  + Swap observers :: The panel then says where you are.
+  - Refraction :: That button is about the air.
+  -->
+  <!--OLD steps 4-->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>How big is the Earth?</h2>
+  <!--OLD steps 2.4-->
+  <!--FIELDS The Earth from your angle
+  th | θ, the difference of the two altitudes | ° | = city_a_1 - city_a_2 | tol=0.003 | min=1 | max=30
+  st | Circumference, for 5000 stadia | stadia | = 360 / th * 5000 | min=60000 | max=1800000
+  k1 | In kilometers, with a stadion of 157 m | km | = st * 0.157 | min=10000 | max=300000
+  k2 | In kilometers, with a stadion of 185 m | km | = st * 0.185 | min=10000 | max=330000
+  seed | Your seed (activity panel, <b>About this measurement</b>) | | text
+  -->
+  <!--CHECK frac
+  ? θ is to 360° as the distance between the cities is to ___.
+  + the Earth’s circumference ::
+  - the Sun’s distance :: The Sun is so far away that its distance drops out.
+  -->
+  <!--CHECK two
+  ? You give two answers in kilometers because ___.
+  + nobody is sure how long his stadion was ::
+  - the Earth has two sizes :: Read about the stadion in part 1 again.
+  -->
+</section>

@@ -1,0 +1,80 @@
+<!--
+lab: kepler-earth
+at: idea=1 measure=2 circle=5 result=6
+from: kepler-mars
+title: @
+lede: Kepler could not assume that the Earth’s orbit is a circle round the Sun. Mars, back at the same point every Mars year, is a fixed lighthouse for surveying it. An advanced project for students who know trigonometry.
+hand: 1.2
+adv: You need trigonometry: the law of sines, sine and cosine, and the inverse tangent. You also need numbers in scientific notation (4.7 × 10⁻⁴) and the planetarium’s Notebook with formula columns.
+left: kepler-earth 2; steps 3
+-->
+<section id="idea" data-part="project" data-min="13">
+  <h2>The idea: Mars as a lighthouse</h2>
+  <!--OLD kepler-earth 1
+    The rest of this page is advanced => This activity is advanced
+  -->
+  <!--OLD kepler-earth 4-8-->
+  <!--CHECK fixed
+  ? Every Mars year, Mars is ___.
+  + back at the same point ::
+  - at opposition again :: That takes longer: the Earth has to catch up.
+  -->
+  <!--CHECK dirs
+  ? At an opposition, Mars’s direction from the Earth is ___ its direction from the Sun.
+  + the same as :: The three are in a line.
+  - opposite to :: The Earth is between the Sun and Mars.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="20">
+  <h2>Ten Mars years</h2>
+  <!--OPEN-->
+  <!--OLD kepler-earth 13.1-13.2
+    (step 4) => (part 3)
+  -->
+  <p>This activity keeps its table and its circle fit in the planetarium’s Notebook. Write here what you need from it.</p>
+  <!--FIELDS The reference
+  l0 | λ₀, Mars’s longitude at the opposition | ° | get=position | of=Mars | min=0 | max=360
+  rows | How many rows you recorded |
+  -->
+  <!--CHECK sel
+  ? While you record, ___ stays selected.
+  + Mars ::
+  - the Sun :: Record copies the Sun’s longitude anyway.
+  -->
+  <!--CHECK err
+  ? Each reading carries an error of about ___.
+  + 1′ :: As Tycho’s did.
+  - 1° :: That would hide the effect.
+  -->
+</section>
+<section id="circle" data-part="project" data-min="40">
+  <h2>The circle</h2>
+  <!--OLD kepler-earth 9-12-->
+  <!--OLD kepler-earth 13.3-13.4-->
+  <!--SHOT circ | your graph with the circle | opt-->
+  <!--FIELDS The circle
+  R | Radius of the circle | Sun–Mars distances | min=0.3 | max=1.2
+  x0 | Center, x | Sun–Mars distances
+  y0 | Center, y | Sun–Mars distances
+  -->
+  <!--CHECK untick
+  ? You leave the first row out of the graph because at an opposition ___.
+  + there is no triangle :: The three bodies are in a line.
+  - Mars is too bright :: Look at the figure of the triangle.
+  -->
+</section>
+<section id="result" data-part="project" data-min="13">
+  <h2>The results</h2>
+  <!--OLD kepler-earth 13.5-->
+  <!--OLD kepler-earth 14-->
+  <!--FIELDS Your results
+  d | Sun–Mars distance at λ₀ | au | = 1 / R | min=0.8 | max=3.5
+  off | The Sun’s offset, as a fraction of the radius | | = sqrt(x0^2 + y0^2) / R | tol=0.04 | min=0 | max=0.4
+  dir | Direction of the center from the Sun | ° | bearing=x0,y0,12 | min=-360 | max=360
+  -->
+  <!--CHECK one1
+  ? The radius of the Earth’s orbit is ___.
+  + 1 au ::
+  - 1 Sun–Mars distance :: That is the unit you started with.
+  -->
+</section>

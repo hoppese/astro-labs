@@ -1,0 +1,172 @@
+<!--
+lab: skynet-venus-phases
+doing: predict=planetarium
+panel: lit diam dist
+left: steps 3
+-->
+<!--WORDS
+  (the figure above, right) => (the right-hand picture in part 1)
+  From the figure above, why not? => From the figure in part 1, why not?
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: two things change at once</h2>
+  <!--OLD goal 1-3-->
+  <!--OLD idea 1-4-->
+  <!--CHECK which
+  ? The phase of Venus tells you ___.
+  + where Venus is :: Beyond the Sun, off to the side, or between us and the Sun.
+  - how wide Venus really is :: Its true width never changes.
+  -->
+  <!--CHECK twice
+  ? Twice as far away, Venus looks ___ as wide.
+  + half ::
+  - twice :: Farther looks smaller.
+  -->
+</section>
+<section id="request" data-part="project" data-min="5">
+  <h2>Your Venus requests</h2>
+  <!--OLD request 1-3-->
+  <!--FIELDS Your dates
+  n | How many dates came back |
+  miss | Dates that never came | | text | opt
+  -->
+  <!--CHECK fixed
+  ? The exposure is ___.
+  + very short :: Venus is very bright.
+  - as long as possible :: Then Venus is a flat white blob.
+  -->
+</section>
+<section id="predict" data-part="project" data-min="12">
+  <h2>Predict first, in the planetarium</h2>
+  <!--OLD predict 1-3-->
+  <!--SEND <b>Illuminated</b>, <b>Angular diameter</b> and <b>Distance</b> in Venus’s panel, and beside the clock (bottom right) for the date-->
+  <p>Open the planetarium with the button on this page. Opened any other way, it does not show the <b>Send to guide</b> buttons.</p>
+  <p>What you send from the clock is written in UTC, whatever zone the clock shows.</p>
+  <!--GRID p | The planetarium’s values
+  head: Image
+  col: d | Date and time (UTC) | | text | get=time
+  col: l | Illuminated | % | get=custom | at=d,43200 | min=1.5 Type the percent, such as 67, not the fraction 0.67. | max=100 | of=Venus
+  col: s | Angular diameter | ″ | get=angle | at=d,43200 | min=9 Venus is never this small in the sky. Measure from edge to edge, straight across. | max=68 Venus is never this wide in the sky. Measure from edge to edge, straight across. | of=Venus
+  col: r | Distance | au | get=custom | at=d,43200 | min=0.25 | max=1.75 | of=Venus
+  rows: 6
+  need: 3
+  -->
+  <!--WRITE pred | Your predictions: bigger or smaller? More lit or less? Will the size change be large enough to see?-->
+  <!--OLD predict 4-->
+  <!--WRITE story | Which part of the half-year story? | opt-->
+  <!--CHECK utc
+  ? You set the clock in ___.
+  + UTC :: The images are dated in UTC.
+  - Richmond time :: Then every reading is hours off.
+  -->
+</section>
+<section id="widths" data-part="project" data-min="7">
+  <h2>What to measure, and what spoils it</h2>
+  <!--OLD measure-what 1-4-->
+  <!--OLD saturation 1-2
+    (step 4 below) => (<b>The full width</b>, in the next part)
+  -->
+  <!--CHECK full
+  ? The full width runs from ___.
+  + cusp to cusp :: Always a full diameter.
+  - the bright edge to the terminator :: That is the lit width.
+  -->
+  <!--CHECK flat
+  ? In a saturated image, the brightness graph has ___.
+  + a flat top ::
+  - a rounded top :: That is a good image.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="30">
+  <h2>Measure in Afterglow</h2>
+  <!--OLD steps 1.1-1.5-->
+  <!--OLD steps 1.6-1.7-->
+  <!--OLD steps 2-->
+  <!--GRID m | Your images, one row for each, in the order of their dates
+  head: Image
+  col: d | Date and time (UTC) | | text
+  col: t | Days since the first image | days
+  col: k | Scale | ″ per pixel
+  col: f | Full width (average of three) | pixels
+  col: w | Lit width (average of three) | pixels
+  col: s | Full width | ″ | = f * k | tol=0.01 | min=5 | max=100
+  col: l | Lit fraction | | = w / f | tol=0.02 | min=0 | max=1.1
+  col: r | Distance, from the planetarium | au | min=0.25 | max=1.75
+  col: c | Size × distance | ″ au | = s * r | tol=0.02 | min=6 | max=45
+  col: n | Notes | | text | opt
+  rows: 6
+  need: 3
+  hand: 2
+  -->
+  <!--SHOT skv | your sketches of each Venus, with the dates | opt-->
+  <!--CHECK right
+  ? The lit width is measured ___ the line between the cusps.
+  + at right angles to ::
+  - along :: That is the full width.
+  -->
+  <!--CHECK scale
+  ? You turn each image’s pixels into arcseconds with ___.
+  + that image’s own scale :: They came from different telescopes.
+  - the first image’s scale :: Another telescope has another scale.
+  -->
+</section>
+<section id="graph" data-part="project" data-min="10">
+  <h2>Your graph: size against phase</h2>
+  <!--OLD graph 1
+    You choose the axes, units, and where each starts. Label => The table in part 5 draws it here. On your own copy, label
+  -->
+  <!--PLOT sp | Size against lit fraction
+  x: m.l | lit fraction
+  y: m.s | full width (arcseconds)
+  -->
+  <!--OLD graph 2-->
+  <!--WRITE agree | Did your images agree with your prediction? Where they differ from the planetarium, is it by more than your spread?-->
+  <!--WRITE words | As the lit fraction went up, what happened to the size? Was Venus ever less than half lit? Ever more?-->
+  <!--CHECK test
+  ? A difference counts only if it is bigger than ___.
+  + the spread of your three measurements ::
+  - one pixel :: Your own spread tells you how well you can measure.
+  -->
+</section>
+<section id="distance" data-part="project" data-min="12">
+  <h2>Is the change in size just the change in distance?</h2>
+  <!--OLD distance 1-4-->
+  <!--FIELDS The ratios
+  q1 | Size, first image ÷ last image | | fits=firstof(m_s)/lastof(m_s),0.05
+  q2 | Distance, last image ÷ first image | | fits=lastof(m_r)/firstof(m_r),0.05
+  -->
+  <!--PLOT cd | Size × distance, date by date
+  x: m.t | days
+  y: m.c | arcsecond au
+  -->
+  <!--WRITE same | Does size × distance stay the same, within your spread? What else would you need to get kilometers?-->
+  <!--CHECK trued
+  ? From one date to the other, Venus’s true width ___.
+  + stays the same :: So size × distance should too.
+  - grows :: Only how big it looks changes.
+  -->
+</section>
+<section id="galileo" data-part="project" data-min="10">
+  <h2>Galileo’s argument, with your own images</h2>
+  <!--OLD galileo 1-3-->
+  <!--WRITE g1 | When Venus looked smaller, was it nearer or farther? When it was fuller, which side faced us?-->
+  <!--WRITE g2 | So, when Venus was small and full, where must it have been?-->
+  <!--WRITE g3 | In Ptolemy’s picture, could we ever see more than half of it lit?-->
+  <!--WRITE g4 | Which picture do your images allow? Which do they rule out?-->
+  <!--SHOT g5 | your sketches from above, for the first and last image | opt-->
+  <!--CHECK both
+  ? Galileo’s argument needs ___.
+  + the phase and the size together ::
+  - only the size :: Open “What does the work?”
+  -->
+</section>
+<section id="crescent" data-part="project" data-min="8">
+  <h2>The crescent you could not get</h2>
+  <!--OLD crescent 1-3-->
+  <!--WRITE cres | Do the crescents continue your pattern? Does size × distance come out the same?-->
+  <!--CHECK before
+  ? The large thin crescent came ___ the term.
+  + before ::
+  - after :: Venus is heading toward the far side of the Sun.
+  -->
+</section>

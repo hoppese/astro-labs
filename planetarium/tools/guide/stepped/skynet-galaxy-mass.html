@@ -1,0 +1,107 @@
+<!--
+lab: skynet-galaxy-mass
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: one side comes, the other goes</h2>
+  <!--OLD goal 1-4-->
+  <!--OLD idea 1-6-->
+  <!--CHECK half
+  ? The turning speed we see is ___ the difference between the two ends.
+  + half ::
+  - twice :: One end comes, the other goes, each at the turning speed.
+  -->
+  <!--CHECK faceon
+  ? If the disk were face-on, we would see ___ of its turning.
+  + nothing :: No part of it is along our line of sight.
+  - all :: That is edge-on.
+  -->
+</section>
+<section id="spectra" data-part="project" data-min="5">
+  <h2>Part A. Your three spectra</h2>
+  <!--OLD request 1-3-->
+  <!--CHECK arch
+  ? The spectra come from an archive because Andromeda’s hydrogen is ___.
+  + faint, and the Sun is a strong radio source close to it ::
+  - only there at night :: A radio telescope works by day too.
+  -->
+</section>
+<section id="read" data-part="project" data-min="20">
+  <h2>Part B. Read the three spectra</h2>
+  <!--OLD read 1.1-1.3-->
+  <!--GRID s | Andromeda’s line
+  head: Pointing
+  col: f | Frequency of its middle | MHz | min=1410 | max=1430
+  col: u | Range, either way | MHz | min=0 | max=2
+  col: v | c × (f₀ − f) ÷ f₀ | km/s | = 300000 * (1420.406 - f) / 1420.406 | tol=0.02
+  row: South-west end
+  row: Center
+  row: North-east end
+  hand: 1
+  -->
+  <!--SHOT marked | your spectra, with both lines marked | opt-->
+  <!--WRITE whole | Is Andromeda as a whole moving toward us or away?-->
+  <!--CHECK stays
+  ? The Milky Way’s own line ___.
+  + sits in the same place in all three :: So you leave it aside.
+  - moves from one end to the other :: That is Andromeda’s.
+  -->
+</section>
+<section id="speed" data-part="project" data-min="12">
+  <h2>How fast, and how far out</h2>
+  <!--named s_v_1=Speed, south-west end; s_v_3=Speed, north-east end; R=Distance from the center, R; v=Speed around the center, v; M=Mass-->
+  <!--OLD read 1.4-1.5-->
+  <!--FIELDS Andromeda
+  vs | v × s | km/s | = abs(s_v_1 - s_v_3) / 2 | tol=0.02 | min=30 | max=900
+  i | The number s, for the tilt (given in class) | | min=0.05 | max=1 It is a number between 0 and 1, not the angle.
+  v | v = v × s ÷ s | km/s | = vs / i | tol=0.02 | min=30 | max=1200
+  d | Andromeda’s distance (given in class) | kpc | min=10 | max=100000
+  R | R = θ × d, with θ = 1.5° | kpc | = 1.5 / 57.3 * d | tol=0.02
+  -->
+  <!--OLD read 2-->
+  <!--CHECK sini
+  ? v comes out ___ than v × s.
+  + bigger :: We see only a part of the speed.
+  - smaller :: Dividing by a number below 1 makes it bigger.
+  -->
+</section>
+<section id="weigh" data-part="project" data-min="15">
+  <h2>Weigh it: the ratio first</h2>
+  <!--OLD weigh 1-4-->
+  <!--FIELDS Andromeda, inside R
+  Ra | R | au | = R * 206000000 | tol=0.02
+  q | v ÷ 29.8 km/s | | = v / 29.8 | tol=0.01
+  M | Mass | Suns | = Ra * q^2 | tol=0.03 | min=10000000000 | max=50000000000000
+  -->
+  <!--GRID w | The Milky Way
+  head: Where
+  col: R | R | kpc | min=0 | max=200
+  col: V | V | km/s | min=0 | max=1000
+  col: M | Mass inside | Suns | = R * 206000000 * (V / 29.8)^2 | tol=0.03
+  row: The Sun’s orbit
+  row: Innermost point
+  hand: 3
+  -->
+  <!--FIELDS Between the two
+  bt | Mass between the two radii | Suns | = w_M_1 - w_M_2 | tol=0.03
+  -->
+  <!--CHECK sq
+  ? At the same R, a speed twice as fast means a mass ___ as big.
+  + four times :: It goes as v squared.
+  - twice :: Look at the equation.
+  -->
+</section>
+<section id="light" data-part="project" data-min="8">
+  <h2>Is there as much mass as light?</h2>
+  <!--OLD weigh 5-6-->
+  <!--FIELDS Andromeda
+  st | Mass in stars (given in class) | Suns | min=1000000 | max=100000000000000
+  rat | Your mass ÷ mass in stars | | = M / st | tol=0.02
+  -->
+  <!--WRITE rest | Is it close to 1? If not, what could the rest be? How does the Milky Way fit?-->
+  <!--WRITE two | How does each galaxy’s mass compare with its stars’, and what does that suggest? (Two sentences.)-->
+  <!--CHECK lightm
+  ? The mass in stars is found from ___.
+  + their light ::
+  - the radio line :: That gave you the speed.
+  -->
+</section>

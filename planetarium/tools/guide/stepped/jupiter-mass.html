@@ -1,0 +1,120 @@
+<!--
+lab: jupiter-mass
+at: idea=1 seeing=1 measure=1 period=4 result=6
+panel: dist
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: Kepler’s third law weighs the middle</h2>
+  <!--OLD goal 1-3-->
+  <!--OLD idea 1-5-->
+  <!--CHECK own
+  ? The moon’s own mass ___.
+  + does not matter ::
+  - must be measured first :: Read the first line again.
+  -->
+  <!--CHECK units
+  ? In a³ ÷ T², a is in ___.
+  + au, and T in years :: Then the Sun is 1.
+  - kilometers, and T in days :: Then you cannot compare with the Earth and the Sun.
+  -->
+</section>
+<section id="seeing" data-part="project" data-min="7">
+  <h2>What we see: a moon swinging from side to side</h2>
+  <!--OLD seeing 1-6-->
+  <!--CHECK edge
+  ? We see the moons’ orbits almost ___.
+  + edge-on :: So each moon slides back and forth.
+  - from above :: Then each moon would go round in a circle.
+  -->
+  <!--CHECK elong
+  ? At greatest elongation the moon looks ___ Jupiter.
+  + farthest from ::
+  - closest to :: Then it is in front of it or behind it.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="22">
+  <h2>Measure your moon, hour by hour</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.3
+    Press <b>Record</b> (angle panel, lower left); the first time it asks what to copy: tick <b>Hours since the activity’s start</b> and <b>How far east of the first point</b>, name the columns, <b>Save</b>, and press <b>Record</b> again. (East comes out positive and west negative.) => Send the angle to this guide, and put a minus sign in front when the moon is west of Jupiter: the position angle in the row (the second angle) is then more than 180°.
+    then <b>Record</b> => then the Send button
+  -->
+  <!--SEND the angle in the angle tool’s row. Type the hours yourself, and the minus sign for west-->
+  <!--FIELDS Your moon
+  moon | Your moon <small>(its name comes with your first reading)</small> | | text
+  -->
+  <!--GRID t | Your moon’s distance from Jupiter
+  head: Reading
+  col: h | Hours since your first reading | h
+  col: s | Distance: east +, west − | ″ | get=separation | of=moon | min=-800 | max=800
+  rows: 36
+  need: 8
+  -->
+  <!--CHECK snap
+  ? You click Jupiter first, and it snaps to its ___.
+  + center ::
+  - edge :: The angle runs from Jupiter’s center.
+  -->
+  <!--CHECK name
+  ? Before each reading, check ___ in the row.
+  + the moon’s name :: The moons pass each other.
+  - Jupiter’s name :: Jupiter does not move away.
+  -->
+</section>
+<section id="period" data-part="project" data-min="14">
+  <h2>The period, and Jupiter’s distance</h2>
+  <!--OLD steps 2.4
+    In place of this step you can fit a wave (below) => In place of this step you can fit the wave below
+  -->
+  <!--OLD steps 3
+    In the Notebook open <b>Graph and model</b>. Put hours on the horizontal axis and east on the vertical axis. Under <b>Model</b> choose <b>Sine wave</b>, and move its sliders => The graph below has your hours across and east up. Move the sliders
+  -->
+  <!--PLOT wave | Your moon, and the wave you move
+  x: t.h | hours
+  y: t.s | arcseconds (east is up)
+  fit: A * sin(360 * (x - c) / P)
+  slider: A | Amplitude: θ | 20 | 700 | 1 | 60 | ″
+  slider: P | Period T | 20 | 450 | 0.2 | 200 | hours
+  slider: c | Hour it crosses Jupiter, going up | -100 | 200 | 0.2 | 0 | hours
+  -->
+  <!--OLD steps 2.5-->
+  <!--SEND <b>Distance</b> in Jupiter’s panel, and the time between two marks-->
+  <!--FIELDS Your readings
+  th | θ, the greatest angle | ″ | min=30 | max=800 | fits=(abs(most(t_s)+least(t_s))+abs(most(t_s)-least(t_s)))/2,0.15
+  T | T, one period | days | get=time | min=0.5 | max=20
+  d | Jupiter’s distance, d | au | get=custom | min=3.8 | max=6.6 | of=Jupiter
+  -->
+  <!--CHECK same
+  ? One period runs from greatest elongation to greatest elongation on ___.
+  + the same side ::
+  - the other side :: That is half a period.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>Weigh Jupiter</h2>
+  <!--OLD steps 2.6-->
+  <!--FIELDS Your moon
+  a | a = θ ÷ 206,265 × d | au | = th / 206265 * d | tol=0.01 | keep | min=0.0005 | max=0.04
+  Ty | T in years | years | = T / 365.25 | tol=0.01
+  M | a³ ÷ T² | Sun masses | = a^3 / Ty^2 | tol=0.03 | min=0.0001 | max=0.01
+  N | How many Jupiters make one Sun | | = 1 / M | tol=0.03 | min=100 | max=10000
+  -->
+  <!--GRID cm | The class’s moons
+  head: Moon
+  col: a | a | au
+  col: T | T | years
+  col: M | a³ ÷ T² | Sun masses | = a^3 / T^2 | tol=0.03
+  row: Io
+  row: Europa
+  row: Ganymede
+  row: Callisto
+  need: 1
+  -->
+  <!--WRITE same3 | Is a³ ÷ T² the same for each moon, as Kepler’s third law says?-->
+  <!--OLD steps 5-->
+  <!--CHECK cube
+  ? A 1% error in θ is a ___ error in the mass.
+  + 3% :: It is cubed.
+  - 1% :: Look at a³.
+  -->
+</section>

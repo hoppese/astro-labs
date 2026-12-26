@@ -1,0 +1,95 @@
+<!--
+lab: day-latitude
+safety: sun
+needs: From the <a href="day-noon.html">noon guide</a>: the Sun’s noon altitude, and its declination that day.
+-->
+<!--WORDS
+  or a quadrant (below): => or a quadrant (part 2 shows both):
+-->
+<section id="idea" data-part="project" data-min="6">
+  <h2>The idea</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-3-->
+  <!--CHECK pole
+  ? The altitude of the pole is your ___.
+  + latitude ::
+  - longitude :: Longitude comes from the clock.
+  -->
+  <!--CHECK eq
+  ? On the equinox the noon Sun is on the ___.
+  + celestial equator ::
+  - horizon :: Then it would be sunrise.
+  -->
+</section>
+<section id="polaris" data-part="project" data-min="20">
+  <h2>Polaris by night</h2>
+  <!--OLD polaris 1-4-->
+  <!--GRID q | Altitude of Polaris
+  head: Reading
+  col: y | You | ° | min=0 | max=90
+  col: p | Partner | ° | min=0 | max=90
+  rows: 5
+  -->
+  <!--FIELDS The average
+  ay | Your average | ° | = avg(q_y) | tol=0.003
+  ap | Your partner’s average | ° | = avg(q_p) | tol=0.003
+  sy | Your spread: highest minus lowest | ° | min=0 | max=90 | fits=most(q_y)-least(q_y),+0.15
+  sp | Your partner’s spread | ° | min=0 | max=90 | fits=most(q_p)-least(q_p),+0.15
+  z1 | On the table: first reading, with its sign | ° | min=-30 | max=30
+  z2 | On the table: turned end for end, with its sign | ° | min=-30 | max=30
+  z | Zero offset: the average of the two | ° | = (z1 + z2) / 2 | tol=+0.05 | min=-30 | max=30
+  when | Date and time | | text
+  l1 | Latitude from Polaris: the average of both of you, minus the offset | ° | = (ay + ap) / 2 - z | tol=0.002 | min=0 | max=90
+  -->
+  <!--OLD polaris 6-7-->
+  <!--CHECK dip
+  ? You find Polaris with the two end stars of ___.
+  + the Big Dipper’s bowl ::
+  - Orion’s belt :: Read the first step again.
+  -->
+  <!--CHECK table
+  ? You check the zero of the phone on ___.
+  + a flat table, both ways round ::
+  - Polaris itself :: Then you would not notice an offset.
+  -->
+  <!--CHECK straw
+  ? You may point the straw at ___.
+  + Polaris, at night ::
+  - the Sun, by day :: No. The straw is for Polaris only, and nobody looks straight at the Sun.
+  -->
+</section>
+<section id="sun" data-part="project" data-min="6">
+  <h2>The Sun at noon</h2>
+  <!--OLD sun 1-->
+  <p>Did you do the noon guide on this computer? Then your numbers are here already.</p>
+  <ol class="steps"><li><b>If they are not here yet.</b> <!--in guide-->Type the date of that noon in its box below. <!--in planetarium-->Read δ, the Sun’s declination.</li></ol>
+  <!--OPEN ../?target=Sun&t={nd}&send=decd&lat=39.83&lon=-84.89&place=Richmond&tz=America/Indiana/Indianapolis | Open the planetarium at the Sun, from Richmond-->
+  <!--SEND [declination of date] the row <b>RA / Dec (of date)</b> of the Sun’s panel: that is δ-->
+  <!--FIELDS The noon Sun
+  a | a, the noon altitude from the board | ° | from=day-noon.alt | min=0 | max=90 | fits=90 + d - l1,+7
+  nd | The date of that noon, with the year | | text | from=day-noon.date
+  d | δ, the Sun’s declination that day | ° | from=day-noon.dec | get=position | of=Sun | at=nd | min=-23.5 | max=23.5
+  l2 | φ = 90 − a + δ | ° | = 90 - a + d | tol=0.005 | min=0 | max=90
+  -->
+  <!--CHECK two
+  ? This latitude comes from ___.
+  + the height of the noon Sun ::
+  - the pole star :: That was the first way.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="10">
+  <h2>Compare</h2>
+  <!--named l1=Latitude from Polaris; l2=Latitude from the noon Sun-->
+  <!--OLD compare 1-->
+  <!--FIELDS Against the map
+  map | Latitude on a map | ° | min=0 | max=90
+  k1 | Polaris puts you off by | km | = abs(l1 - map) * 111 | tol=0.06
+  k2 | The Sun puts you off by | km | = abs(l2 - map) * 111 | tol=0.06
+  -->
+  <!--WRITE scat | Do they agree within the spreads? Which method scatters more, and where does it come from?-->
+  <!--CHECK deg
+  ? One degree of latitude is about ___.
+  + 111 km ::
+  - 1 km :: Read the last question again.
+  -->
+</section>

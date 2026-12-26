@@ -27,7 +27,7 @@
   // 15:11:20 (or 42 h 28 m 40 s) in hours, a date 2035-09-15 (with 14:30 after it, or without) in days. k: see work() below.
   const NUM = '(\\d+(?:\\.\\d*)?|\\.\\d+)', MIN = "\\s*(?:′|’|'(?!')|arcminutes?|arcmins?)", SEC = "\\s*(?:″|”|\"|''|arcseconds?|arcsecs?)";
   const ANGLE = new RegExp(`${NUM}\\s*(?:°|degrees?|degs?)\\s*(?:${NUM}${MIN})(?:\\s*${NUM}${SEC})?|${NUM}${MIN}(?:\\s*${NUM}${SEC})?|${NUM}${SEC}|${NUM}\\s*°`, 'g');
-  const DATE = /(\d{4})-(\d\d?)-(\d\d?)(?:[\s,t]+(\d\d?):(\d\d)(?::(\d\d(?:\.\d+)?))?)?/g, CLOCK = /(\d+):(\d\d)(?::(\d\d(?:\.\d+)?))?/g, HMS = /(\d+)\s*h(?:ours?|rs?)?\s*(\d+(?:\.\d+)?)\s*m(?:in|inutes?)?\b(?:\s*(\d+(?:\.\d+)?)\s*s(?:ec|econds?)?\b)?/g;
+  const DATE = /(\d{4})-(\d\d?)-(\d\d?)(?:[\s,t]+(\d\d?):(\d\d)(?::(\d\d(?:\.\d+)?))?)?/g, CLOCK = /(\d+):(\d\d)(?::(\d\d(?:\.\d+)?))?/g, HMS = /(?:(\d+)\s*d(?:ays?)?\s*)?\b(\d+)\s*h(?:ours?|rs?)?\s*(\d+(?:\.\d+)?)\s*m(?:in|inutes?)?\b(?:\s*(\d+(?:\.\d+)?)\s*s(?:ec|econds?)?\b)?/g;
   const SAME = { a: 1, t: 1, d: 0 };
   function readings(s, k) {
     const seen = {}, put = (what, v) => { seen[what] = true; return ` (${v.toFixed(12)}) `; };
@@ -35,14 +35,14 @@
       const t = Date.UTC(+y, mo - 1, +d), D = new Date(t); if (D.getUTCMonth() !== mo - 1 || D.getUTCDate() !== +d) throw oops(`There is no date ${m.trim()}. Write a date as year-month-day: 2027-02-14.`);
       return put('d', t / 86400000 + 40000 + ((+h || 0) + (+mi || 0) / 60 + (+se || 0) / 3600) / 24 + k.d);
     });
-    s = s.replace(HMS, (m, h, mi, se) => put('t', (+h + mi / 60 + (+se || 0) / 3600) * k.t)).replace(CLOCK, (m, h, mi, se) => put('t', (+h + mi / 60 + (+se || 0) / 3600) * k.t));
+    s = s.replace(HMS, (m, dd, h, mi, se) => put('t', ((+dd || 0) * 24 + +h + mi / 60 + (+se || 0) / 3600) * k.t)).replace(CLOCK, (m, h, mi, se) => put('t', (+h + mi / 60 + (+se || 0) / 3600) * k.t));
     s = s.replace(ANGLE, (m, d, m1, s1, m2, s2, s3, d4) => put(d4 ? 'deg' : 'a', ((+(d || d4) || 0) + (+(m1 || m2) || 0) / 60 + (+(s1 || s2 || s3) || 0) / 3600) * k.a));
     return [s, seen];
   }
 
   /** The text cut into pieces: { n: number } | { w: word } | { o: sign } */
   function pieces(text, k = SAME) {
-    const s = readings(String(text).toLowerCase(), k)[0].replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\u00d7\u22c5\u00b7]/g, '*').replace(/\u00f7/g, '/').replace(/\u221a/g, ' sqrt ')
+    const s = readings(String(text).toLowerCase().replace(/(\d) *utc(?! *[+\u2212-]? *\d)/g, '$1'), k)[0].replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\u00d7\u22c5\u00b7]/g, '*').replace(/\u00f7/g, '/').replace(/\u221a/g, ' sqrt ')
       .replace(/\u221b/g, ' cbrt ').replace(/\u03c0/g, ' pi ').replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3').replace(/\*\*/g, '^').replace(/[\u00a0\u2009\u202f]/g, ' ')
       .replace(/(\d|\))\s*\u00b0/g, '$1 ');      // cos 84° is cos 84: angles are in degrees anyway
     const out = [];
@@ -133,9 +133,10 @@
   /** The value, and what it is when readings were typed: 'angle' (degrees), 'time' (hours), 'days', or ''. An answer is an angle when it
    *  doubles as every angle in the line is doubled (a difference, a half, a mean; not a ratio of two), and so on. */
   function work(text, ans) {
-    const v = evaluate(text, ans), seen = readings(String(text).toLowerCase(), SAME)[1], close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), at = (k) => { try { return evaluate(text, ans, { ...SAME, ...k }); } catch (e) { return NaN; } };
+    const seen = readings(String(text).toLowerCase(), SAME)[1], SAME_ = seen.d && seen.t ? { a: 1, t: 1 / 24, d: 0 } : SAME, v = evaluate(text, ans, SAME_), close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), at = (k) => { try { return evaluate(text, ans, { ...SAME_, ...k }); } catch (e) { return NaN; } };
     const kinds = Object.keys(seen).filter((x) => x !== 'deg'); let kind = '';      // (a bare 84° is a plain number: cos 84° answers as it always did)
-    if (kinds.length === 1 && v !== 0) {
+    if (seen.d && !seen.a && close(at({ d: 1000 }), v + 1000)) kind = 'date'; else if (seen.d && seen.t && close(at({ d: 1000 }), v)) kind = 'days';
+    else if (kinds.length === 1 && v !== 0) {
       if (seen.a && close(at({ a: 2 }), 2 * v) && Math.abs(v) <= 360) kind = 'angle';
       else if (seen.t && close(at({ t: 2 }), 2 * v)) kind = 'time';
       else if (seen.d && close(at({ d: 1000 }), v)) kind = 'days';
@@ -180,6 +181,7 @@
   /** The answer line of Calculate: six figures where readings (degrees, clock times, dates) were typed. */
   function answer(w, figs) {
     const n = Math.max(figs || 4, w.read ? 6 : 4), t = eq(w.v, n);
+    if (w.kind === 'date') return `= ${new Date(Math.round((w.v - 40000) * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ')} (a date, on the same clock as yours)`;
     return w.kind === 'angle' ? `${t}°, which is ${dms(w.v)}` : w.kind === 'time' ? `${t} hours, which is ${hms(w.v)}` : w.kind === 'days' ? `${t} days` : t;
   }
 
@@ -284,7 +286,7 @@
     const field = (id, ph) => el('input', { type: 'text', id, class: 'pc-in', placeholder: ph, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go' });
 
     const list = el('ol', { class: 'pc-hist', 'aria-label': 'The last few lines' });
-    const inC = field('pc-e', '150 million / 384,000'), outC = el('p', { class: 'pc-out', role: 'status' });
+    const inC = field('pc-e', '(2.5 + 7) × 12'), outC = el('p', { class: 'pc-out', role: 'status' });
     const goC = el('button', { type: 'button', class: 'pc-go', 'aria-label': 'Work it out' }, '=');
     const KEYS = [['+', '+', 'plus'], ['−', '−', 'minus'], ['×', '×', 'times'], ['÷', '÷', 'divided by'], ['(', '(', 'open parenthesis'], [')', ')', 'close parenthesis'],
       ['x²', '²', 'squared'], ['xʸ', '^', 'to the power'], ['√', '√(', 'square root'], ['∛', '∛(', 'cube root'], ['cos', 'cos(', 'cosine, angle in degrees'], ['million', ' million ', 'million'], ['billion', ' billion ', 'billion'], ['Ans', 'Ans', 'last answer'],
@@ -301,7 +303,7 @@
     const paneC = el('div', { class: 'pc-pane', role: 'tabpanel', id: 'pc-c', 'aria-labelledby': 'pc-tc' }, list,
       el('label', { for: 'pc-e', class: 'pc-lab' }, 'Type a calculation, then Enter'), el('div', { class: 'pc-row' }, inC, goC), outC, keys);
 
-    const inV = field('pc-q', '0.7 au'), sel = el('select', { id: 'pc-to', class: 'pc-sel' });
+    const inV = field('pc-q', '2.5 light-years'), sel = el('select', { id: 'pc-to', class: 'pc-sel' });
     for (const k in KINDS) sel.append(el('optgroup', { label: KINDS[k] }, ...UNITS.filter((u) => u.kind === k).map((u) => el('option', { value: u.one }, u.many))));
     sel.value = 'km';
     const goV = el('button', { type: 'button', class: 'pc-go pc-gow' }, 'Convert');

@@ -1,0 +1,200 @@
+<!--
+lab: skynet-observing-project
+doing: up=planetarium
+left: 
+-->
+<section id="what" data-part="project" data-min="6">
+  <h2>What the project is</h2>
+  <!--OLD goal 1-4-->
+  <!--CHECK onekind
+  ? Your group chooses ___.
+  + one kind of object, and two or three examples ::
+  - three kinds of object :: One kind, with examples that differ.
+  -->
+  <!--CHECK byhand
+  ? The measurement is made ___.
+  + by hand, from your own images ::
+  - by looking it up in a catalog :: A catalog is only for comparing at the end.
+  -->
+</section>
+<section id="dates" data-part="project" data-min="4">
+  <h2>The dates</h2>
+  <!--OLD timeline 1-2-->
+  <!--CHECK due
+  ? The proposal is due ___.
+  + on {{C19}}, at the start of class ::
+  - on {{C27}} :: That is the presentation.
+  -->
+  <!--CHECK dark
+  ? The darkest nights are near ___.
+  + new Moon ::
+  - full Moon :: That is the brightest time.
+  -->
+</section>
+<section id="kinds" data-part="project" data-min="12">
+  <h2>Choose a kind of object</h2>
+  <!--OLD kinds 1-4-->
+  <!--FIELDS Your choice
+  names | The three names | | text
+  kind | The kind of object | | text
+  -->
+  <!--WRITE why | Why did you choose it?-->
+  <!--CHECK mosaic1
+  ? A target bigger than the field needs ___.
+  + a mosaic of tiles :: And that costs more telescope time.
+  - a shorter exposure :: The picture would still be too small.
+  -->
+</section>
+<section id="up" data-part="project" data-min="25">
+  <h2>Is it up?</h2>
+  <!--OLD up 1-2-->
+  <!--GRID g | Your targets
+  head: Target
+  col: n | Name and catalog number | | text
+  col: r | RA and Dec | | text | get=position
+  col: s | Size and brightness (which catalog?) | | text
+  col: h | Which hemisphere | | text
+  col: e | Hours it is 30° up in the dark, early in the window | hours | min=0 | max=14 No night in this season is dark that long.
+  col: l | The same, late in the window | hours | min=0 | max=14 No night in this season is dark that long.
+  rows: 3
+  need: 2
+  -->
+  <!--CHECK thirty
+  ? Your object must be at least ___ up.
+  + 30° ::
+  - 5° :: So low, the air spoils the picture.
+  -->
+  <!--CHECK dark18
+  ? The Sun must be at least ___ down.
+  + 18° :: Full darkness.
+  - 1° :: Then the sky is still bright.
+  -->
+</section>
+<section id="moon" data-part="project" data-min="6">
+  <h2>Planning around the Moon</h2>
+  <!--OLD moon 1-2-->
+  <!--FIELDS Your window
+  mp | Max Moon Phase | % | min=0 | max=100
+  ms | Min Moon Separation | ° | min=0 | max=180
+  [[unc: sa | First date |||go: sa | Start after |]] | text
+  [[unc: co | Last date (cancel) |||go: co | Cancel on |]] | text
+  -->
+  <!--WRITE mwhy | Why these Moon settings and this window?-->
+  <!--CHECK strict
+  ? Stricter settings give a darker sky but ___.
+  + fewer chances ::
+  - more chances :: The telescope has to wait for the right night.
+  -->
+</section>
+<section id="exposure" data-part="project" data-min="8">
+  <h2>Exposures and filters</h2>
+  <!--OLD exposure all-->
+  <!--FIELDS Your request
+  fi | Filters | | text
+  ex | Exposure time | s | min=0.001 | max=3600
+  np | Number of pictures in each filter | | min=1 | max=500
+  nf | Number of filters | | min=1 | max=8
+  ng | Number of targets | | min=1 | max=10
+  nt | Tiles in the mosaic (1 if you need none) | | min=1 | max=100
+  tot | Total: seconds × pictures × filters × targets × tiles, in minutes | min | = ex * np * nf * ng * nt / 60 | tol=0.03 | max=60 That is more than your group’s 60 minutes. Take fewer or shorter pictures, or fewer filters.
+  -->
+  <!--WRITE ewhy | One sentence for each choice, saying why-->
+  <!--CHECK blob
+  ? Too long an exposure turns bright stars into ___.
+  + white blobs you cannot measure ::
+  - faint dots :: That is too short an exposure.
+  -->
+  <!--CHECK color
+  ? A color picture needs ___ filters.
+  + three :: So three times the time.
+  - one :: One is enough for a measurement.
+  -->
+</section>
+<section id="measureplan" data-part="project" data-min="10">
+  <h2>One measurement, your own</h2>
+  <!--OLD measure 2-5-->
+  <!--WRITE mplan | Which measurement, on which targets, how you will make it, and what could spoil it-->
+  <!--CHECK sep
+  ? Each of you measures ___ seeing the others’ numbers.
+  + before :: The spread is your uncertainty.
+  - after :: Then your numbers are no longer independent.
+  -->
+  <!--CHECK cite
+  ? A true size also needs ___.
+  + a distance from a source you cite ::
+  - a second telescope :: Your image gives only the angle.
+  -->
+</section>
+<section id="history" data-part="project" data-min="8">
+  <h2>The history part</h2>
+  <!--OLD history 1-4-->
+  <!--WRITE hq | The question your history part will answer-->
+  <!--FIELDS Two sources you have found
+  s1 | First source | | text
+  s2 | Second source | | text
+  -->
+  <!--CHECK chat
+  ? A chatbot is ___.
+  + not a source ::
+  - a good source :: Read “Sources” again.
+  -->
+</section>
+<section id="proposal" data-part="project" data-min="10">
+  <h2>The proposal (due {{C19:s}})</h2>
+  <!--OLD proposal 1-2-->
+  <p>Your answers in parts 3 to 8 are the pieces of it. The last part prints them together. Turn them into one page, in the order above.</p>
+  <!--WRITE planb | Plan B: what will you do if a target’s images do not come back?-->
+  <!--CHECK pdf
+  ? The proposal is ___.
+  + one page per group, a PDF on Moodle ::
+  - one page per person :: One of you uploads it for the group.
+  -->
+</section>
+<section id="send" data-part="project" data-min="12">
+  <h2>Sending the requests ({{C20:s}})</h2>
+  <!--OLD request 1-2-->
+  <!--WRITE log | Your log: the date, what came back, from which telescope | opt-->
+  <!--CHECK per
+  ? You make one observation per ___.
+  + target ::
+  - person :: Read the first step again.
+  -->
+</section>
+<section id="results" data-part="project" data-min="20">
+  <h2>Your measurement</h2>
+  <!--OLD measure 1-->
+  <!--GRID m | Each of you, at least three times
+  head: Reading
+  col: w | Who | | text
+  col: t | Target | | text
+  col: v | Your value, with its unit | | text
+  rows: 12
+  need: 3
+  -->
+  <!--FIELDS The result
+  val | Your group’s value, with its unit | | text
+  sp | The spread, your uncertainty | | text
+  pub | A published value, and its source | | text
+  -->
+  <!--WRITE diff | What could cause a difference?-->
+  <!--CHECK unit
+  ? Every number has its ___.
+  + unit ::
+  - color :: Read the second list in part 7 again.
+  -->
+</section>
+<section id="talk" data-part="project" data-min="10">
+  <h2>The presentation ({{C27:ss}})</h2>
+  <!--OLD talk 1-->
+  <!--OLD talk 2-3-->
+  <!--CHECK speak
+  ? In the talk, ___.
+  + all three of you speak ::
+  - one of you speaks :: Read the first line again.
+  -->
+  <!--CHECK else
+  ? A published picture beside yours must be ___.
+  + labeled as someone else’s ::
+  - left out :: It is welcome, if you label it.
+  -->
+</section>

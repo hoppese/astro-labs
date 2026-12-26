@@ -1,0 +1,103 @@
+<!--
+lab: polaris-latitude
+at: idea=1 offset=1 day=1 best=3 result=4
+panel: alt
+-->
+<!--WORDS
+  distance from the pole, with your working. => distance from the pole.
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: the pole stands at your latitude</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-4-->
+  <!--CHECK pole
+  ? The sky turns about one point that does not move, the ___.
+  + celestial pole :: It lies straight out along the Earth’s axis.
+  - zenith :: That is the point straight overhead. Read the first lines of the idea again.
+  -->
+  <!--CHECK north
+  ? At the North Pole, the celestial pole stands ___.
+  + overhead :: And on the equator it is on the horizon.
+  - on the horizon :: That is how it looks from the equator.
+  -->
+</section>
+<section id="offset" data-part="project" data-min="5">
+  <h2>The pole star is not quite at the pole</h2>
+  <!--OLD offset 1-3-->
+  <!--CHECK half
+  ? From its highest to its lowest, Polaris takes ___.
+  + twelve hours :: It goes round its small circle once a day.
+  - one hour :: It goes once round in a day, so half a circle takes longer.
+  -->
+  <!--CHECK mean
+  ? To cancel the size of the circle, you ___ the highest and lowest altitudes.
+  + average :: Halfway between them is the pole.
+  - subtract :: Subtracting gives the size of the circle. Here you want its middle.
+  -->
+</section>
+<section id="day" data-part="project" data-min="15">
+  <h2>Watch Polaris for a day</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.2-->
+  <!--GRID day | Polaris through one day
+  head: Reading
+  col: t | Clock time | h:min
+  col: a | Altitude | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:off
+  rows: 13
+  need: 6
+  -->
+  <!--SEND [altitude] the row <b>Az / Alt</b> of Polaris’s panel (left)-->
+  <!--CHECK second
+  ? In <b>Az / Alt</b>, the altitude is the ___ number.
+  + second :: It is the height above the horizon.
+  - first :: The first is the azimuth, the direction round the horizon.
+  -->
+  <!--CHECK line
+  ? Polaris is highest and lowest when it is on the ___.
+  + green line, the meridian :: One way it is above the pole, the other way below it.
+  - horizon :: From Richmond it never gets near the horizon.
+  -->
+</section>
+<section id="best" data-part="project" data-min="10">
+  <h2>The greatest and the least</h2>
+  <!--OLD steps 2.3-->
+  <!--SEND [altitude] Polaris’s panel, at the top, then at the bottom-->
+  <!--FIELDS Your two readings
+  hi | Greatest altitude | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:off | fits=most(day_a),+0.4
+  hiT | Time on the clock | | text | opt
+  lo | Least altitude | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:off | fits=least(day_a),+0.4
+  loT | Time on the clock | | text | opt
+  -->
+  <!--OLD steps 3-4-->
+  <!--CHECK flat
+  ? Near the top the altitude hardly changes for about ___.
+  + 20 minutes :: So any reading there will do.
+  - 6 hours :: In six hours Polaris goes a quarter of the way round its circle.
+  -->
+  <!--CHECK step
+  ? Now you step the clock by ___.
+  + minutes :: The hours only found the right neighborhood.
+  - days :: Read the step again.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>Work it out</h2>
+  <!--AGAIN offset 3-->
+  <!--OLD steps 2.4-->
+  <!--FIELDS Your results
+  lat | Average: your latitude | ° | = (hi + lo) / 2 | tol=0.001
+  off | Half the difference: Polaris from the pole | ° | = (hi - lo) / 2 | min=0 | max=5
+  -->
+  <!--OLD steps 2.5-->
+  <!--FIELDS With refraction on
+  hiR | Greatest altitude, refraction on | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:on | above=loR
+  loR | Least altitude, refraction on | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:on
+  latR | Your latitude, with the air | ° | = (hiR + loR) / 2 | tol=0.001
+  -->
+  <!--CHECK air
+  ? Refraction means that ___.
+  + the air lifts every star a little :: So both of your readings change the same way.
+  - the Earth turns :: That is why Polaris circles. Refraction is what the air does to starlight.
+  -->
+  <!--WRITE change | How much did the air change your latitude?-->
+</section>

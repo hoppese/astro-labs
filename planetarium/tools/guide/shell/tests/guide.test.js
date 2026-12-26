@@ -1,0 +1,20 @@
+const test = require('node:test'), A = require('node:assert'), G = require('../guide.js');
+test('typed numbers', () => { for (const [t, v] of [['1,050', 1050], ['4.4 million', 4.4e6], ['−85', -85], ['3.2e6', 3.2e6], ['1.2 × 10^9', 1.2e9], ['.5', .5], ['0.0211', .0211]]) A.equal(G.parse(t), v, t); for (const t of ['', 'abc', '1,2', '5 km', '1.2.3', '-']) A.ok(Number.isNaN(G.parse(t)), t); });
+test('what the page shows, the box can read', () => { for (const v of [4.41e6, 1050, 0.0106, 381000, 2.35e12, -82, 5.6]) A.ok(Math.abs(G.parse(G.show(v)) / v - 1) < 1e-3, G.show(v)); });
+test('formulas', () => { const g = (n) => ({ a: 2, b: -3, v: [1, NaN, 3] }[n]); A.equal(G.work('a^3 / 4 - b', g), 5); A.equal(G.work('avg(v)', g), 2); A.ok(Number.isNaN(G.work('nope + 1', g))); A.equal(G.spell('300000 * (a - b) / 4^2', g), '300,000 × (2 − (−3)) ÷ 4²'); A.equal(G.spell('avg(v)', g), 'average of (1, 3)'); });
+test('CSV cannot start a formula', () => { A.ok(G.csv([['=1+1', 'a,b', -3]]).includes("'=1+1,\"a,b\",-3")); });
+test('saved work is cleaned', () => { const s = G.readSaved('{"f":99,"c":["a",3],"v":{"x":"5","y":{}}}', 4); A.equal(s.f, 3); A.deepEqual([...s.c], ['a']); A.deepEqual(s.v, { x: '5' }); A.equal(G.readSaved('junk', 4).f, 0); });
+test('the sum shows the numbers as they were typed', () => {
+  const box = { late: '2013.52', early: '1997.34', P: '5.5995', big: '4,108 trillion', d: '-7' }, g = (n) => G.parse(box[n]), t = (n) => box[n];
+  A.equal(G.spell('late - early', g, t), '2013.52 − 1997.34'); A.equal(G.spell('P / 365', g, t), '5.5995 ÷ 365'); A.equal(G.spell('big / 2', g, t), '4,108 trillion ÷ 2');
+  A.equal(G.spell('abs(d) / 10', g, t), '7 ÷ 10'); A.equal(G.spell('10^((4.74 - d) / 2.5)', g, t), '10 to the power ((4.74 − (−7)) ÷ 2.5)');
+});
+test('one step in the last digit', () => { for (const [t, u] of [['6', 1], ['6.2', 0.1], ['0.01', 0.01], ['600,000', 1e5], ['4.4 million', 1e5], ['40', 10], ['1.2e6', 1e5], ['.05', 0.01], ['0', 0], ['x', 0]]) A.ok(Math.abs(G.unit(t) - u) < 1e-9 * Math.max(1, u), t + ' ' + G.unit(t)); });
+test('a correctly rounded answer is right', () => { for (const [t, v] of [['6', 6.24], ['5', 5.25], ['0.01', 0.0121], ['2', 2.35], ['4 million', 4.36e6], ['600,000', 594000], ['41', 41.4]]) A.equal(G.judge(t, v), 'good', t); });
+test('a wrong answer is not', () => { for (const [t, v] of [['89', 44.5], ['178.5', 375], ['0', 0.0121], ['7', 6.24], ['6.4', 6.24], ['-85', 85], ['1000000', 60], ['0.011', 0.0121], ['7000', 700]]) A.equal(G.judge(t, v), 'miss', t); });
+test('rounded too far: said only where it matters', () => { A.equal(G.judge('0.02', 0.0153), 'more'); A.equal(G.judge('0.08', 0.0844), 'good'); A.equal(G.judge('0.08', 0.0844, 0.02, true), 'more'); A.equal(G.judge('0.084', 0.0844, 0.02, true), 'good'); A.equal(G.judge('0.09', 0.0844, 0.02, true), 'miss'); });
+test('numbers rounded on the way do not make the next one wrong', () => { A.equal(G.judge('41.2', 45, 0.02, false, 4.5), 'good'); A.equal(G.judge('90', 45, 0.02, false, 60), 'miss'); });
+test('the part last worked in is kept', () => { A.equal(G.readSaved('{"f":3,"k":1}', 5).k, 1); A.equal(G.readSaved('{"f":3}', 5).k, null); });
+test('powers of ten as a calculator and a book write them', () => { for (const t of ['1.9e+27', '1.9e27', '1.9 × 10²⁷', '1.9 x 10^27']) A.equal(G.parse(t), 1.9e27, t); A.equal(G.parse('2 × 10⁻³'), 0.002); });
+test('a difference is shown as a sum, never as its result', () => { const v = { a: 40, b: 63 }, g = (n) => v[n]; A.equal(G.spell('abs(a - b)', g, (n) => String(v[n])), '63 − 40'); A.equal(G.spell('abs(b - a) / 2', g, (n) => String(v[n])), '(63 − 40) ÷ 2'); });
+test('an angle or a clock time as it is read', () => { A.ok(Math.abs(G.parse('40° 27′ 05″') - 40.4514) < 1e-4); A.ok(Math.abs(G.parse('7h 32m 05s') - 7.5347) < 1e-4); });

@@ -6,7 +6,7 @@ import { state, eff, emit } from './state.js';
 import { cam, update, centerHor, lookAtHor, setAxes, placeAt, setCentre, bringUnder, unproject, FOV_MIN } from './camera.js';
 import { getFrame } from './skyframe.js';
 import { getBodies } from './ephem.js';
-import { refHorApparent, sameRef } from './objects.js';
+import { refHorApparent, sameRef, refName } from './objects.js';
 import { dso } from './catalog.js';
 
 // Something else may hold the view (a phone pointed at the sky, js/point/). It gets the camera first, once a frame; whatever here wants to move the
@@ -271,7 +271,8 @@ export function centerOn(ref, zoom = false) {
 export function toggleTracking(on) {
   const sel = state.selected, same = state.tracking && (!sel || sameRef(sel, state.trackRef));
   const want = on === undefined ? !same : on;
-  if (!want) { if (same) stopTracking(); return; }
+  // T pressed on something already followed (a search follows what it finds) stops it: say so, or the planet leaves the view unexplained
+  if (!want) { if (same) { const n = refName(state.trackRef); stopTracking(); if (on === undefined) emit('follow', `No longer following ${n}. (T follows it again.)`); } return; }
   if (!sel) return;
-  track(sel); flyTo(sel);
+  track(sel); flyTo(sel); if (on === undefined) emit('follow', `Following ${refName(sel)}. (T stops it.)`);
 }

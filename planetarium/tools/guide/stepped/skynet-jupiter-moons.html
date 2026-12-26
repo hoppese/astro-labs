@@ -1,0 +1,191 @@
+<!--
+lab: skynet-jupiter-moons
+left: fit 2; fit 3.2; measure 4; fit 4
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: the moons weigh what they go round</h2>
+  <!--OLD goal 1-4
+    Afterglow, the notebook, graph paper => Afterglow, graph paper
+  -->
+  <!--OLD idea 1-5-->
+  <!--CHECK need
+  ? To weigh Jupiter you need, for one moon, ___.
+  + how far and how long :: The orbit’s radius and the period.
+  - how heavy it is :: The moon’s own mass is not in it.
+  -->
+  <!--CHECK top
+  ? The top of the wave is ___.
+  + the orbit’s radius, as an angle ::
+  - the period :: That is from top to top.
+  -->
+</section>
+<section id="request" data-part="project" data-min="10">
+  <h2>Part A. Ask for two weeks of Jupiter</h2>
+  <!--OLD request 1-2-->
+  <!--FIELDS Your log
+  log | One line per night: what came back, from which telescope | | text | opt
+  -->
+  <!--CHECK blob
+  ? In the longer exposure Jupiter becomes a white blob. That is ___.
+  + fine: you only need its center ::
+  - a mistake: ask again :: The faint moons need the longer time.
+  -->
+  <!--CHECK pool
+  ? The group’s request is sent by ___.
+  + one member, once :: Telescope time is shared by the whole class.
+  - every member :: That would take four times the telescope time for the same picture.
+  -->
+</section>
+<section id="look" data-part="project" data-min="12">
+  <h2>Part B. Look at the nights in order</h2>
+  <!--OLD look 1-2-->
+  <!--FIELDS Your frames
+  nf | How many good frames the group has |
+  -->
+  <!--CHECK eastra
+  ? On the picture, east is where the RA is ___.
+  + larger ::
+  - smaller :: Read the third step again.
+  -->
+  <!--CHECK fewer
+  ? Some nights there are fewer than four dots. That is ___.
+  + normal :: A moon can be hidden, or outside the frame.
+  - a mistake :: Open “Why some dots go missing”.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="25">
+  <h2>Measure each moon’s distance from Jupiter</h2>
+  <!--OLD measure 1-3-->
+  <!--GRID t | The group’s table: every dot’s distance, + on one side of Jupiter and − on the other (a dash where there is none)
+  head: Frame
+  col: d | Date and time (UTC) | | text
+  col: tel | Telescope | | text | opt
+  col: k | Scale | ″ per pixel
+  col: a | Dot 1 | ″ | text | min=-900 That is farther than any of the four moons goes. | max=900 That is farther than any of the four moons goes.
+  col: b | Dot 2 | ″ | text | opt | min=-900 That is farther than any of the four moons goes. | max=900 That is farther than any of the four moons goes.
+  col: c | Dot 3 | ″ | text | opt | min=-900 That is farther than any of the four moons goes. | max=900 That is farther than any of the four moons goes.
+  col: e | Dot 4 | ″ | text | opt | min=-900 That is farther than any of the four moons goes. | max=900 That is farther than any of the four moons goes.
+  rows: 16
+  need: 6
+  hand: 2
+  -->
+  <!--CHECK cent
+  ? This time <i>Centroid clicks</i> is ___.
+  + on :: A click lands on the center of a blob.
+  - off :: That was for Venus’s edges.
+  -->
+  <!--CHECK sign
+  ? The plus or minus sign tells you ___.
+  + which side of Jupiter the moon is on ::
+  - whether the moon comes toward us :: Look at the figure.
+  -->
+</section>
+<section id="which" data-part="project" data-min="15">
+  <h2>Which dot is which?</h2>
+  <!--OLD which 1-4-->
+  <!--SHOT nights | your drawing of the nights, with the moons named | opt-->
+  <!--FIELDS Your moon
+  moon | Your moon | | text
+  -->
+  <!--WRITE clue | The clue for each moon-->
+  <!--CHECK slow
+  ? The farther out a moon, the ___ it swings.
+  + more slowly ::
+  - faster :: The innermost moon is the fastest.
+  -->
+</section>
+<section id="fit" data-part="project" data-min="20">
+  <h2>Fit the wave by hand</h2>
+  <!--OLD fit 1-->
+  <!--OLD fit 3.1-->
+  <p>Type or paste your moon’s rows here. Leave out frames where it was hidden.</p>
+  <!--GRID w | Your moon
+  head: Row
+  col: t | Days since your moment | days
+  col: s | Signed distance | ″ | min=-1200 | max=1200
+  rows: 16
+  need: 6
+  -->
+  <!--FIELDS Your moment
+  zero | Day zero is | | text
+  -->
+  <!--OLD fit 3.3-3.4
+    On the <b>Graph and model</b> side, time across, distance up; name the axes with <b>Edit Chart Labels</b>. => Time across, distance up. It draws itself from the table.
+    φ the phase => <i>c</i> the day the wave crosses the middle, going up
+  -->
+  <!--OLD fit 3.5
+    Switch on <b>Show residuals under the graph</b> (<b>Graph options</b>) and make => The short lines from your points to the curve are the <b>residuals</b>. Make
+  -->
+  <!--PLOT wave | Your moon, and the wave you move
+  x: w.t | days
+  y: w.s | arcseconds
+  fit: y0 + A * sin(360 * (x - c) / P)
+  slider: A | Amplitude A | 20 | 700 | 1 | 60 | ″
+  slider: P | Period P | 1 | 20 | 0.005 | 12 | days
+  slider: y0 | Middle value | -40 | 40 | 0.5 | 15 | ″
+  slider: c | Day it crosses the middle, going up | -10 | 20 | 0.02 | 0 | days
+  -->
+  <!--OLD fit 3.6-3.7-->
+  <!--FIELDS How far they can move
+  dA | A can move by | ″ | min=0 | max=1200
+  dP | P can move by | days
+  -->
+  <!--OLD fit 5
+    or choose <b>Sine wave with tilt</b>: it is for the distance of something on a circular orbit seen nearly edge-on, which swings out to <i>A</i> and back to near zero. Read its formula, and see what its tilt slider does. Say which model you used, and why. => then fit again.
+  -->
+  <!--CHECK hours
+  ? A wrong period shows up in the frames taken ___.
+  + hours earlier or later than usual ::
+  - at the same time every night :: Many waves fit those.
+  -->
+  <!--CHECK nobutton
+  ? You move ___ at a time.
+  + one slider ::
+  - every slider :: Then you cannot tell which one helped.
+  -->
+</section>
+<section id="weigh" data-part="project" data-min="15">
+  <h2>From an angle to kilometers, and the ratio</h2>
+  <!--OLD km 1-4-->
+  <!--FIELDS Your moon’s orbit
+  dist | Jupiter’s distance (given in class) | km | min=100000000 | max=2000000000
+  a | a = θ × d, with θ in radians | km | = A / 206265 * dist | tol=0.01 | min=80000 | max=8000000
+  -->
+  <!--OLD weigh 1-4-->
+  <!--FIELDS The ratio
+  ar | a, your moon ÷ our Moon | | = a / 384400 | tol=0.01
+  pr | P, your moon ÷ our Moon | | = P / 27.3 | tol=0.01
+  mr | M, Jupiter ÷ Earth | | = ar^3 / pr^2 | tol=0.03 | min=30 | max=4000
+  kg | Jupiter’s mass (3e24 means 3 × 10²⁴) | kg | min=1e26 | max=3e28 | fits=mr*5.97e24,0.05
+  -->
+  <!--OLD weigh 5-->
+  <!--WRITE trust | Is your period ratio smaller or bigger than 1? Your size ratio? Does a Jupiter heavier than the Earth make sense?-->
+  <!--CHECK rad
+  ? In θ = a ÷ d, the angle is in ___.
+  + radians ::
+  - arcseconds :: Divide by 206,265 first.
+  -->
+</section>
+<section id="pool" data-part="project" data-min="10">
+  <h2>Pool the group</h2>
+  <!--OLD weigh 6-7-->
+  <!--GRID g | The group’s moons
+  head: Moon
+  col: A | Amplitude | ″ | min=20 | max=800
+  col: P | Period | days | min=0.5 | max=30
+  col: a | a | km | min=10000 | max=100000000
+  col: m | Jupiter’s mass, in Earths | | min=30 | max=4000
+  row: Io
+  row: Europa
+  row: Ganymede
+  row: Callisto
+  need: 1
+  -->
+  <!--WRITE pooled | Do the masses agree, within your uncertainties? Which matters more, an amplitude 5% too big or a period 3% too long?-->
+  <!--WRITE own | Why doesn’t the moon’s own mass matter? (One sentence.)-->
+  <!--CHECK samem
+  ? Every moon must give ___.
+  + the same mass :: There is only one Jupiter.
+  - its own mass :: You weigh what the moons go round.
+  -->
+</section>

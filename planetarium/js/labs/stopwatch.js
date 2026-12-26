@@ -10,6 +10,7 @@ import { makeCard } from './dock.js';
 import { esc, fmtDuration } from './util.js';
 import { keepFocus } from '../focus.js';
 import { running } from './hidden.js';
+import { link, sendButtons } from '../lab-link/link.js';
 
 export const marks = [];              // [{t: ms (whole seconds), label, loc: {name, lat, lon, tz}}]
 let card = null, picked = [];         // the marks (objects) chosen for the gap
@@ -34,9 +35,15 @@ export function bySite(list) {
 /** The time between two marks, whichever came first. */
 export const gapText = (a, b) => { const d = Math.abs(a.t - b.t); return fmtDuration(d) + (d >= 60000 ? ` = ${Math.round(d / 1000).toLocaleString('en-US')} s` : ''); };
 
+/** Pressing the number of mark m: the first of a pair, then the second. With a pair already there it starts a new one, so 1, 2 and
+    then 1, 3 is the pair 1 and 3. Pressing the only chosen mark again lets it go. all: the marks, in order. */
+export const pick = (now, m, all) => (now.length !== 1 ? [m] : now[0] === m ? [] : [now[0], m].sort((p, q) => all.indexOf(p) - all.indexOf(q)));
+/** The two marks chosen for the gap, or null (js/lab-link/). */
+export const pickedPair = () => (picked.length === 2 && picked.every((m) => marks.includes(m)) ? picked : null);
+
 export function mark(label = '') {
   const t = wholeSecond(state.timeMs), l = state.loc;
-  marks.push({ t, label, loc: { name: l.name, lat: l.lat, lon: l.lon, tz: l.tz } });
+  marks.push({ t, label, loc: { name: l.name, lat: l.lat, lon: l.lon, tz: l.tz }, fx: { lightTime: !!state.lightTime, refraction: !!state.show.refraction } });
   emit('progress', 'measure');
   if (marks.length > 40) marks.shift();
   if (!card) return;
@@ -44,9 +51,14 @@ export function mark(label = '') {
   const dock = card.root.parentElement, was = dock ? dock.scrollTop : 0;
   card.open(); render();
   const li = card.body.querySelector(`[data-mark="${marks.length - 1}"]`);
-  if (li) { li.classList.add('new'); if (running.id && dock) dock.scrollTop = was; else li.scrollIntoView({ block: 'nearest' }); }
+  if (li) { li.classList.add('new'); if (running.id && dock) { dock.scrollTop = was; showSend(dock); } else li.scrollIntoView({ block: 'nearest' }); }
   const x = markText(marks[marks.length - 1]);
   toast(`Mark ${marks.length}: ${x.time} at ${l.name}`, { ms: 2600 });
+}
+/** Opened by a guide: the button that sends the newest mark is on the screen. The column moves only as far as that needs. */
+function showSend(dock) {
+  const b = card.body.querySelector('.sw-total .ll-btns'); if (!b) return;
+  const over = b.getBoundingClientRect().bottom + 8 - dock.getBoundingClientRect().bottom; if (over > 0) dock.scrollTop += over;
 }
 /** Back in a lab after a reload: the marks made before it (js/labs/resume.js). */
 export function restoreMarks(list) { if (Array.isArray(list)) marks.push(...list.filter((m) => m && isFinite(m.t) && m.loc).slice(-40)); render(); }
@@ -54,6 +66,8 @@ export function clearMarks() { marks.length = 0; picked = []; render(); }
 
 const utcStr = (t) => { const p = wallParts(t, 'UTC'); return fmtDate(p) + ' ' + fmtTime(p); };
 const KEYS = '<p class="sw-keys"><kbd>Shift</kbd> + <kbd>&larr;</kbd> <kbd>&rarr;</kbd> 1 s &ensp;<kbd>Shift</kbd> + <kbd>&darr;</kbd> <kbd>&uarr;</kbd> 1 min<br><kbd>L</kbd> faster <kbd>J</kbd> slower <kbd>7</kbd> run / stop<br>(an arrow without <kbd>Shift</kbd> moves the view, not the clock)</p>';
+/** The newest mark with its Send button, near the top of the card, while no pair is being chosen. */
+const latest = () => { const n = marks.length; if (!n || picked.length || !link.inline) return ''; return `<div class="sw-new">mark ${n}: <b>${markText(marks[n - 1]).time}</b>${sendButtons('mark:' + (n - 1), 'mark ' + n)}</div>`; };
 function render() {
   if (!card || !card.isOpen()) return;
   picked = picked.filter((m) => marks.includes(m));
@@ -61,8 +75,8 @@ function render() {
     `<button class="btn" data-act="copy" ${marks.length ? '' : 'disabled'} title="Copy the marks as a table">Copy</button>` +
     `<button class="btn" data-act="clear" ${marks.length ? '' : 'disabled'}>Clear</button></div>` + KEYS;
   if (marks.length) {
-    html += `<div class="sw-total" role="status">${picked.length === 2 ? `mark ${marks.indexOf(picked[0]) + 1} to mark ${marks.indexOf(picked[1]) + 1}${picked[0].loc.name !== picked[1].loc.name ? ' (two different places)' : ''}:<br><b>${gapText(picked[0], picked[1])}</b>`
-      : marks.length < 2 ? 'Mark again to have something to compare.' : picked.length ? 'Now press the number of another mark.' : 'Press the numbers of any two marks to see the time between them.'}</div>`;
+    html += `<div class="sw-total" role="status">${latest()}${picked.length === 2 ? `mark ${marks.indexOf(picked[0]) + 1} to mark ${marks.indexOf(picked[1]) + 1}${picked[0].loc.name !== picked[1].loc.name ? ' (two different places)' : ''}:<br><b>${gapText(picked[0], picked[1])}</b>${sendButtons('gap', `the time from mark ${marks.indexOf(picked[0]) + 1} to mark ${marks.indexOf(picked[1]) + 1}`)}`
+      : marks.length < 2 ? 'Mark again to have something to compare.' : picked.length ? `Mark ${marks.indexOf(picked[0]) + 1} is chosen. Now press the number of another mark.` : 'Press the numbers of any two marks to see the time between them.'}</div>`;
     const groups = bySite(marks);
     for (const g of groups) {
       html += `<div class="sw-site">${esc(g.name)}</div><ol class="sw-list">`;
@@ -70,7 +84,7 @@ function render() {
         const x = markText(m), i = n - 1, on = picked.includes(m);
         html += `<li data-mark="${i}"><button class="n${on ? ' on' : ''}" data-pick="${i}" aria-pressed="${on}" title="Use mark ${n} for the time between two marks">${n}</button><span class="t">${x.time}</span>` +
           `<span class="lab"><input type="text" data-lab="${i}" value="${esc(m.label)}" placeholder="what it is" aria-label="Label for mark ${n}"></span>` +
-          `<span class="acts"><button data-go="${i}" title="Set the clock to this mark" aria-label="Go to mark ${n}">&#8617;</button><button data-del="${i}" title="Delete this mark" aria-label="Delete mark ${n}">&times;</button></span><small><span>${x.sub[0]}</span><span>${x.sub[1]}</span></small></li>`;
+          `<span class="acts"><button data-go="${i}" title="Set the clock to this mark" aria-label="Go to mark ${n}">&#8617;</button><button data-del="${i}" title="Delete this mark" aria-label="Delete mark ${n}">&times;</button></span><small><span>${x.sub[0]}</span><span>${x.sub[1]}</span></small>${sendButtons('mark:' + i, 'mark ' + n)}</li>`;
       }
       html += '</ol>';
     }
@@ -91,7 +105,7 @@ export function initStopwatch() {
     else if (b.dataset.act === 'clear') clearMarks();
     else if (b.dataset.act === 'copy') { const t = copyText(); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copied'; }, () => {}); }
     else if (b.dataset.go != null) { state.playing = false; emit('rate'); setTime(marks[+b.dataset.go].t); emit('progress', 'clock'); }      // the clock stops at the mark: it is there to be looked at
-    else if (b.dataset.pick != null) { const m = marks[+b.dataset.pick]; picked = picked.includes(m) ? picked.filter((x) => x !== m) : [...picked.slice(-1), m].sort((p, q) => marks.indexOf(p) - marks.indexOf(q)); render(); }
+    else if (b.dataset.pick != null) { picked = pick(picked, marks[+b.dataset.pick], marks); render(); }
     else if (b.dataset.del != null) { marks.splice(+b.dataset.del, 1); render(); }
   });
   card.body.addEventListener('change', (e) => { const i = e.target.dataset.lab; if (i != null && marks[+i]) marks[+i].label = e.target.value; });

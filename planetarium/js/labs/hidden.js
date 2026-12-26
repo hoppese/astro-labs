@@ -2,6 +2,8 @@
 // lab asks the student to find are not shown. Rows the prompt tells the student to read stay. The page opened with
 // instructor=1 shows everything; closing the lab brings everything back. The list, lab by lab, with reasons, is in LABS.md.
 
+import { link } from '../lab-link/link.js';
+
 export const running = { id: null, photometer: false };      // photometer: the running lab measures brightness (js/photometer.js)
 export const INSTRUCTOR = typeof location !== 'undefined' && new URLSearchParams(location.search).get('instructor') === '1';
 
@@ -9,7 +11,7 @@ export const INSTRUCTOR = typeof location !== 'undefined' && new URLSearchParams
 // 'hour angle' is hidden where the student times a crossing of the meridian by eye (it reads 0 at the answer)
 const DIST = ['distance', 'light time'], SIZE = ['angular diameter'], TRANSIT = ['rise / set', 'transit'], STAR = ['distance', 'parallax', 'proper motion'];
 export const HIDDEN = {
-  'eclipse-timing': [...DIST, ...SIZE, 'magnitude'], moonrise: [...SIZE, ...TRANSIT, 'hour angle'], 'lunar-parallax': [...DIST, ...SIZE],
+  'eclipse-timing': [...DIST, ...SIZE, 'magnitude'], moonrise: [...DIST, ...SIZE, ...TRANSIT, 'hour angle'], 'lunar-parallax': [...DIST, ...SIZE],
   'eclipse-two-sites': [...DIST, ...SIZE], 'moon-apsides': [...DIST, ...SIZE], months: [...TRANSIT, 'hour angle'],
   'half-moon': [...DIST, 'elongation'], 'sun-moon-size': [...DIST, ...SIZE], eratosthenes: TRANSIT, 'sun-apsides': [...DIST, ...SIZE],
   obliquity: [...TRANSIT, 'ra / dec'], zodiac: [], elongation: ['elongation'], synodic: [], retrograde: [],
@@ -27,11 +29,16 @@ export const HIDDEN = {
   'star-colors': ['color index', 'spectral', 'temperature', 'variable'],      // the color the lab measures, and anything that names the temperature
   'hr-diagram': ['color index', 'spectral', 'temperature', 'variable', 'magnitude', 'radius', 'luminosity'],      // what the lab measures (the comparison's magnitude is in the prompt); distance stays: it is given
 };
+// a guide that opens the plain sky (no activity) and measures what a row of the panel states: only while that guide is the one that opened this page
+const BY_GUIDE = { 'day-noon': TRANSIT, 'day-latitude': TRANSIT };      // the noon time and the noon altitude
+const hides = () => HIDDEN[running.id] || (!running.id && BY_GUIDE[link.lab]) || [];
+/** True while the running lab hides anything: then nothing links to a page that says it either (info.js, “Look it up”). */
+export const labHides = () => !INSTRUCTOR && !!hides().length;
 /** Is the row with this label (may contain HTML) hidden now? */
 export function rowHidden(label) {
-  if (!running.id || INSTRUCTOR) return false;
+  if (INSTRUCTOR) return false;
   const l = String(label).replace(/<[^>]*>/g, '').toLowerCase();
-  return (HIDDEN[running.id] || []).some((k) => l.startsWith(k));
+  return hides().some((k) => l.startsWith(k));
 }
 /** True while the running lab asks for the latitude: the place shows its name only (ui.js, the screenshot caption). */
 export const latitudeHidden = () => running.id === 'polaris-latitude' && !INSTRUCTOR;

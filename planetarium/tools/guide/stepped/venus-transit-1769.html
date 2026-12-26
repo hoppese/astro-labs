@@ -1,0 +1,110 @@
+<!--
+lab: venus-transit-1769
+safety: screen
+at: idea=1 paths=1 times=2 shift=5 result=7
+title: @
+hand: 1.1,2
+left: goal 1; goal 2
+lede: Twice a century or so, Venus crosses the face of the Sun. Seen from two places far apart on the Earth it crosses on two slightly different paths, and the gap between them gives the Sun’s distance in kilometers: the astronomical unit. In 1769 ships went to the ends of the Earth to time it. You can do it from your desk.
+-->
+<section id="idea" data-part="project" data-min="6">
+  <h2>The idea: a map without a scale bar</h2>
+  <!--OLD goal 3-->
+  <!--OLD idea 1-2-->
+  <!--CHECK scale
+  ? From the planets’ periods you get their distances in ___.
+  + au ::
+  - kilometers :: Those need one measured distance.
+  -->
+  <!--CHECK near
+  ? In a transit, Venus is ___ the Earth and the Sun.
+  + between ::
+  - beyond :: Then the Sun would hide it.
+  -->
+</section>
+<section id="paths" data-part="project" data-min="9">
+  <h2>Two places, two paths</h2>
+  <!--OLD shift 1-6-->
+  <!--CHECK chord
+  ? A chord nearer the Sun’s center is ___.
+  + longer :: So the transit lasts longer there.
+  - shorter :: Look at the figure.
+  -->
+  <!--CHECK halley
+  ? Halley’s idea was to ___.
+  + time the transit :: A clock can measure what an old telescope could not.
+  - measure Venus’s color :: Read “time it” again.
+  -->
+</section>
+<section id="times" data-part="project" data-min="35">
+  <h2>Time the transit from two places</h2>
+  <!--OPEN-->
+  <!--OLD steps 2-4
+    The times (steps 1–3) => The times (this part)
+    (steps 4–6) => (the next two parts)
+  -->
+  <!--OLD steps 5.1-5.3-->
+  <!--SEND each mark, and beside the time between two marks, in the Stopwatch card-->
+  <!--GRID c | Second and third contact
+  head: Place
+  col: a | Second contact (UTC) | | text | get=time | nth=1/2
+  col: b | Third contact (UTC) | | text | get=time | nth=2/2 | after=a
+  col: D | Duration, II to III | min | get=time | between=a,b | min=60 | max=600
+  row: Tahiti
+  row: Vardø
+  hand: 1
+  -->
+  <!--FIELDS The difference
+  who | Which place saw the longer transit? | | text | largest=Tahiti:c_D_1,Vardø:c_D_2
+  by | By how much | min | = abs(c_D_1 - c_D_2) | tol=0.05
+  -->
+  <!--CHECK second
+  ? Second contact is when Venus is ___.
+  + just wholly inside the Sun’s edge ::
+  - half way across the Sun :: That is mid-transit.
+  -->
+  <!--CHECK thread
+  ? You judge the contact by ___.
+  + the thread of sunlight ::
+  - Venus’s thin gray outline :: Read the first step again.
+  -->
+</section>
+<section id="shift" data-part="project" data-min="17">
+  <h2>The shift and the baseline</h2>
+  <!--OLD steps 5.4
+    (<b>Line up on: the Sun’s disk</b>) => . In the <b>Two observers</b> card, <b>Line up on:</b> must say <b>the Sun’s disk</b>, as it does when the activity opens
+  -->
+  <!--OLD formula 7-10-->
+  <!--OLD steps 5.5-->
+  <!--SEND the angle tool’s row, and beside the ruler under the picture of the Earth-->
+  <!--FIELDS At mid-transit
+  mid | Mid-transit (UTC) | | text | get=time | halfway=c_a_1,c_b_1/c_a_2,c_b_2
+  p | Shift, center to center | ″ | get=separation | min=3 | max=150 | of=Venus,centers | fx=sunDisk:on | at=mid,120
+  b | Square-on baseline | km | get=custom | min=500 | max=12742 | at=mid,120
+  -->
+  <!--CHECK sametime
+  ? You measure the shift and the baseline at ___.
+  + the same instant :: Both change as the Earth turns.
+  - two different contacts :: Read the step again.
+  -->
+  <!--CHECK sunsees
+  ? The baseline is how far apart the places are, as seen from ___.
+  + the Sun ::
+  - the Moon :: The Moon has no part in this.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>The astronomical unit</h2>
+  <!--OLD formula 1-6-->
+  <!--OLD steps 5.6-->
+  <!--FIELDS Your au
+  r | Shift in radians | radians | = p / 206265 | tol=0.01 | keep
+  A | 1 au | km | = b * (1 / 0.289 - 1 / 1.015) / r | tol=0.01 | min=40000000 | max=600000000
+  -->
+  <!--OLD steps 6-->
+  <!--CHECK diff
+  ? The number in the brackets is a difference because you see Venus ___.
+  + against the Sun, which shifts a little too ::
+  - against the far stars :: That was Mars in 1672.
+  -->
+</section>

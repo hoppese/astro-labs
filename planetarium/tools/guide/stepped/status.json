@@ -1,0 +1,641 @@
+[
+ {
+  "id": "aberration",
+  "source": "romer",
+  "title": "Aberration of starlight",
+  "parts": 6,
+  "minutes": 62,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "analemma",
+  "source": "obliquity",
+  "title": "The analemma: the Sun at clock noon",
+  "parts": 5,
+  "minutes": 36,
+  "send": 2,
+  "type": 1
+ },
+ {
+  "id": "barnard-parallax",
+  "source": "parallax",
+  "title": "Barnard’s star: parallax and proper motion",
+  "parts": 5,
+  "minutes": 59,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "binaries",
+  "source": "binaries",
+  "title": "Weighing stars: Algol’s eclipses and Spica’s doubled lines",
+  "parts": 9,
+  "minutes": 122,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "canopus",
+  "source": "eratosthenes",
+  "title": "The size of the Earth from a star: Posidonius and Canopus",
+  "parts": 5,
+  "minutes": 38,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "cepheid-calibrate",
+  "source": "cepheid-distance",
+  "title": "Make the period–luminosity law yourself, then measure Andromeda",
+  "parts": 5,
+  "minutes": 120,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "cepheid-distance",
+  "source": "cepheid-distance",
+  "title": "How far is δ Cephei?",
+  "parts": 7,
+  "minutes": 80,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "clusters",
+  "source": "clusters",
+  "title": "Star clusters: how far, and how old",
+  "parts": 7,
+  "minutes": 87,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "day-analemma",
+  "source": "day-analemma",
+  "title": "A window analemma: the Sun at the same clock time every week",
+  "parts": 5,
+  "minutes": 71,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "day-eratosthenes",
+  "source": "day-eratosthenes",
+  "title": "Spring-break Eratosthenes",
+  "parts": 5,
+  "minutes": 55,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "day-latitude",
+  "source": "day-latitude",
+  "title": "The noon project, part 3: your latitude two ways",
+  "parts": 5,
+  "minutes": 44,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "day-noon",
+  "source": "day-noon",
+  "title": "The noon project, part 1: local noon and true north",
+  "parts": 8,
+  "minutes": 80,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "day-shadow-speed",
+  "source": "day-shadow-speed",
+  "title": "A sundial hour: the shadow does not keep steady time",
+  "parts": 5,
+  "minutes": 94,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "day-solar-telescope",
+  "source": "day-solar-telescope",
+  "title": "The Sun in the solar telescope: its turning, and the Earth’s oval orbit",
+  "parts": 6,
+  "minutes": 90,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "day-sun-climb",
+  "source": "day-sun-climb",
+  "title": "The noon project, part 2: the Sun’s climb and the tilt of the Earth",
+  "parts": 6,
+  "minutes": 59,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "eclipse-timing",
+  "source": "eclipse-timing",
+  "title": "The Earth’s shadow on the Moon",
+  "parts": 7,
+  "minutes": 56,
+  "send": 4,
+  "type": 0
+ },
+ {
+  "id": "eclipse-two-sites",
+  "source": "eclipse-two-sites",
+  "title": "Total here, partial there: the Moon’s distance from a solar eclipse",
+  "parts": 6,
+  "minutes": 45,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "elongation",
+  "source": "elongation",
+  "title": "How big are the orbits of Venus and Mercury? Greatest elongation",
+  "parts": 5,
+  "minutes": 60,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "eratosthenes",
+  "source": "eratosthenes",
+  "title": "How big is the Earth? Eratosthenes and the noon Sun",
+  "parts": 5,
+  "minutes": 38,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "half-moon",
+  "source": "half-moon",
+  "title": "How far is the Sun? The half Moon",
+  "parts": 6,
+  "minutes": 47,
+  "send": 3,
+  "type": 0
+ },
+ {
+  "id": "hr-diagram",
+  "source": "hr-diagram",
+  "title": "The H–R diagram: how hot, how bright, how big",
+  "parts": 7,
+  "minutes": 88,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "hubble",
+  "source": "hubble",
+  "title": "The Hubble law: the faster, the farther",
+  "parts": 7,
+  "minutes": 87,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "jupiter-mass",
+  "source": "jupiter-mass",
+  "title": "Weighing Jupiter with its moons",
+  "parts": 6,
+  "minutes": 63,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "kepler-earth",
+  "source": "kepler-mars",
+  "title": "Advanced: Kepler I. The Earth’s orbit, seen from Mars",
+  "parts": 5,
+  "minutes": 88,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "kepler-mars",
+  "source": "kepler-mars",
+  "title": "Kepler’s triangulation of Mars",
+  "parts": 4,
+  "minutes": 47,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "kepler-orbit",
+  "source": "kepler-mars",
+  "title": "Advanced: Kepler II. The shape of Mars’s orbit and the law of areas",
+  "parts": 4,
+  "minutes": 122,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "lunar-parallax",
+  "source": "lunar-parallax",
+  "title": "How far is the Moon? Two observers, one Moon",
+  "parts": 5,
+  "minutes": 38,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "mars-parallax",
+  "source": "mars-parallax",
+  "title": "How far is the Sun? The parallax of Mars, 1672",
+  "parts": 5,
+  "minutes": 37,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "mercury-transit",
+  "source": "venus-transit-1769",
+  "title": "A transit of Mercury",
+  "parts": 5,
+  "minutes": 43,
+  "send": 3,
+  "type": 0
+ },
+ {
+  "id": "months",
+  "source": "months",
+  "title": "Two kinds of month, and the lunar day",
+  "parts": 7,
+  "minutes": 60,
+  "send": 3,
+  "type": 0
+ },
+ {
+  "id": "moon-apsides",
+  "source": "moon-apsides",
+  "title": "The Moon’s oval orbit: nearer looks bigger",
+  "parts": 6,
+  "minutes": 43,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "moonrise",
+  "source": "moonrise",
+  "title": "How big does the Moon look? Timing a moonrise",
+  "parts": 6,
+  "minutes": 45,
+  "send": 3,
+  "type": 0
+ },
+ {
+  "id": "obliquity",
+  "source": "obliquity",
+  "title": "Tilt of the Earth’s axis",
+  "parts": 5,
+  "minutes": 35,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "parallax",
+  "source": "parallax",
+  "title": "How far is a star? Parallax, in the field and in the sky",
+  "parts": 8,
+  "minutes": 103,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "polaris-latitude",
+  "source": "polaris-latitude",
+  "title": "Where on Earth are you? Latitude from the pole star",
+  "parts": 6,
+  "minutes": 50,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "precession-equinox",
+  "source": "precession-pole",
+  "title": "Precession of the equinoxes",
+  "parts": 4,
+  "minutes": 32,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "precession-pole",
+  "source": "precession-pole",
+  "title": "The wandering pole",
+  "parts": 5,
+  "minutes": 41,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "proper-motion",
+  "source": "parallax",
+  "title": "A star that moves",
+  "parts": 4,
+  "minutes": 31,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "proxima-parallax",
+  "source": "parallax",
+  "title": "Proxima Centauri: the nearest star",
+  "parts": 5,
+  "minutes": 59,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "retrograde",
+  "source": "synodic",
+  "title": "The retrograde loop of Mars",
+  "parts": 4,
+  "minutes": 31,
+  "send": 2,
+  "type": 1
+ },
+ {
+  "id": "romer",
+  "source": "romer",
+  "title": "The speed of light from Io",
+  "parts": 7,
+  "minutes": 63,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "rr-lyrae",
+  "source": "cepheid-distance",
+  "title": "RR Lyrae: a standard candle in one night",
+  "parts": 6,
+  "minutes": 59,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "sidereal-day",
+  "source": "obliquity",
+  "title": "The sidereal day",
+  "parts": 5,
+  "minutes": 36,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "skynet-alpha-cen",
+  "source": "skynet-alpha-cen",
+  "title": "The distance to Alpha Centauri, from three archive images",
+  "parts": 6,
+  "minutes": 62,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-asteroid-parallax",
+  "source": "skynet-asteroid-parallax",
+  "title": "The astronomical unit from an asteroid",
+  "parts": 9,
+  "minutes": 98,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-cluster-ages",
+  "source": "skynet-cluster-ages",
+  "title": "How old are your clusters? The turnoff in your own two-filter images",
+  "parts": 7,
+  "minutes": 164,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-cluster-hr",
+  "source": "skynet-cluster-hr",
+  "title": "Build the H–R diagram from your own cluster",
+  "parts": 7,
+  "minutes": 104,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-color-images",
+  "source": "skynet-color-images",
+  "title": "The Moon and Jupiter in color, from your own black-and-white images",
+  "parts": 9,
+  "minutes": 119,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-first-images",
+  "source": "skynet-first-images",
+  "title": "Your first telescope images",
+  "parts": 10,
+  "minutes": 95,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-galaxy-mass",
+  "source": "skynet-galaxy-mass",
+  "title": "Weighing Andromeda, and the Milky Way, with radio spectra",
+  "parts": 7,
+  "minutes": 71,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-jupiter-moons",
+  "source": "skynet-jupiter-moons",
+  "title": "Jupiter’s moons: 14 nights",
+  "parts": 9,
+  "minutes": 117,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-milky-way-rotation",
+  "source": "skynet-milky-way-rotation",
+  "title": "The Milky Way’s rotation, from your own radio spectra",
+  "parts": 7,
+  "minutes": 79,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-moon-size",
+  "source": "skynet-moon-size",
+  "title": "The Moon project: does the Moon change size?",
+  "parts": 10,
+  "minutes": 154,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-nebula-color",
+  "source": "skynet-nebula-color",
+  "title": "A nebula in color: where stars are born, or how they die",
+  "parts": 7,
+  "minutes": 70,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-observing-project",
+  "source": "skynet-observing-project",
+  "title": "The observing project",
+  "parts": 13,
+  "minutes": 133,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-rr-lyrae",
+  "source": "skynet-rr-lyrae",
+  "title": "How far is a globular cluster? Its RR Lyrae stars, in a week of your images",
+  "parts": 6,
+  "minutes": 107,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-spiral-galaxies",
+  "source": "skynet-spiral-galaxies",
+  "title": "Your spiral galaxies: how big, and what color where?",
+  "parts": 5,
+  "minutes": 62,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-star-colors",
+  "source": "skynet-star-colors",
+  "title": "The colors of the stars and their temperatures, in your own images",
+  "parts": 6,
+  "minutes": 63,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-supernova",
+  "source": "skynet-supernova",
+  "title": "Cepheids and a Type Ia supernova, from archive images: the next rungs",
+  "parts": 7,
+  "minutes": 130,
+  "send": 0,
+  "type": 0
+ },
+ {
+  "id": "skynet-venus-phases",
+  "source": "skynet-venus-phases",
+  "title": "Venus, every two weeks",
+  "parts": 10,
+  "minutes": 103,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "sn-ia",
+  "source": "sn-ia",
+  "title": "A Type Ia supernova as a standard candle",
+  "parts": 7,
+  "minutes": 86,
+  "send": 3,
+  "type": 0
+ },
+ {
+  "id": "sn-types",
+  "source": "sn-ia",
+  "title": "Two supernovae in one galaxy: Type Ia or Type II?",
+  "parts": 6,
+  "minutes": 70,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "star-colors",
+  "source": "star-colors",
+  "title": "The colors of the stars",
+  "parts": 5,
+  "minutes": 53,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "star-spectra",
+  "source": "star-colors",
+  "title": "Spectra: sorting the stars, and their temperatures",
+  "parts": 6,
+  "minutes": 62,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "sun-apsides",
+  "source": "obliquity",
+  "title": "The Earth’s oval orbit",
+  "parts": 4,
+  "minutes": 29,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "sun-moon-size",
+  "source": "sun-moon-size",
+  "title": "How big is the Sun? The same size as the Moon in the sky",
+  "parts": 5,
+  "minutes": 39,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "synodic",
+  "source": "synodic",
+  "title": "Periods of the planets",
+  "parts": 5,
+  "minutes": 54,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "venus-phases",
+  "source": "elongation",
+  "title": "The phases of Venus",
+  "parts": 4,
+  "minutes": 40,
+  "send": 1,
+  "type": 0
+ },
+ {
+  "id": "venus-transit-1769",
+  "source": "venus-transit-1769",
+  "title": "The transit of Venus, 1769",
+  "parts": 6,
+  "minutes": 79,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "venus-transit-2012",
+  "source": "venus-transit-1769",
+  "title": "The transit of Venus, 2012",
+  "parts": 5,
+  "minutes": 57,
+  "send": 2,
+  "type": 0
+ },
+ {
+  "id": "zodiac",
+  "source": "synodic",
+  "title": "The planets keep to one band",
+  "parts": 4,
+  "minutes": 51,
+  "send": 1,
+  "type": 0
+ }
+]

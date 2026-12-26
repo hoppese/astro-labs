@@ -1,0 +1,86 @@
+<!--
+lab: analemma
+at: idea=1 height=1 width=3 place=4
+from: obliquity
+title: The analemma: the Sun at clock noon
+lede: Mark where the Sun is at 12:00 on the clock every ten days for a year, and the marks draw a figure 8. Its height is the tilt of the Earth’s axis; its width shows how far a sundial and a clock disagree.
+hand: 1.4
+left: analemma 7
+needs: Your value of the tilt, from <a href="obliquity.html">the tilt activity</a>. Part 2 compares it with half the height of the 8. Not done yet? Leave that box empty: everything else works without it.
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The figure 8</h2>
+  <!--OLD analemma 1-6-->
+  <!--CHECK two
+  ? The equation of time is the difference between ___.
+  + sundial and clock ::
+  - summer and winter :: Read the second point again.
+  -->
+  <!--CHECK cause
+  ? It is caused by ___.
+  + the tilt and the oval orbit together ::
+  - bad clocks :: Even a perfect clock and a perfect sundial disagree.
+  -->
+</section>
+<section id="height" data-part="project" data-min="10">
+  <h2>The ends of the 8, and its height</h2>
+  <!--OPEN-->
+  <!--OLD analemma 9.1-9.2-->
+  <!--SEND the row in the angle tool-->
+  <p>The planetarium draws the stars although it is noon, and the Sun’s marks among them. A real noon sky hides them.</p>
+  <!--TYPE the date of each tick: the row in the angle tool names it-->
+  <!--FIELDS The height
+  top | Date of the top tick | | text
+  bot | Date of the bottom tick | | text
+  ht | Height of the 8, top tick to bottom tick | ° | get=separation | min=20 | max=90
+  half | Half of it | ° | = ht / 2
+  tilt | The tilt you found in the tilt activity | ° | opt | from=obliquity.tilt | min=5 | max=45
+  -->
+  <!--WRITE sense | Do the dates at the top and the bottom make sense? Does half the height agree with the tilt activity?-->
+  <!--CHECK tick
+  ? There is one tick for every ___.
+  + ten days ::
+  - month :: Look at the first step again.
+  -->
+  <!--CHECK noon12
+  ? Each tick shows the Sun at ___.
+  + 12:00 Eastern Standard Time ::
+  - sunrise :: Then the ticks would lie along the horizon.
+  -->
+</section>
+<section id="width" data-part="project" data-min="10">
+  <h2>The width</h2>
+  <!--OLD analemma 9.3-->
+  <!--SEND the row in the angle tool, for the widest pair-->
+  <!--FIELDS The width
+  wd | Dates of the two ticks | | text
+  w | Greatest width | ° | get=separation | min=2 | max=30
+  wm | In minutes of time | min | = w * 4
+  -->
+  <!--OLD analemma 11-->
+  <!--CHECK level
+  ? You measure between two ticks at ___.
+  + the same height :: A slanted line comes out too long.
+  - different heights :: Read the step again.
+  -->
+  <!--CHECK fourm
+  ? One degree east or west is ___ minutes of time.
+  + 4 :: 360° in 24 hours.
+  - 60 :: 1° is 60 arcminutes, but only 4 minutes of time.
+  -->
+</section>
+<section id="place" data-part="project" data-min="6">
+  <h2>Where the 8 sits</h2>
+  <!--OLD analemma 9.4-->
+  <!--FIELDS Richmond and its clock
+  lon | Richmond’s longitude, west | ° | min=60 | max=110
+  dl | Degrees west of 75° W | ° | = lon - 75 | tol=0.02
+  dm | In minutes of time | min | = dl * 4
+  -->
+  <!--WRITE why | Why is the 8 not centered on the meridian?-->
+  <!--CHECK zone
+  ? Eastern Standard Time is set by the Sun at longitude ___.
+  + 75° W ::
+  - 0° :: That is Greenwich.
+  -->
+</section>

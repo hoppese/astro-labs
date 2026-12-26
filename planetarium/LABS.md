@@ -635,6 +635,7 @@ Not reproducible in a planetarium, and why:
 
 ## What the object panel does not show during a lab
 
+While a lab that hides rows runs, the panel has no “Look it up” links either (they say the same), and in the Hubble lab “Label the lines” marks the laboratory wavelengths, not the shifted ones.
 While a lab runs, rows that are its result read "hidden during this lab" (`js/labs/hidden.js`), and the notebook's Record does not
 offer them. Rows the prompt tells the student to read stay. `&instructor=1` on the link shows everything; closing the lab restores
 it. The "Look it up" links are left. Checked by starting every lab and reading the panel (2026-11-24).
@@ -642,12 +643,13 @@ it. The "Look it up" links are left. Checked by starting every lab and reading t
 | Lab | Hidden | Why; what stays on purpose |
 |---|---|---|
 | `eclipse-timing`, `eclipse-two-sites` | Distance, Light time, Angular diameter; `eclipse-timing` also Magnitude | sizes are measured, the Moon's distance is the result; the magnitude would show the contacts |
-| `moonrise` | Angular diameter, Rise / Set, Transit, Hour angle | the result; the lunar day is timed (Hour angle reads 0 at the answer). No “Hide the ground” button |
+| `moonrise` | Distance, Light time, Angular diameter, Rise / Set, Transit, Hour angle | the result; the lunar day is timed (Hour angle reads 0 at the answer). No “Hide the ground” button |
 | `lunar-parallax`, `moon-apsides`, `sun-apsides`, `sun-moon-size` | Distance, Light time, Angular diameter | the results |
 | `months` | Rise / Set, Transit, Hour angle | crossings are timed at the meridian line |
 | `sidereal-day`, `analemma` | Rise / Set, Transit | crossings are timed; Hour angle stays (the prompt uses it) |
 | `half-moon` | Elongation, Distance, Light time | Illuminated stays: the prompt uses it |
 | `eratosthenes`, `canopus` | Rise / Set, Transit | Transit gives the noon altitude; Az / Alt stays |
+| guide `day-noon`, `day-latitude` (no activity: the plain sky, opened from the guide) | Rise / Set, Transit | Transit gives the noon time and altitude that the class measures |
 | `obliquity`, `polaris-latitude` | Rise / Set, Transit, both RA / Dec rows | the declination is the tilt, or Polaris's distance from the pole |
 | `elongation` | Elongation | the result |
 | `cepheid-distance`, `rr-lyrae` | Magnitude now, Variable, Distance | the light curve and the distance are the results; comparison stars' Magnitude stays |

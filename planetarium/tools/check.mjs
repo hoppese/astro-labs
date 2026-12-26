@@ -451,3 +451,5 @@ line(); line('== 29. Pointing a phone at the sky: attitude, compass, calibration
 await (await import('./check-point.mjs')).checkPoint({ line });
 line(); line('== 37. Black holes and gravitational waves: the places of js/frontier.js (tools/check-frontier.mjs; a failure throws) ==');
 await (await import('./check-frontier.mjs')).checkFrontier({ line });
+line(); line('== 38. The lab-guide link: message, allowed addresses, clipboard line (tools/check-lab-link.mjs; a failure throws) ==');
+(await import('./check-lab-link.mjs')).checkLabLink({ line });

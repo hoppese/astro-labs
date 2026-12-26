@@ -18,7 +18,9 @@ import { refractHor } from './astro.js';
 import { allTargets, resolveCustom } from './labs/targets.js';
 import { openLoupe, closeLoupe, loupeOpen } from './notebook/loupe.js';
 import { see, noisePair } from './notebook/seeing.js';
+import { deepPlace } from './deepstars.js';
 import { linkTerms } from './glossary.js';
+import { sendButtons, sendOne, wanted } from './lab-link/link.js';
 
 // byEye (lab notebook, js/notebook/host.js): stars and other point sources are NOT snapped to; a magnifier opens and the
 // student places the point on the image by eye (discs still snap to centre and limb). onRecord: the notebook's Record.
@@ -67,6 +69,9 @@ function pointAt(x, y, ref) {
     cands.push({ x: it.x, y: it.y, r: rTrue >= 9 ? rTrue : it.r, mag: it.mag, p: { ref: it.ref }, disc: !!b });
   }
   for (const t of allTargets()) cands.push({ x: t.x, y: t.y, r: t.r, mag: 0, p: { custom: { type: t.type, id: t.id } }, disc: !t.centreOnly, custom: true, limbOnly: t.limbOnly, soft: t.soft });
+  // a click well inside a body means that body's center, also where the second observer's dashed outline of the SAME body runs through its middle (the two Venuses of
+  // 1769 and 2012: the rim was taken, and half a diameter passed for the shift). An edge that completes a diameter of the outline still counts (mate).
+  const rimInside = (c) => c.custom && c.p.custom.type === 'ghost' && cands.some((o) => !o.custom && o.disc && o.r >= LIMB_MIN && o.p.ref.id === c.p.custom.id && Math.hypot(o.x - x, o.y - y) < 0.6 * o.r);
   const LIMB_MIN = 9;                                   // discs smaller than this on screen snap to the center only
   // a disc behind a nearer, big one (the Sun in totality): what cannot be seen is not a target
   const dist = (c) => (c.p.ref && byId[c.p.ref.id] ? byId[c.p.ref.id].dist : 0);
@@ -92,7 +97,7 @@ function pointAt(x, y, ref) {
   // the Sun, Moon and resolved planets hide what is behind them: a star inside such a disc is not a target
   // (with the faint-star tiles there is nearly always one behind the Moon's limb, and it used to steal the snap)
   const solid = cands.filter((c) => c.disc && !c.custom && c.r >= LIMB_MIN);
-  const onLimb = solid.some((c) => Math.abs(Math.hypot(c.x - x, c.y - y) - c.r) <= Math.max(6, Math.min(14, 0.1 * c.r)));      // at an edge the edge is meant, never a star that shines beside it
+  const onLimb = cands.filter((c) => c.disc && c.r >= LIMB_MIN).some((c) => Math.abs(Math.hypot(c.x - x, c.y - y) - c.r) <= Math.max(6, Math.min(14, 0.1 * c.r)));      // at an edge (a drawn outline too: the umbra's) the edge is meant, never a star that shines beside it
   for (const c of cands) {
     const d = Math.hypot(c.x - x, c.y - y);
     // a tick of a drawn path (the analemma) wins over the disc it lies on: the Sun sits on one of its own ticks
@@ -102,10 +107,11 @@ function pointAt(x, y, ref) {
     if (!c.disc && !c.custom && solid.some((s) => Math.hypot(c.x - s.x, c.y - s.y) < s.r - 0.5)) continue;
     const big = c.disc && c.r >= LIMB_MIN;
     if (big) {
-      const tol = Math.max(6, Math.min(14, 0.1 * c.r));
+      // a little more room at a real body's edge, and at the second end of a diameter: with the whole umbra in view the Moon is small, and a hand is off by several pixels
+      const tol = Math.max(c.custom ? 6 : 8, Math.min(14, 0.1 * c.r)) * (mate(c) ? 1.5 : 1);
       const dl = Math.abs(d - c.r);
       const lx = c.x + (x - c.x) * c.r / (d || 1), ly = c.y + (y - c.y) * c.r / (d || 1);
-      if (dl <= tol && !covered(c, lx, ly)) { const s = 1 + dl / tol - (mate(c) ? 1.5 : 0); if (s < bestScore) { bestScore = s; best = { c, limb: true }; } }
+      if (dl <= tol && !covered(c, lx, ly)) { const s = 1 + dl / tol - (mate(c) ? 1.5 : 0) + (!mate(c) && rimInside(c) ? 4 : 0); if (s < bestScore) { bestScore = s; best = { c, limb: true }; } }
       else if (d < c.r && d >= 0.45 * c.r && !c.custom && !covered(c, lx, ly) && (mate(c) || unlitLimb(c, x, y))) { if (0.9 < bestScore) { bestScore = 0.9; best = { c, limb: true }; } }
       // a click well inside a body's disc means its centre (a shadow or ghost outline has no such claim); one right on the centre means it even where
       // the second observer's circle happens to pass
@@ -195,7 +201,7 @@ const fmtArc = (s) => (s >= 1 ? `${s.toFixed(3)}° = ${(s * 60).toFixed(1)}′` 
 export function toggleMeasure(on) {
   measure.active = on === undefined ? !measure.active : on;
   closeLoupe();
-  measure.pending = null; measure.hover = null;
+  measure.pending = null; measure.hover = null; hideAim();
   document.getElementById('sky').classList.toggle('measuring', measure.active);
   updatePanel(); emit('measure');
 }
@@ -207,6 +213,13 @@ let dropped = false;
 function dropStale() { if (measure.pending && measure.pending.byEye && moved(measure.pending.t)) { measure.pending = null; dropped = true; closeLoupe(); } }
 /** "Moon edge to Sun edge" (or to its center): an edge and a point of another body never make a diameter. */
 export const mixedLimbs = (m) => (m.a.limb != null || m.b.limb != null) && !!m.a.body && !!m.b.body && m.a.body !== m.b.body;
+/** The two ends as a row names them. A center is called a center wherever an edge or the same body again could be meant: “Moon center → Moon limb”. */
+function rowNames(m) {
+  const own = !!m.a.body && m.a.body === m.b.body, any = own || m.a.limb != null || m.b.limb != null;
+  return [m.a, m.b].map((p) => nameOf(p) + (any && p.limb == null && (p.custom || (p.ref && p.ref.kind === 'body')) ? ' center' : ''));
+}
+/** From the center of a disk to its own edge: a radius, which passes for a width when nobody says so. */
+const halfWidth = (m) => !!m.a.body && m.a.body === m.b.body && (m.a.limb != null) !== (m.b.limb != null);
 const partOf = (p) => nameOf(p).replace(/ limb$/, '') + (p.limb == null ? ' center' : ' edge');
 /** Delete one finished measurement. */
 function removeMeasure(m) { const i = measure.list.indexOf(m); if (i < 0) return; measure.list.splice(i, 1); if (measure.showPa === m) measure.showPa = null; if (measure.overPa === m) measure.overPa = null; updatePanel(); emit('measure'); emit('render'); }
@@ -223,7 +236,7 @@ export function measureClick(x, y, ref) {
   if (p.byEye) {
     // the magnifier: the second click, inside it, is the measured point (to a tenth of a screen pixel)
     openLoupe(document.getElementById('sky'), x, y, (fx, fy) => { const r = measure.followByEye ? nearRef(fx, fy) : null;
-      commit(r && r.kind === 'body' ? { ref: r, follow: ++serial * 7 + 1, body: JSON.stringify([r, 0]) } : { vec: skyVec(fx, fy), near: nearName(fx, fy), byEye: true }); });
+      commit(r && r.kind === 'body' ? { ref: r, follow: ++serial * 7 + 1, body: JSON.stringify([r, 0]) } : { vec: skyVec(fx, fy), near: nearName(fx, fy), place: starPlace(clickedRef(fx, fy)), byEye: true }); });
     emit('render');                                   // without the names: the magnifier shows ten times everything
     const iv = setInterval(() => { if (!loupeOpen()) { clearInterval(iv); emit('render'); } }, 120);
     return true;
@@ -232,15 +245,23 @@ export function measureClick(x, y, ref) {
   return true;
 }
 /** The name of what a click took hold of, beside the pointer for a few seconds: a wrong pick has to show at once, not in a wrong answer later. */
-let pickNote = null, pickT = 0;
+let pickNote = null, pickT = 0, aimNote = null, aimWait = 0, aimQuiet = 0;
+const pickName = (p) => (p.vec ? 'a place on the sky (no object)' : nameOf(p).replace(/ limb$/, ', edge') + (p.limb == null && ((p.ref && p.ref.kind === 'body') || p.custom) ? ', center' : ''));
+const beside = (n, sky, x, y) => { const w = n.offsetWidth, W = sky.clientWidth; n.style.left = Math.max(6, Math.min(W - w - 6, x + (x > W / 2 ? -w - 14 : 14))) + 'px'; n.style.top = Math.max(60, y - 34) + 'px'; };
+/** The same BEFORE the click: what the point under the pointer will take hold of (only with a mouse: a finger has no pointer to follow). */
+function sayAim(x, y) {
+  const sky = document.getElementById('sky'); if (!sky || !sky.parentElement || !measure.active || performance.now() < aimQuiet) return;
+  const p = measure.snap && !loupeOpen() ? pointAt(x, y) : null; if (!p || p.vec) { hideAim(); return; }
+  if (!aimNote) { aimNote = document.createElement('div'); aimNote.className = 'pickednote aim'; aimNote.setAttribute('aria-hidden', 'true'); sky.parentElement.appendChild(aimNote); }
+  aimNote.textContent = 'Click for: ' + pickName(p); aimNote.hidden = false; beside(aimNote, sky, x, y);
+}
+function hideAim() { if (aimNote) aimNote.hidden = true; }
 function sayPicked(p, x, y) {
+  hideAim(); aimQuiet = performance.now() + 900;
   const sky = document.getElementById('sky'); if (!sky || !sky.parentElement) return;
   if (!pickNote) { pickNote = document.createElement('div'); pickNote.className = 'pickednote'; pickNote.setAttribute('role', 'status'); sky.parentElement.appendChild(pickNote); }
-  const nm = p.vec ? 'a place on the sky (no object)' : nameOf(p).replace(/ limb$/, ', edge') + (p.limb == null && p.ref && p.ref.kind === 'body' ? ', center' : '');
-  pickNote.textContent = `${measure.pending ? '2nd' : '1st'} point: ${nm}`;
-  pickNote.hidden = false;
-  const w = pickNote.offsetWidth, W = sky.clientWidth;
-  pickNote.style.left = Math.max(6, Math.min(W - w - 6, x + (x > W / 2 ? -w - 14 : 14))) + 'px'; pickNote.style.top = Math.max(60, y - 34) + 'px';
+  pickNote.textContent = `${measure.pending ? '2nd' : '1st'} point: ${pickName(p)}`;
+  pickNote.hidden = false; beside(pickNote, sky, x, y);
   clearTimeout(pickT); pickT = setTimeout(() => { pickNote.hidden = true; }, 3500);
 }
 let serial = 0;
@@ -274,10 +295,13 @@ function nearRef(x, y) {
   return best ? best.ref : null;
 }
 /** Name of the object whose image is under a by-eye point (a label for the record only: the point itself stays free). */
-function nearName(x, y) {
+function nearName(x, y) { const r = clickedRef(x, y); return r ? refName(r) : ''; }
+/** The catalog place of a faint star, whose name changes once Gaia has answered; null for everything with one name. */
+const starPlace = (ref) => (ref && ref.kind === 'gaia' ? deepPlace(ref) : null);
+function clickedRef(x, y) {
   let best = null, bd = Infinity;
   for (const it of allPicks()) { if (!it.ref || it.ref.kind === 'con') continue; const d = Math.hypot(it.x - x, it.y - y); if (d <= Math.max(8, it.r) && d < bd) { bd = d; best = it; } }
-  return best ? refName(best.ref) : '';
+  return best ? best.ref : null;
 }
 /** The last finished measurement as numbers, for the notebook's Record: {sep (deg), pa (deg), from, to} or null. */
 export function lastMeasure() {
@@ -287,11 +311,22 @@ export function lastMeasure() {
   return { ...separation(a, b, frame), from: nameOf(m.a), to: nameOf(m.b) };
 }
 
+/** A finished measurement by its number, for the lab guide (js/lab-link/): null once it is gone or stale. */
+export function measured(n) {
+  const m = measure.list.find((x) => x.n === n); if (!m || isStale(m)) return null;
+  const frame = getFrame(), bodies = getBodies(frame), a = eqjOf(m.a, frame, bodies), b = eqjOf(m.b, frame, bodies); if (!a || !b) return null;
+  const bare = (p) => nameOf(p).replace(/ limb$/, ''), edges = (m.a.limb != null) + (m.b.limb != null);
+  return { ...separation(a, b, frame), from: bare(m.a), to: bare(m.b), places: [m.a, m.b].map((p) => p.place || starPlace(p.ref)), ends: [m.a, m.b].map((p) => (p.limb != null ? 'edge' : p.vec ? 'point' : 'center')),
+    width: edges === 2 && m.a.body === m.b.body, label: edges ? `${partOf(m.a)} to ${partOf(m.b)}` : `${bare(m.a)} to ${bare(m.b)}` };
+}
+
 export function initMeasure(canvas, panelEl) {
   panel = panelEl;
   // the object panel above keeps clear of this one (css: --mp-h)
   new ResizeObserver(() => { document.documentElement.style.setProperty('--mp-h', (panel.hidden || !panel.offsetHeight || innerWidth <= 560 ? 0 : panel.offsetHeight + 4) + 'px'); }).observe(panel);
+  canvas.addEventListener('pointerleave', hideAim); canvas.addEventListener('pointerdown', hideAim);
   canvas.addEventListener('pointermove', (e) => {
+    if (measure.active && e.pointerType === 'mouse' && !e.buttons) { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; cancelAnimationFrame(aimWait); aimWait = requestAnimationFrame(() => sayAim(x, y)); }
     if (!measure.active || !measure.pending) return;
     const r = canvas.getBoundingClientRect();
     measure.hover = [e.clientX - r.left, e.clientY - r.top];
@@ -310,7 +345,7 @@ export function initMeasure(canvas, panelEl) {
   });
   const over = (e) => { const r = e && e.target.closest && e.target.closest('.mp-row[data-n]'), m = (r && measure.list.find((x) => x.n === +r.dataset.n)) || null; if (m !== measure.overPa) { measure.overPa = m; emit('render'); } };
   panel.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') over(e); }); panel.addEventListener('pointerleave', () => over(null));
-  on('time', updatePanel);
+  on('time', updatePanel); on('answer', updatePanel);      // answer: what the guide said to a reading just sent
   on('notebook', updatePanel);          // the lab notebook opened or closed: Record button, by-eye hint
   setInterval(() => { if (measure.list.length && !panel.hidden) updatePanel(); }, 1000);
 }
@@ -330,12 +365,12 @@ function updatePanel() {
     const a = eqjOf(m.a, frame, bodies), b = eqjOf(m.b, frame, bodies);
     if (!a || !b) return '';
     const s = separation(a, b, frame), old = isStale(m);
-    const names = `${nameOf(m.a)} → ${nameOf(m.b)}`, del = `<button class="mp-x" data-act="del" data-n="${m.n}" title="Delete this measurement" aria-label="Delete the measurement ${esc(names)}">&times;</button>`;
+    const names = rowNames(m).join(' → '), del = `<button class="mp-x" data-act="del" data-n="${m.n}" title="Delete this measurement" aria-label="Delete the measurement ${esc(names)}">&times;</button>`;
     if (old) return `<div class="mp-row old"><span class="mp-names">${esc(names)}</span><span></span>${del}<span class="mp-warn">The clock has moved since: measure again.</span></div>`;
-    const mix = mixedLimbs(m) ? `<span class="mp-warn">${esc(partOf(m.a))} to ${esc(partOf(m.b))}: two different bodies, so not a diameter.</span>` : '';
+    const mix = mixedLimbs(m) ? `<span class="mp-warn">${esc(partOf(m.a))} to ${esc(partOf(m.b))}: two different bodies, so not a diameter.</span>` : halfWidth(m) ? '<span class="mp-warn">From the center to one edge: half the width. For the whole width, click two opposite edges.</span>' : m.a.body && m.a.body === m.b.body && m.a.limb == null && m.b.limb == null ? '<span class="mp-warn">Both clicks took the same center. Zoom in and click again.</span>' : '';
     const shown = measure.showPa === m, deg = s.pa.toFixed(s.sep < 5 / 60 ? 3 : 1);
     return `<div class="mp-row" data-n="${m.n}"><span class="mp-names" title="${esc(names)}">${esc(names)}</span><span class="mp-val">${fmtSep(s.sep)}</span>${del}<button class="mp-pa" data-act="pa" data-n="${m.n}" aria-expanded="${shown}" title="The direction of the line: show it on the sky">Position angle <b>${deg}°</b> (toward the ${towardOf(s.pa)}) <i>${shown ? 'hide' : 'what is this?'}</i></button>`
-      + (shown ? `<span class="mp-why">The direction of your line. Stand at the first point (${esc(nameOf(m.a))}): turn from celestial <b>north</b> (0°) through <b>east</b> (90°) until you face the second. It is drawn on the sky. East is to the left of north, because we look up at the sky, not down at a map.</span>` : '') + `${mix}</div>`;
+      + (shown ? `<span class="mp-why">The direction of your line. Stand at the first point (${esc(nameOf(m.a))}): turn from celestial <b>north</b> (0°) through <b>east</b> (90°) until you face the second. It is drawn on the sky. East is to the left of north, because we look up at the sky, not down at a map.</span>` : '') + `${mix}${sendButtons('sep:' + m.n, names)}${wanted('pa') ? `<span class="ll-btns">${sendOne('pa:' + m.n, 'the position angle', 'Send position angle to guide')}</span>` : ''}</div>`;
   }).join('');
   html += `<div class="mp-list">${rows}</div>`;
   // the buttons are always all there, in the same places (Clear all only greyed out): a second click never lands on another button that moved up

@@ -33,7 +33,7 @@ def earth():
     s.append(k.ray(cx, cy, ox, oy, 'oncut'))
     s.append(k.arc(cx, cy, 44, 0, math.degrees(phi), kind='oncut'))
     s.append(k.label(*P(60, phi / 2), 'φ', color='dark', halo='#e6d6b9'))
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#2a323d"/>' + k.label(cx - 8, cy - 10, 'centre', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
+    s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#2a323d"/>' + k.label(cx - 8, cy - 10, 'center', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
     # the observer: zenith (radius extended), the horizon (tangent)
     zx, zy = P(R + 130, phi)
     s.append(k.ray(ox, oy, zx, zy, 'guide'))

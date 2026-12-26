@@ -13,7 +13,8 @@ export function drawFrontier(ctx) {
   const sel = state.selected && state.selected.kind === 'fr' ? state.selected.id : null;
   for (const o of FRONTIER) {
     const always = o.id === 'CMBdipole' ? state.show.cmbDipole : state.show.dso && cam.fov < FR_FOV && !o.region;
-    if (!o.vec || (o.id !== sel && !always)) continue;
+    const drawn = o.id === 'GW150914' && ring.ms != null;      // the student's ring stays when a click on empty sky lets go of the source
+    if (!o.vec || (o.id !== sel && !always && !drawn)) continue;
     const place = (v) => { const h = mulMV(frame.Mjh, [v[0] + b[0], v[1] + b[1], v[2] + b[2]]); return !(R.ground && h[2] < 0) && projTrueHor(h, p); };
     ctx.save();
     for (const [cells, cell, color] of [[o.cells2, o.cell2, 'rgba(255,170,90,0.24)'], [o.cells, o.cell, o.cells2 ? 'rgba(200,160,255,0.60)' : 'rgba(190,150,255,0.30)']]) if (cells) {

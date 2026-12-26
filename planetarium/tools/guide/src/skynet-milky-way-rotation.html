@@ -6,8 +6,8 @@ lede: Cold hydrogen gas fills the disk of the Milky Way, and it gives out radio 
   <h2>What you will find out</h2>
   <p>How fast the Milky Way turns at different distances from its center: its <b>rotation curve</b>. Each group points a radio telescope at two places along the Milky Way; the class pools the results.</p>
   <ul>
-    <li><b>Part A</b> (Mon 10 April, about 10 minutes, with the galaxy requests): ask for your spectra.</li>
-    <li><b>Part B</b> (Mon 24 April, about 25 minutes, after the practice questions): read the spectra, build the curve.</li>
+    <li><b>Part A</b> (about two weeks before Part B, with the galaxy requests): ask for your spectra.</li>
+    <li><b>Part B</b> (in class): read the spectra, build the curve.</li>
   </ul>
   <p>You need your group’s spectra, printed or on screen, a ruler, graph paper and a calculator. Practice first: the <a href="hubble.html#idea">Hubble activity</a>’s redshift figure (a Doppler shift read by hand) and the <a href="binaries.html">binary-stars activity</a> (velocities from shifted lines).</p>
   <aside class="dig" data-title="Where this project comes from: Skynet’s radio curriculum">
@@ -31,15 +31,25 @@ lede: Cold hydrogen gas fills the disk of the Milky Way, and it gives out radio 
   <p>A spectrum along one line of sight mixes gas at every distance. One place is special: the <b>tangent point</b>, where the line passes closest to the center. There the gas’s orbit runs straight along your line of sight, so it shows its <i>whole</i> orbital speed toward or away from you, more than any other gas on that line.</p>
   <figure>
     <!--FIG:sb_tangent-->
-    <figcaption><b>The tangent point.</b> At galactic longitude <i>l</i>, the line of sight passes the center at <i>R</i> = <i>R</i><sub>0</sub> × sin <i>l</i>. Not to scale.</figcaption>
+    <figcaption><b>The tangent point.</b> At galactic longitude <i>l</i>, the line of sight passes the center at the distance <i>R</i> = <i>R</i><sub>0</sub> × <i>s</i>. Not to scale.</figcaption>
   </figure>
-  <p>So: the <b>far edge</b> of the line, the highest velocity in your spectrum, belongs to the tangent point. With the Sun’s distance from the center <i>R</i><sub>0</sub> and its own orbital speed <i>V</i><sub>0</sub> (both given in class):</p>
+  <p>So: the <b>far edge</b> of the line, the highest velocity in your spectrum, belongs to the tangent point. Each longitude has its own number <i>s</i>, between 0 and 1. It says how much of the Sun’s distance <i>R</i><sub>0</sub> you keep. Read it here:</p>
+  <table class="rec" aria-label="The number s for each longitude">
+    <tr><th><i>l</i></th><td>15°</td><td>20°</td><td>25°</td><td>30°</td><td>35°</td><td>40°</td></tr>
+    <tr><th><i>s</i></th><td>0.259</td><td>0.342</td><td>0.423</td><td>0.500</td><td>0.574</td><td>0.643</td></tr>
+    <tr><th><i>l</i></th><td>45°</td><td>50°</td><td>55°</td><td>60°</td><td>65°</td><td>70°</td></tr>
+    <tr><th><i>s</i></th><td>0.707</td><td>0.766</td><td>0.819</td><td>0.866</td><td>0.906</td><td>0.940</td></tr>
+  </table>
+  <p>With the Sun’s distance from the center <i>R</i><sub>0</sub> and its own orbital speed <i>V</i><sub>0</sub> (both given in class):</p>
   <div class="eq">
-    <div class="row"><i>R</i> = <span><i>R</i><sub>0</sub> × sin <i>l</i></span></div>
-    <div class="row"><i>V</i> = <span><i>v</i><sub>edge</sub> + <i>V</i><sub>0</sub> × sin <i>l</i></span></div>
+    <div class="row"><i>R</i> = <span><i>R</i><sub>0</sub> × <i>s</i></span></div>
+    <div class="row"><i>V</i> = <span><i>v</i><sub>edge</sub> + <i>V</i><sub>0</sub> × <i>s</i></span></div>
   </div>
+  <aside class="dig" data-title="What s is, for those who know trigonometry">
+    <p>It is the sine of the longitude: <i>s</i> = sin <i>l</i>. In the figure, the Sun, the center and the tangent point make a right triangle, with <i>R</i> opposite the angle <i>l</i> and <i>R</i><sub>0</sub> as its long side.</p>
+  </aside>
   <aside class="dig" data-title="Where the second formula comes from">
-    <p>We move too. The Sun goes round at <i>V</i><sub>0</sub>, and the velocity in your spectrum is the gas’s motion <i>relative to us</i>, along the line of sight. At the tangent point the gas moves straight along the line at its speed <i>V</i>. The Sun’s own motion makes an angle with that line; its part along the line is <i>V</i><sub>0</sub> × sin <i>l</i>, in the same direction. What you measure is the difference: <i>v</i><sub>edge</sub> = <i>V</i> − <i>V</i><sub>0</sub> × sin <i>l</i>. Draw it on the figure to check the angle.</p>
+    <p>We move too. The Sun goes round at <i>V</i><sub>0</sub>, and the velocity in your spectrum is the gas’s motion <i>relative to us</i>, along the line of sight. At the tangent point the gas moves straight along the line at its speed <i>V</i>. The Sun’s own motion makes an angle with that line; its part along the line is <i>V</i><sub>0</sub> × <i>s</i>, in the same direction. What you measure is the difference: <i>v</i><sub>edge</sub> = <i>V</i> − <i>V</i><sub>0</sub> × <i>s</i>. Draw it on the figure to check the angle.</p>
     <p>The method works only for <i>l</i> between 0° and 90° (and between 270° and 360°, from the southern hemisphere): elsewhere the line of sight never passes closer to the center than the Sun is.</p>
   </aside>
 </section>
@@ -48,13 +58,16 @@ lede: Cold hydrogen gas fills the disk of the Milky Way, and it gives out radio 
   <h2>Part A. Ask for your spectra</h2>
   <p>Radio works by day and through clouds, so your spectra can come back within a day or two. Each group takes two longitudes from the class list: 15°, 20°, 25° … 70°, all with galactic latitude <i>b</i> = 0°.</p>
   <ol class="steps">
-    <li><b>New radio observation.</b> On <a href="https://skynetgo.org" target="_blank" rel="noopener">skynetgo.org</a>, choose the Green Bank 20-meter telescope.</li>
-    <li><b>Where.</b> Your longitude and <i>b</i> = 0, in galactic coordinates (or its RA and Dec, below).</li>
-    <li><b>The receiver.</b> High resolution mode; both frequencies 1420 MHz; 1024 channels.</li>
-    <li><b>How.</b> Track, 60 seconds, as given in class. Name it with your group and the longitude.</li>
+    <li><b>New radio observation.</b> On {{SKYNET}}, [[unc: <b>My Observatory</b>, <b>Radio Observing</b>, <b>Add New Observation</b>. The telescope is the Green Bank 20-meter.||go: choose the Green Bank 20-meter telescope.]]</li>
+    <li><b>Where.</b> [[unc: Set <b>Coordinate Type</b> to <b>Galactic Lng/Lat</b>. Type your first longitude as <b>Galactic Longitude</b>, and 0 as <b>Galactic Latitude</b>. (No such choice? Use the RA and Dec below.) Set <b>Min Target Elevation</b> to 20.||go: Your first longitude and <i>b</i> = 0, in galactic coordinates (or its RA and Dec, below).]]</li>
+    <li><b>The receiver.</b> [[unc: <b>Current Receiver</b> must say <b>L-band</b>: if not, stop and tell your professor. <b>High Resolution Mode</b>; <b>Center Frequency</b> and <b>Secondary Frequency</b> both 1420 MHz; <b>Channels</b> 1024.||go: High resolution mode; both frequencies 1420 MHz; 1024 channels.]]</li>
+    <li><b>How.</b> [[unc: As <b>Path Type</b>, <b>Track</b>. <b>Duration</b> 60 seconds and <b>Integration Time</b> 0.3 seconds, unless you are given others in class. <b>Repeat</b> 0.||go: Track, 60 seconds, unless you are given another time in class.]] Name it with your group and the longitude.</li>
+    <li><b>Who pays.</b> Where the form asks for [[unc: a <b>Time Account</b>||go: an account]], choose the class’s, not the one already ticked.</li>
+    <li><b>Submit.</b> Read everything once more, then <b>Submit</b>. Then the same again for your second longitude: [[unc: on the page of the first, click <b>Resubmit</b> and change||go: copy the first and change]] only the longitude and the name.</li>
+    <li><b>Watch it.</b> Look every day. A good spectrum is a nearly level, noisy line with one or more broad humps near 1420.4 MHz standing clearly above the noise. No hump, or only a sharp spike? Send that one again, once, and tell your professor.</li>
   </ol>
   <aside class="dig" data-title="Your longitudes in RA and Dec">
-    <table class="rec">
+      <table class="rec">
       <tr><th><i>l</i></th><th>RA</th><th>Dec</th></tr>
       <tr><td>15°</td><td>18h&nbsp;17.9m</td><td>−15°&nbsp;54′</td></tr>
       <tr><td>20°</td><td>18h&nbsp;27.5m</td><td>−11°&nbsp;29′</td></tr>
@@ -93,7 +106,7 @@ lede: Cold hydrogen gas fills the disk of the Milky Way, and it gives out radio 
   <h2>The rotation curve</h2>
   <p>For each of your longitudes, fill in a row of the class table:</p>
   <table class="rec" style="width:100%">
-    <tr><th><i>l</i></th><th>sin <i>l</i></th><th><i>R</i> (kpc)</th><th><i>v</i><sub>edge</sub> (km/s)</th><th><i>V</i> (km/s)</th><th>who</th></tr>
+    <tr><th><i>l</i></th><th><i>s</i></th><th><i>R</i> (kpc)</th><th><i>v</i><sub>edge</sub> (km/s)</th><th><i>V</i> (km/s)</th><th>who</th></tr>
     <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
     <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
   </table>
@@ -128,7 +141,9 @@ lede: Cold hydrogen gas fills the disk of the Milky Way, and it gives out radio 
   <details class="instr">
     <summary>Instructor: to check <span class="sketch">to check</span></summary>
     <ul>
-      <li><b>Is the 20 m available?</b> A UNC story (14 September 2026) says the 20 m is being connected to Skynet 2.0, the rebuilt network, with joining expected “by the end of 2026 or early 2027” (a projection). Check before the request class. If it is not available: (1) Skynet’s archive of earlier 20 m hydrogen spectra, if the class can open it; or (2) the Bonn LAB survey’s profile tool (<a href="https://www.astro.uni-bonn.de/hisurvey/euhou/LABprofile" target="_blank" rel="noopener">astro.uni-bonn.de/hisurvey/euhou/LABprofile</a>), which gives a spectrum for any position, with velocities already corrected to the local standard of rest, from a 25 m survey (Kalberla et al. 2005). Students then read a velocity axis directly and skip the frequency step.</li>
+      <li><b>Is the 20 m available?</b> A UNC story (September 14, 2026) says the 20 m is being connected to Skynet 2.0, the rebuilt network, with joining expected “by the end of 2026 or early 2027” (a projection). Check before the request class. If it is not available: (1) Skynet’s archive of earlier 20 m hydrogen spectra, if the class can open it; or (2) the Bonn LAB survey’s profile tool (<a href="https://www.astro.uni-bonn.de/hisurvey/euhou/LABprofile" target="_blank" rel="noopener">astro.uni-bonn.de/hisurvey/euhou/LABprofile</a>), which gives a spectrum for any position, with velocities already corrected to the local standard of rest, from a 25 m survey (Kalberla et al. 2005). Students then read a velocity axis directly and skip the frequency step.</li>
+      [[unc: <li><b>skynet.unc.edu steps to confirm:</b> the menu, Track, Duration and high resolution are named in UNC’s modules; the exact labels, both center frequencies at 1420 MHz (the form starts at 1406.25 and 1421.875) and the 1024 channels in high resolution are not. We have not opened the radio form.</li>||go: <li><b>skynetgo.org steps to confirm:</b> all of them.</li>]]
+      <li>The names Coordinate Type, Galactic Longitude and Latitude, Current Receiver, High Resolution Mode, Center and Secondary Frequency, Channels, Path Type, Duration, Integration Time and Repeat are those of UNC’s own rotation-curve lab (read December 2026; it uses 10 s, and 1406.25 and 1421.88 MHz). Whether the radio form has a Time Account step is not known. All twelve longitudes climb above 30° at Green Bank.</li>
       <li>The request steps on Skynet 2.0’s radio form: the names of the modes, whether galactic coordinates can be typed, “Track” and its duration. The settings here (high resolution, 1420 MHz, 1024 channels of 15.26 kHz, Track 60 s on the plane) are from the Green Bank 20 m advice page, written for the old Skynet.</li>
       <li>What comes back: a plot or a table, with frequency or velocity; whether Skynet already corrects to the local standard of rest. If not, compute the correction for each spectrum’s date and pointing (astropy can) and hand it out.</li>
       <li>Whether daytime observing near the Sun adds a ripple to the baseline at 18h–20h RA in March and April (the Sun is far from these pointings then).</li>

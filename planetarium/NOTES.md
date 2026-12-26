@@ -1754,7 +1754,7 @@ or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; an
   a slider that slides the second series up or down. Readings east/north of the first point, and `poseast`/`posnorth` for presets with `posErr`.
 - Preset flags: `hold: true` keeps the view still while a star moves (proper motion); `many: true` = readings of many objects in one table, so
   Record never asks "another object is selected" (that question was what stopped the clusters table at its second star).
-- `details.instr` (instructor notes) shows only with `?preview=teacher` in the address.
+- `details.instr` (instructor notes) on the long guides is hidden from students. The stepped guides have no such link: the instructor's unlock is described in the private course repository.
 - Class pages: which activity is the main one is `MAIN` in astro-book `src/course_build.py`.
 
 ## 2026-12-24: the sky as text, and the keyboard
@@ -1793,3 +1793,35 @@ or a logarithm (still in: Kepler I and II, Make the law, all marked advanced; an
   size and direction; it is not in `cmb.bin`. `CMBdipole` in `js/frontier.js` marks its warm end (`?target=CMB%20dipole`), always drawn while the dipole is on.
 - GW150914's ring: with it selected, the panel has a box for the delay between the detectors (`?gwdelay=` milliseconds): `ringCircle` in `js/frontier.js` draws the directions with that
   delay, solid, and half a millisecond either side, dashed; a cross marks the direction from Hanford toward Livingston at that moment. The panel does not give the delay or the angle.
+
+## Send to guide (js/lab-link/, 2026-12-25)
+
+A lab guide opens the planetarium with `window.open(url + '#lab=<id>&step=<id>')`; the student measures as always and presses **Send to guide**
+beside the reading (angle tool rows, stopwatch marks and gaps, the square-on ruler, the clock, and a button in the object panel that opens the card
+with that object's numbers). Without the fragment, or an opener on the allow-list, none of these buttons is drawn; the card is always in the Activities menu.
+- `message.js`: the message (`type: 'astro-measure', v: 1`), the allow-list `ALLOWED`, the clipboard line (`ASTROLAB1 ` + base64url JSON). Pure; tested by
+  `tools/check-lab-link.mjs` (section 38 of `check.mjs`). `link.js`: was the page opened by a guide, and the buttons' HTML (the panels import it).
+  `index.js`: the readings there are now, sending, the card.
+- Transport: `postMessage` to the opener or parent at its own origin when that is on the list, never `*`; only if that is not possible, `BroadcastChannel('astro-lab-v1')`.
+  A cross-origin opener's origin comes from `document.referrer`, so a guide must not open the planetarium with `noopener` or a `no-referrer` policy.
+- What a running activity hides (`labs/hidden.js`) cannot be sent, the latitude in `polaris-latitude` included. "My location" goes out rounded to 0.1°.
+- A row of the angle tool keeps the unit it was first sent in; `extra.deg` always has the angle in degrees.
+- The guide names the readings it asks for in the address (`?lab=months&send=eclon,events`; the `panel:` line of a stepped guide): each gets a labeled button in its own row
+  of the object panel (`SEND` in `js/info.js`: radec, decd, eclon, eclat, az, alt, dist, pc, lit, diam, size, poseast, posnorth, counts), the angle tool (pa) or the Events finder
+  (events). Without it the card "Send to guide…" still has them all. `sendOne()` makes such a button.
+- Stopwatch: with a pair already chosen, the next number starts a new pair (`pick()`), so 1, 2 and then 1, 3 is the pair 1 and 3. The newest mark has its Send button near the top of the card.
+  A time between two marks carries the two moments (`extra.start`, `extra.end`) and the marks' numbers; the guide compares them with the moments in its own boxes.
+- The clock and the marks send the place's time with its zone in `extra.text`, and UTC in `time`; a guide box headed UTC takes the second.
+- The clock's reading also carries `extra.selected`, the name of the selected object, so that a guide with a table for each of two objects can place the date. Which box a reading goes to is decided in
+  tools/guide/shell/guide.js (kept in the course repository; sync_shell.py) by object, place and moment; the options are listed in tools/guide/stepped_build.py.
+- A mark carries `extra.mark` (its number), `extra.nth` and `extra.count` (its place by time among the marks made at the same site): a guide files second and third contact by these. The time between two marks
+  carries the site the marks were made at (not the place on the screen now) and `extra.sites`; a guide refuses an interval between two different sites.
+- Places used only before standard time (Vardø, Rhodes) have their local mean time from their longitude (`LMT()` in js/labs/presets.js): the browser's zone list gives another town's. Syene and Alexandria
+  share Cairo's mean time on purpose (one clock for both cities).
+- A new instrument: put `sendButtons('<id>', '<words>')` beside its reading and add a reading with that id to `currentReadings()`.
+- `demo-lab-link-not-published/` at the top of the repo is a stand-in guide for trying the loop. Take it out before a merge to main.
+- Every reading carries `extra.fx`, the switches it was read under (aberration, parallax, proper motion, light time, refraction; a mark keeps those of the moment it was made): a guide box can ask for one state (`fx=`).
+  In the clusters activity a star's readings carry `extra.cluster` (`none` for a star outside the rings).
+- `js/labs/via-guide.js`: the words of a step when the activity was opened from a guide (send, not record). A new or changed notebook step needs its line there too. The notebook then starts folded
+  (except in kepler-earth and kepler-orbit, which use it) and the object panel open. The card has buttons that step the date by what the step names (`dateSteps()` in js/labs/labs.js).
+- Lists of stars, clusters and galaxies in the activities stand in alphabetical or catalog order, never in the order the student is to find; a card, a glossary entry or an info box does not state the number an activity measures.

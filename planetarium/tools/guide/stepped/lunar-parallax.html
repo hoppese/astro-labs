@@ -1,0 +1,75 @@
+<!--
+lab: lunar-parallax
+safety: none the Sun is only spoken of here, and nobody looks at the sky
+at: idea=1 shift=1 baseline=3 result=4
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: parallax</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-4-->
+  <!--CHECK shift
+  ? The two observers see the Moon ___.
+  + against different stars ::
+  - at different sizes only :: Look where the two lines of sight land.
+  -->
+  <!--CHECK far
+  ? The farther the Moon, the ___ the shift.
+  + smaller ::
+  - bigger :: Try it with your finger.
+  -->
+</section>
+<section id="shift" data-part="project" data-min="10">
+  <h2>Measure the shift</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.2-->
+  <!--SEND the angle tool’s row-->
+  <!--FIELDS The shift
+  p | Shift, center to center | ° | get=separation | of=Moon,centers | fx=sunDisk:off | min=0.1 | max=5
+  -->
+  <!--WRITE where | Where does each Moon sit among the stars?-->
+  <!--CHECK dashed
+  ? The dashed circle is the Moon seen from ___.
+  + Cape Town ::
+  - Berlin :: That is the solid Moon.
+  -->
+  <!--CHECK center
+  ? You measure from ___.
+  + center to center ::
+  - edge to edge :: Edges would add part of the Moon’s width.
+  -->
+</section>
+<section id="baseline" data-part="project" data-min="9">
+  <h2>The baseline: only the square-on part counts</h2>
+  <!--OLD baseline 1-3-->
+  <!--OLD steps 2.3-->
+  <!--SEND the ruler, under the picture of the Earth-->
+  <!--FIELDS The baseline
+  b | Square-on baseline | km | get=custom | min=500 | max=12742
+  -->
+  <!--CHECK sq
+  ? The straight line between the cities is ___ the square-on part.
+  + longer than :: It would give too big a distance.
+  - shorter than :: Look at the orange line.
+  -->
+  <!--CHECK before
+  ? You read the ruler ___ you change the time.
+  + before :: The Earth turns, and the baseline changes.
+  - after :: Read the step again.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>From the angle to the distance</h2>
+  <!--OLD triangle 1-5-->
+  <!--OLD steps 2.4-->
+  <!--FIELDS The Moon’s distance
+  r | Shift in radians | radians | = p / 57.3 | tol=0.01 | keep
+  d | Distance | km | = b / r | tol=0.01 | min=100000 | max=1500000
+  R | Distance in Earth radii | | = d / 6371 | tol=0.01 | min=15 | max=250
+  -->
+  <!--OLD steps 4-->
+  <!--CHECK rad
+  ? In d = b ÷ p, the angle must be in ___.
+  + radians ::
+  - degrees :: The answer would be about 57 times too small.
+  -->
+</section>

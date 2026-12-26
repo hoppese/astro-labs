@@ -1,0 +1,208 @@
+<!--
+lab: skynet-moon-size
+left: fit 2; fit 3.2; fit 3.3
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: nearer looks bigger</h2>
+  <!--OLD goal 1-3-->
+  <!--OLD idea 1-5-->
+  <!--CHECK change
+  ? If the Moon looks wider tonight, it is ___.
+  + nearer ::
+  - bigger :: The Moon itself never changes size.
+  -->
+  <!--CHECK upside
+  ? If one night’s Moon looks 1.1 times wider, it is ___.
+  + 1.1 times nearer :: The ratio of the distances is upside down.
+  - 1.1 times farther :: Nearer looks bigger.
+  -->
+</section>
+<section id="request" data-part="project" data-min="12">
+  <h2>Request your group’s nights</h2>
+  <!--OLD request all-->
+  <!--FIELDS Your group
+  grp | Your group’s dates | | text
+  -->
+  <!--CHECK repeat
+  ? The number of nights goes on the ___ step.
+  + [[unc: Exposures :: Under Advanced Options.||go: Configuration :: As Epochs.]]
+  - Target :: The Target step has the position.
+  -->
+  <!--CHECK gaps
+  ? Around new Moon your list will have ___.
+  + a gap :: Leave it empty.
+  - the best images :: The Moon is then too thin and too near the Sun.
+  -->
+</section>
+<section id="edge" data-part="project" data-min="8">
+  <h2>Two ways to measure a Moon that is not full</h2>
+  <!--OLD steps 1-9-->
+  <!--CHECK term
+  ? You never measure to the ___.
+  + terminator :: It moves every night.
+  - limb :: The limb is the true edge.
+  -->
+  <!--CHECK cusps
+  ? The line from cusp to cusp is ___.
+  + always a full diameter ::
+  - shorter when the Moon is thin :: Look at the figure of the cusps again.
+  -->
+</section>
+<section id="stitch" data-part="project" data-min="45" data-skip="No mosaics to put together?">
+  <h2>Put your nights together (before class)</h2>
+  <p>This takes about 15 minutes for each night, most of it waiting for Afterglow. Share the nights out in your group and do them at home: 45 minutes is for three nights.</p>
+  <!--OLD steps 10.1-10.2-->
+  <!--FIELDS Your mosaics
+  nm | Nights put together, ready to measure | | max=60
+  bad | Nights with a seam that crosses the Moon’s edge | | text | opt
+  -->
+  <!--CHECK seamed
+  ? In every finished mosaic you look at ___.
+  + the seams that cross the Moon’s edge :: A slip there changes the width.
+  - the craters in the middle :: They do not change the width.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="30">
+  <h2>Measure your nights</h2>
+  <!--OLD steps 10.3-10.8-->
+  <!--OLD steps 11-12-->
+  <!--GRID m | Your own measurements (then copy them into the class table)
+  head: Night
+  col: d | Date and time (UTC) | | text
+  col: s | Scale | ″ per pixel
+  col: p | Cusp to cusp | pixels
+  col: c | Chord c | pixels | opt
+  col: h | Height h | pixels | opt
+  col: a | Cusp to cusp | ′ | = p * s / 60 | min=18 | max=50
+  col: b | Three points: c²/4h + h | ′ | = (c^2 / (4 * h) + h) * s / 60 | opt | min=18 | max=50
+  rows: 12
+  need: 2
+  hand: 1
+  -->
+  <!--CHECK ownscale
+  ? Each night’s pixels are turned into arcminutes with ___.
+  + that night’s own scale :: Telescopes differ.
+  - one scale for all nights :: Another telescope has another scale.
+  -->
+  <!--CHECK zoom
+  ? Before you click a cusp, you ___.
+  + zoom in on it ::
+  - turn <b>Centroid clicks</b> on :: Read the step <b>Cusp to cusp</b> again.
+  -->
+  <!--WRITE seam | How many pixels across is the Moon? What fraction of that is a slip of a few pixels? | opt-->
+</section>
+<section id="graph" data-part="project" data-min="15">
+  <h2>The class’s first month</h2>
+  <p>Copy the class table’s days and sizes into this table. You can paste a whole block of cells: click the first box and paste.</p>
+  <!--OLD fit 3.1
+    The notebook needs numbers => The graph needs numbers
+  -->
+  <!--GRID cl | The class table
+  head: Row
+  col: t | Days since your day zero | days
+  col: a | Moon’s width | ′ | min=18 | max=50
+  rows: 60
+  need: 8
+  -->
+  <!--OLD graph 1-3-->
+  <!--PLOT cp | The Moon’s width, night by night
+  x: cl.t | days
+  y: cl.a | arcminutes
+  zoom: y
+  -->
+  <p>This graph closes in on your points: look at the numbers on its axis.</p>
+  <!--FIELDS Largest and smallest
+  big | Largest size, big | ′ | min=18 | max=50 | fits=most(cl_a),0.03
+  small | Smallest size, small | ′ | min=18 | max=50 | fits=least(cl_a),0.03
+  ratio | Largest ÷ smallest | | = big / small | tol=0.005 | min=1 | max=1.6
+  pc | The size changed by | % | = (ratio - 1) * 100 | tol=0.06
+  -->
+  <!--WRITE smooth | Does the size change smoothly? Does it repeat? About how long is one cycle?-->
+  <!--CHECK zeroax
+  ? Starting the size axis at zero ___.
+  + squashes a small change flat ::
+  - makes the change easier to see :: Read the first lines again.
+  -->
+</section>
+<section id="orbit" data-part="project" data-min="8">
+  <h2>What it says about the orbit</h2>
+  <!--OLD orbit 1-7-->
+  <!--FIELDS The two-point e
+  e1 | e = (big − small) ÷ (big + small) | | = (big - small) / (big + small) | tol=0.06 | min=0 | max=0.3
+  -->
+  <!--CHECK perig
+  ? Perigee is the point where the Moon is ___.
+  + nearest ::
+  - farthest :: That is apogee.
+  -->
+  <!--WRITE gap | Was your smallest Moon the true smallest? If not, is your e too big or too small?-->
+</section>
+<section id="fit" data-part="project" data-min="15">
+  <h2>Using every point: a sine wave fitted by hand</h2>
+  <!--OLD fit 1-->
+  <!--OLD fit 3.4
+    Under <b>Model</b>, choose <b>Sine wave</b>. Its sliders => The curve is a <b>sine wave</b>. Its sliders
+    and the phase => and the day it crosses the middle, going up
+  -->
+  <!--OLD fit 3.5
+    In <b>Graph options</b>, switch on <b>Show residuals under the graph</b>. Make => The short lines from your points to the curve are the <b>residuals</b>. Make
+     Lost? <b>Reset sliders</b>. =>
+  -->
+  <!--PLOT wave | Your points, and the wave you move
+  x: cl.t | days
+  y: cl.a | arcminutes
+  zoom: y
+  fit: mid + A * sin(360 * (x - c) / P)
+  slider: mid | Middle value | 27 | 35 | 0.02 | 29 | ′
+  slider: A | Amplitude, half the swing | 0 | 4 | 0.02 | 0.6 | ′
+  slider: P | Period | 15 | 45 | 0.1 | 38 | days
+  slider: c | Day it crosses the middle, going up | -20 | 40 | 0.1 | 0 | days
+  -->
+  <!--OLD fit 3.6-->
+  <!--WRITE range | How far can each slider move before the fit gets clearly worse?-->
+  <!--OLD fit 4-7-->
+  <!--FIELDS e from the wave
+  e2 | Amplitude ÷ middle value | | = A / mid | tol=0.04 | min=0 | max=0.3
+  -->
+  <!--CHECK one
+  ? You move ___ at a time.
+  + one slider ::
+  - all four sliders :: Then you cannot tell which one helped.
+  -->
+  <!--WRITE third | Which e do you trust more? Is your period either of the two months? What could a third kind of month measure?-->
+</section>
+<section id="second" data-part="project" data-min="12">
+  <h2>A second look, with two months (April)</h2>
+  <ol class="steps"><li><b>Is it still February?</b> <!--in guide-->Press <b>Go on without this part</b>. Print your sheet. Come back to this part in April and print it again.</li></ol>
+  <!--OLD second 1-3
+  -->
+  <p>Copy the whole class table, both months, into this table: click the first box and paste. Keep the same day zero.</p>
+  <!--GRID cm | The class table, both months
+  head: Row
+  col: t | Days since your day zero | days
+  col: a | Moon’s width | ′ | min=18 | max=50
+  rows: 100
+  need: 16
+  -->
+  <!--PLOT wave2 | Both months, and a new wave
+  x: cm.t | days
+  y: cm.a | arcminutes
+  zoom: y
+  fit: mid2 + A2 * sin(360 * (x - c2) / P2)
+  slider: mid2 | Middle value | 27 | 35 | 0.02 | 29 | ′
+  slider: A2 | Amplitude, half the swing | 0 | 4 | 0.02 | 0.6 | ′
+  slider: P2 | Period | 15 | 45 | 0.1 | 38 | days
+  slider: c2 | Day it crosses the middle, going up | -20 | 40 | 0.1 | 0 | days
+  -->
+  <!--FIELDS After two months
+  e3 | Amplitude ÷ middle value | | = A2 / mid2 | tol=0.04 | min=0 | max=0.3
+  -->
+  <!--CHECK both
+  ? Now the wave has to fit ___.
+  + both months at once ::
+  - only the second month :: Two months pin the period down better.
+  -->
+  <!--WRITE pinned | Which slider is now pinned down best? Why?-->
+  <!--WRITE trust | Which nights do you trust, and which not? Why?-->
+  <!--WRITE two | How do you know the Moon’s distance changed, and by about how much? What is your e, and how much do you trust it? (Two sentences.)-->
+</section>

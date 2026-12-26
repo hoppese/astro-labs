@@ -6,15 +6,15 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
   <h2>What you will find out</h2>
   <p>How big <b>Jupiter</b> and <b>the Moon</b> look in the sky, as angles, measured from your own images, and <b>how many times wider</b> the Moon looks. Then a first look at a question the whole course comes back to: how can something enormous look tiny?</p>
   <ul>
-    <li><b>Part A</b> (first class, Tue 26 Jan, about 15 minutes): ask for the images, and learn to watch the request.</li>
-    <li><b>Part B</b> (Tue 2 Feb): open the images in Afterglow, stitch the Moon’s tiles into one picture, and measure.</li>
+    <li><b>Part A</b> (first class, {{C1:ss}}, about 15 minutes): ask for the images, and learn to watch the request.</li>
+    <li><b>Part B</b> ({{C3:ss}}): open the images in Afterglow, stitch the Moon’s tiles into one picture, and measure.</li>
   </ul>
   <p>You need the Skynet account you were given in the first class, a laptop, a notebook and a calculator.</p>
   <aside class="dig" data-title="Where this project comes from: Skynet’s OPIS! curriculum">
     <p>This project follows the ideas and methods of the first labs of <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill: students request their own images from Skynet’s telescopes and measure them in Afterglow. See D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021).</p>
     <p>Making a mosaic of the Moon from overlapping tiles, and stitching it in Afterglow, follows Module 1A of Skynet’s newer <i>Astrophotography of the Multi-Wavelength Universe!</i> (MWU!) curriculum, in which students build a 5 × 5 mosaic of the Moon; see D. E. Reichart, “Skynet’s ‘Astrophotography of the Multi-Wavelength Universe!’ Curriculum” (<a href="https://arxiv.org/abs/2412.17928" target="_blank" rel="noopener">arXiv:2412.17928</a>, 2024).</p>
     <p>The text, figures and questions here are written for this course; neither curriculum’s materials are reproduced.</p>
-    <p>The request steps below are our own short version of the procedure in Lab 1, “Introduction to Skynet”, of <i>Our Place In Space!</i> (Dan Reichart, University of North Carolina at Chapel Hill), checked against the site in December 2026. The Moon mosaic’s settings, for Skynet and for Afterglow, are those of Module 1A of MWU!, “The Moon at Optical Wavelengths: Mosaicking and Mineralogy”, by the same author. Skynet (<a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>) and Afterglow are run by UNC-Chapel Hill. The Afterglow steps follow Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The true widths of the Moon and Jupiter are NASA’s.</p>
+    <p>[[unc: The request steps below are our own short version of the procedure in Lab 1, “Introduction to Skynet”, of <i>Our Place In Space!</i> (Dan Reichart, University of North Carolina at Chapel Hill), checked against the site in December 2026. The Moon mosaic’s settings, for Skynet and for Afterglow, are||go: The request steps follow Skynet’s public documentation (<a href="https://docs.skynetgo.org" target="_blank" rel="noopener">docs.skynetgo.org</a>, December 2026). The Moon mosaic’s settings in Afterglow are]] those of Module 1A of MWU!, “The Moon at Optical Wavelengths: Mosaicking and Mineralogy”, by the same author. Skynet ({{SKYNET}}) and Afterglow are run by UNC-Chapel Hill. The Afterglow steps follow Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The true widths of the Moon and Jupiter are NASA’s.</p>
   </aside>
 </section>
 
@@ -31,7 +31,7 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
 <section id="exposure">
   <h2>Exposure time and filter</h2>
   <p>The <b>exposure time</b> is how long the camera’s pixels collect light. Too long, and a bright object becomes a flat white blob with a bloated edge, useless for measuring: <b>saturation</b>. Too short, and a faint object hardly shows. Use the times given in class, and write them down: you will see later whether they were right.</p>
-  <p>A <b>filter</b>, colored glass in front of the camera, lets through one band of colors and dims the bright Moon. Use the one given in class.</p>
+  <p>A <b>filter</b>, colored glass in front of the camera, lets through one band of colors and dims the bright Moon. Each object has its own, given in class.</p>
   <aside class="dig" data-title="Pixels, filters and color pictures">
     <p>The sensor is a grid of tiny light buckets, the pixels. The camera records only black and white; for measuring sizes, any one filter will do. Taking the same object through red, green and blue filters and combining the three is how color pictures are made. You will do that later in the term.</p>
   </aside>
@@ -54,23 +54,24 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
 
 <section id="request">
   <h2>Part A, step by step: ask for the images</h2>
-  <p>On <a href="https://skynet.unc.edu" target="_blank" rel="noopener">skynet.unc.edu</a>, signed in with the account you were given. Jupiter first.</p>
+  <p>On {{SKYNET}}, signed in with the account you were given. Jupiter first.</p>
   <ol class="steps">
-    <li><b>Start.</b> <b>My Observatory</b>, <b>Optical Observing</b>, then <b>Add New Observation</b> (the box on the right). The five steps are named at the top right: Target, Filters, Telescopes, Exposures, Review. To go back, click a step’s name there.</li>
-    <li><b>Target.</b> In <b>Target Lookup</b>, type <kbd>jupiter</kbd> and press <b>Search</b>. The name and position fill in. Add your initials to <b>Observation Name</b> (<i>jupiter SH</i>). Set <b>Min Target Elevation</b> to 20. Leave the rest. <b>Save and Choose Filters</b>.</li>
-    <li><b>Filters.</b> Tick the one filter given in class. On the right, a telescope with a green tick has that filter. <b>Save and Continue</b>.</li>
-    <li><b>Telescopes.</b> Tick the telescopes given in class. <b>Save and Continue</b>.</li>
-    <li><b>Exposures.</b>
+    <li><b>Start.</b> [[unc: <b>My Observatory</b>, <b>Optical Observing</b>, then <b>Add New Observation</b> (the box on the right). The five steps are named at the top right: Target, Filters, Telescopes, Exposures, Review. To go back, click a step’s name there.||go: <b>Observe</b>. In <b>Observing as</b>, choose the class (not yourself), then <b>Create a new observation</b>. <b>Next</b> moves through the editor’s five steps. In the first, tick the class’s account.]]</li>
+    <li><b>Target.</b> [[unc: In <b>Target Lookup</b>, type <kbd>jupiter</kbd> and press <b>Search</b>. The name and position fill in. Add your initials to <b>Observation Name</b> (<i>jupiter SH</i>). Set <b>Min Target Elevation</b> to 20. Leave the rest. <b>Save and Choose Filters</b>.||go: Type <kbd>Jupiter</kbd> and pick it from the list.]]</li>
+    <li>[[unc: <b>Filters.</b> Tick the one filter given in class. On the right, a telescope with a green tick has that filter. <b>Save and Continue</b>.||go: <b>Data requests.</b> <b>Add request</b>, then <b>Optical imaging</b>. <b>Filters</b>: the one given in class.]]</li>
+    <li>[[unc: <b>Telescopes.</b> Tick the telescopes given in class. <b>Save and Continue</b>.||go: <b>Exposure.</b> Switch to <b>Fixed</b> and type the time given in class, in seconds. (Not <b>Target SNR</b>: it guesses for a faint star.) <b>Samples</b> as given. Leave <b>Kind</b> on <b>Images</b>.]]</li>
+    <li>[[unc: <b>Exposures.</b>
       <ul>
         <li><b>Choose Exposure Efficiency:</b> the choice given in class.</li>
         <li><b>Add Exposures:</b> your filter, <b># Exps</b> 1, and <b>Duration (s)</b>, the time given in class.</li>
         <li><b>Select Time Account:</b> the class’s account, as given in class.</li>
       </ul>
-      <b>Credits Required</b>, on the right, shows the cost. <b>Save and Continue</b>.</li>
-    <li><b>Review.</b> Read it through, then <b>Submit</b>. Your request is now in the list, marked <i>active</i>.</li>
-    <li><b>Venus, from the south only.</b> The same again with <kbd>venus</kbd>, its own filter and time, and only the telescopes in Chile and Australia: Venus stands much higher there.</li>
-    <li><b>The Moon (one member of each group): a mosaic.</b> The same with <kbd>moon</kbd>, and these changes:
+      <b>Credits Required</b>, on the right, shows the cost. <b>Save and Continue</b>.||go: <b>Configuration.</b> Name it with your initials (<i>Jupiter SH</i>). <b>Epochs</b> 1. <b>Cancel on</b> {{C3}}.]]</li>
+    <li><b>Review.</b> [[unc: Read it through, then <b>Submit</b>. Your request is now in the list, marked <i>active</i>.||go: When the checklist is all green, <b>Submit</b>. Your request is now marked <i>active</i>.]]</li>
+    <li><b>Venus, from the south only.</b> Make the same request again with <kbd>venus</kbd>, its own filter and time, and only the telescopes in Chile and Australia: Venus stands much higher there.[[unc: ||go:  (<b>Configuration</b>, <b>Instrument access</b>, <b>Include only listed</b>.) Below the requests, press <b>Configure</b>, and under <b>Observing Constraints</b> set <b>Min Elevation</b> 20° and <b>Max Sun Elevation</b> −10°.]]</li>
+    <li><b>The Moon (one member of each group): a mosaic.</b> Make the same request with <kbd>moon</kbd>, and these changes[[unc: :
       <ul>
+        <li><b>Filters.</b> The Moon’s own filter, given in class.</li>
         <li><b>Target.</b> <b>Min Target Elevation</b> 30, <b>Min Visible Hours</b> 0.75, <b>Min Moon Separation</b> 0. Under <b>Advanced Settings</b>, tick <b>Enable dithering</b> and set the grid and spacing for your telescope, from the table. This is what makes the telescope take tiles.</li>
         <li><b>Telescopes.</b> One telescope only: the one whose spacing you used.</li>
         <li><b>Exposures.</b> In <b>Choose Exposure Efficiency</b>, pick that same telescope (not “Generic”). One exposure for each tile: <b># Exps</b> 25 for a 5 × 5 grid, with the time from the table.</li>
@@ -81,31 +82,42 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
         <tr><td>Prompt2 (Chile)</td><td>10′</td><td>5 × 5</td><td>390″</td><td>25</td><td>0.075</td></tr>
         <tr><td>Prompt6 (Chile)</td><td>13′</td><td>5 × 5</td><td>350″</td><td>25</td><td>0.125</td></tr>
         <tr><td>PROMPT-USASK (Canada)</td><td>10′</td><td>5 × 5</td><td>390″</td><td>25</td><td>0.1</td></tr>
-      </table></li>
+      </table>||go: , in <b>Configure</b>:
+      <ul>
+        <li><b>Filters.</b> The Moon’s own filter, given in class.</li>
+        <li><b>Imaging Constraints, Field of View.</b> <b>Min FOV</b> (X and Y, arcminutes), <b>Max Tiles</b> and <b>Tile Overlap</b> (a fraction of a tile): the values given in class. A Min FOV bigger than one frame makes Skynet take tiles.</li>
+        <li><b>Imaging Constraints, Pointing &amp; Tracking.</b> <b>Tracking Mode</b>: <b>Target</b>, to follow the Moon. One <b>Sample</b>.</li>
+        <li><b>Observing Constraints.</b> <b>Min Elevation</b> 20° and <b>Max Sun Elevation</b> −10°.</li>
+      </ul>
+      If the instrument bar (telescopes that can still do it) drops to zero, ask before you submit.]]</li>
   </ol>
-  <aside class="dig" data-title="Why those numbers?">
-    <p>Each step of the grid moves the telescope by the spacing. A 10′ frame moved 390″ (6.5′) at a time overlaps its neighbor by 3.5′, and five steps cover 38′: enough for the Moon (about 30′) with room to spare.</p>
+  <aside class="dig" data-title="[[unc: Why those numbers?||go: Why change the Observing Constraints?]]">
+    [[unc: <p>Each step of the grid moves the telescope by the spacing. A 10′ frame moved 390″ (6.5′) at a time overlaps its neighbor by 3.5′, and five steps cover 38′: enough for the Moon (about 30′) with room to spare.</p>
     <p>The times are as long as each camera can go on the Moon without saturating. Much shorter, and the shutter itself shows: it opens from the middle, so the middle of each tile gets more light than its edges.</p>
-    <p>The tiles must all be taken on one night, close together. Check that when the images come back.</p>
+    <p>The tiles must all be taken on one night, close together. Check that when the images come back.</p>||go: <p>Skynet starts every request with limits made for faint stars: the object at least 30° up, and the Sun at least 18° below the horizon (full darkness). The Moon and Venus are bright enough not to need that.</p>]]
   </aside>
   <aside class="dig" data-title="If Skynet says no">
     <ul>
-      <li><b>“Errors in form”</b> on the Target step: read the red box under the position. For the Moon it is nearly always Min Moon Separation.</li>
+      [[unc: <li><b>“Errors in form”</b> on the Target step: read the red box under the position. For the Moon it is nearly always Min Moon Separation.</li>
       <li><b>“Exposure lengths are either too long or too short”</b>: your time is outside what that telescope allows for that filter. Check the time and the filter against what was given in class.</li>
-      <li><b>A telescope is missing</b> from the Telescopes step: it does not have your filter.</li>
+      <li><b>A telescope is missing</b> from the Telescopes step: it does not have your filter.</li>||go: <li><b>The instrument bar drops to zero:</b> no telescope can do all you ask. Check the filter and the limits against what was given in class.</li>
+      <li><b>A red or amber banner</b> on the observation’s page: it cannot run. Tell your instructor straight away.</li>]]
     </ul>
   </aside>
 </section>
 
 <section id="watch">
   <h2>Watching your request</h2>
-  <p>Once a day, open <b>My Observatory</b>, <b>Optical Observing</b>. The <b>State</b> column says <i>active</i> (waiting), <i>completed - 1/1</i> (images taken, out of images asked for) or <i>canceled</i>. Click the name to see the image and the telescope that took it.</p>
+  <ol class="steps"><li><b>Once a day.</b> [[unc: Open <b>My Observatory</b>, <b>Optical Observing</b>. The <b>State</b> column says <i>active</i> (waiting), <i>completed - 1/1</i> (images taken, out of images asked for) or <i>canceled</i>. Click the name to see the image and the telescope that took it.||go: Look at your observation’s page. Under <b>Results</b>, each image goes <i>scheduled</i>, <i>capturing</i>, <i>processing</i>, then <i>ready</i>. A red or amber <b>banner</b> means it cannot run: tell your instructor straight away.]]</li></ol>
   <aside class="dig" data-title="The rest of the observation page">
     <ul>
-      <li><b>Exposures</b> lists each image: telescope, filter, length and the time taken.</li>
+      [[unc: <li><b>Exposures</b> lists each image: telescope, filter, length and the time taken.</li>
       <li>The small icons beside an image download it as a JPG or as a FITS file (the measuring kind).</li>
       <li><b>Resubmit</b>, on the right, opens the same request again with everything filled in: use it when an image comes back bad.</li>
-      <li><b>Group Observations</b>, on the list page, shows everyone’s requests.</li>
+      <li><b>Group Observations</b>, on the list page, shows everyone’s requests.</li>||go: <li><b>The header</b> shows the status: <i>active</i>, <i>completed</i>, or <i>canceled</i> if it ran out of time.</li>
+      <li><b>Overview</b> says where things stand; <b>Up next</b> names the telescope lined up, and roughly when.</li>
+      <li>A ready entry under Results opens to show the image.</li>
+      <li>The <b>bell</b> turns on notifications for when images arrive.</li>]]
     </ul>
   </aside>
   <p>Keep a log: when you asked, what the page said each time, and when each image arrived, from which telescope. Next week, compare logs: why did some come back sooner?</p>
@@ -142,7 +154,7 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
   <h2>Part B: putting the Moon back together</h2>
   <p>Stitch the tiles into one image: the same crater in two neighboring tiles is slid on top of itself.</p>
   <ol class="steps">
-    <li><b>Open all the tiles.</b> In <b>Afterglow</b> (<a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>), <b>Open Files</b>: <b>Skynet Robotic Telescope Network</b>, <b>User Observations</b>, your Moon observation, <b>Reduced Images</b>. Select all, and open. (A group mate’s: <b>Group Observations</b>.)</li>
+    <li><b>Open all the tiles.</b> [[unc: In <b>Afterglow</b> (<a href="https://afterglow.skynet.unc.edu" target="_blank" rel="noopener">afterglow.skynet.unc.edu</a>), <b>Open Files</b>: <b>Skynet Robotic Telescope Network</b>, <b>User Observations</b>, your Moon observation, <b>Reduced Images</b>. Select all, and open. (A group mate’s: <b>Group Observations</b>.)||go: {{IN-AFTERGLOW}}.]]</li>
     <li><b>Clean them.</b> <b>Cosmetic Correction</b> tab: select all, <b>Submit</b>. This repairs bad pixels. It has to come before aligning.</li>
     <li><b>Line them up.</b> <b>Aligner</b> tab: select all. Switch on <b>Mosaic Mode</b> with <b>Mosaic Search Radius</b> 1. Switch off <b>Rotation</b>, <b>Scale</b> and <b>Skew</b>. Choose <b>AKAZE</b>, with <b>Ratio Threshold</b> 0.4. <b>Submit</b>. A “Cannot Align Image” warning for a blank tile of dark sky is fine.</li>
     <li><b>Combine them.</b> <b>Stacker</b> tab: select all, with an aligned tile first in the list. Switch on <b>Multiplicative</b>, <b>Additive</b> and <b>Global Equalization</b>; <b>Multiplicative Equalization</b> 99.9, <b>Equalization Order</b> 0. <b>Submit</b>. It takes a few minutes and makes one new file with “stack” in its name.</li>
@@ -156,13 +168,21 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
       <li>Aligning cannot be undone: to start over, close the files, open them again, and clean them first.</li>
     </ul>
   </aside>
+  <aside class="dig" data-title="What those settings mean">
+    <ul>
+      <li><b>AKAZE</b>: a way for the computer to find the same craters in two tiles.</li>
+      <li><b>Mosaic Search Radius</b>: how far from its expected place a tile’s neighbor is looked for, in tile widths. 1 means the tiles right beside it.</li>
+      <li><b>Ratio Threshold</b>: how sure the computer must be that two craters are the same one. Lower is stricter.</li>
+      <li><b>Equalization</b>: makes neighboring tiles equally bright. <b>Multiplicative</b> does it by multiplying, <b>Additive</b> by adding, <b>Global</b> for all the tiles together. <b>Equalization Order</b> 0 changes a whole tile by one number.</li>
+    </ul>
+  </aside>
   <p><b>Think about the seams.</b> A tile off by a few pixels: what fraction of the Moon is that? Would it matter today? Write it down: in February you look for a much smaller change.</p>
 </section>
 
 <section id="measure">
   <h2>Part B, step by step: measure in Afterglow</h2>
   <ol class="steps">
-    <li><b>Open your images.</b> In Afterglow, <b>Data Providers</b>, <b>Skynet</b>, <b>User Observations</b>, each observation’s <b>Reduced</b> folder. Click an image in the file list. Moon first.</li>
+    <li><b>Open your images.</b> For each observation: {{IN-AFTERGLOW}}. Click an image in the file list. Moon first.</li>
     <li><b>Look first.</b> Zoom with <kbd>=</kbd> and <kbd>-</kbd>. If the edge is not sharp, adjust the <b>Display</b> tool (<kbd>d</kbd>): try <b>Bright Target</b>. Blurred, cut off, or a flat white blob? Try another image.</li>
     <li><b>The image scale.</b> In <b>File Info</b> (<kbd>i</kbd>), write down the <b>Size</b>, the <b>FOV</b>, and the date and time (UTC). Work out the scale. No FOV row? <b>Show Raw Header Data</b>, and <b>SECPIX</b> is the scale itself.</li>
     <li><b>Measure across, in pixels.</b> In the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), switch <b>Centroid clicks</b> off. Zoom in, click one edge, then the opposite edge, through the middle (the Moon: stitched, cusp to cusp). Read the <b>Length</b>.</li>
@@ -244,11 +264,11 @@ lede: How big do Jupiter and the Moon look? On the first day of class you ask a 
   <details class="instr">
     <summary>Instructor: to check <span class="sketch">to check</span></summary>
     <ul>
-      <li>Spring 2027 is on skynet.unc.edu (Seth, 16 Dec 2026). The request steps were walked through on the site that day up to the Review step, without submitting; the watching steps are from existing observations.</li>
-      <li>Values to give in class. UNC’s Lab 1 uses: Jupiter U, 0.5 s; Venus U, 0.03 s; one exposure each; Exposure Efficiency “Generic 16-inch”; Min Target Elevation 20. On 16 Dec the site refused the Moon in V or B on Prompt5 and Prompt6 (longest allowed 0.02 s, shortest possible 0.03 s); Halpha and U allowed up to 0.28 s.</li>
+      <li>Spring 2027 is on skynet.unc.edu; later terms are on skynetgo.org (Seth, December 25, 2026). The setting is in tools/guide/skynet_site.py. [[unc: The request steps were walked through on the site on December 16, 2026, up to the Review step, without submitting; the watching steps are from existing observations.||go: The request steps follow Skynet’s public documentation and have not been tried.]]</li>
+      <li>Values to give in class. UNC’s Lab 1 uses: Jupiter U, 0.5 s; Venus U, 0.03 s; one exposure each; Exposure Efficiency “Generic 16-inch”; Min Target Elevation 20. On Dec 16 the site refused the Moon in V or B on Prompt5 and Prompt6 (longest allowed 0.02 s, shortest possible 0.03 s); Halpha and U allowed up to 0.28 s.</li>
       <li>The time account: the default on the instructor’s login was the small one (12 credits), not the class’s. What the students’ shared logins show has not been seen.</li>
       <li>The Moon mosaic follows MWU! Module 1A (Reichart): dithering grid and spacing, one telescope chosen both on the Telescopes step and as the Exposure Efficiency, 25 exposures, the durations in the table, then Cosmetic Correction, Aligner (Mosaic Mode, AKAZE) and Stacker in Afterglow. Not yet tried by us. His notes on the telescopes: Prompt5 best, Prompt6 great, Prompt2 okay, PROMPT-MO-1 poor (left out of our table). HSC (Hampden-Sydney, 42′ frame, 0.03 s) takes the whole Moon in one frame with no dithering, if the class’s logins can use it.</li>
-      <li>The Moon’s filter: Module 1A uses Halpha, OIII and U (for color); the site allowed Halpha and U on Prompt5 and Prompt6 up to 0.28 s and 0.2 s on 16 Dec. For a black-and-white Moon, give Halpha. UNC’s Lab 1 single-region value (LoThru, 0.1 s) is not the mosaic’s.</li>
+      <li>The Moon’s filter: Module 1A uses Halpha, OIII and U (for color); the site allowed Halpha and U on Prompt5 and Prompt6 up to 0.28 s and 0.2 s on Dec 16. For a black-and-white Moon, give Halpha. UNC’s Lab 1 single-region value (LoThru, 0.1 s) is not the mosaic’s.</li>
       <li>A 25-tile mosaic is slow to open and stack when a whole class does it at once: Module 1A suggests loading the files before class.</li>
       <li>Which southern telescopes the students’ logins can use for Venus (the instructor’s showed Prompt2, Prompt5, Prompt6, R-COP and PROMPT-MO-1 with V).</li>
       <li>Stitching: Skynet’s documentation says its pipeline makes “the stack or mosaic” for a multi-frame request, so the Moon’s Results entry may already be stitched. The Afterglow stitching steps come from Afterglow Access’s open source code (June 2025), whose Aligner has a Mosaic Mode and whose Stacker then combines the aligned tiles. Neither has been tried on a Moon mosaic.</li>

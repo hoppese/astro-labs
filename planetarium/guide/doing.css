@@ -1,0 +1,18 @@
+/* guide/doing.css: the steps of a part, and how each box gets filled. Quiet on purpose (Seth, 2026-12-26: "This has gotten too busy"): one card, an
+   ordinary numbered list, the place once above a run of steps, the rest in the muted color. With doing.js and tools/guide/doing.py. */
+.sg div.steps { margin: 14px 0; padding: 12px 18px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; }
+.sg .steps > :first-child { margin-top: 0; } .sg .steps > :last-child { margin-bottom: 0; }
+.steps .place { margin: 14px 0 4px; font-size: 15px; font-weight: 600; }
+.steps ol.acts { margin: 4px 0; padding-left: 1.7em; } .steps li.act { margin: 7px 0; max-width: none; }
+.steps .why, .sg p.will { margin: 3px 0; font-size: 15.5px; color: var(--muted); } .steps .why b { font-weight: 600; } .steps li .why { padding-left: 1em; } .sg p.will { margin: -4px 0 12px; }
+.fb { font-size: 14px; line-height: 1.35; color: var(--muted); font-weight: 400; } .fb b { font-weight: 600; } .flds .fb { margin-top: 3px; } .fbr td { font-size: 13px; padding: 2px 6px !important; vertical-align: top; }
+.sg .fld.locked:not([type=range]) { cursor: default; caret-color: transparent; }
+.fb.once { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .flds td { position: relative; }
+.type-instead, .miss-go { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; } .gbar .type-instead { font-size: 14px; color: var(--muted); margin-right: 10px; }
+.type-instead:hover, .miss-go:hover { color: var(--link); }
+.miss { margin: 18px 0 0; font-size: 15.5px; color: var(--muted); } .miss[hidden] { display: none; } .st-foot.told .st-left:not(.warn) { visibility: hidden; }
+body.sg-read .step.reading :is(.will, .earlier, .miss, .fb, .type-instead) { display: none; }
+/* what was measured in earlier parts, where it is used */
+.earlier { margin: 12px 0; } .earlier p { margin: 0; font-weight: 600; } .earlier ul { margin: 2px 0 0; padding-left: 1.2em; } .earlier li { margin: 2px 0; }
+@media print { .miss, .type-instead { display: none; } }
+@media (max-width: 480px) { .st-foot { position: relative; } .st-foot.told .st-left:not(.warn) { position: absolute; } .sg div.steps { padding: 10px 12px; } }

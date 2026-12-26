@@ -1,0 +1,127 @@
+<!--
+lab: day-solar-telescope
+doing: trace=paper turn=guide size=computer
+safety: scope session
+left: spots 9
+-->
+<section id="idea" data-part="project" data-min="6">
+  <h2>Two projects with the solar telescope</h2>
+  <!--OLD goal 1-3-->
+  <!--CHECK safe
+  ? You look at the Sun ___.
+  + only on the screen, through the filtered telescope ::
+  - through the finder :: No. Read the safety note again.
+  -->
+  <!--CHECK ab
+  ? Part A times the Sun’s turn from ___.
+  + sunspots ::
+  - its size in January and May :: That is Part B.
+  -->
+</section>
+<section id="session" data-part="project" data-min="12" data-skip="Not taking pictures yourself? You can use the class’s images or NASA’s.">
+  <h2>Taking the pictures</h2>
+  <!--OLD session 1-3-->
+  <!--FIELDS This session
+  sd | Date and time (EST or EDT) | | text
+  sc | Telescope, camera and settings | | text
+  -->
+  <!--CHECK who
+  ? The telescope is pointed and uncovered by ___.
+  + your professor only ::
+  - whoever is nearest :: A wrong move without the filter can blind someone in an instant.
+  -->
+  <!--CHECK cloud
+  ? If it is cloudy, for Part A you use ___.
+  + NASA’s picture of the same day ::
+  - yesterday’s picture again :: The spot has moved since then.
+  -->
+</section>
+<section id="trace" data-part="project" data-min="25">
+  <h2>Part A: trace the spots</h2>
+  <!--OLD spots 1-6-->
+  <!--OLD spots 7.1-7.3-->
+  <!--FIELDS The track
+  w | Half-chord w | mm
+  -->
+  <!--SHOT tr | your tracing | opt-->
+  <!--CHECK bunch
+  ? Near the edge of the disk a spot seems to ___.
+  + crawl :: It is moving round a ball.
+  - speed up :: Look at the figure.
+  -->
+  <!--CHECK line
+  ? On every image you line up the disk and ___.
+  + the east–west line :: The picture can turn through the day.
+  - the biggest spot :: The spots are what moves.
+  -->
+</section>
+<section id="turn" data-part="project" data-min="20">
+  <h2>Part A: how long is one turn?</h2>
+  <!--OLD spots 7.4-7.5
+    Draw the best straight line. => Move the sliders until the line fits your points best.
+  -->
+  <!--GRID s | Your sunspot
+  head: Image
+  col: d | Date and time | | text
+  col: t | Days since the first | days
+  col: x | x (minus on one side) | mm | min=-1000 | max=1000 | unlike=x + 0 * sqrt(x^2 - w^2),0.001 That is outside the disk: x cannot be more than w.
+  col: L | Angle L, from the slider (same sign) | ° | min=-90 | max=90 | fits=atan(x / sqrt(w^2 - x^2)),+5
+  rows: 10
+  need: 4
+  hand: 1
+  -->
+  <!--PLOT line | The angle L against time, and the line you move
+  x: s.t | days
+  y: s.L | degrees
+  fit: m * x + b
+  slider: m | Slope | 2 | 25 | 0.05 | 6 | ° per day
+  slider: b | L at the first image | -90 | 90 | 0.5 | 0 | °
+  -->
+  <!--OLD spots 8-->
+  <!--FIELDS One turn of the Sun
+  T | Time for one turn | days | = 360 / m | tol=0.01 | min=10 | max=100
+  T2 | Corrected for the Earth’s own motion | days | opt | min=10 | max=100 | fits=365.25*T/(365.25+T),0.03
+  -->
+  <!--OLD spots 10-12-->
+  <!--WRITE bunch2 | Do the steps bunch near the edge? Do the angles grow steadily? Do two spots give the same time?-->
+  <!--WRITE know1 | How do you know the Sun turns? (Two sentences.)-->
+  <!--CHECK slope
+  ? The slope of your line is in ___.
+  + degrees per day :: So 360° divided by it is in days.
+  - millimeters per day :: You graph the angle, not x.
+  -->
+</section>
+<section id="size" data-part="project" data-min="25">
+  <h2>Part B: the same size in January and in May?</h2>
+  <!--OLD size 1-4-->
+  <!--GRID j | January
+  head: Image
+  col: a | Across | px
+  col: b | Top to bottom | px
+  rows: 5
+  need: 3
+  -->
+  <!--GRID y | May
+  head: Image
+  col: a | Across | px
+  col: b | Top to bottom | px
+  rows: 5
+  need: 3
+  -->
+  <!--FIELDS The two sizes
+  sj | January: average across | px | = avg(j_a) | tol=0.001
+  uj | January: spread | px
+  sm | May: average across | px | = avg(y_a) | tol=0.001
+  um | May: spread | px
+  q | January ÷ May | | = sj / sm | tol=0.002 | min=0.8 | max=1.3
+  pc | The size changed by | % | = (q - 1) * 100 | tol=0.05 | min=-20 | max=30
+  -->
+  <!--OLD size 6-8-->
+  <!--WRITE nearer | In which month was the Earth nearer the Sun? Why could you not find the eccentricity from these two dates alone?-->
+  <!--WRITE know2 | How do you know the Earth’s distance from the Sun changes? (Two sentences.)-->
+  <!--CHECK same
+  ? Between January and May you change ___.
+  + nothing in the set-up ::
+  - the zoom, to fill the picture :: Then the pixels no longer compare.
+  -->
+</section>

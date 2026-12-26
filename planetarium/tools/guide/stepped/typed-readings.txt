@@ -1,0 +1,3 @@
+Readings a student still types, because the planetarium has no send button for them (written by the build):
+analemma: the date of each tick: the row in the angle tool names it
+retrograde: the dates of the ticks: the row in the angle tool names them

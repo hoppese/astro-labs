@@ -1,0 +1,105 @@
+<!--
+lab: romer
+safety: none the Sun is only spoken of here, and nobody looks at the sky
+at: idea=1 shadow=1 august=2 december=5 result=6
+panel: dist
+title: The speed of light from Io
+lede: Light is fast, but not infinitely fast. In 1676 Ole Rømer noticed that the eclipses of Jupiter’s moon Io came late when Jupiter was far from the Earth and early when it was near: the light was taking time to cross the distance. Measure how late, and you have the speed of light.
+hand: 1.1,2
+left: goal 1; goal 2; aberration 13; aberration 10
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: a clock that runs late</h2>
+  <!--OLD goal 3-4-->
+  <!--OLD idea 1-6-->
+  <!--CHECK late
+  ? When Jupiter is farther away, you see each eclipse ___.
+  + later :: The light has farther to come.
+  - earlier :: That is when it is nearer.
+  -->
+  <!--CHECK twodates
+  ? You compare ___.
+  + a date when Jupiter is far and one when it is near ::
+  - two moons on the same night :: Only Io is timed.
+  -->
+</section>
+<section id="shadow" data-part="project" data-min="5">
+  <h2>Into Jupiter’s shadow</h2>
+  <!--OLD shadow 1-2-->
+  <!--CHECK gone
+  ? You always mark the moment Io is ___.
+  + completely gone ::
+  - half faded :: Mixing the two is off by a minute or more.
+  -->
+</section>
+<section id="august" data-part="project" data-min="14">
+  <h2>Jupiter far: August 4, 2025</h2>
+  <!--OPEN-->
+  <!--OLD steps 2-->
+  <!--OLD steps 3.1-3.4-->
+  <!--SEND each mark and the time between two marks, in the Stopwatch card, and beside <b>Distance</b> in Jupiter’s panel-->
+  <!--FIELDS August 4, 2025
+  on1 | Io gone, light time on (UTC) | | text | get=time | day=2025-08-04,3 | fx=lightTime:on | after=off1
+  off1 | Io gone, light time off (UTC) | | text | get=time | day=2025-08-04,3 | fx=lightTime:off
+  t1 | The delay | s | get=time | between=on1,off1 | min=1000 | max=5000
+  d1 | Jupiter’s distance | au | get=custom | day=2025-08-04,3 | min=3.8 | max=6.6 | of=Jupiter
+  -->
+  <!--CHECK really
+  ? With light-travel time off, you see where things are ___.
+  + really, at that instant :: Rømer had no such switch.
+  - an hour earlier :: The light takes less than an hour, and now it takes no time.
+  -->
+  <!--CHECK off
+  ? With light-travel time off, Io goes out ___.
+  + earlier :: You need not wait for the light.
+  - later :: That is why you step back an hour.
+  -->
+</section>
+<section id="december" data-part="project" data-min="12">
+  <h2>Jupiter near: December 11, 2025</h2>
+  <!--OLD steps 3.5-->
+  <!--FIELDS December 11, 2025
+  on2 | Io gone, light time on (UTC) | | text | get=time | day=2025-12-11,3 | fx=lightTime:on | after=off2
+  off2 | Io gone, light time off (UTC) | | text | get=time | day=2025-12-11,3 | fx=lightTime:off
+  t2 | The delay | s | get=time | between=on2,off2 | min=1000 | max=5000
+  d2 | Jupiter’s distance | au | get=custom | day=2025-12-11,3 | min=3.8 | max=6.6 | of=Jupiter
+  -->
+  <!--CHECK back
+  ? Before you start again, you switch light-travel time ___.
+  + back on ::
+  - off twice :: If it stays off, the delay comes out zero.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>The speed of light</h2>
+  <!--OLD steps 3.6-->
+  <!--FIELDS Your speed of light
+  dd | Difference of the distances | au | = d1 - d2 | tol=0.005
+  km | In kilometers | km | = dd * 149600000 | tol=0.005
+  dt | Difference of the delays | s | = t1 - t2 | tol=0.005
+  c | Speed of light | km/s | = km / dt | tol=0.01 | min=90000 | max=1000000
+  -->
+  <!--OLD steps 4
+    (step 7) => (<b>Rømer’s way</b>, in the next part)
+  -->
+  <!--CHECK div
+  ? You divide ___.
+  + kilometers by seconds ::
+  - au by hours :: Turn both into the units you want first.
+  -->
+</section>
+<section id="romer" data-part="project" data-min="12">
+  <h2>Rømer’s way</h2>
+  <!--OLD steps 3.7-->
+  <p>The calculator adds a length of time to a date: type your August date and time, then <b>+ 73 × 42 h 28 m 40 s</b>.</p>
+  <!--FIELDS Rømer’s prediction
+  pred | The December eclipse should come at (UTC) | | text | plus=on1,11163160,120
+  off | It came this much earlier than predicted | s | between=pred,on2 | min=0 | max=100000
+  -->
+  <!--WRITE way | Compare that with the difference of your delays.-->
+  <!--CHECK clock
+  ? Rømer had no switch, only ___.
+  + a steady clock ::
+  - a table of light speeds :: Nobody knew the speed of light then.
+  -->
+</section>

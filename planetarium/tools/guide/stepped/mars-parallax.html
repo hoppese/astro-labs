@@ -1,0 +1,68 @@
+<!--
+lab: mars-parallax
+doing: result=guide
+safety: none the Sun is only spoken of here, and nobody looks at the sky
+at: idea=1 shift=1 baseline=3 result=4
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: one distance sets the scale</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-3-->
+  <!--OLD shift 1-3-->
+  <!--CHECK scalebar
+  ? Kepler’s laws give the solar system in au: a map without ___.
+  + a scale bar :: One distance in kilometers supplies it.
+  - planets :: All the planets are on it.
+  -->
+  <!--CHECK stars
+  ? Seen from the two places, the far stars ___.
+  + do not shift at all ::
+  - shift more than Mars :: Nearer things shift more.
+  -->
+</section>
+<section id="shift" data-part="project" data-min="10">
+  <h2>Measure the shift</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.2-->
+  <!--SEND the row “Mars → Mars (Cayenne)”-->
+  <!--FIELDS The shift
+  p | Shift of Mars | ″ | get=separation | of=Mars,centers | fx=sunDisk:off | min=2 | max=200
+  -->
+  <!--CHECK solid
+  ? The solid Mars is seen from ___.
+  + Paris ::
+  - Cayenne :: That is the dashed circle.
+  -->
+  <!--CHECK half
+  ? Here you ___ the shift.
+  + do not halve :: It goes with the whole baseline.
+  - halve :: That is for a star’s yearly shift.
+  -->
+</section>
+<section id="baseline" data-part="project" data-min="5">
+  <h2>The baseline: square-on to Mars</h2>
+  <!--OLD baseline 1-3-->
+  <!--CHECK which
+  ? The baseline to use is ___.
+  + 6,610 km :: The part square-on to Mars.
+  - 6,720 km :: That is the straight line.
+  -->
+</section>
+<section id="result" data-part="project" data-min="12">
+  <h2>The distance of Mars, and the au</h2>
+  <!--OLD shift 4-6-->
+  <!--OLD au 1-2-->
+  <!--OLD steps 2.3-2.4-->
+  <!--FIELDS Your results
+  r | Shift in radians | radians | = p / 206265 | tol=0.01 | keep
+  d | Distance of Mars | km | = 6610 / r | tol=0.01 | min=10000000 | max=400000000
+  A | 1 au | km | = d / 0.381 | tol=0.01 | min=40000000 | max=600000000
+  -->
+  <!--OLD steps 4-6-->
+  <!--WRITE comp | If you have done a transit of Venus, how do the two values of the au compare? | opt-->
+  <!--CHECK au
+  ? You divide by 0.381 because Mars was ___ from the Earth.
+  + 0.381 au ::
+  - 0.381 million km :: It comes from Kepler’s laws, in au.
+  -->
+</section>

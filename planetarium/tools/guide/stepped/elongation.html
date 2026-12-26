@@ -1,0 +1,91 @@
+<!--
+lab: elongation
+safety: screen
+at: idea=1 venus=1 orbit=4 mercury=5
+title: How big are the orbits of Venus and Mercury? Greatest elongation
+lede: Venus and Mercury never stray far from the Sun in our sky: they are evening or morning stars, never seen at midnight. The farthest each gets from the Sun gives the size of its orbit, compared with the Earth’s, with one triangle.
+hand: 1.1,2
+-->
+<!--WORDS
+  or “(toward the west)”. => or “(toward the west)”; for “southwest” or “northeast”, take the east or west in it.
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: the sight line just touches the orbit</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-7-->
+  <!--CHECK right
+  ? At greatest elongation the right angle is at the ___.
+  + planet :: The sight line just touches the orbit there.
+  - Earth :: The angle at the Earth is ε, the one you measure.
+  -->
+  <!--CHECK au
+  ? The distance from the Earth to the Sun is ___.
+  + 1 au ::
+  - 1 light-year :: A light-year is far bigger than the solar system.
+  -->
+</section>
+<section id="venus" data-part="project" data-min="18">
+  <h2>Venus: find the greatest angle</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.3-->
+  <!--SEND the row <b>Sun → Venus</b> in the angle tool, and beside the clock for the date-->
+  <!--GRID v | Venus, every few days
+  head: Row
+  col: d | Date | | text | get=time
+  col: e | Angle from the Sun | ° | get=separation | of=Sun,Venus | at=d,43200 | min=0 | max=90
+  rows: 14
+  need: 6
+  -->
+  <!--FIELDS The greatest
+  vd | Date of the greatest elongation | | text
+  vs | Evening (east) or morning (west)? | | text
+  ve | Greatest elongation of Venus | ° | fits=most(v_e),+0.3 | min=15 | max=85
+  -->
+  <!--CHECK centers
+  ? You click the Sun and Venus at their ___.
+  + centers :: An edge puts ε off by a quarter of a degree.
+  - edges :: That is for measuring a width.
+  -->
+  <!--CHECK once1
+  ? After the first measurement you ___.
+  + only read the row :: It follows both as the date changes.
+  - click again every day :: The row follows both by itself.
+  -->
+</section>
+<section id="orbit" data-part="project" data-min="6">
+  <h2>The size of Venus’s orbit</h2>
+  <!--OLD steps 2.4
+    the slider above => the slider in part 1
+  -->
+  <p>The slider is the second figure in part 1. The link takes you there, and a button there brings you back.</p>
+  <!--FIELDS Venus
+  vr | Venus’s distance from the Sun | au | fits=sin(ve),0.05 | min=0.2 | max=1
+  -->
+  <!--OLD steps 4-->
+  <!--CHECK less
+  ? Venus’s orbit is ___ than the Earth’s.
+  + smaller :: So the answer must be less than 1 au.
+  - bigger :: Then Venus could be seen at midnight.
+  -->
+</section>
+<section id="mercury" data-part="project" data-min="25">
+  <h2>Mercury</h2>
+  <!--OLD steps 2.5-2.6-->
+  <!--SEND the row <b>Sun → Mercury</b>, and beside the clock for the date-->
+  <p>For r, use <a href="#slider">the slider in part 1</a> again.</p>
+  <!--GRID m | Mercury’s greatest elongations
+  head: Number
+  col: d | Date | | text | get=time
+  col: s | Evening (east) or morning (west)? | | text
+  col: e | Greatest elongation | ° | get=separation | of=Sun,Mercury | at=d,43200 | min=5 | max=60
+  col: r | r, from the slider | au | fits=sin(e),0.05 | min=0.1 | max=0.95
+  rows: 4
+  need: 3
+  -->
+  <!--CHECK two
+  ? Mercury reaches a greatest elongation about every ___.
+  + two months ::
+  - two years :: Mercury is the fastest planet.
+  -->
+  <!--WRITE diff | Mercury’s greatest elongations are not all the same. Why not?-->
+</section>

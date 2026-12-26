@@ -18,6 +18,8 @@ The code still says "lab" for both (lab ids, ?lab=, js/labs/): those names are n
 - A link to another lab's guide that does not exist yet is pointed at that lab in the planetarium instead.
 - ALIASES: labs covered by another lab's guide (a section of it). guide/<alias>.html is a small page that sends the reader
   there; the index links straight to the section, and the lab card links to the alias page.
+- STEPPED GUIDES (Seth, 2026-12-25): a guide with a file in stepped/ is shown one part at a time at guide/<id>.html, and the long
+  page is kept as guide/<id>-whole.html. The words stay in src/. See stepped_build.py.
 - DIG DEEPER (keeps a guide short; see dig_layout below and "dig deeper" in guide/guide.css). The main text holds only what a
   student needs to do the lab. Anything extra goes in a block placed right after the paragraph, list, figure or steps it
   belongs to:
@@ -29,7 +31,9 @@ The code still says "lab" for both (lab ids, ?lab=, js/labs/): those names are n
   For notes to the instructor ("to check"), use one <details class="instr"><summary>Instructor: to check</summary>...</details>
   at the end of the last section: closed, visible, out of the students' way.
 """
-import html, os, re
+import html, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import skynet_site
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))          # planetarium/
@@ -105,14 +109,28 @@ import hashlib, shutil
 for _f in ('calc.js', 'calc.css'):
     _s = os.path.join(ROOT, '..', '..', 'astro-book', _f)
     if os.path.exists(_s): shutil.copyfile(_s, os.path.join(OUT, _f))
+# its gray examples are answers here (“150 million / 384,000” is the half Moon's, 0.7 au is Venus's orbit): others in their place, until astro-book has them;
+# and a date sent by the planetarium may end in UTC
+_c = os.path.join(OUT, 'calc.js'); _t = open(_c, encoding='utf8').read(); _n = _t.replace("'150 million / 384,000'", "'(2.5 + 7) × 12'").replace("'0.7 au'", "'2.5 light-years'").replace("readings(String(text).toLowerCase(), k)", "readings(String(text).toLowerCase().replace(/(\\d) *utc(?! *[+\\u2212-]? *\\d)/g, '$1'), k)")
+# a date plus a length of time is a date (it was a number of days, "63,405.1"), and 129 d 4 h 52 m 40 s is a length of time. For astro-book's calc.js too
+for _a, _b in ((r"HMS = /(\d+)\s*h(?:ours?", r"HMS = /(?:(\d+)\s*d(?:ays?)?\s*)?\b(\d+)\s*h(?:ours?"),
+               ("s.replace(HMS, (m, h, mi, se) => put('t', (+h + mi / 60", "s.replace(HMS, (m, dd, h, mi, se) => put('t', ((+dd || 0) * 24 + +h + mi / 60"),
+               ("const v = evaluate(text, ans), seen = readings(String(text).toLowerCase(), SAME)[1],", "const seen = readings(String(text).toLowerCase(), SAME)[1], SAME_ = seen.d && seen.t ? { a: 1, t: 1 / 24, d: 0 } : SAME, v = evaluate(text, ans, SAME_),"),
+               ("evaluate(text, ans, { ...SAME, ...k })", "evaluate(text, ans, { ...SAME_, ...k })"),
+               ("    if (kinds.length === 1 && v !== 0) {", "    if (seen.d && !seen.a && close(at({ d: 1000 }), v + 1000)) kind = 'date'; else if (seen.d && seen.t && close(at({ d: 1000 }), v)) kind = 'days';\n    else if (kinds.length === 1 && v !== 0) {"),
+               ("    return w.kind === 'angle' ?", "    if (w.kind === 'date') return `= ${new Date(Math.round((w.v - 40000) * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ')} (a date, on the same clock as yours)`;\n    return w.kind === 'angle' ?")):
+    if _b not in _n:
+        if _n.count(_a) != 1: raise SystemExit('calc.js has changed: ' + _a[:60])
+        _n = _n.replace(_a, _b)
+if _n != _t: open(_c, 'w', encoding='utf8').write(_n)
 _v = lambda f: hashlib.md5(open(os.path.join(OUT, f), 'rb').read()).hexdigest()[:8]
-CALC = f'<link rel="stylesheet" href="calc.css?v={_v("calc.css")}"><script defer src="calc.js?v={_v("calc.js")}" data-mount data-figs="6"></script>'
+CALC = f'<link rel="stylesheet" href="calc.css?v={_v("calc.css")}"><script defer src="calc.js?v={_v("calc.js")}" data-mount data-figs="6"></script><link rel="stylesheet" href="calc-move.css?v={_v("calc-move.css")}"><script defer src="calc-move.js?v={_v("calc-move.js")}"></script>'
 CSSV = hashlib.md5(open(os.path.join(OUT, 'guide.css'), 'rb').read()).hexdigest()[:8]     # a version on the stylesheet's URL, so an edit is never hidden by a cache
 JSV = hashlib.md5(open(os.path.join(OUT, 'guide.js'), 'rb').read()).hexdigest()[:8]
 BV = hashlib.md5(open(os.path.join(OUT, 'bodies.js'), 'rb').read()).hexdigest()[:8]     # the figure kit guide.js imports (guide/bodies.js)
 def head(title, desc, calc=False):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}">{CALC if calc else ""}</head><body>')
+            f'<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="icon" type="image/png" href="../icons/icon-192.png">{FONTS}<link rel="stylesheet" href="guide.css?v={CSSV}">{CALC if calc else ""}</head><body>')
 import sys; sys.path.insert(0, HERE)
 import coursebar
 BAND = coursebar.bar('../')                # the PHYS 115 course site's flat top bar (coursebar.py)
@@ -187,8 +205,14 @@ def dig_layout(body, lab_id):
         body = body[:a] + '<div class="dig-pair">' + out + keep + wide + '</div>' + body[digs[-1]['end']:]
     return body
 
+def safe_box(lab_id):
+    """The eye-safety box of the stepped guide (its header's safety: line), on the long page too."""
+    import stepped_build
+    f = os.path.join(HERE, 'stepped', lab_id + '.html'); m = os.path.exists(f) and re.search(r'^safety: (\w+)', open(f, encoding='utf8').read().split('-->')[0], re.M)
+    return '' if not m or m[1] == 'none' else stepped_build.shell().safety(m[1])
+STEPPED = {f[:-5] for f in os.listdir(os.path.join(HERE, 'stepped')) if f.endswith('.html')}      # guides shown one part at a time (stepped_build.py)
 def page(lab_id):
-    src = open(os.path.join(SRC, lab_id + '.html'), encoding='utf8').read()
+    src = skynet_site.read(os.path.join(SRC, lab_id + '.html'))
     meta = dict(re.findall(r'^(\w+):\s*(.+)$', re.search(r'<!--(.*?)-->', src, re.S).group(1), re.M))
     body = src[src.index('-->') + 3:]
     body = re.sub(r'<!--FIG:([\w-]+)-->', lambda m: open(os.path.join(HERE, m.group(1) + '.svg.html'), encoding='utf8').read(), body)
@@ -206,20 +230,26 @@ def page(lab_id):
                '<p class="lost"><b>Calculator:</b> the round button at the bottom right of this page, or <b>Calculator</b> in the activity panel. Type an angle as you read it, such as 40° 27′ 05″, and it gives decimal degrees. (1° is 60′, arcminutes; 1′ is 60″, arcseconds.) It also reads clock times and dates, and converts units.</p>') +
             f'<p class="lede">{meta.get("lede", "")}</p>'
             # a project guide that is not part of this term's projects: its dates are from a draft for a later term (2026-12-20)
-            + ('<p class="sketch-note">Not on the Spring 2027 schedule (Tuesdays and Thursdays). Any dates or weekdays on this page come from '
-               'a draft plan for a later term, whose meeting days are not set yet.</p>' if lab.get('scope') and lab_id not in THIS_TERM else '')
+            + ('<p class="sketch-note">Not on the Spring 2027 schedule. Its dates are given in class.</p>' if lab.get('scope') and lab_id not in THIS_TERM else '')
             + '</header>')
+    out += safe_box(lab_id)
     out += '<nav class="toc" aria-label="On this page"><b>On this page</b><ol>' + ''.join(f'<li><a href="#{i}">{t}</a></li>' for i, t in toc) + '</ol></nav>'
     # interactive figures (guide/guide.js); the import map gives the figure kit it imports a version too, so an edit is never hidden by a cache
     js = (f'<script type="importmap">{{"imports": {{"./bodies.js": "./bodies.js?v={BV}"}}}}</script>'
           f'<script type="module" src="guide.js?v={JSV}"></script>') if 'class="ix"' in body else ''
     out += '<main>' + body + '</main></div>' + js + '</body></html>\n'
-    open(os.path.join(OUT, lab_id + '.html'), 'w', encoding='utf8').write(out)
+    if lab_id in STEPPED:      # the stepped guide has this address (stepped_build.py). This long page states results: only for the instructor, whose words open it (as in shell/guide.js)
+        out = out.replace('<head>', '<head><meta name="robots" content="noindex"><script>(function(){var w=new URLSearchParams(location.search).get("preview")||"",h=0x811c9dc5;new TextEncoder().encode("guide|"+w).forEach(function(b){h^=b;h=Math.imul(h,0x01000193)>>>0});'
+                          'if(("0000000"+h.toString(16)).slice(-8)!=="61da4f23"){document.write("<style>body{display:none}</style>");location.replace("%s.html"+location.hash)}})()</script><noscript><style>main,.toc,.lede{display:none}</style></noscript>' % lab_id, 1)
+        out = out.replace('</header>', f'<p><a href="{lab_id}.html">Go through this guide one part at a time</a></p></header>', 1)
+    open(os.path.join(OUT, lab_id + ('-whole' if lab_id in STEPPED else '') + '.html'), 'w', encoding='utf8').write(out)
 
+ADVANCED = {'kepler-earth', 'kepler-orbit', 'cepheid-calibrate'}      # the ones with adv: in stepped/
 def index():
     def li(l):
         t = l['title']
         if l['id'] in ready: return f'<li><a href="{l["id"]}.html">{t}<small>guide</small></a></li>'
+        if l['id'] in STEPPED: return f'<li><a href="{l["id"]}.html">{t}<small>{"advanced, optional" if l["id"] in ADVANCED else "guide"}</small></a></li>'
         if l['id'] in ALIASES: g, sec = ALIASES[l['id']]; return f'<li><a href="{g}.html#{sec}">{t}<small>part of the {g.replace("-", " ")} guide</small></a></li>'
         return f'<li><span>{t}<small>coming</small></span></li>'
     out = head('Guides · Planetarium', 'Guides for the projects and the planetarium activities: background, diagrams and the steps in detail.') + BAND
@@ -247,11 +277,14 @@ for r in ready:
     page(r)
 index()
 for a, (g, sec) in ALIASES.items():
+    if a in STEPPED: continue
     to = f'{g}.html#{sec}'
     open(os.path.join(OUT, a + '.html'), 'w', encoding='utf8').write(
         f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url={to}">'
         f'<title>{html.escape(BY[a]["title"])} · Activity guide</title><link rel="canonical" href="{to}"></head>'
         f'<body><p>This activity is covered in <a href="{to}">the {html.escape(BY[g]["title"])} guide</a>.</p></body></html>\n')
+import stepped_build
+stepped_build.build(OUT, BY, ALIASES, head, lambda k: BAND_P if k == 'project' else BAND, kind, KIND_WORD, THIS_TERM, fix_links, _v)
 open(os.path.join(ROOT, 'js', 'labs', 'guides.js'), 'w', encoding='utf8').write(
     '// labs/guides.js: GENERATED by tools/guide/build.py. The labs that have a guide page in guide/ (the lab card links to it).\n'
     f'export const GUIDES = new Set({sorted([r for r in ready if not BY[r].get("scope")] + list(ALIASES))!r});\n'.replace("'", "'"))

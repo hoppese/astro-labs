@@ -18,7 +18,7 @@ const TERMS = [
   ['meridian', /\bmeridian\b/i, 'Meridian: the line across the sky from north to south through the point overhead. Things are highest when they cross it.'],
   ['parsec', /\bparsecs?\b/i, 'Parsec: the distance at which a star has a parallax of 1″: 3.26 light-years, 206,265 au.'],
   ['au', /\bastronomical unit\b/i, 'Astronomical unit (au): the average distance from the Earth to the Sun, about 150 million km.'],
-  ['aberration', /\baberration\b/i, 'Aberration: the small tilt of starlight toward the direction the Earth is moving, up to 20.5″.'],
+  ['aberration', /\baberration\b/i, 'Aberration: the small tilt of starlight toward the direction the Earth is moving.'],
   ['pm', /\bproper motion\b/i, 'Proper motion: a star’s own slow drift across the sky, in arcseconds per year.'],
   ['absmag', /\babsolute magnitude\b/i, 'Absolute magnitude (M): how bright a star would look from 10 parsecs away. Smaller numbers are brighter.'],
 ];

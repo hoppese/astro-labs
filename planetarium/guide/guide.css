@@ -446,3 +446,5 @@ details.dig .dig-body table { display: block; max-width: 100%; overflow-x: auto;
 /* A page shown inside Moodle by the SCORM shell (grade-bridge.js adds the class): no site band, less space on top */
 html.in-moodle .band { display: none; }
 html.in-moodle body { padding-top: 0; }
+/* the eye-safety box (SAFETY in tools/guide/shell/build.py) on the long pages; the stepped guides have the same rule in steps/guide.css */
+.safety { margin: 14px 0; padding: 10px 16px; border: 1px solid var(--note-line, #c9d8ea); border-radius: 10px; background: var(--note, #eef3f9); } .safety b { display: block; } .safety[data-safety="scope"] { background: var(--warn, #fbf0e6); border-color: var(--warn-line, #ecc9a3); }

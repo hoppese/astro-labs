@@ -128,7 +128,7 @@ def side():
     s.append(k.label(zx0 + 8, zy1 - 10, 'magnified', size='sm'))
     hu, hp = (y_at(ob, xm) - y_at(ot, xm)) / 2 / rd, (y_at(it_, xm) - y_at(ib, xm)) / 2 / rd
     return k.svg(W, H, 'The Earth\'s shadow seen from the side',
-                 'Above: the Sun, the Earth and the lines that graze both. Below, magnified: the umbra narrowing behind the Earth, the penumbra widening around it, the Moon\'s path crossing both, with the Moon reddened in the umbra and greyed a little in the penumbra, and at the Moon the umbra pulled in by half a Moon from the Earth\'s top and bottom.',
+                 'Above: the Sun, the Earth and the lines that graze both. Below, magnified: the umbra narrowing behind the Earth, the penumbra widening around it, the Moon\'s path crossing both, with the Moon reddened in the umbra and grayed a little in the penumbra, and at the Moon the umbra pulled in by half a Moon from the Earth\'s top and bottom.',
                  '\n'.join(s)), hu, hp
 
 

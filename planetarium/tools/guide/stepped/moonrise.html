@@ -1,0 +1,102 @@
+<!--
+lab: moonrise
+at: idea=1 rise=1 time=1 day=3 result=4
+-->
+<!--WORDS
+  , in arcminutes, with your working. => , in arcminutes.
+  Refraction is off. => Refraction is off (part 5 says why).
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: the sky is a clock</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-4-->
+  <!--CHECK turn
+  ? In one lunar day the Moon goes ___ round your sky.
+  + 360° :: Once all the way round.
+  - 180° :: That is only half way.
+  -->
+  <!--CHECK what
+  ? You time how long the Moon takes to rise by ___.
+  + its own diameter ::
+  - 360° :: That is the lunar day.
+  -->
+</section>
+<section id="rise" data-part="project" data-min="6">
+  <h2>Why on the equator, and what a lunar day is</h2>
+  <!--OLD rise 1-3-->
+  <!--OLD lunarday 1-3-->
+  <!--CHECK up
+  ? On the equator the Moon rises ___.
+  + straight up ::
+  - at a slant :: That is farther north or south.
+  -->
+  <!--CHECK longer
+  ? A lunar day is ___ 24 hours.
+  + a little longer than :: The Moon moves along its orbit meanwhile.
+  - a little shorter than :: The Earth has to turn a bit more, not less.
+  -->
+</section>
+<section id="time" data-part="project" data-min="12">
+  <h2>Time the rise</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.3-->
+  <!--SEND marks 1 and 2, and beside the time between them, in the Stopwatch card-->
+  <!--FIELDS The rise
+  m1 | Mark 1: the top edge on the horizon | | text | get=time | nth=1/2
+  m2 | Mark 2: the bottom edge clears | | text | get=time | nth=2/2 | after=m1
+  rt | Rise time, 1 → 2 | s | get=time | between=m1,m2 | min=30 | max=900
+  -->
+  <!--CHECK edge
+  ? At mark 1 you wait for ___.
+  + the Moon’s edge itself ::
+  - the first glow :: The glow comes a few seconds earlier.
+  -->
+  <!--CHECK air
+  ? The air near the horizon ___ the Moon.
+  + lifts and squashes :: With refraction on, the time would come out too long.
+  - magnifies :: It bends the light. The Moon only seems bigger there.
+  -->
+</section>
+<section id="day" data-part="project" data-min="10">
+  <h2>Time the lunar day</h2>
+  <!--OLD steps 2.4-2.7-->
+  <!--SEND marks 3 and 4, and beside the time between them, in the Stopwatch card-->
+  <!--FIELDS The lunar day
+  m3 | Mark 3: the Moon on the meridian | | text | get=time
+  m4 | Mark 4: the next day | | text | get=time | after=m3
+  ld | Lunar day, 3 → 4 | s | get=time | between=m3,m4 | min=80000 | max=100000 | unlike=86400,0.0003 This is exactly one day by the clock. Step until the Moon is on the meridian again.
+  -->
+  <!--CHECK half
+  ? You mark when the green line ___.
+  + cuts the Moon in half ::
+  - first touches the Moon :: Then you would be off by half a Moon.
+  -->
+  <!--CHECK average
+  ? The lunar day is 24 h 50 min ___.
+  + only on average ::
+  - on every date :: It changes a little from date to date, which is why you time it yourself.
+  -->
+</section>
+<section id="result" data-part="project" data-min="8">
+  <h2>How big is the Moon?</h2>
+  <!--named rt=Time for the Moon to rise; ld=Lunar day-->
+  <!--AGAIN idea 3-->
+  <!--OLD steps 2.8-->
+  <!--FIELDS From your timing
+  w | Angular diameter | ° | = 360 * rt / ld | tol=0.01 | min=0.1 | max=2
+  wm | In arcminutes | ′ | = w * 60 | tol=0.01 | min=8 | max=120
+  -->
+  <!--OLD steps 2.9-2.10-->
+  <!--SEND the angle tool’s row-->
+  <!--FIELDS The check
+  chk | Diameter from the angle tool | ′ | get=separation | of=Moon,edges | min=28.8 The Moon is about half a degree wide, never this little. Did a click miss its edge? | max=34.6 The Moon is about half a degree wide, never this much. Did the angle tool catch another edge instead?
+  pc | How far apart the two are | % | = abs(wm - chk) / chk * 100 | tol=0.1
+  seed | Your seed (in the activity panel, under <i>About this measurement</i>) | | text
+  -->
+  <!--OLD steps 3-->
+  <!--CHECK mark2
+  ? You measure with the angle tool at ___.
+  + mark 2, the moment you timed ::
+  - the time the Moon is highest :: It looks a little bigger then.
+  -->
+</section>

@@ -1,0 +1,105 @@
+<!--
+lab: skynet-alpha-cen
+left: measure 3
+-->
+<!--WORDS
+  Redo step 2 with => Work the parallax and the distance out again with
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: a wobble on top of a drift</h2>
+  <!--OLD goal 1-3-->
+  <!--OLD idea 1-7-->
+  <!--CHECK feb
+  ? From February to February only the ___ is left.
+  + drift :: The Earth is back in the same place.
+  - wobble :: The wobble is the same on both dates.
+  -->
+  <!--CHECK whole
+  ? From February to August the parallax shift is ___.
+  + 2p, the loop’s whole width ::
+  - p, half the loop :: The two dates are the two ends of the loop.
+  -->
+</section>
+<section id="images" data-part="project" data-min="5">
+  <h2>Where the images come from</h2>
+  <!--OLD images 1-2-->
+  <!--GRID im | Your three frames
+  head: Frame
+  col: t | Telescope | | text
+  col: d | Date and time (UTC) | | text
+  col: e | Exposure | s | min=0.001 | max=3600
+  row: February 1
+  row: August
+  row: February 2
+  -->
+  <!--CHECK fresh
+  ? You cannot take these images fresh because ___.
+  + they must span a whole year ::
+  - the star is too faint :: It is one of the brightest in the sky.
+  -->
+</section>
+<section id="align" data-part="project" data-min="9">
+  <h2>Line up the three frames on the far stars</h2>
+  <!--OLD align 1-2-->
+  <!--FIELDS The image scale
+  k | Scale | ″ per pixel | min=0.05 | max=10
+  -->
+  <!--CHECK ref
+  ? The faint stars must ___ when you blink the frames.
+  + not move ::
+  - move steadily :: Then the frames are not lined up.
+  -->
+  <!--CHECK blob
+  ? You measure ___, the same way every time.
+  + the center of the blob ::
+  - the brighter star’s edge :: The two stars may blur into one.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="25">
+  <h2>Measure the three positions</h2>
+  <!--OLD measure 1-2
+    You choose the columns: enough for someone to redo your arithmetic, from dates and pixels to arcseconds. => It has enough for someone to redo your arithmetic, from dates and pixels to arcseconds.
+  -->
+  <!--GRID p | Alpha Centauri: the average of five clicks in each frame
+  head: Frame
+  col: t | Days since the first frame | days
+  col: x | x | pixels
+  col: y | y | pixels
+  col: u | Spread | pixels
+  row: February 1 | t=0
+  row: August
+  row: February 2
+  hand: 1
+  -->
+  <!--WRITE far | The far-star check: do three faint stars agree to a fraction of a pixel?-->
+  <!--FIELDS The midpoint and the shift
+  f | Fraction of the way from February to February | | = p_t_2 / p_t_3 | tol=0.005
+  xm | x with no parallax | pixels | = p_x_1 + f * (p_x_3 - p_x_1) | tol=0.0005
+  ym | y with no parallax | pixels | = p_y_1 + f * (p_y_3 - p_y_1) | tol=0.0005
+  s | The shift | pixels | = sqrt((p_x_2 - xm)^2 + (p_y_2 - ym)^2) | tol=0.05
+  a | The shift | ″ | = s * k | tol=0.02 | min=0.1 | max=15
+  -->
+  <!--CHECK mid
+  ? The midpoint is where the star would be in August ___.
+  + with no parallax ::
+  - with no drift :: The drift is in it.
+  -->
+</section>
+<section id="workit" data-part="project" data-min="12">
+  <h2>Work it out</h2>
+  <!--OLD workit 1-3-->
+  <!--FIELDS Alpha Centauri
+  p2 | Parallax p | ″ | = a / 2 | tol=0.01
+  d | Distance | pc | = 1 / p2 | tol=0.01 | min=0.2 | max=15
+  ly | Distance | light-years | = d * 3.26 | tol=0.01 | min=0.6 | max=50
+  dr | Drift from February to February | ″ | = sqrt((p_x_3 - p_x_1)^2 + (p_y_3 - p_y_1)^2) * k | tol=0.03 | min=0.5 | max=30
+  -->
+  <!--WRITE sure | The distance with your smallest and largest shift. How much would one pixel change it?-->
+  <!--WRITE prox | Do Alpha Centauri and Proxima agree?-->
+  <!--WRITE two | Why three frames and not two? What limits how well you know the distance? (Two sentences.)-->
+  <!--CHECK half
+  ? You halve the shift because it is ___.
+  + the loop’s whole width ::
+  - measured twice :: You measured each date once.
+  -->
+</section>

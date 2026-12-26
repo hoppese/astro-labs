@@ -9,7 +9,7 @@ import { setTime } from './clock.js';
 import { getFrame } from './skyframe.js';
 import { getBodies, MOON_PARENT, SMALL, SURFACES } from './ephem.js';
 import { landOn } from './ui.js';
-import { starRecord, dso, dsoDoubt, constellations, DSO_TYPES, ASTROMETRY } from './catalog.js';
+import { starRecord, BETTER_DIST, dso, dsoDoubt, constellations, DSO_TYPES, ASTROMETRY } from './catalog.js';
 import { refEqj, refHorApparent, refKey } from './objects.js';
 import { jump } from './undo.js';
 import { select, centerOn, toggleTracking } from './nav.js';
@@ -22,12 +22,25 @@ import { moonError } from './moons.js';
 import { jpl, covered } from './jpl.js';
 import { sun, initSun, groupsAt, onDisc, cycleFacts } from './sunspots.js';
 import { openSunPanel } from './sunpanel.js';
-import { rowHidden, running, groundStays } from './labs/hidden.js';
+import { rowHidden, labHides, running, groundStays } from './labs/hidden.js';
 import { moonLight } from './labs/shadow.js';
 import { counts as photoCounts, phot, filterWaiting, loadTypes } from './photometer.js';
 import { frontierById, ring, setRing } from './frontier.js';
 import { VAR_BY_HIP, TYPE_NAME, varMag, jdOf, TRANSIENT, transientMag } from './variables.js';
 import { smallWindow } from './layout.js';
+import { link, wanted, sendOne } from './lab-link/link.js';
+
+/** The panel's rows as they stand (label -> text), without those a running lab hides: js/lab-link/ reads the magnitude and the redshift from here. */
+export const shownRows = new Map();
+// opened by a guide (js/lab-link/): the readings it asks for have a Send button in their own row. row -> [name in ?send=, id of the reading, words]
+const SEND = { 'RA / Dec (J2000)': [['radec', 'obj:radec', 'position']], 'RA / Dec (of date)': [['decd', 'obj:decd', 'declination of date']], 'Ecliptic lon / lat': [['eclon', 'obj:eclon', 'ecliptic longitude'], ['eclat', 'obj:eclat', 'ecliptic latitude']],
+  'Az / Alt': [['az', 'obj:az', 'azimuth'], ['alt', 'obj:alt', 'altitude']], Distance: [['dist', 'nb:dist', 'distance'], ['pc', 'nb:pc', 'distance']], Illuminated: [['lit', 'nb:lit', 'illuminated']], 'Angular diameter': [['diam', 'nb:diam', 'angular diameter']],
+  Size: [['size', 'obj:size', 'size']], 'Moved east': [['poseast', 'nb:poseast', 'moved east']], 'Moved north': [['posnorth', 'nb:posnorth', 'moved north']] };
+const sendRow = (k) => {
+  const l = k === 'Photometer' ? (wanted('counts') ? [['counts', 'nb:counts' + (phot.filter === 'clear' ? '' : phot.filter), 'counts']] : []) : (SEND[k] || []).filter((x) => wanted(x[0]));
+  return l.length ? `<div class="ll-btns">${l.map(([, id, w]) => sendOne(id, w, / \/ /.test(k) ? `Send ${w} to guide` : 'Send to guide')).join('')}</div>` : '';
+};
+const plain = (h) => String(h).replace(/<[^>]*>/g, '').replace(/&ensp;/g, ' ').trim();
 
 let panel, partHtml = {}, lastUpdate = 0, events = null, eventsKey = '';
 let trailing = null;
@@ -49,7 +62,8 @@ export function initInfo(el) {
   initSheet();
   panel.addEventListener('input', (e) => {      // GW150914: the student's delay between the detectors (js/frontier.js ring); what is typed is never rewritten
     if (e.target.id !== 'gwDelay') return;
-    const t = e.target.value.trim().replace(',', '.'), v = parseFloat(t); setRing(t && isFinite(+t) ? v : null);
+    const only = e.target.value.replace(/[^\d.,+\-\u2212 ]/g, ''); if (only !== e.target.value) e.target.value = only;      // a letter is no part of a number
+    const t = e.target.value.trim().replace(',', '.').replace('\u2212', '-'), v = parseFloat(t); setRing(t && isFinite(+t) ? v : null);
     document.getElementById('gwDelayHint').textContent = t && isFinite(+t) && ring.ms == null ? 'No direction gives a delay that long: even light takes only 10 ms from one detector to the other.' : 'Solid: your delay. Dashed: half a millisecond more and less.';
     emit('render');
   });
@@ -228,7 +242,7 @@ export function moonPhaseName(elong) {
 
 function render(force) {
   const ref = state.selected;
-  if (!ref) { if (!panel.hidden) { panel.hidden = true; panel.innerHTML = ''; panel.style.transform = ''; } return; }
+  if (!ref) { shownRows.clear(); if (!panel.hidden) { panel.hidden = true; panel.innerHTML = ''; panel.style.transform = ''; } return; }
   const now = performance.now();
   if (!force && now - lastUpdate < 240) {
     // throttled: make sure the panel still catches up with the last frame (a single time step must not leave stale numbers)
@@ -241,8 +255,8 @@ function render(force) {
   if (!eqj) return;
   const tz = state.loc.tz;
   let title = '', aka = '', type = '', note = '', pic = '';
-  const rows = [];
-  const row = (k, v) => rows.push(`<tr${/^(Magnitude|Distance|Az \/ Alt|Rise)/.test(k) ? ` class="key${k[0] === 'R' ? ' rise' : ''}"` : ''}><td>${k}</td><td>${rowHidden(k) ? '<span class="nodata">hidden during this activity</span>' : v}</td></tr>`);      // labs/hidden.js: what the lab asks for
+  const rows = []; shownRows.clear();
+  const row = (k, v) => { if (!rowHidden(k)) shownRows.set(plain(k), plain(v)); rows.push(`<tr${/^(Magnitude|Distance|Az \/ Alt|Rise)/.test(k) ? ` class="key${k[0] === 'R' ? ' rise' : ''}"` : ''}><td>${k}</td><td>${rowHidden(k) ? '<span class="nodata">hidden during this activity</span>' : v + sendRow(plain(k))}</td></tr>`); };      // labs/hidden.js: what the lab asks for
   const sep = () => rows.push('<tr class="sep"><td></td><td></td></tr>');
 
   if (ref.kind === 'star') {
@@ -257,8 +271,8 @@ function render(force) {
       row('Magnitude now', vr.quiet ? fmtMag(s.mag) + ' (V; varies by a few hundredths)' : fmtMag(varMag(vr, jdOf(state.timeMs))) + ' (V, a model)');
       row('Variable', `V ${vr.max.toFixed(2)} to ${vr.min.toFixed(2)}, period ${vr.P} days (GCVS)`);
     } else row('Magnitude', fmtMag(s.mag) + ' (V)');
-    row('Color index', s.bv == null ? ND : s.bv.toFixed(2) + ' (B−V)');
-    row('Distance', s.dist ? `${sig(s.dist * LY_PER_PC, 3)} ly (${sig(s.dist, 3)} pc)` : ND);
+    row('Color index', s.bv == null ? ND : s.bv.toFixed(2).replace(/^-0\.00$/, '0.00') + ' (B−V)');
+    row('Distance', s.dist ? `${sig(s.dist * LY_PER_PC, 3)} ly (${sig(s.dist, 3)} pc)${BETTER_DIST[s.hip] ? ', from ' + BETTER_DIST[s.hip].by : ''}` : ND);
     // where the place and proper motion come from (tools/build_stars.py); everything else is HYG's
     if (s.src != null && ASTROMETRY[s.src]) note = 'Position and proper motion: ' + ASTROMETRY[s.src] + '.';
     if (vr && !rowHidden('Variable')) note = (vr.quiet ? 'Polaris is a Cepheid whose swing has shrunk to a few hundredths of a magnitude; it is drawn steady. ' : 'Its brightness here is a <b>model</b>, not a measurement: a smooth curve through the catalog’s maximum, minimum, period, date of maximum and rise time (General Catalogue of Variable Stars). Real curves have bumps this one lacks, and the phase today can be off by part of a cycle. ') + (note || '');
@@ -361,7 +375,7 @@ function render(force) {
     const fb = ['clear', 'B', 'G', 'R'].map((x) => `<button class="btn phot-f${x === f ? ' on' : ''}" data-act="filter" data-f="${x}" aria-pressed="${x === f}" title="${x === 'clear' ? 'Clear: no filter, all the light (one exposure)' : { B: 'B: a blue filter (about 440 nm) in front of the detector', G: 'G: a green filter (about 550 nm)', R: 'R: a red filter (about 640 nm)' }[x]}">${x === 'clear' ? 'Clear' : x}</button>`).join('');
     const wait = f !== 'clear' && filterWaiting(ref);
     if (wait) loadTypes().then(() => render(true), () => {});      // the catalogue of types, once (js/spectro.js)
-    row('Photometer', (wait ? '<span class="nodata">measuring…</span>' : n != null ? n.toLocaleString('en-US') + ' counts (one exposure' + (f === 'clear' ? '' : `, ${f} filter`) + ')' : '<span class="nodata">nothing in the catalog to model its color from</span>') + `<div class="phot-fs">${fb}</div><div class="phot-why">Filters: Clear = none, B blue, G green, R red.</div>`);
+    row('Photometer', (wait ? '<span class="nodata">measuring…</span>' : n != null ? n.toLocaleString('en-US') + ' counts (one exposure' + (f === 'clear' ? '' : `, ${f} filter`) + ')' : `<span class="nodata">${ref.kind === 'tr' && TRANSIENT[ref.id].kind === 'sn' ? (jdOf(state.timeMs) < TRANSIENT[ref.id].t0 ? 'nothing to see: it has not exploded yet on this date' : f !== 'clear' ? 'no measurements of its color here: press <b>Clear</b>, which works for this supernova' : 'nothing to see: it has faded away by this date') : 'nothing in the catalog to model its color from'}</span>`) + `<div class="phot-fs">${fb}</div><div class="phot-why">Filters: Clear = none, B blue, G green, R red.</div>`);
   }
 
   // --- where it is ---
@@ -378,6 +392,7 @@ function render(force) {
   if (!eff.space) {      // (in space there is no horizon to measure from; standing on another body there is, but no Earth sidereal time)
     row('Az / Alt', fmtDMS(aa.az, { sign: false }) + '&ensp;' + fmtDMS(aa.alt) + (eff.refraction || state.vantage ? '' : ' (no refraction)'));
   }
+  for (const x of link.extra()) row(x.name, x.show);
   if (!state.vantage) {
     row('Hour angle', fmtHA(mod(frame.lst - d.lon / 15 + 12, 24) - 12));
   }
@@ -385,7 +400,7 @@ function render(force) {
     const ev = state.vantage ? null : riseTransitSet(ref, frame, eqj);
     if (ev) {
       const t = (ms) => (ms == null ? '—' : fmtClock(ms, tz));
-      if (ev.rise == null && ev.set == null) row('Rise / Set', ev.transitAlt > 0 ? 'circumpolar (always up)' : 'never rises here');
+      if (ev.rise == null && ev.set == null) row('Rise / Set', ev.transitAlt > 0 ? 'always up: it never sets here (circumpolar)' : 'never rises here');
       else row('Rise / Set', t(ev.rise) + ' / ' + t(ev.set));
       row('Transit', t(ev.transit) + ' at ' + ev.transitAlt.toFixed(1) + '°');
     }
@@ -399,9 +414,10 @@ function render(force) {
     `<button class="btn${trk ? ' on' : ''}" data-act="track" aria-pressed="${trk}" title="Keep it centered as time runs (T)">Track <kbd>T</kbd></button>` +
     `<button class="btn" data-act="zoom" title="Center it and set the field that frames it">Zoom to</button>` +
     (ref.kind === 'body' && (SURFACES.includes(ref.id) || (ref.id === 'Earth' && state.vantage)) && !running.id ?      /* (not in a lab: it would leave the lab's own setup) */
-      `<button class="btn" data-act="land" data-id="${ref.id}" title="${ref.id === 'Earth' ? 'Back home: stand at your place on the Earth' : 'Stand on its surface (as in the settings: where you are)'}">Land on it</button>` : '') + '</div>';
+      `<button class="btn" data-act="land" data-id="${ref.id}" title="${ref.id === 'Earth' ? 'Back home: stand at your place on the Earth' : 'Stand on its surface (as in the settings: where you are)'}">Land on it</button>` : '') +
+    (link.inline && ref.kind !== 'con' ? '<button class="btn" data-labopen="object" title="Choose one of these readings and send it to the guide that opened the planetarium">Send to guide…</button>' : '') + '</div>';
   const ringBox = ref.kind === 'fr' && ref.id === 'GW150914' ? '<label class="ring-in">Your delay between the detectors <span><input class="field" id="gwDelay" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-act="gwdelay"> ms</span></label><div class="hint" id="gwDelayHint">Type it to draw the ring of directions that give that delay.</div>' : '';
-  const ls = rowHidden('Parallax') ? [] : linksFor(ref);      // a lab that hides the parallax does not link to it either
+  const ls = labHides() ? [] : linksFor(ref);      // a lab that hides something does not link to pages that say it either
   const look = ls.length ? `<div class="look"><span>Look it up</span>${ls.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.title)}">${esc(l.label)}</a>`).join('')}</div>` : '';
   const html = head + `<table>${rows.join('')}</table>` + (note ? `<div class="note">${note}</div>` : '') + (pic ? `<div class="note">Picture: ${pic}.</div>` : '');
   // The numbers change several times a second, the buttons and links hardly ever: they live in boxes of their own, each touched
@@ -410,9 +426,9 @@ function render(force) {
   for (const [k, h] of [['below', belowHtml(ref, title, aa.alt, tz)], ['main', html], ['look', look], ['acts', acts + ringBox]]) {
     if (partHtml[k] === h) continue;
     partHtml[k] = h;
-    const box = panel.querySelector('.ip-' + k), keepFocus = box.contains(document.activeElement) ? document.activeElement.dataset.act : null;
+    const box = panel.querySelector('.ip-' + k), had = box.contains(document.activeElement) ? document.activeElement.dataset : {}, keepFocus = had.act ? `[data-act="${had.act}"]` : had.labsend ? `[data-labsend="${CSS.escape(had.labsend)}"]` : null;
     box.innerHTML = h;
-    if (keepFocus) { const b = box.querySelector(`[data-act="${keepFocus}"]`); if (b) b.focus(); }
+    if (keepFocus) { const b = box.querySelector(keepFocus); if (b) b.focus(); }
   }
   if (ringBox) { const i = panel.querySelector('#gwDelay'); if (i && document.activeElement !== i && !i.value && ring.ms != null) i.value = String(ring.ms); }
   if (panel.hidden) openedAt = performance.now();

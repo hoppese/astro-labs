@@ -1,0 +1,152 @@
+<!--
+lab: sn-ia
+at: idea=1 compare=1 curve=3 calibrate=4 use=6 check=7
+panel: counts
+hand: 1.1,2
+title: @
+left: goal 2; steps 3.3; sn-types 8
+-->
+<!--WORDS
+  fits neither picture above => fits neither of the two kinds in <a href="sn-types.html">the guide to the types of supernova</a>
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: a bomb with a fixed size</h2>
+  <!--OLD goal 1-->
+  <!--OLD goal 3-4
+    this page => this guide
+  -->
+  <!--OLD idea 1-7-->
+  <!--CHECK same
+  ? Type Ia supernovae are standard candles because they ___.
+  + reach nearly the same peak luminosity ::
+  - happen in every galaxy at once :: They are rare.
+  -->
+  <!--CHECK slow
+  ? The brighter ones fade ___.
+  + more slowly ::
+  - more quickly :: Read about Phillips again.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="9">
+  <h2>The supernova and a comparison star</h2>
+  <!--OLD method 1-3-->
+  <!--OPEN-->
+  <!--OLD steps 2-->
+  <!--OLD steps 3.1-3.2-->
+  <!--SEND the counts in the star’s panel-->
+  <!--FIELDS The comparison star
+  cn | Comparison star <small>(its name comes with its counts)</small> | | text
+  cm | Its magnitude | | min=-2 | max=20
+  -->
+  <!--GRID c | Its counts, one second apart
+  head: Reading
+  col: n | Counts | counts | get=custom | of=cn | not=SN 2011fe
+  rows: 6
+  need: 3
+  -->
+  <!--FIELDS Its average
+  ca | Average counts | counts | = avg(c_n) | tol=0.002
+  -->
+  <!--CHECK field
+  ? The comparison star is ___.
+  + in the same field as the supernova ::
+  - in another galaxy’s field :: Choose one you can see beside it.
+  -->
+</section>
+<section id="curve" data-part="project" data-min="25">
+  <h2>Two months of readings</h2>
+  <p>For about two months, every other night: select the supernova, send the time and its counts, step two days (<kbd>]</kbd> twice) and repeat. Near the peak, read every night.</p>
+  <!--SEND the clock, and the counts in the supernova’s panel-->
+  <!--GRID d | SN 2011fe
+  head: Reading
+  col: j | Date | JD | get=time | of=SN 2011fe
+  col: n | Counts | counts | get=custom | at=j,90 | of=SN 2011fe
+  col: t | Days since the first | days | = j - d_j_1 | page
+  rows: 40
+  need: 15
+  -->
+  <!--PLOT lc | The light curve
+  x: d.t | days since the first reading
+  y: d.n | counts
+  -->
+  <!--CHECK near
+  ? Near the peak you read ___.
+  + every night :: Or you may miss it.
+  - once a week :: The peak would fall between two readings.
+  -->
+</section>
+<section id="calibrate" data-part="project" data-min="10">
+  <h2>The peak, and the calibration</h2>
+  <!--OLD method 6-->
+  <!--OLD method 4-->
+  <!--OLD steps 3.4-3.5
+    In the <b>Graph and model</b> tab, graph counts against date. When => Look at your graph. When
+  -->
+  <!--PLOT lcb | The light curve again
+  x: d.t | days since the first reading
+  y: d.n | counts
+  -->
+  <!--FIELDS SN 2011fe
+  pd | Day of the peak, on the graph | days | min=0 | max=200
+  m | Peak apparent magnitude m | | min=4 | max=18 | fits=cm-2.5*log(most(d_n)/ca),+0.15
+  m15 | Magnitude 15 days later | | min=0 | max=25 | above=m
+  fade | Fade in those 15 days | magnitudes | = m15 - m | tol=0.02 | min=0 | max=5
+  M | Peak absolute magnitude M | | = m - 29.19 | tol=0.003 | min=-26 | max=-10
+  -->
+  <!--CHECK given
+  ? M101’s distance modulus comes from ___.
+  + its Cepheids :: The rung below.
+  - the supernova :: That is what you calibrate.
+  -->
+</section>
+<section id="use" data-part="project" data-min="25">
+  <h2>Use it on another galaxy</h2>
+  <!--OLD steps 3.6
+    , in a fresh table (<b>⋯</b> → <b>Clear this notebook…</b>: <b>Export CSV first</b>, then <b>Clear the rows only</b>), => , in the table below,
+  -->
+  <!--SEND the clock, and the counts in the supernova’s panel-->
+  <!--FIELDS Its comparison star
+  c2 | Comparison star <small>(its name comes with its counts)</small> | | text
+  cm2 | Its magnitude | | min=-2 | max=20
+  ca2 | Its average counts <small>(send several: the guide averages them)</small> | counts | get=custom | mean | of=c2 | not=SN 2014J
+  -->
+  <!--GRID e | SN 2014J
+  head: Reading
+  col: j | Date | JD | get=time | of=SN 2014J
+  col: n | Counts | counts | get=custom | at=j,90 | of=SN 2014J
+  col: t | Days since the first | days | = j - e_j_1 | page
+  rows: 24
+  need: 6
+  -->
+  <!--PLOT lc2 | The second supernova
+  x: e.t | days since the first reading
+  y: e.n | counts
+  -->
+  <!--OLD method 5-->
+  <!--FIELDS SN 2014J
+  pd2 | Day of the peak, on the graph | days | min=0 | max=200
+  mm | Peak apparent magnitude m | | min=4 | max=20 | fits=cm2-2.5*log(most(e_n)/ca2),+0.15
+  f15 | Magnitude 15 days after the peak | | opt | min=0 | max=25 | above=mm
+  fade2 | Fade in those 15 days, to compare with SN 2011fe | magnitudes | opt | = f15 - mm | tol=0.02 | min=0 | max=5
+  mod | m − M, with your own M | | = mm - M | tol=0.003
+  mpc | Distance of M82 | Mpc | min=0.3 | max=60 | fits=10^((mod-25)/5),0.08
+  -->
+  <!--CHECK mine
+  ? For SN 2014J you use the M ___.
+  + you just measured on SN 2011fe ::
+  - printed in M82’s panel :: The panel does not give one.
+  -->
+</section>
+<section id="check" data-part="project" data-min="6">
+  <h2>Check</h2>
+  <!--OLD steps 3.7-->
+  <!--WRITE faint | What could make a supernova look fainter than it should, and what would that do to your distance?-->
+  <!--OLD steps 4
+    For step 7, think => Think
+  -->
+  <!--CHECK far
+  ? A supernova that looks too faint seems ___.
+  + too far away ::
+  - too near :: Farther means fainter.
+  -->
+</section>

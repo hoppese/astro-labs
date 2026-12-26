@@ -1,6 +1,7 @@
 // ui.js: the chrome around the sky: toolbar toggles, time bar and date editor, settings drawer
 // (location, sky, mount, markings), menu and modals, keyboard shortcuts, read-out.
 
+import { link } from './lab-link/link.js';
 import { state, eff, on, emit, toggle, set, save, SHOW_DEFAULTS } from './state.js';
 import { cam, setMount, lookAtHor, centerHor } from './camera.js';
 import { getFrame } from './skyframe.js';
@@ -88,6 +89,7 @@ export function initUI({ search }) {
   buildMenu();
   buildShortcuts(search);
   on('frame', updateReadout);
+  on('follow', (say) => toast(say, { ms: 3000 }));      // T and the Track button (nav.js)
   syncAll();
 }
 
@@ -147,20 +149,23 @@ function buildTimeBar() {
   $('clockBtn').addEventListener('click', () => { if (pop.hidden) openedBy($('clockBtn')); openPop(pop.hidden); });
   $('timeClose').addEventListener('click', () => { giveBack(pop); openPop(false); });
   $('dtNow').addEventListener('click', jumpNow);
+  $('dtUtc').addEventListener('change', () => { draft = false; dateMsg(''); fillEditor(true); });
   const sb = $('stepBtns');
   for (const [label, d] of STEPS) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
     on('lab', () => { b.hidden = stepHidden(label); });      // the size of this step is what the lab measures
-    b.addEventListener('click', () => {
+    const go = () => {
       if (typeof d === 'number') stepTime(d);
       else {
         const p = wallParts(state.timeMs, state.loc.tz), n = parseInt(d.slice(1), 10);
         let y = p.year, mo = p.month;
         if (d[0] === 'y') y += n; else { mo += n; if (mo < 1) { mo = 12; y--; } if (mo > 12) { mo = 1; y++; } }
-        setTime(wallToMs(y, mo, Math.min(p.day, daysInMonth(y, mo)), p.hour, p.minute, p.second, state.loc.tz));      // a month after 31 January is the last of February
+        const day = monthDay && monthDay.t === state.timeMs ? monthDay.day : p.day;      // a month after 31 January is the last of February, and a month after that the 31st of March again
+        setTime(wallToMs(y, mo, Math.min(day, daysInMonth(y, mo)), p.hour, p.minute, p.second, state.loc.tz)); monthDay = { t: state.timeMs, day };
         emit('progress', 'clock');      // (a step of the clock, as stepTime says for the others: js/labs/stepback.js)
       }
-    });
+    };
+    b.addEventListener('click', go); on('step-date', (l) => { if (l === label) go(); });      // (the activity's card has the steps it asks for)
     sb.appendChild(b);
   }
   const apply = () => {
@@ -169,7 +174,7 @@ function buildTimeBar() {
     const bad = dateProblem(y, mo, d) || (t ? '' : 'Type the whole time: hours, minutes and seconds.');
     draft = !!bad; dateMsg(bad ? bad + ' The clock has not been changed.' : '');
     if (bad) return;                      // what was typed stays in the boxes until it is right (fillEditor)
-    jump('Changed the date', () => setTime(wallToMs(y, mo, d, +t[1], +t[2], +(t[3] || 0), state.loc.tz)), { kind: 'progress', merge: 'date' });      // box by box: one undo
+    jump('Changed the date', () => setTime(wallToMs(y, mo, d, +t[1], +t[2], +(t[3] || 0), editZone())), { kind: 'progress', merge: 'date' });      // box by box: one undo
   };
   selectAllOnFocus($('timePop'), '#dtYear, #dtMonth, #dtDay');      // typing a year replaces the old one (it is never rewritten while typing)
   for (const id of ['dtYear', 'dtMonth', 'dtDay', 'dtTime']) { $(id).addEventListener('change', apply); $(id).addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); }
@@ -179,6 +184,7 @@ function buildTimeBar() {
   setInterval(() => updateClock(false), 500);
   document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('clockBtn').contains(e.target) && !(e.target.closest && e.target.closest('.nbpanel, .measurepanel, .labsdock, .infopanel, .nb-dialog'))) openPop(false); });      // open across the notebook's Record, the lab cards (Corrections, Stopwatch, the step card) and the object panel: step, Record, step… (only the sky, the bar, × or Escape close it)
 }
+let monthDay = null;             // the day of the month a run of month steps began on
 let draft = false;               // the date box holds something typed that is not a date
 function dateMsg(text) { const m = $('dtMsg'); m.textContent = text; m.hidden = !text; }
 /** J, L, K, 7 and the transport buttons say what the clock now does, in words, wherever the rate label is too small or hidden (a phone). */
@@ -215,15 +221,18 @@ function updateClock(force) {
   if (zl !== lastZone) { lastZone = zl; putText(clockParts.tz, zl.replace(' (local mean time)', ' LMT')); $('clockTz').title = zl; }
   if (!$('timePop').hidden) fillEditor(false);
 }
+/** The boxes of the editor hold the place's time, or UTC when its tick is on (a table of contacts is in UTC). */
+const editZone = () => ($('dtUtc').checked ? 'UTC' : state.loc.tz);
 function fillEditor(force) {
-  const tz = state.loc.tz, p = wallParts(state.timeMs, tz);
+  const tz = editZone(), p = wallParts(state.timeMs, tz);
   const active = document.activeElement;
   const put = (id, v) => { if (force || active !== $(id)) $(id).value = v; };
   if (!draft || force) { put('dtYear', p.year); put('dtMonth', p.month); put('dtDay', p.day); put('dtTime', fmtTime(p)); }
   // the note's place is kept when it is not needed: the step buttons never move under the pointer as the date crosses 1582
   $('calNote').style.visibility = state.timeMs >= Date.UTC(1582, 9, 15) ? 'hidden' : '';
   $('timeTz').textContent = zoneLabel(state.timeMs, tz);
-  $('timeUtc').textContent = new Date(state.timeMs).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  // the other of the two clocks, for comparison
+  const q = wallParts(state.timeMs, state.loc.tz); $('timeUtc').textContent = $('dtUtc').checked ? `${fmtDate(q)} ${fmtTime(q)} ${zoneLabel(state.timeMs, state.loc.tz).replace(' (local mean time)', ' LMT')}` : new Date(state.timeMs).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 }
 
 // ---------- drawer: location, sky, mount, markings ----------
@@ -533,7 +542,8 @@ function lookDown() { select(null); stopTracking(); cam.fov = 80; emit('fov'); h
 /** A new place. What is followed goes on being followed, seen from there. A jump: Undo puts the old place back (js/undo.js). */
 export function setLocation(loc) { locMsg(''); jump('Moved to ' + loc.name, () => set('loc', loc)); }
 /** The "now" buttons and key 8: a jump, so that a press by mistake can be undone. */
-const jumpNow = () => jump('Jumped to the current time', setNow);
+// (opened from a guide the clock stands still after Now: a running clock rewrote the panel under a press on Send to guide)
+const jumpNow = () => jump('Jumped to the current time', () => { setNow(); if (link.inline) { state.playing = false; emit('rate'); } });
 const the = (x) => (x === 'Sun' || x === 'Moon' ? 'the ' + x : x);
 /** Look from another body or the solar-system view (Settings: Look from). A jump. */
 function jumpVantage(id) {
@@ -713,7 +723,7 @@ function updateReadout(perf) {
   else if (past) src = '<br>Gaia DR3 ends here';
   else if (lim > 12) src = `<br>faintest: ${deepSource(lim)}` + (deep.stats.netLoading ? ' · loading' : '');
   else src = lim > 7 ? '<br>faintest: Gaia DR3' : '<br>faintest: HYG';
-  if (perf.sky && perf.sky.glare <= perf.sky.limWant && perf.sky.glare < catEnd) src = '<br>fainter stars are lost in the planet’s glare';
+  if (perf.sky && perf.sky.glare <= perf.sky.limWant && perf.sky.glare < catEnd) src = '<br>fainter stars are lost in the glare';
   const txt = `FOV <b>${fmtFov(cam.fov)}</b> · stars to mag <b>${(past ? catEnd : lim).toFixed(1)}</b>` + src +
     (state.mount === 'eq' ? '<br>equatorial mount' + (state.loc.lat < 0 && eff.ground && cam.fov > 15 ? ': celestial north is<br>up, so the zenith is not at the top' : '') : '');
   if (txt !== lastRead) { $('readout').innerHTML = txt; lastRead = txt; }

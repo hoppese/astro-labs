@@ -1,0 +1,98 @@
+<!--
+lab: day-sun-climb
+safety: sun
+needs: Your latitude, from the <a href="day-noon.html">noon guide</a> or from <a href="day-latitude.html">Polaris</a>.
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: the Sun wanders north and south</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-4-->
+  <!--FIELDS Your latitude
+  lat | φ, your latitude: the altitude of the pole, not 90° minus it | ° | from=day-noon.lat | min=-90 | max=90
+  -->
+  <!--CHECK dec
+  ? The Sun’s declination says how far it is ___.
+  + north or south of the celestial equator ::
+  - from the Earth :: That is its distance.
+  -->
+  <!--CHECK once
+  ? The declination swings up and down once a ___.
+  + year ::
+  - day :: The daily motion is the Earth’s turning.
+  -->
+</section>
+<section id="dates" data-part="project" data-min="20">
+  <h2>Each date</h2>
+  <!--named lat=Your latitude, φ-->
+  <p>Your numbers stay in this browser, on this computer. Come back to this part on every date.</p>
+  <!--OLD steps 1-4-->
+  <!--GRID d | The noon Sun through the semester
+  head: Visit
+  col: d | Date | | text
+  col: n | Days since January 1 | days
+  col: t | Noon, in standard time (EDT minus one hour) | h | min=11.8 That is far too early for standard time here. Subtract an hour only from an EDT time. | max=13.2 That is far too late for standard time here. If your clock showed EDT, subtract one hour.
+  col: h | h | cm | min=5 This box is in centimeters. | max=60 The hole is about 30 cm up. This box is in centimeters: 10 mm is 1 cm.
+  col: r | Noon r | cm | min=5 This box is in centimeters. | max=95 The board is only 90 cm deep. This box is in centimeters: 10 mm is 1 cm.
+  col: a | Altitude a | ° | min=0 | max=90 | fits=atan(h/r),+4
+  col: s | Declination: a − 90 + φ | ° | = a - 90 + lat | tol=0.02 | min=-40 | max=40
+  rows: 6
+  need: 3
+  hand: 6
+  -->
+  <!--OLD steps 6-->
+  <!--CHECK samec
+  ? From date to date you change ___.
+  + nothing but the date :: The same board, the same hole.
+  - the height of the hole :: That would shift one date against the others.
+  -->
+  <!--CHECK r
+  ? r is measured from the foot to ___.
+  + the center of the noon spot ::
+  - the top of the stick :: The height of the hole is h.
+  -->
+</section>
+<section id="graph" data-part="project" data-min="14">
+  <h2>Your graph</h2>
+  <!--OLD graph 1-2-->
+  <!--PLOT climb | Declination against the days since January 1. Fit the wave: its height is the tilt
+  x: d.n | days since January 1
+  y: d.s | declination (degrees)
+  fit: A * sin(360 * (x - c) / 365)
+  slider: A | Tilt: how high the wave goes | 5 | 40 | 0.1 | 12 | °
+  slider: c | Day when it crosses zero, going up | 40 | 120 | 0.5 | 55 | days
+  range: 0 | 365 | -40 | 40
+  -->
+  <!--WRITE steady | Is the Sun climbing at a steady rate? Fastest when? When was δ zero?-->
+  <!--CHECK whole
+  ? You leave room on the time axis for ___.
+  + the whole year ::
+  - only the days you measured :: You will sketch how the curve must go on.
+  -->
+</section>
+<section id="tilt" data-part="project" data-min="10">
+  <h2>The tilt, two ways</h2>
+  <!--OLD graph 3-6
+    Then, in the <a class="go" href="../notebook.html?slot=sun-climb" target="_blank" rel="noopener">notebook ↗</a>, fit a <b>Sine wave</b> to all your points, with the period held at 365 days: its amplitude is the tilt. => Then use the wave you fitted to all your points in part 3, with the period held at 365 days: its amplitude is the tilt.
+  -->
+  <!--FIELDS The tilt
+  slope | Slope at the equinox: degrees climbed ÷ days | ° per day | min=0 The Sun is climbing in spring. | max=1 That is more than your points show. Divide the degrees between two points by the days between them.
+  t1 | Tilt from the slope: 58 × slope | ° | = 58 * slope | min=5 | max=60
+  -->
+  <!--CHECK cross0
+  ? The wave climbs fastest as it crosses ___.
+  + zero, at the equinox ::
+  - its top, at the solstice :: There it stops and turns.
+  -->
+  <!--WRITE agree | Do the two agree? How far do you trust each?-->
+</section>
+<section id="seasons" data-part="project" data-min="6">
+  <h2>What a spring semester sees</h2>
+  <!--OLD seasons 1-4-->
+  <!--CHECK miss
+  ? A spring semester misses both ___.
+  + solstices ::
+  - equinoxes :: You catch the March one.
+  -->
+  <!--WRITE fall | Which would you trust more for the tilt, a spring or a fall semester, and why?-->
+  <!--WRITE tilted | How do you know the Earth’s axis is tilted, and by about how much?-->
+</section>

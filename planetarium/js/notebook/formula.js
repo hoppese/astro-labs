@@ -75,6 +75,7 @@ function tokenize(src) {
     if (/[A-Za-z_]/.test(ch)) { const m = /^[A-Za-z_][A-Za-z_0-9]*/.exec(s.slice(i)); out.push({ t: 'id', v: m[0] }); i += m[0].length; continue; }
     if ('+-*/^(),'.includes(ch)) { out.push({ t: ch }); i++; continue; }
     if (ch === '[') { const m = /^\[([^[\]]*)\]/.exec(s.slice(i)); if (!m || !m[1].trim()) throw new FormulaError('Square brackets hold a column’s letter or its name, like [A] or [B counts].'); out.push({ t: 'id', v: m[1].trim().replace(/\s+/g, ' '), col: true }); i += m[0].length; continue; }
+    if (ch === '√') { out.push({ t: 'id', v: 'sqrt' }); i++; continue; }      // √(x) as the guides print it
     throw new FormulaError(`The character “${ch}” is not something a formula can use.`);
   }
   return out;

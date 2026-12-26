@@ -1,0 +1,131 @@
+<!--
+lab: skynet-star-colors
+left: measure 3
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: a color is a ratio</h2>
+  <!--OLD goal 1-4
+    Afterglow, the notebook, a calculator => Afterglow, a calculator
+  -->
+  <!--OLD idea 1-8-->
+  <!--CHECK hotb
+  ? A hot star gives more light through ___.
+  + B ::
+  - V :: That is a cool star.
+  -->
+  <!--CHECK time
+  ? You divide each count by ___ first.
+  + its exposure time :: Then a short and a long frame can be compared.
+  - the star’s size :: You do not know it.
+  -->
+</section>
+<section id="request" data-part="project" data-min="10">
+  <h2>Part A. Ask for a cluster through two filters</h2>
+  <!--OLD request 1-3-->
+  <!--FIELDS Your four exposures
+  bs | B, short | s | min=0.001 | max=3600
+  bl | B, long | s | min=0.001 | max=3600
+  vs | V, short | s | min=0.001 | max=3600
+  vl | V, long | s | min=0.001 | max=3600
+  -->
+  <!--CHECK sat
+  ? On a bright star the long exposure is ___.
+  + saturated :: So you use the short one.
+  - too faint :: That is the problem with faint stars.
+  -->
+  <!--CHECK four
+  ? You ask for ___ frames.
+  + four :: Short and long, through B and through V.
+  - two :: Read the paragraph again.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="22">
+  <h2>Part B. Measure your stars</h2>
+  <!--OLD measure 1-2
+    In the notebook, one row per star: => In the table below, one row per star:
+  -->
+  <!--OLD measure 4-->
+  <!--FIELDS The two reference stars
+  r1 | True ratio of reference star 1 | | min=0.001 | max=100
+  r2 | True ratio of reference star 2 | | min=0.001 | max=100
+  -->
+  <!--GRID s | Your stars. Put the two reference stars in the first two rows
+  head: Row
+  col: n | Star’s number | | text
+  col: b | B counts | counts
+  col: bt | B time | s | min=0.001 | max=3600
+  col: v | V counts | counts
+  col: vt | V time | s | min=0.001 | max=3600
+  col: q | Your ratio: (B ÷ time) ÷ (V ÷ time) | | = (b / bt) / (v / vt) | tol=0.01
+  rows: 14
+  need: 6
+  hand: 2
+  -->
+  <!--SHOT num | your screenshot with the stars numbered | opt-->
+  <!--CHECK flux
+  ? The table’s <i>Flux</i> is ___.
+  + the star’s counts with the sky taken away ::
+  - the star’s temperature :: That comes later.
+  -->
+  <!--CHECK pair
+  ? You take B and V from ___.
+  + the same pair of frames ::
+  - whichever frames look nicest :: Then the ratio mixes two exposures.
+  -->
+</section>
+<section id="correct" data-part="project" data-min="10">
+  <h2>The correction, and the temperatures</h2>
+  <!--named s_q_1=Reference star 1, your ratio; s_q_2=Reference star 2, your ratio; r1=Reference star 1, true ratio; r2=Reference star 2, true ratio-->
+  <!--OLD temperature 1-2
+    <b>Add Column</b>, Calculate: B counts per second over V counts per second. => The last column in part 3.
+    A second calculated column: the true ratio. => The guide then works out the true ratios.
+  -->
+  <!--FIELDS The correction
+  c1 | From reference star 1 | | = r1 / s_q_1 | tol=0.01
+  c2 | From reference star 2 | | = r2 / s_q_2 | tol=0.01
+  c | Average | | = (c1 + c2) / 2 | tol=0.005
+  -->
+  <!--GRID t | Your stars’ temperatures. The page brings your ratios from part 3
+  head: Row of part 3
+  col: q | Your ratio | | = s_q_1 | page
+  col: u | True ratio | | = q * c | page
+  col: T | Temperature | K | min=1500 | max=80000 | fits=interp(u, [0.268, 3900], [0.347, 4500], [0.47, 5300], [0.549, 5800], [0.667, 6500], [0.759, 7200], [0.863, 8100], [1, 9700], [1.107, 12500], [1.159, 15700], [1.213, 20600], [1.318, 31400]),0.08
+  row: 1 | q=@s_q_1
+  row: 2 | q=@s_q_2
+  row: 3 | q=@s_q_3
+  row: 4 | q=@s_q_4
+  row: 5 | q=@s_q_5
+  row: 6 | q=@s_q_6
+  row: 7 | q=@s_q_7
+  row: 8 | q=@s_q_8
+  row: 9 | q=@s_q_9
+  row: 10 | q=@s_q_10
+  row: 11 | q=@s_q_11
+  row: 12 | q=@s_q_12
+  row: 13 | q=@s_q_13
+  row: 14 | q=@s_q_14
+  need: 6
+  hand: 2
+  -->
+  <!--OLD temperature 3-6-->
+  <!--WRITE agree | Do the two corrections agree?-->
+  <!--CHECK between
+  ? Between two rows of the table you go ___.
+  + in proportion ::
+  - to the hotter row :: As in the planetarium activity.
+  -->
+</section>
+<section id="look" data-part="project" data-min="10">
+  <h2>What your stars say</h2>
+  <!--OLD look 1-->
+  <!--WRITE l1 | Which star is hottest, which coolest? How many times hotter?-->
+  <!--WRITE l2 | Does the order match the colors you see? Which star surprises you?-->
+  <!--WRITE l3 | Are your brightest stars your hottest? Your coolest? Or no pattern?-->
+  <!--WRITE l4 | How far apart are the class’s temperatures for one star? Bigger for hot stars or cool ones? Why?-->
+  <!--WRITE two | How can a camera that sees only brightness tell a star’s temperature? Which of your temperatures do you trust least, and why?-->
+  <!--CHECK keep
+  ? You keep your table because ___.
+  + the H–R diagram project uses the same method ::
+  - Skynet deletes the images :: Read the hand-in list.
+  -->
+</section>

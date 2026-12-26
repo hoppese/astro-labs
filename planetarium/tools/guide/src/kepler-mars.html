@@ -47,10 +47,10 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
   <h3>The drawing</h3>
   <p>Draw large, looking down on the Earth’s North Pole: the Earth goes counterclockwise, and <b>east is counterclockwise</b> from the Sun.</p>
   <ol class="steps">
-    <li><b>The Earth’s orbit.</b> The Sun, and a circle of radius 1 au round it: 10 cm is good.</li>
+    <li><b>The Earth’s orbit.</b> <!--in paper-->Draw the Sun, and a circle of radius 1 au round it: 10 cm is good.</li>
     <li><b>The Earth’s two places.</b> Mark E2 anywhere on the circle. Mark E1 <b>counterclockwise</b> from E2 by the angle from step 2, measured at the Sun. (Short of two laps, the Earth reaches E2 before it gets back to E1.)</li>
     <li><b>The first sight line.</b> At E1, draw the line toward the Sun. Turn from it by the step 1 angle: counterclockwise if Mars was east, clockwise if west. Draw that line long.</li>
-    <li><b>The second sight line.</b> The same at E2, with the step 3 angle.</li>
+    <li><b>The second sight line.</b> <!--in paper-->Draw it the same way at E2, with the step 3 angle.</li>
     <li><b>Mars</b> is where they cross. Measure its distance from the Sun and divide by your 1 au (10 cm).</li>
   </ol>
   <figure class="ix" data-ix="t-mars" id="check">
@@ -97,7 +97,7 @@ lede: Mars goes round the Sun in 687 days and is then back at exactly the same p
     <li><b>Ten Mars years.</b> Click the date at the bottom of the sky, press <b>+1 Mars yr</b>, then <b>Record</b>, Mars still selected. Stop at 10 rows, the last in 2031 (each row a new date). Each reading carries about 1′ of simulated error, as Tycho’s did.</li>
     <li><b>The Earth’s places.</b> Formula columns (<b>Add Column</b> › <b>Calculate from other columns</b>; type λ<sub>0</sub> as a number from row 1) for <i>r</i> (the law of sines above) and the Earth’s direction, then <i>x</i> and <i>y</i>.</li>
     <li><b>The circle.</b> Untick row 1 (the box by its number) to leave it out of the graph. Press <b>Big notebook</b>; in the graph (right) choose <i>x</i> and <i>y</i> for the axes, and under <b>Model</b> choose <b>Circle</b> (it ticks <b>Same scale on both axes</b>). The circle it draws first is only a rough guess: move the sliders (press <b>narrow</b> for smaller steps) until the sum of squares is as small as you can make it. Then read its center and diameter; the radius is half.</li>
-    <li><b>The results.</b> Mars’s distance from the Sun at λ<sub>0</sub> in au; how far off center the Sun is, as a fraction of the radius; and the direction of the center from the Sun (atan of <span class="frac"><span><i>y</i></span><span><i>x</i></span></span>, plus 180° if <i>x</i> is negative). Write these down for Kepler II: its notebook starts empty.</li>
+    <li><b>The results.</b> Mars’s distance from the Sun at λ<sub>0</sub> in au; how far off center the Sun is, as a fraction of the radius; and the direction of the center from the Sun (atan of <span class="frac"><span><i>y</i></span><span><i>x</i></span></span>, plus 180° if <i>x</i> is negative; if the result is below 0°, add 360°). Write these down for Kepler II: its notebook starts empty.</li>
   </ol>
   <aside class="dig" data-title="What can go wrong in Kepler I">
     <ul>

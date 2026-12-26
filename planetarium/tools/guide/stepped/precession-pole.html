@@ -1,0 +1,104 @@
+<!--
+lab: precession-pole
+at: idea=1 then=1 now=3 life=4
+panel: decd
+title: @
+hand: 1.1,2
+left: goal 1; goal 2.2
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: a spinning top</h2>
+  <!--OLD goal 3-->
+  <!--OLD goal 2.1
+    <a href="#steps">The wandering pole</a> => The wandering pole
+  -->
+  <!--OLD idea 1-6-->
+  <!--CHECK cone
+  ? The axis keeps its tilt and ___.
+  + swings slowly round :: Like a spinning top.
+  - stands up straight :: The pull tries to do that, but the axis answers sideways.
+  -->
+  <!--CHECK ofdate
+  ? Positions “of date” use the grid as it was ___.
+  + at the date on the clock ::
+  - in the year 2000 :: That would be J2000.
+  -->
+  <!--CHECK plus90
+  ? The celestial pole is at declination ___.
+  + +90° ::
+  - 0° :: That is the celestial equator.
+  -->
+</section>
+<section id="then" data-part="project" data-min="10">
+  <h2>2701 BC, at Giza</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.2-->
+  <!--SEND [declination of date] the row <b>RA / Dec (of date)</b> of the star’s panel-->
+  <!--GRID old | Two stars in 2701 BC
+  head: Star
+  col: d | Declination of date | ° | get=position | of=row | min=-90 | max=90 | day=-2700-07-01,7300
+  col: p | Distance from the pole: 90 − declination | ° | = 90 - d | tol=0.01
+  row: Thuban
+  row: Polaris
+  hand: 2
+  -->
+  <!--CHECK year0
+  ? 2701 BC shows on the clock as ___.
+  + −2700 :: Astronomers count a year 0.
+  - 2701 :: Read the first step again.
+  -->
+  <!--CHECK blue
+  ? The blue grid is centered on ___.
+  + that date’s pole ::
+  - Polaris :: Polaris was far from the pole then.
+  -->
+</section>
+<section id="now" data-part="project" data-min="14">
+  <h2>Polaris, century by century</h2>
+  <!--OLD steps 2.3-->
+  <!--SEND [declination of date] the row <b>RA / Dec (of date)</b> of Polaris’s panel, once in each year-->
+  <!--GRID pol | Polaris through the centuries
+  head: Row
+  col: y | Year |
+  col: d | Declination of date | ° | get=position | of=Polaris | min=-90 | max=90
+  col: p | Distance from the pole | ° | = 90 - d
+  rows: 18
+  need: 8
+  hand: 1
+  -->
+  <!--PLOT polp | Polaris’s distance from the pole
+  x: pol.y | year
+  y: pol.p | degrees from the pole
+  -->
+  <!--FIELDS Closest
+  cent | The century when Polaris is closest | | text
+  -->
+  <!--OLD steps 7-->
+  <!--CHECK step5
+  ? Until AD 1500 you read it every ___.
+  + 500 years ::
+  - year :: Nothing would change that fast.
+  -->
+  <!--CHECK near
+  ? Polaris is closest to the pole when its declination is ___.
+  + largest :: Nearest to 90°.
+  - zero :: That is as far as the equator.
+  -->
+</section>
+<section id="life" data-part="project" data-min="6">
+  <h2>In your lifetime</h2>
+  <!--OLD steps 2.4
+    Step 4 of the activity panel (top right) => The last step of the activity panel (top right)
+  -->
+  <!--OLD steps 4-6-->
+  <!--FIELDS How far the pole moves
+  P | P, from the activity panel | years | min=10000 | max=60000
+  t | Your t | years | start=80
+  mv | Distance moved | ° | = t / P * 143
+  -->
+  <!--CHECK around
+  ? The way round the pole’s circle is ___ of sky.
+  + 143° :: It is a small circle.
+  - 360° :: Only a circle all round the sky is 360°.
+  -->
+</section>

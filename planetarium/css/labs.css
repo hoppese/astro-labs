@@ -178,6 +178,8 @@ html.nb-slim .bottombar .place { display: none; }
 .lab-card .lab-back .btn[hidden] { display: none; }
 .lab-card .lab-back .linkish { background: none; border-color: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; padding: 4px 6px; }
 .lab-card .lab-back .linkish:hover { color: var(--text); }
+.lab-card .lab-via { margin: 0 0 7px; font-size: 12.5px; color: #e8cf9a; }
+.lab-card .lab-date { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; } .lab-card .lab-date .btn { padding: 4px 10px; min-height: 28px; font-variant-numeric: tabular-nums; }
 .lab-card .lab-lost { margin: 0 0 7px; color: var(--muted); font-size: 11.5px; }
 .lab-card .lab-lost b { font-weight: 600; color: #c8d3e0; }
 /* the same button in the title bar: when the card is folded, and on a phone or a low window always (the card scrolls there, and the button would scroll away) */

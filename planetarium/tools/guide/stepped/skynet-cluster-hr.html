@@ -1,0 +1,132 @@
+<!--
+lab: skynet-cluster-hr
+left: measure 3
+-->
+<!--WORDS
+  the same ratio as above => the same ratio as in part 1
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: one distance for every star</h2>
+  <!--OLD goal 1-5
+    the notebook or graph paper => graph paper
+  -->
+  <!--OLD idea 1-4-->
+  <!--CHECK same
+  ? In a cluster, the star that looks brighter really is ___.
+  + more luminous :: All are at nearly the same distance.
+  - nearer :: The distances are nearly the same.
+  -->
+  <!--CHECK across
+  ? A plot of brightness against color is an H–R diagram because color tells ___.
+  + temperature ::
+  - distance :: No distances are needed.
+  -->
+</section>
+<section id="request" data-part="project" data-min="8">
+  <h2>Ask for your cluster again (two weeks before)</h2>
+  <!--OLD request all-->
+  <!--FIELDS Your four exposures
+  bs | B, short | s | min=0.001 | max=3600
+  bl | B, long | s | min=0.001 | max=3600
+  vs | V, short | s | min=0.001 | max=3600
+  vl | V, long | s | min=0.001 | max=3600
+  -->
+  <!--CHECK onlyone
+  ? The second request is sent by ___.
+  + one member of the team :: Telescope time is shared by the whole class.
+  - everybody in the team :: One set of four frames is enough for the team.
+  -->
+</section>
+<section id="correction" data-part="project" data-min="10">
+  <h2>The new correction</h2>
+  <!--OLD measure 1-->
+  <!--OLD measure 2.1-2.2-->
+  <!--GRID r | The two reference stars
+  head: Star
+  col: t | True ratio (given) | | min=0.001 | max=100
+  col: b | B counts | counts
+  col: v | V counts | counts
+  col: p | Pair: 1 long, 2 short | | min=1 | max=2
+  col: y | Your ratio: B counts per second ÷ V counts per second | | = (b / ((2 - p) * bl + (p - 1) * bs)) / (v / ((2 - p) * vl + (p - 1) * vs)) | tol=0.01
+  col: c | Correction: true ÷ yours | | = t / y | tol=0.01
+  row: Reference 1
+  row: Reference 2
+  hand: 2
+  -->
+  <!--FIELDS The correction
+  c | Average | | = avg(r_c) | tol=0.005
+  -->
+  <!--WRITE agree | Do the two agree?-->
+  <!--CHECK night
+  ? Your star-colors correction does not carry over because ___.
+  + these frames come from another night ::
+  - the stars have changed color :: They have not.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="50">
+  <h2>Measure thirty or more stars</h2>
+  <!--OLD measure 2.3-2.8-->
+  <!--OLD measure 4-->
+  <p>Type the counts as Afterglow gives them, and which pair of frames they are from: 1 for the long pair, 2 for the short. You work out the first two stars. The page does the rest with your exposure times and your correction. Leave out the reference stars.</p>
+  <!--GRID s | Your stars
+  head: Row
+  col: n | Star’s number | | text
+  col: b | B counts | counts
+  col: v | V counts | counts
+  col: p | Pair: 1 long, 2 short | | min=1 | max=2
+  col: m | V counts per second | | = v / ((2 - p) * vl + (p - 1) * vs) | tol=0.01
+  col: k | True ratio (color) | | = b / ((2 - p) * bl + (p - 1) * bs) / m * c | tol=0.02 | min=0.1 That is redder than any normal star. Is the B count of this star too small, or from another pair? | max=1.6 That is bluer than any star. Are B and V the wrong way round, or from different pairs?
+  rows: 40
+  need: 10
+  hand: 2
+  -->
+  <!--CHECK inst
+  ? Another telescope would give every star’s V counts per second ___.
+  + the same number of times larger or smaller :: So the picture only moves up or down.
+  - changed by a different amount for each star :: It treats them all alike.
+  -->
+  <!--CHECK crowd
+  ? You pick stars with ___.
+  + room around each ::
+  - many close neighbors :: Their light would run together.
+  -->
+</section>
+<section id="diagram" data-part="project" data-min="15">
+  <h2>Your diagram</h2>
+  <!--OLD diagram all
+    Plot by hand on graph paper, or in the notebook with no trend line. => Plot by hand on graph paper, or use the graph below.
+  -->
+  <!--PLOT d | Brightness against color: blue on the left, bright at the top
+  x: s.k | true ratio (blue on the left)
+  y: s.m | V counts per second
+  log: x | y
+  flip: x
+  -->
+  <!--SHOT mine | your own diagram, with its temperature scale, and the class diagram | opt-->
+  <!--WRITE chose | Why does an ordinary scale not suit the brightness? Which stars did you leave out, and why?-->
+  <!--WRITE class | What becomes clearer with the class’s stars?-->
+  <!--CHECK left
+  ? Blue stars go on the ___.
+  + left ::
+  - right :: Then temperature would run the wrong way.
+  -->
+</section>
+<section id="read" data-part="project" data-min="12">
+  <h2>Read your diagram</h2>
+  <!--OLD read 1-3-->
+  <!--WRITE r1 | Where do most of your stars lie? From which corner to which?-->
+  <!--WRITE r2 | Are there stars well off the band? What does their place say?-->
+  <!--FIELDS Brightest and faintest on your band
+  hi | V counts per second, brightest |
+  lo | V counts per second, faintest |
+  q | How many times more light | | = hi / lo | tol=0.01
+  -->
+  <!--WRITE r4 | Which features appear in both diagrams? What is missing from yours, and why?-->
+  <!--WRITE r5 | Are the brightest stars the hottest?-->
+  <!--WRITE two | Why does a cluster let you skip the distances, and what does your diagram show about stars? (Two sentences.)-->
+  <!--CHECK ratio
+  ? The ratio of the V counts per second is the ratio of the ___.
+  + luminosities :: At one distance.
+  - temperatures :: Those come from the color.
+  -->
+</section>

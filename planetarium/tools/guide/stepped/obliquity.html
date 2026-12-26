@@ -1,0 +1,90 @@
+<!--
+lab: obliquity
+doing: result=guide
+at: idea=1 june=1 december=4 result=5
+panel: alt events
+title: @
+lede: The Earth spins on a tilted axis. That sets the height of the noon Sun through the year. Measure the noon Sun at the two solstices, and you have the tilt, and something about where you stand.
+hand: 1.1-1.2,2
+left: goal 1; goal 2; idea 7
+-->
+<!--WORDS
+  The table for each activity you did, with your working. => Your two noon readings, with their dates.
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: a tilted axis that keeps pointing the same way</h2>
+  <!--OLD goal 3-->
+  <!--OLD idea 1-6-->
+  <!--OLD idea 8-->
+  <!--CHECK lean
+  ? In June the northern half of the Earth leans ___ the Sun.
+  + toward :: And in December away from it.
+  - away from :: That is December.
+  -->
+  <!--CHECK ecl
+  ? The Sun’s yearly path among the stars is called the ___.
+  + ecliptic ::
+  - meridian :: The meridian is the north–south line in your own sky.
+  -->
+  <!--CHECK dif
+  ? Subtracting the two solstice altitudes gives ___ the tilt.
+  + twice :: So you divide by 2.
+  - exactly :: Look at the first equation: there is a 2 under the line.
+  -->
+</section>
+<section id="june" data-part="project" data-min="10">
+  <h2>The June noon Sun</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-2.3-->
+  <!--SEND [altitude] the row <b>Az / Alt</b> of the Sun’s panel (left)-->
+  <!--GRID noon | The Sun at local noon
+  head: Solstice
+  col: d | Date and time of local noon | | text | get=time
+  col: a | Sun’s altitude at noon | ° | get=position.alt | of=Sun | fx=refraction:off | min=0 | max=90
+  row: June
+  -->
+  <!--CHECK ha
+  ? At local noon the <b>Hour angle</b> reads ___.
+  + 00h 00m 00s :: The Sun is on the green line.
+  - 12h 00m 00s :: That is midnight.
+  -->
+  <!--CHECK night
+  ? If the solstice comes in the middle of the night, you ___.
+  + step to the nearest noon :: The Sun’s height hardly changes in a day around a solstice.
+  - wait a year :: The nearest noon is good enough.
+  -->
+</section>
+<section id="december" data-part="project" data-min="6">
+  <h2>The December noon Sun</h2>
+  <!--OLD steps 2.4
+    then steps 2 and 3 => then find local noon and read the altitude as before
+  -->
+  <!--GRID noon2 | The Sun at local noon
+  head: Solstice
+  col: d | Date and time of local noon | | text | get=time
+  col: a | Sun’s altitude at noon | ° | get=position.alt | of=Sun | fx=refraction:off | min=0 | max=90
+  row: December
+  -->
+  <!--OLD steps 3-->
+  <!--CHECK lower
+  ? In December the noon Sun over Richmond is ___ than in June.
+  + lower ::
+  - higher :: Compare your two numbers.
+  -->
+</section>
+<section id="result" data-part="project" data-min="8">
+  <h2>The tilt, and where you stand</h2>
+  <!--OLD steps 2.5-->
+  <!--FIELDS Your results
+  tilt | Half the difference: the tilt | ° | = (noon_a_1 - noon2_a_1) / 2 | tol=0.002 | min=5 | max=45
+  mean | The average of the two altitudes | ° | = (noon_a_1 + noon2_a_1) / 2 | tol=0.002
+  rest | 90° minus the average | ° | = 90 - mean | tol=0.002
+  -->
+  <!--OLD idea 7-->
+  <!--WRITE stand | What does the average tell you about where you stand?-->
+  <!--CHECK drop
+  ? Adding the two altitudes makes the ___ drop out.
+  + tilt :: What is left is the height of the celestial equator.
+  - Sun :: One altitude is above the equator by the tilt, the other below it.
+  -->
+</section>

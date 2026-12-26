@@ -1,0 +1,76 @@
+<!--
+lab: sidereal-day
+at: idea=1 star=1 sun=3 turns=4
+from: obliquity
+title: @
+lede: The Earth turns once against the stars in a sidereal day, and from noon to noon in a solar day. They are not the same, because the Earth also moves along its orbit. Time both.
+hand: 1.5
+left: sidereal-day 4
+-->
+<section id="idea" data-part="project" data-min="6">
+  <h2>The idea: a turn by the stars</h2>
+  <!--OLD sidereal-day 1-3-->
+  <!--CHECK against
+  ? A sidereal day is one turn of the Earth against the ___.
+  + stars ::
+  - Sun :: That is a solar day.
+  -->
+  <!--CHECK extra
+  ? To bring noon back, the Earth must turn ___.
+  + a little more than once :: It has moved along its orbit meanwhile.
+  - exactly once :: Look at the orange part of the figure.
+  -->
+</section>
+<section id="star" data-part="project" data-min="10">
+  <h2>A star, two nights running</h2>
+  <!--OPEN-->
+  <!--OLD sidereal-day 6.1-6.2-->
+  <!--SEND the time between the two marks, in the Stopwatch card-->
+  <!--FIELDS The star
+  name | Your star | | text
+  m1 | On the meridian, first night | | text | get=time | nth=1/2
+  m2 | On the meridian, next night | | text | get=time | after=m1 | nth=2/2
+  sd | The time between: one sidereal day | s | get=time | between=m1,m2 | min=80000 | max=92000 | unlike=86400,0.00002 This is exactly one day by the clock. Step the clock until the star’s hour angle reads 00h 00m 00s again, and mark that moment.
+  -->
+  <!--OLD sidereal-day 8-->
+  <!--CHECK east
+  ? You pick a star a little to the ___ of the green line.
+  + left (east) :: The sky will carry it to the line.
+  - right (west) :: It has already crossed.
+  -->
+  <!--CHECK minus
+  ? A minus sign on the hour angle means the star ___.
+  + has not reached the green line yet ::
+  - is below the horizon :: The hour angle tells the time to the green line.
+  -->
+</section>
+<section id="sun" data-part="project" data-min="12">
+  <h2>The Sun, noon to noon</h2>
+  <!--OLD sidereal-day 6.3-->
+  <!--SEND each time between two marks-->
+  <!--GRID sun | The Sun’s day, on two dates
+  head: Noons
+  col: d | Date | | text | get=time
+  col: l | Noon to the next noon | s | get=time | min=80000 | max=92000 | unlike=sd,0.0005 This is your star’s day. Mark two noons of the Sun.
+  rows: 2
+  -->
+  <!--CHECK months
+  ? The two dates should be ___ apart.
+  + a few months ::
+  - a few minutes :: You want to see whether the day changes through the year.
+  -->
+  <!--WRITE same | Is the solar day always the same length?-->
+</section>
+<section id="turns" data-part="project" data-min="6">
+  <h2>Count the turns</h2>
+  <!--OLD sidereal-day 6.4-->
+  <!--FIELDS The turns in a year
+  turns | Turns by the stars in a year | turns | = 365.24 * 24 * 3600 / sd | tol=0.0005 | keep
+  more | More turns than days | | = turns - 365.24 | tol=0.05
+  -->
+  <!--CHECK yr
+  ? You divide the seconds in a year by the length of ___.
+  + your star’s day ::
+  - the Sun’s day :: That would just give the number of days.
+  -->
+</section>

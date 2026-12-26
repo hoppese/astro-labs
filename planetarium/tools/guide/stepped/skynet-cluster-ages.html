@@ -1,0 +1,190 @@
+<!--
+lab: skynet-cluster-ages
+left: diagram 1; diagram 2.1-2.2
+needs: Your table and diagram from the <a href="skynet-cluster-hr.html">cluster H–R diagram</a> project.
+-->
+<section id="idea" data-part="project" data-min="9">
+  <h2>The idea: the heavy stars go first</h2>
+  <!--OLD goal 1-3
+    Afterglow, the notebook, a calculator => Afterglow, a calculator
+  -->
+  <!--OLD idea 1-8-->
+  <!--CHECK first
+  ? The first stars to leave the main sequence are ___.
+  + the heavy, blue ones ::
+  - the light, red ones :: They burn slowly.
+  -->
+  <!--CHECK z
+  ? Z is the same for every star in ___.
+  + one frame ::
+  - the whole sky :: Another telescope or night has another Z.
+  -->
+</section>
+<section id="request" data-part="project" data-min="14">
+  <h2>Request your clusters</h2>
+  <!--OLD request all-->
+  <!--FIELDS Your three clusters
+  y | The young open cluster | | text
+  o | The older open cluster | | text
+  g | The globular | | text
+  -->
+  <!--GRID x | The exposure times of your two new clusters
+  head: Cluster
+  col: bs | B, short | s | min=0.001 | max=3600
+  col: bl | B, long | s | min=0.001 | max=3600
+  col: vs | V, short | s | min=0.001 | max=3600
+  col: vl | V, long | s | min=0.001 | max=3600
+  row: The older open cluster
+  row: The globular
+  -->
+  <!--CHECK bv
+  ? For each cluster you ask for B and V, each with ___.
+  + a short and a long exposure ::
+  - only a long exposure :: The bright stars would be saturated.
+  -->
+  <!--CHECK chile
+  ? For the globular you tick ___.
+  + only telescopes in Chile :: It is far south in the sky.
+  - the telescopes you used for M35 :: From North America it hardly rises.
+  -->
+</section>
+<section id="measure" data-part="project" data-min="55">
+  <h2>Measure the older open cluster</h2>
+  <!--OLD measure all-->
+  <!--GRID ra | Its reference stars
+  head: Star
+  col: t | B − V from the catalog (given in class) | | min=-0.4 | max=2.2
+  col: b | B counts | counts
+  col: v | V counts | counts
+  col: p | Pair: 1 long, 2 short | | min=1 | max=2
+  col: k | b − v, worked out by the page | | = -2.5 * log((b / ((2 - p) * x_bl_1 + (p - 1) * x_bs_1)) / (v / ((2 - p) * x_vl_1 + (p - 1) * x_vs_1))) | page
+  col: z | Z = (B − V) − (b − v) | | = t - k | tol=0.005 | min=-3 That is a very large correction. Are B and V the wrong way round, or from different pairs? | max=3 That is a very large correction. Are B and V the wrong way round, or from different pairs?
+  row: Reference 1
+  row: Reference 2
+  row: Reference 3
+  need: 2
+  hand: 3
+  -->
+  <p>One minus sign after another: taking away −0.12 is the same as adding 0.12.</p>
+  <!--FIELDS Its correction and its dust
+  Z | Z, the average | | = avg(ra_z) | tol=0.01
+  E | E(B − V), given in class | | min=0 | max=1.5
+  -->
+  <p>Now the other stars. The guide works out two columns from your counts: b − v + Z − E(B − V), the dust-free color, and v, the brightness.</p>
+  <!--GRID a | The older open cluster
+  head: Row
+  col: n | Star’s number | | text
+  col: b | B counts | counts
+  col: v | V counts | counts
+  col: p | Pair: 1 long, 2 short | | min=1 | max=2
+  col: k | B − V, dust-free | | = -2.5 * log((b / ((2 - p) * x_bl_1 + (p - 1) * x_bs_1)) / (v / ((2 - p) * x_vl_1 + (p - 1) * x_vs_1))) + Z - E | page
+  col: m | v | | = -2.5 * log(v / ((2 - p) * x_vl_1 + (p - 1) * x_vs_1)) | page
+  rows: 40
+  need: 10
+  hand: 1
+  -->
+  <!--CHECK pair
+  ? A star is saturated in the long B frame. You take ___.
+  + both counts from the short frames :: B and V always come from the same pair.
+  - B from the short frame and V from the long one :: Then the color would be wrong.
+  -->
+</section>
+<section id="globular" data-part="project" data-min="50">
+  <h2>Measure the globular</h2>
+  <p>The same steps as in part 3, with the globular’s four frames. Its middle is too crowded: choose stars well outside it. You want <b>faint</b> stars above all, down to the faintest you can measure: the turnoff is among them. Take the bright ones, red and blue, too.</p>
+  <!--GRID rg | Its reference stars
+  head: Star
+  col: t | B − V from the catalog (given in class) | | min=-0.4 | max=2.2
+  col: b | B counts | counts
+  col: v | V counts | counts
+  col: p | Pair: 1 long, 2 short | | min=1 | max=2
+  col: k | b − v, worked out by the page | | = -2.5 * log((b / ((2 - p) * x_bl_2 + (p - 1) * x_bs_2)) / (v / ((2 - p) * x_vl_2 + (p - 1) * x_vs_2))) | page
+  col: z | Z = (B − V) − (b − v) | | = t - k | tol=0.005 | min=-3 That is a very large correction. Are B and V the wrong way round, or from different pairs? | max=3 That is a very large correction. Are B and V the wrong way round, or from different pairs?
+  row: Reference 1
+  row: Reference 2
+  row: Reference 3
+  need: 2
+  hand: 3
+  -->
+  <p>One minus sign after another: taking away −0.12 is the same as adding 0.12.</p>
+  <!--FIELDS Its correction and its dust
+  Zg | Z, the average | | = avg(rg_z) | tol=0.01
+  Eg | E(B − V), given in class | | min=0 | max=1.5
+  -->
+  <!--GRID g2 | The globular
+  head: Row
+  col: n | Star’s number | | text
+  col: b | B counts | counts
+  col: v | V counts | counts
+  col: p | Pair: 1 long, 2 short | | min=1 | max=2
+  col: k | B − V, dust-free | | = -2.5 * log((b / ((2 - p) * x_bl_2 + (p - 1) * x_bs_2)) / (v / ((2 - p) * x_vl_2 + (p - 1) * x_vs_2))) + Zg - Eg | page
+  col: m | v | | = -2.5 * log(v / ((2 - p) * x_vl_2 + (p - 1) * x_vs_2)) | page
+  rows: 40
+  need: 10
+  hand: 1
+  -->
+  <!--CHECK own
+  ? The globular’s Z comes from ___.
+  + reference stars in its own frames ::
+  - the other cluster’s frames :: Those have their own Z.
+  -->
+</section>
+<section id="diagram" data-part="project" data-min="20">
+  <h2>Your color–magnitude diagrams</h2>
+  <p>The colors on these graphs have your Z in them already, and the dust is taken off.</p>
+  <!--OLD diagram 2.3-2.5
+    In <b>Graph options</b>, tick <b>Flip vertical axis</b>, so brighter is higher. => Brighter is higher.
+  -->
+  <!--OLD diagram 3-5-->
+  <p>Your young cluster is on the diagram you made in the H–R diagram project. There the color is the true ratio: the table in the next part has both.</p>
+  <!--PLOT da | The older open cluster
+  x: a.k | B − V, dust-free
+  y: a.m | v
+  flip: y
+  -->
+  <!--PLOT dg | The globular
+  x: g2.k | B − V, dust-free
+  y: g2.m | v
+  flip: y
+  -->
+  <!--SHOT marked | your diagrams, with the turnoff marked | opt-->
+  <!--WRITE outs | The stars you left out, and why | opt-->
+  <!--CHECK dust
+  ? Dust makes every star look ___.
+  + redder and fainter ::
+  - bluer and brighter :: Look at the figure.
+  -->
+  <!--CHECK hbranch
+  ? In the globular, a row of blue stars far above the turnoff is ___.
+  + its horizontal branch :: Old stars that were red giants already, and now burn helium.
+  - the top of its main sequence :: The main sequence ends at the turnoff.
+  -->
+</section>
+<section id="age" data-part="project" data-min="14">
+  <h2>From the turnoff to an age</h2>
+  <!--OLD age 1-5-->
+  <p>On the calculator (the round button), type a mass of 3.0 as <b>10 × 3.0^−2.5</b>. The ^ key is “to the power”. If your globular’s turnoff did not show, leave its row empty and say so below.</p>
+  <!--GRID t | The turnoffs
+  head: Cluster
+  col: c | Turnoff color: B − V, or the true ratio | | min=-0.4 | max=2
+  col: r | Range, either way | | min=0 | max=0.6
+  col: M | Mass, from the table | Suns | min=0.3 | max=40
+  col: y | Age: 10 billion × M^(−2.5) | billion years | = 10 * M^(-2.5) | tol=0.02
+  row: Young open
+  row: Older open
+  row: Globular
+  need: 2
+  hand: 3
+  -->
+  <!--FIELDS Ratio first
+  q | The older open cluster is this many times older | | = (t_M_2 / t_M_1)^(-2.5) | tol=0.02 | min=1 | max=1000
+  -->
+  <!--WRITE range | The ages again, with your range of turnoff colors-->
+  <!--OLD age 6-7-->
+  <!--WRITE odd | Is the globular the oldest of your three, or not? What is odd about its age from the table, and why? (Two sentences.)-->
+  <!--CHECK fast
+  ? A star twice as heavy lives ___.
+  + a much shorter time :: More fuel, but burned far faster.
+  - twice as long :: It burns its fuel much faster.
+  -->
+</section>

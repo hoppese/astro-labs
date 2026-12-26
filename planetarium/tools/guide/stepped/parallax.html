@@ -1,0 +1,169 @@
+<!--
+lab: parallax
+safety: day
+at: idea=1 cygni=1 loop=3
+panel: poseast posnorth
+hand: 1.1,1.2,2
+left: goal 1; part2 6.2; part2 6.3; part2 6.4; part2 14; part2 4; part2 7; part2 11; proper-motion 8
+-->
+<!--WORDS
+  the three-star table, with your loop or graphs and working, => the table for 61 Cygni, with your graphs,
+  Part 1 => Part A
+  Part 2 => Part B
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: the nearer, the bigger the jump</h2>
+  <!--OLD goal 2-4-->
+  <!--OLD idea 1-5-->
+  <!--CHECK nearer
+  ? Nearby things jump ___ far ones.
+  + more than ::
+  - less than :: Try it with your thumb.
+  -->
+  <!--CHECK half
+  ? The parallax is ___ the shift from January to July.
+  + half :: The two ends are two radii apart.
+  - twice :: Look at the figure again.
+  -->
+</section>
+<section id="triangle" data-part="project" data-min="7">
+  <h2>From the angle to the distance</h2>
+  <!--OLD triangle 1-9-->
+  <!--CHECK pc
+  ? A star with a parallax of 0.5″ is at ___.
+  + 2 parsecs :: Half the parallax, twice as far.
+  - 0.5 parsecs :: It is 1 divided by the parallax.
+  -->
+  <!--CHECK pardeg
+  ? A pardegree is the distance at which one field au spans ___.
+  + 1° ::
+  - 1″ :: That is the parsec.
+  -->
+</section>
+<section id="field" data-part="project" data-min="30" data-skip="Not done outdoors? The photo app opens only with your class’s link, and the sky half of this activity does not need it.">
+  <h2>Part A, outdoors: the photos</h2>
+  <p>This part and the next are a session of their own, on a field, with the photo app. If your class has not done it, go on to the stars with the button at the end of the part.</p>
+  <!--OLD part1 1-4
+     (The app is not open to the public yet.) =>
+  -->
+  <!--OLD part1 5.1-5.4-->
+  <!--FIELDS Your prediction
+  pr | Which cone will shift more, and by how much if one is twice as far? | | text
+  -->
+  <!--CHECK back
+  ? The background should be ___.
+  + as far away as you can see ::
+  - close behind the cones :: Then it shifts too.
+  -->
+  <!--CHECK zoom
+  ? After calibrating the camera you ___.
+  + never change the lens or the zoom ::
+  - zoom in on each cone :: Every angle would then be wrong.
+  -->
+</section>
+<section id="cones" data-part="project" data-min="20" data-skip="Not done outdoors? The photo app opens only with your class’s link, and the sky half of this activity does not need it.">
+  <h2>Part A, outdoors: measure the cones</h2>
+  <!--OLD part1 5.5-5.7
+    in the notebook: => in the table below:
+    Subtracting is your job. => The app does not subtract them.
+     (If the app writes tan <i>p</i>, it is the same thing for angles this small.) =>
+  -->
+  <aside class="dig" data-title="If the app writes tan p"><p>The app may write tan <i>p</i> where this guide writes <i>p</i>. For angles this small it is the same thing.</p></aside>
+  <!--GRID k | The two cones
+  head: Cone
+  col: a | Angle from the reference, January | ° | min=-90 | max=90
+  col: b | Angle from the reference, July | ° | min=-90 | max=90
+  col: s | Shift, July − January (without a minus sign) | ° | = abs(b - a) | tol=0.02
+  col: p | Parallax: half the shift | ° | = s / 2 | tol=0.02 | min=0.2 | max=45
+  col: d | Distance: 57.3 ÷ p | field au | = 57.3 / p | tol=0.02
+  col: q | Distance: 1 ÷ p | pardegrees | = 1 / p | tol=0.02
+  row: Near cone
+  row: Far cone
+  -->
+  <!--OLD part1 7-10-->
+  <!--SHOT summary | the summary picture from the app’s last screen | opt-->
+  <!--WRITE april | Is the far cone’s parallax about half as big? What did April show you?-->
+  <!--CHECK feature
+  ? In every photo you tap ___ of the reference.
+  + the same feature ::
+  - a different feature :: Then the angles do not belong together.
+  -->
+</section>
+<section id="same" data-part="project" data-min="4">
+  <h2>The same thing twice</h2>
+  <!--OLD same 1-3-->
+  <!--CHECK peg
+  ? In the sky, the peg at the center of the circle becomes ___.
+  + the Sun ::
+  - the Earth :: The Earth is you, walking round the circle.
+  -->
+</section>
+<section id="cygni" data-part="project" data-min="20">
+  <h2>Part B: 61 Cygni, as Bessel did it</h2>
+  <!--OLD part2 1-3-->
+  <!--OPEN-->
+  <!--OLD part2 6.1-->
+  <p>Each month send <b>Moved east</b> and <b>Moved north</b> to this guide: how far the star is from its average place, in arcseconds. Then press <b>+1 month</b> (on the activity’s card) and send both again, 12 times. Each reading carries a small error, as a real one does.</p>
+  <!--SEND <b>Moved east</b> and <b>Moved north</b> in the star’s panel-->
+  <!--GRID s | 61 Cygni A, month by month
+  head: Date
+  col: y | Date as a decimal year | yr
+  col: e | East | ″ | get=position | of=61 Cygni | is=east | fx=parallax:on,properMotion:off,aberration:off | min=-4 | max=4
+  col: n | North | ″ | get=position | of=61 Cygni | is=north | fx=parallax:on,properMotion:off,aberration:off | min=-4 | max=4
+  row: June 1, 2026 | y=2026.414
+  row: July 1 | y=2026.496
+  row: August 1 | y=2026.581
+  row: September 1 | y=2026.666
+  row: October 1 | y=2026.748
+  row: November 1 | y=2026.833
+  row: December 1 | y=2026.915
+  row: January 1, 2027 | y=2027.000
+  row: February 1 | y=2027.085
+  row: March 1 | y=2027.162
+  row: April 1 | y=2027.247
+  row: May 1 | y=2027.329
+  row: June 1, 2027 | y=2027.414
+  need: 8
+  -->
+  <!--CHECK ellipse
+  ? Through the year the star goes round ___.
+  + a small ellipse ::
+  - a straight line :: Only a star in the plane of the Earth’s orbit does that.
+  -->
+  <!--CHECK axis
+  ? The parallax is ___ of the ellipse.
+  + half the long axis ::
+  - the whole long axis :: The distance would come out half as big.
+  -->
+</section>
+<section id="loop" data-part="project" data-min="12">
+  <h2>The loop, and the distance</h2>
+  <!--PLOT path | The loop on the sky
+  x: s.e | east (arcseconds)
+  y: s.n | north (arcseconds)
+  -->
+  <p>The curve below knows where the star is, and where the Earth was on each date. It does not know how far the star is. Move the slider <i>p</i> until the curve swings as much as your points do and the sum of squared residuals is as small as you can get it. (A residual is how far a point is from the curve, up or down.) If the curve sits too high or too low, move the starting place.</p>
+  <!--PLOT wave | East against the date, and the curve you move
+  x: s.y | date (years)
+  y: s.e | east (arcseconds)
+  fit: x0 + p * (0.6677 * sin(280.6 + 360 * (x - 2026) + 1.9 * sin(360 * (x - 2026) - 2.5)) + 0.6858 * cos(280.6 + 360 * (x - 2026) + 1.9 * sin(360 * (x - 2026) - 2.5)))
+  slider: p | Parallax p | 0.02 | 1 | 0.002 | 0.1 | ″
+  slider: x0 | Starting place | -0.5 | 0.5 | 0.005 | 0.1 | ″
+  -->
+  <!--OLD part2 6.5-->
+  <!--FIELDS 61 Cygni A
+  d | Distance | pc | = 1 / p | tol=0.01 | min=1 | max=40
+  ly | Distance | light-years | = d * 3.26 | tol=0.01 | min=3 | max=120
+  -->
+  <!--OLD part2 6.6-->
+  <!--OLD part2 15
+    <b>narrow</b> gives finer steps. => The arrow keys give the finest steps.
+    untick its row. It stays in the table but leaves the graph and the fit. => clear its boxes, measure that date again and send it again.
+  -->
+  <!--WRITE bessel | What would Bessel have had to untangle?-->
+  <!--CHECK oneover
+  ? The distance in parsecs is ___.
+  + 1 divided by p in arcseconds ::
+  - p times 3.26 :: 3.26 turns parsecs into light-years.
+  -->
+</section>

@@ -1,0 +1,121 @@
+<!--
+lab: months
+safety: none the Sun is only spoken of here, and nobody looks at the sky
+at: idea=1 rule=1 synodic=1 sidereal=2 lunar=3 compare=4
+panel: eclon events
+-->
+<!--WORDS
+  by up to a quarter of an hour, and => by a quarter of an hour or so, and
+  lunar day can differ from the average by hours. => lunar day can differ from the average: a month by hours, a lunar day by some minutes.
+-->
+<section id="idea" data-part="project" data-min="7">
+  <h2>The idea: one runner lapping another</h2>
+  <!--OLD goal 1-2-->
+  <!--OLD idea 1-4-->
+  <!--CHECK syn
+  ? From one full Moon to the next is one ___ month.
+  + synodic :: Phase to phase.
+  - sidereal :: That one is star to star.
+  -->
+  <!--CHECK year
+  ? The Sun goes once round the sky, eastward, in one ___.
+  + year :: Much slower than the Moon.
+  - month :: The Moon does that. The Sun is the slow runner.
+  -->
+</section>
+<section id="rule" data-part="project" data-min="7">
+  <h2>One rule for the months and the lunar day</h2>
+  <!--OLD rule 1-3-->
+  <!--OLD lunarday 1-4-->
+  <!--CHECK laps
+  ? The rule counts everything in ___.
+  + laps per day :: Then the laps can be subtracted.
+  - kilometers per hour :: No distances are needed here.
+  -->
+  <!--CHECK over
+  ? To turn an answer in days into hours, multiply by ___.
+  + 24 ::
+  - 365.25 :: That is the number of days in a year.
+  -->
+</section>
+<section id="synodic" data-part="project" data-min="10">
+  <h2>Phase to phase</h2>
+  <!--OPEN-->
+  <!--OLD steps 2.1-->
+  <!--SEND each of the two full Moons, in the Events finder-->
+  <!--FIELDS The synodic month
+  fm1 | First full Moon (UTC) | | text | get=time | is=Full Moon
+  fm2 | Last full Moon (UTC) | | text | get=time | after=fm1 | is=Full Moon
+  gapd | Days between them (the calculator counts them) | days | between=fm1,fm2 | min=50 | max=400
+  nmon | How many months between them? | months | min=1 | max=13
+  syn | Synodic month, the average | days | = gapd / nmon | tol=0.002 | min=25 | max=35
+  -->
+  <!--CHECK why5
+  ? You time several months, not one, because ___.
+  + one month is not the average month :: A small error is also shared out over all of them.
+  - the Moon is only full twice a year :: It is full about once a month.
+  -->
+  <!--CHECK only
+  ? In the Events finder, the second list says ___.
+  + Full Moons only ::
+  - Solar eclipses :: Look at the step again.
+  -->
+</section>
+<section id="sidereal" data-part="project" data-min="12">
+  <h2>Star to star</h2>
+  <!--OLD steps 2.2-->
+  <!--SEND <b>Ecliptic longitude</b> in the Moon’s panel, and beside the clock for the date and time-->
+  <!--FIELDS The sidereal month
+  lon1 | Ecliptic longitude at the start | ° | get=position | at=st1,120 | min=0 | max=360 | of=Moon
+  st1 | Date and time at the start | | text | get=time
+  lon2 | Ecliptic longitude when it is back | ° | get=position | at=st2,120 | min=0 | max=360 | of=Moon
+  st2 | Date and time when it is back | | text | get=time | after=st1
+  sid | How long that took | days | get=time | between=st1,st2 | min=20 | max=35 | unlike=syn,0.01 This is the time from full Moon to full Moon. Here the Moon must come back to the same longitude among the stars.
+  -->
+  <!--CHECK eclon
+  ? Ecliptic longitude says how far round the sky the Moon is, along ___.
+  + the Sun’s yearly path :: It goes from 0° to 360°.
+  - your horizon :: That is the azimuth.
+  -->
+  <!--CHECK backto
+  ? You stop when the Moon’s longitude is back at ___.
+  + your first number :: Then the Moon is beside the same stars again.
+  - zero :: Any start will do. Compare with your own first number.
+  -->
+</section>
+<section id="lunar" data-part="project" data-min="12">
+  <h2>Meridian to meridian</h2>
+  <!--OLD steps 2.3-->
+  <!--SEND the time between the two marks, in the Stopwatch card-->
+  <!--FIELDS The lunar day
+  lday | Moon on the meridian, twice: the time between | h | get=time | min=23 | max=27 | unlike=24,0.0005 This is exactly one day by the clock. Step until the Moon is on the meridian again.
+  -->
+  <!--OLD steps 3-->
+  <!--CHECK cut
+  ? The moment to mark is when the green line ___.
+  + cuts the Moon in half ::
+  - first touches the Moon :: Read the step again. An edge would add half a Moon.
+  -->
+  <!--CHECK next
+  ? The second mark is ___.
+  + the next day :: The Moon needs a turn of the Earth and a bit more.
+  - a month later :: The lunar day is a day, not a month.
+  -->
+</section>
+<section id="compare" data-part="project" data-min="10">
+  <h2>Does the rule work?</h2>
+  <!--OLD steps 2.4
+    with the first figure => with the figure in part 1
+  -->
+  <!--FIELDS What the rule predicts from your synodic month
+  sidP | Sidereal month from the rule | days | = syn * 365.25 / (365.25 + syn) | tol=0.002 | min=20 | max=35
+  ldP | Lunar day from the rule | h | = 24 * syn / (syn - 1) | tol=0.002 | min=23 | max=27
+  -->
+  <!--CHECK miss
+  ? One measured lunar day can miss the rule by ___, and that is not a mistake.
+  + a quarter of an hour or so :: The rule gives the average.
+  - several days :: Read the step again.
+  -->
+  <!--WRITE whyl | Why is the synodic month longer than the sidereal month?-->
+  <!--WRITE fits | Do the two rules predict your sidereal month and your lunar day?-->
+</section>

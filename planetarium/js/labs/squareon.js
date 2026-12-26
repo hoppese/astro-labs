@@ -11,6 +11,7 @@ import { getBodies } from '../ephem.js';
 import { makeCard } from './dock.js';
 import { cmp, bodies2 } from './compare.js';
 import { esc } from './util.js';
+import { sendButtons } from '../lab-link/link.js';
 
 const RE = 6378.137;                                   // equatorial radius, km (the outline of the disc)
 const NAMES = { Moon: 'the Moon', Sun: 'the Sun' };
@@ -144,6 +145,7 @@ function redraw(force = false) {
   // the ruler does not follow the places: once the clock has moved, it says so (it read the old baseline while the cities moved on)
   const txt = ruler ? `Ruler: ${fmtKm(Math.hypot(ruler.b[0] - ruler.a[0], ruler.b[1] - ruler.a[1]))}` + (stale() ? ' (the clock has moved since: drag again)' : '') : 'Drag on the picture to measure.';
   if (out && out.textContent !== txt) out.textContent = txt;
+  const send = card.body.querySelector('.sq-send'); if (send) send.hidden = !rulerReading();
 }
 
 function build() {
@@ -152,12 +154,13 @@ function build() {
     `<div class="row sq-from"><span>Seen from:</span>${Object.keys(NAMES).map((id) => `<button class="btn${sq.from === id ? ' on' : ''}" data-from="${id}" aria-pressed="${sq.from === id}">${id === 'Moon' ? 'the Moon' : 'the Sun'}</button>`).join('')}</div>` +
     `<canvas class="sq-cv" aria-label="The Earth as ${from} sees it, with the two places marked"></canvas>` +
     `<div class="row"><span class="sq-read" aria-live="polite"></span><span style="flex:1"></span><button class="btn" data-act="sites" title="Zoom in on the two places"${cmp.obs2 ? '' : ' disabled'}>Zoom to the places</button><button class="btn" data-act="earth">Whole Earth</button></div>` +
+    `<div class="sq-send" hidden>${sendButtons('ruler', 'the ruler')}</div>` +
     `<p class="hint">The Earth as ${esc(from)} sees it at this instant, north up. Lengths on this picture are the square-on part: the part of a baseline that makes a shift. Drag to measure; the scroll wheel zooms.` +
     (cmp.obs2 ? '' : ' Add a second place under <b>Two observers</b> to see both.') + `</p>`;
   cv = card.body.querySelector('canvas');
   cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); const k = toKm(e.offsetX, e.offsetY); drag = true; ruler = { a: k, b: k, t: state.timeMs }; redraw(); });
   cv.addEventListener('pointermove', (e) => { if (!drag) return; ruler = { ...ruler, b: toKm(e.offsetX, e.offsetY) }; redraw(); });
-  cv.addEventListener('pointerup', () => { drag = false; if (ruler && ruler.a[0] === ruler.b[0] && ruler.a[1] === ruler.b[1]) ruler = null; redraw(); });
+  cv.addEventListener('pointerup', () => { drag = false; if (ruler && ruler.a[0] === ruler.b[0] && ruler.a[1] === ruler.b[1]) ruler = null; redraw(true); });
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();
     const [kx, ky] = toKm(e.offsetX, e.offsetY), f = Math.exp(Math.max(-1, Math.min(1, e.deltaY * 0.0025)));
@@ -167,6 +170,12 @@ function build() {
   lastKey = ''; redraw();
 }
 
+/** The ruler's reading for a lab guide (js/lab-link/): {km, from, sites}, or null when there is none or the clock has moved. */
+export function rulerReading() {
+  if (!card || !card.isOpen() || !ruler || drag || stale()) return null;
+  const km = Math.round(Math.hypot(ruler.b[0] - ruler.a[0], ruler.b[1] - ruler.a[1]));
+  return km > 0 ? { km, from: NAMES[sq.from], sites: [state.loc.name, cmp.obs2 ? cmp.obs2.name : null].filter(Boolean) } : null;
+}
 const stale = () => !!ruler && ruler.t != null && Math.abs(state.timeMs - ruler.t) > 500;
 export function setSquareFrom(id) { if (NAMES[id]) { sq.from = id; ruler = null; view.fit = view.fit || 'earth'; if (card && card.isOpen()) build(); } }
 

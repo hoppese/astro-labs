@@ -1,0 +1,85 @@
+<!--
+lab: venus-transit-2012
+safety: screen
+at: idea=1 times=2 shift=4 result=6
+from: venus-transit-1769
+title: @
+lede: On June 5 and 6, 2012 Venus crossed the Sun. Time the transit from Honolulu and from Sydney, measure how far apart the two views of Venus are, and you have the Sun’s distance in kilometers.
+hand: 1.2
+-->
+<section id="idea" data-part="project" data-min="8">
+  <h2>The idea: two places, two paths</h2>
+  <!--OLD idea 1-->
+  <!--OLD shift 1-4-->
+  <!--CHECK near2
+  ? Two observers see Venus at different places on the Sun because Venus is ___.
+  + much nearer than the Sun ::
+  - bigger than the Sun :: Nearer things shift more.
+  -->
+  <!--CHECK gap
+  ? The gap between the two paths is ___.
+  + the shift, a parallax ::
+  - the size of Venus :: Venus’s own width is another thing you measure.
+  -->
+</section>
+<section id="times" data-part="project" data-min="25">
+  <h2>Time the transit from two places</h2>
+  <!--OPEN-->
+  <!--OLD transit-2012 2-->
+  <!--OLD transit-2012 4.1-4.2-->
+  <!--SEND each mark, and beside the time between two marks, in the Stopwatch card-->
+  <!--GRID c | Second and third contact
+  head: Place
+  col: a | Second contact (UTC) | | text | get=time | nth=1/2
+  col: b | Third contact (UTC) | | text | get=time | nth=2/2 | after=a
+  col: D | Duration, II to III | min | get=time | between=a,b | min=60 | max=600
+  row: Honolulu
+  row: Sydney
+  hand: 1
+  -->
+  <!--WRITE fits | How do the durations compare? Does that fit what you found in 1769?-->
+  <!--CHECK dateline
+  ? The two places write different dates because of ___.
+  + the date line between them ::
+  - a mistake in the clock :: Read the first lines again.
+  -->
+  <!--CHECK judge
+  ? You judge each contact by ___.
+  + the thread of sunlight ::
+  - Venus’s gray outline :: Read the first step again.
+  -->
+</section>
+<section id="shift" data-part="project" data-min="12">
+  <h2>The shift, Venus’s size and the baseline</h2>
+  <!--OLD transit-2012 4.3-4.4-->
+  <!--SEND each row of the angle tool, and beside the ruler under the picture of the Earth-->
+  <!--FIELDS At mid-transit
+  p | Shift, center to center | ″ | get=separation | min=3 | max=150 | of=Venus,centers | fx=sunDisk:on | unlike=w / 2,0.03 This is half of Venus’s own width: one end was on an edge. Measure from center to center.
+  w | Venus’s diameter, edge to edge | ″ | get=separation | min=50 Venus in front of the Sun is never this small. Measure from edge to edge, straight across. | max=66 Venus in front of the Sun is never this wide. Did the angle tool catch another edge instead? | of=Venus,edges
+  b | Square-on baseline | km | get=custom | min=500 | max=12742
+  -->
+  <!--CHECK cc
+  ? For the shift you measure ___.
+  + center to center ::
+  - edge to edge :: That is for Venus’s own diameter.
+  -->
+</section>
+<section id="result" data-part="project" data-min="10">
+  <h2>The au, and the size of Venus</h2>
+  <!--OLD formula 1-2-->
+  <!--OLD transit-2012 3-->
+  <!--OLD formula 5-6-->
+  <!--OLD transit-2012 4.5-4.6-->
+  <!--FIELDS Your results
+  r | Shift in radians | radians | = p / 206265 | tol=0.01 | keep
+  A | 1 au | km | = b * (1 / 0.2887 - 1 / 1.0147) / r | tol=0.01 | min=40000000 | max=600000000
+  A1 | Your 1769 value | km | from=venus-transit-1769.A | opt | min=1000000 | max=10000000000
+  D | Venus’s diameter | km | = 0.2887 * A * w / 206265 | tol=0.01 | min=4000 | max=40000
+  -->
+  <!--WRITE close | How close are your 1769 and 2012 values? How does Venus’s size compare with the Earth’s?-->
+  <!--CHECK dist
+  ? To turn Venus’s angular size into kilometers you need ___.
+  + its distance in kilometers ::
+  - its period :: Size = angle in radians × distance.
+  -->
+</section>
