@@ -10,7 +10,7 @@ import { cities } from './catalog.js';
 import { setNow, togglePlay, faster, slower, setRate, stepTime, setTime, rateLabel, rateWords, rateCap, SIDEREAL_DAY_MS, T_MIN, T_MAX } from './clock.js';
 import { wallParts, wallToMs, zoneLabel, fmtDate, fmtTime, browserZone, zoneFromLongitude, dateProblem, daysInMonth } from './timeutil.js';
 import { findCities } from './fuzzy.js';
-import { readNumber, toast, selectAllOnFocus } from './xui.js';
+import { readNumber, toast, selectAllOnFocus, initHold, isNarrow } from './xui.js';
 import { fmtFov, fmtLat, fmtLon, azAltToHor, horToAzAlt } from './astro.js';
 import { BORTLE_NAMES, BORTLE_NELM } from './render/sky.js';
 import { centerOn, toggleTracking, select, stopTracking, flyTo } from './nav.js';
@@ -150,9 +150,12 @@ function buildTimeBar() {
   $('timeClose').addEventListener('click', () => { giveBack(pop); openPop(false); });
   $('dtNow').addEventListener('click', jumpNow);
   $('dtUtc').addEventListener('change', () => { draft = false; dateMsg(''); fillEditor(true); });
+  // on a phone the box is a strip below the sky (css: .timepop at 560 px): the steps in two rows, the boxes for typing behind a button
+  $('dtType').addEventListener('click', () => { const o = pop.classList.toggle('typing'); $('dtType').setAttribute('aria-expanded', String(o)); });
+  initHold();
   const sb = $('stepBtns');
   for (const [label, d] of STEPS) {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.hold = ''; b.title = 'Hold to keep going';
     on('lab', () => { b.hidden = stepHidden(label); });      // the size of this step is what the lab measures
     const go = () => {
       if (typeof d === 'number') stepTime(d);
@@ -182,7 +185,7 @@ function buildTimeBar() {
   on('clock-end', () => dateMsg(`The clock runs from the year −3000 to the year 3000: it stopped at the ${state.timeMs <= T_MIN ? 'first' : 'last'} moment of that span.`));
   on('rate', syncRate); on('selection', syncRate); on('time', () => { updateClock(true); }); on('tick', () => updateClock(false)); on('loc', () => updateClock(true));
   setInterval(() => updateClock(false), 500);
-  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !$('clockBtn').contains(e.target) && !(e.target.closest && e.target.closest('.nbpanel, .measurepanel, .labsdock, .infopanel, .nb-dialog'))) openPop(false); });      // open across the notebook's Record, the lab cards (Corrections, Stopwatch, the step card) and the object panel: step, Record, step… (only the sky, the bar, × or Escape close it)
+  document.addEventListener('pointerdown', (e) => { if (!pop.hidden && !isNarrow() && !pop.contains(e.target) && !$('clockBtn').contains(e.target) && !(e.target.closest && e.target.closest('.nbpanel, .measurepanel, .labsdock, .infopanel, .nb-dialog'))) openPop(false); });      // open across the notebook's Record, the lab cards (Corrections, Stopwatch, the step card) and the object panel: step, Record, step… (only the sky, the bar, × or Escape close it)
 }
 let monthDay = null;             // the day of the month a run of month steps began on
 let draft = false;               // the date box holds something typed that is not a date

@@ -25,7 +25,7 @@
   .canvasCol { padding:14px; display:flex; flex-direction:column; gap:10px; flex:1 1 520px; min-width:0; }
   .ctlCol { width:300px; flex:none; border-left:1px solid #e8ebee; padding:15px 17px; display:flex; flex-direction:column; gap:13px; }
   canvas { display:block; width:100%; height:auto; border-radius:10px; background:#080b12; }
-  #ladder { aspect-ratio:520/350; }
+  #ladder { aspect-ratio:520/364; } .simple #ladder { aspect-ratio:520/306; }
   button:focus-visible, input:focus-visible, a:focus-visible { outline:2px solid #4f8a32; outline-offset:2px; }
   .section-label { font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:#5f6972; margin-bottom:2px; }
   .slider-row { display:flex; flex-direction:column; gap:5px; }
@@ -68,6 +68,11 @@
   .bugmodal .sendbtn { font:600 12.5px 'Source Sans 3',sans-serif; padding:9px 18px; border-radius:8px; border:1px solid #4f8a32; background:#4f8a32; color:#fff; cursor:pointer; }
   .bugmodal .sendbtn:disabled { opacity:0.5; cursor:default; }
   .bugmodal .result { font-size:12px; margin-top:8px; min-height:16px; }
+  /* Simple view (?simple=1), for an introductory course: buttons and no slider; km, au and light-years only; the methods beyond parallax are one bar */
+  .simple .full-only { display:none !important; } html:not(.simple) .simple-only { display:none !important; }
+  .simple .chips { gap:7px; } .simple .chips button { font-size:14px; padding:11px 10px; }
+  .simple .resrow { padding:10px 12px; } .simple .resrow .k { font-size:14px; font-style:normal; } .simple .resrow .v { font-size:14px; } .simple .chain { font-size:14px; }
+  @media (max-width:680px){ .simple .body { flex-direction:column; } .simple .ctlCol, .simple .canvasCol { width:100%; flex:none; } .simple .ctlCol { order:-1; border-top:0; } }
   /* shell consistency */
   button, select, textarea { font-family:inherit; line-height:1.2; }
   :focus-visible { outline:2px solid #4f8a32; outline-offset:2px; }
@@ -127,7 +132,7 @@
     <div class="header">
       <div class="title">
         <span class="dot"></span>
-        <span class="name">Cosmic Distance Ladder <span class="sub">— each method calibrates the next</span></span>
+        <span class="name">Cosmic Distance Ladder <span class="sub">— <span class="full-only">each method calibrates the next</span><span class="simple-only">how far, and how do we know?</span></span></span>
       </div>
       <div class="hdr-actions">
         <button class="headbtn" id="randomBtn" hidden>&#127922; Random problem</button>
@@ -136,7 +141,8 @@
           <div class="menu" id="menu" hidden>
             <a href="../" target="_blank" rel="noopener"><span class="ico">&#8592;</span>All sims</a>
             <button id="mInfo"><span class="ico">&#9432;</span>Info</button>
-            <button id="mExample"><span class="ico">&#9998;</span>Worked example</button>
+            <button id="mSimple"><span class="ico">&#9881;</span><span class="full-only">Simple view</span><span class="simple-only">Full view (all the methods)</span></button>
+            <button id="mExample" class="full-only"><span class="ico">&#9998;</span>Worked example</button>
             <button id="mBug"><span class="ico">&#128030;</span>Submit bug</button>
           </div>
         </div>
@@ -144,7 +150,7 @@
     </div>
     <div class="body">
       <div class="canvasCol">
-        <canvas id="ladder" width="520" height="350"></canvas>
+        <canvas id="ladder" width="520" height="364"></canvas>
         <div class="chain" id="chain"></div>
       </div>
       <div class="ctlCol">
@@ -154,12 +160,12 @@
           <button data-d="4.85e-6">the Sun</button>
           <button data-d="1.30">Proxima Cen</button>
           <button data-d="136" class="on">the Pleiades</button>
-          <button data-d="8.2e4">Galactic center</button>
+          <button data-d="8.28e3">Galactic center</button>
           <button data-d="7.65e5">Andromeda</button>
-          <button data-d="1.65e7">Virgo Cluster</button>
-          <button data-d="3.0e9">a distant quasar</button>
+          <button data-d="1.65e7" class="full-only">Virgo Cluster</button>
+          <button data-d="3.0e9" class="full-only">a distant quasar</button>
         </div>
-        <div class="slider-row">
+        <div class="slider-row full-only">
           <div class="lbl"><span>distance (log scale)</span><span class="val" id="dVal">136 pc</span></div>
           <input type="range" id="dSlider" min="-8.5" max="10.1" step="0.001" value="2.134">
         </div>
@@ -167,7 +173,8 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Method ranges are approximate; beyond z &asymp; 0.1 the simple v = H&#8320;d is only a rough guide. Distances in parsecs: 1 pc = 3.26 ly = 206,265 au.</div>
+    <div class="footer-note simple-only">1 au is the distance from the Earth to the Sun. 1 light-year is how far light goes in a year: about 63,000 au.</div>
+    <div class="footer-note full-only">Draft (astro-labs): Method ranges are approximate; beyond z &asymp; 0.1 the simple v = H&#8320;d is only a rough guide. Distances in parsecs: 1 pc = 3.26 ly = 206,265 au.</div>
   </div>
 </div>
 
@@ -179,11 +186,15 @@
         <div class="yellow">What this shows</div>
         <p>No single method reaches from the Moon to the edge of the observable universe. Instead astronomers use a <b>ladder</b>: a technique that works up close is used to calibrate one that reaches a bit farther, which calibrates the next, and so on. Radar and parallax are the only <i>direct</i> geometry; everything beyond depends on &ldquo;standard candles&rdquo; whose true brightness is fixed by a rung below. A shift in a lower rung ripples all the way up.</p>
       </div>
-      <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
+      <div class="simple-only" style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
+        <div class="yellow">How to use</div>
+        <p>Press an object. The bar that lights up is the most direct way to measure that distance, and the box below it says what that way stands on.</p>
+      </div>
+      <div class="full-only" style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
         <p>Drag the slider or the yellow line on the scale, or pick an object. Each bar is the range one method can reach (brighter = it reaches the current distance); the most direct one is outlined in white, and the panel below traces its chain of calibration back to radar. Far out, the chain is long, and every link adds uncertainty.</p>
       </div>
-      <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
+      <div class="full-only" style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">The rungs</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 26px;font-size:11.5px;line-height:1.5;color:#cdd7e0;">
           <div><b style="color:#fff;">Radar ranging</b>: bounce a radio pulse off a planet; distance = c&thinsp;&times;&thinsp;(round-trip time)/2. Solar-system only.</div>
@@ -233,11 +244,17 @@
 <script>
 const $ = id => document.getElementById(id);
 function logD() { return +$('dSlider').value; }
-function dPc() { return Math.pow(10, logD()); }
+function dPc() { return SIMPLE ? pick : Math.pow(10, logD()); }
 const AU_PC = 4.848e-6;
+const SIMPLE = /^(1|yes|on|true)$/i.test(new URLSearchParams(location.search).get('simple') || '');      // ?simple=1
+if (SIMPLE) document.documentElement.classList.add('simple');
 
 // rungs: [name, log10 dmin (pc), log10 dmax (pc), colour, calibrated by (index of the rung below), what it is calibrated by]
-const RUNGS = [
+const RUNGS = SIMPLE ? [
+  ['Radar', -9, -4.3, '#5ec2e0', -1, ''],
+  ['Parallax', -0.5, 4.0, '#7fd08a', 0, ''],
+  ['Too far for parallax: other ways', 4.0, 10.15, '#8b98a8', 1, ''],
+] : [
   ['Radar ranging', -9, -4.3, '#5ec2e0', -1, ''],
   ['Parallax', -0.5, 4.0, '#7fd08a', 0, 'radar (which fixes the length of the au)'],
   ['Main-sequence fitting', 1.5, 5.0, '#c9d06a', 1, 'parallaxes of nearby clusters'],
@@ -246,9 +263,10 @@ const RUNGS = [
   ["Hubble's law", 7.3, 10.15, '#c58ad0', 4, 'Type Ia supernovae (they fix H₀)'],
 ];
 const OBJ = [
-  ['Moon', 1.246e-8], ['Sun', AU_PC], ['Proxima Cen', 1.30], ['Pleiades', 136], ['Galactic center', 8.2e3],
+  ['Moon', 1.246e-8], ['Sun', AU_PC], ['Proxima Cen', 1.30], ['Pleiades', 136], ['Galactic center', 8.28e3],
   ['Andromeda', 7.65e5], ['Virgo Cluster', 1.65e7], ['distant quasar', 3.0e9],
-];
+].slice(0, SIMPLE ? 6 : 8);
+let pick = 1.246e-8;      // the simple view: the object pressed last (its own distance, not the slider's nearest step)
 function activeRung() {
   const L = logD();
   for (const r of RUNGS) if (L >= r[1] && L <= r[2]) return r;   // the most direct method that reaches this far wins
@@ -267,6 +285,17 @@ function fmtDist(pc) {
   if (pc < 1e9) return (pc / 1e6).toFixed(pc < 1e7 ? 2 : pc < 1e8 ? 1 : 0) + ' Mpc';
   return (pc / 1e9).toFixed(2) + ' Gpc';
 }
+/** The simple view: km, au and light-years, to two or three figures. */
+function plainDist(pc) {
+  const ly = pc * 3.2616, au = pc / AU_PC, km = pc * 3.0857e13, two = (x) => (+x.toPrecision(2)).toLocaleString('en-US');
+  if (au < 0.02) return (+km.toPrecision(3)).toLocaleString('en-US') + ' km';
+  if (pc < 0.05) return two(km / 1e6) + ' million km = ' + +au.toPrecision(2) + ' au';
+  return ly < 1e6 ? two(ly) + ' light-years' : two(ly / 1e6) + ' million light-years';
+}
+function plainTime(pc) {
+  const yr = pc * 3.2616, s = yr * 31557600, two = (x) => (+x.toPrecision(2)).toLocaleString('en-US');
+  return s < 60 ? two(s) + ' s' : s < 3600 ? two(s / 60) + ' min' : s < 86400 ? two(s / 3600) + ' hours' : yr < 1e6 ? two(yr) + ' years' : two(yr / 1e6) + ' million years';
+}
 function prep(c, W0, H0) {
   const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   const bw = Math.max(1, Math.round(r.width * dpr)), bh = Math.max(1, Math.round(r.height * dpr));
@@ -282,20 +311,20 @@ function label(ctx, txt, x, y, col, font, align) {
 }
 
 // ---------- ladder diagram ----------
-const LMIN = -9, LMAX = 10.3, CW = 520, CH = 350;
+const LMIN = -9, LMAX = SIMPLE ? 7.6 : 10.3, CW = 520, CH = SIMPLE ? 306 : 364;
 const GX0 = 14, GX1 = CW - 14;
 const XL = L => GX0 + (L - LMIN) / (LMAX - LMIN) * (GX1 - GX0);
 function draw() {
   const ctx = prep($('ladder'), CW, CH);
-  ctx.fillStyle = '#0b0f16'; ctx.fillRect(0, 0, CW, CH);
-  const yTop = 26, rowH = 36, barH = 24, axisY = yTop + RUNGS.length * rowH + 2;
+  ctx.fillStyle = '#0b0f16'; ctx.fillRect(0, 0, CW, CH); ctx.lineWidth = 1;
+  const yTop = 26, rowH = SIMPLE ? 56 : 36, barH = SIMPLE ? 34 : 24, ty = SIMPLE ? 22 : 16, axisY = yTop + RUNGS.length * rowH + 2;
 
   // scale ticks (log10 of the distance in parsecs)
-  const ticks = [[Math.log10(AU_PC), '1 au'], [Math.log10(1e3 * AU_PC), '1000 au'], [0, '1 pc'], [3, '1 kpc'], [6, '1 Mpc'], [9, '1 Gpc']];
+  const ticks = SIMPLE ? [[Math.log10(AU_PC), '1 au'], [Math.log10(1 / 3.2616), '1 light-year'], [Math.log10(1e3 / 3.2616), '1,000 ly'], [Math.log10(1e6 / 3.2616), '1 million ly']] : [[Math.log10(AU_PC), '1 au'], [Math.log10(1e3 * AU_PC), '1000 au'], [0, '1 pc'], [3, '1 kpc'], [6, '1 Mpc'], [9, '1 Gpc']];
   ctx.font = '10px "JetBrains Mono",monospace';
   const g = ctx.fontGrow(10);   // > 1 on phones, where labels are enlarged
   let tickR = -1e9;
-  for (let L = -8; L <= 10; L++) { ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.moveTo(XL(L), yTop - 6); ctx.lineTo(XL(L), axisY); ctx.stroke(); }
+  for (let L = SIMPLE ? -8 - Math.log10(3.2616) : -8; L <= LMAX - 0.3; L++) { ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.moveTo(XL(L), yTop - 6); ctx.lineTo(XL(L), axisY); ctx.stroke(); }
   for (const [L, lab] of ticks) {
     ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(XL(L), yTop - 6); ctx.lineTo(XL(L), axisY + 4); ctx.stroke();
     const tw = ctx.measureText(lab).width; if (XL(L) - tw / 2 < tickR + 6) continue;   // skip a label that would collide (phones)
@@ -303,9 +332,8 @@ function draw() {
     ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.textAlign = 'center'; ctx.fillText(lab, XL(L), axisY + 19);
   }
   ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.moveTo(GX0, axisY); ctx.lineTo(GX1, axisY); ctx.stroke();
-  label(ctx, 'distance (logarithmic: each faint gridline is 10× farther)', CW / 2, g > 1 ? CH - 9 : CH - 26, 'rgba(255,255,255,0.5)', '10px "Source Sans 3",sans-serif');
 
-  const act = activeRung();
+  const act = activeRung(), FS = SIMPLE ? 13 : 11, FO = SIMPLE ? '600 12px "Source Sans 3",sans-serif' : '600 10px "Source Sans 3",sans-serif'; let low = 0;
   RUNGS.forEach((r, i) => {
     const y = yTop + i * rowH;
     const xa = XL(Math.max(r[1], LMIN)), xb = XL(Math.min(r[2], LMAX));
@@ -313,33 +341,34 @@ function draw() {
     ctx.fillStyle = on ? r[3] : r[3] + (reach ? '88' : '40');
     roundRect(ctx, xa, y, xb - xa, barH, 6); ctx.fill();
     if (on) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; roundRect(ctx, xa, y, xb - xa, barH, 6); ctx.stroke(); ctx.lineWidth = 1; }
-    ctx.font = (on ? '700 ' : '600 ') + '11px "Source Sans 3",sans-serif';
+    ctx.font = (on ? '700 ' : '600 ') + FS + 'px "Source Sans 3",sans-serif';
     const tw = ctx.measureText(r[0]).width;
-    if (xb - xa >= tw + 16) { ctx.fillStyle = on ? '#0b0f16' : 'rgba(255,255,255,0.92)'; ctx.textAlign = 'left'; ctx.fillText(r[0], xa + 8, y + 16); }
-    else if (xb + 6 + tw < GX1) label(ctx, r[0], xb + 6, y + 16, on ? r[3] : 'rgba(255,255,255,0.85)', (on ? '700 ' : '600 ') + '11px "Source Sans 3",sans-serif', 'left');
-    else label(ctx, r[0], xa - 6, y + 16, on ? r[3] : 'rgba(255,255,255,0.85)', (on ? '700 ' : '600 ') + '11px "Source Sans 3",sans-serif', 'right');
+    if (xb - xa >= tw + 16) { ctx.fillStyle = on ? '#0b0f16' : 'rgba(255,255,255,0.92)'; ctx.textAlign = 'left'; ctx.fillText(r[0], xa + 8, y + ty); }
+    else if (xb + 6 + tw < GX1) label(ctx, r[0], xb + 6, y + ty, on ? r[3] : 'rgba(255,255,255,0.85)', (on ? '700 ' : '600 ') + FS + 'px "Source Sans 3",sans-serif', 'left');
+    else label(ctx, r[0], xa - 6, y + ty, on ? r[3] : 'rgba(255,255,255,0.85)', (on ? '700 ' : '600 ') + FS + 'px "Source Sans 3",sans-serif', 'right');
   });
 
   // objects along the axis (clickable), names in staggered rows under the scale so they never overlap
   const placed = [];
   OBJ.forEach(([name, d]) => {
     const x = XL(Math.log10(d));
-    ctx.font = '600 10px "Source Sans 3",sans-serif'; const w = ctx.measureText(name).width;
+    ctx.font = FO; const w = ctx.measureText(name).width;
     const lx = Math.max(GX0 + w / 2, Math.min(GX1 - w / 2, x));
     let row = 0; while (placed.some(p => p.row === row && Math.abs(p.x - lx) < (p.w + w) / 2 + 8)) row++;
     placed.push({ x: lx, w, row });
-    const ly = axisY + 40 + row * 13 * g;
+    const ly = axisY + 40 + row * (SIMPLE ? 16 : 13) * g; low = Math.max(low, ly);
     ctx.strokeStyle = 'rgba(255,214,107,0.25)'; ctx.beginPath(); ctx.moveTo(x, axisY + 25); ctx.lineTo(x, ly - 9); ctx.stroke();
     ctx.fillStyle = '#ffd66b'; ctx.beginPath(); ctx.moveTo(x, axisY + 1); ctx.lineTo(x - 3.5, axisY + 7); ctx.lineTo(x + 3.5, axisY + 7); ctx.closePath(); ctx.fill();
-    label(ctx, name, lx, ly, 'rgba(255,230,150,0.85)', '600 10px "Source Sans 3",sans-serif');
+    label(ctx, name, lx, ly, 'rgba(255,230,150,0.85)', FO);
   });
+  label(ctx, SIMPLE ? 'each faint line is 10 times farther than the one before' : 'distance (logarithmic: each faint gridline is 10× farther)', CW / 2, Math.min(CH - (g > 1 ? 8 : 24), low + 17 * g), 'rgba(255,255,255,0.6)', '10px "Source Sans 3",sans-serif');
 
   // current distance line + read-out
   const cx = XL(logD());
   ctx.strokeStyle = '#ffd66b'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(cx, yTop - 4); ctx.lineTo(cx, axisY); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
   ctx.fillStyle = '#ffd66b'; ctx.beginPath(); ctx.arc(cx, axisY, 4.5, 0, 7); ctx.fill();
-  if (g === 1) label(ctx, 'drag along the scale, or click an object name', 10, CH - 8, 'rgba(255,255,255,0.45)', '10px "Source Sans 3",sans-serif', 'left');
+  if (g === 1 && !SIMPLE) label(ctx, 'drag along the scale, or click an object name', 10, CH - 8, 'rgba(255,255,255,0.45)', '10px "Source Sans 3",sans-serif', 'left');
 }
 function roundRect(ctx, x, y, w, h, r) {
   r = Math.min(r, w / 2, h / 2);
@@ -359,6 +388,7 @@ function render() {
   $('dVal').textContent = fmtDist(pc).replace(/\s+\(.*/, '');
   document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', Math.abs(Math.log10(+b.dataset.d) - logD()) < 0.03));
 
+  if (SIMPLE) return renderSimple(pc);
   const r = activeRung(), idx = RUNGS.indexOf(r);
   const z = pc > 1e6 ? (70 * pc / 1e6) / 299792 : null;
   let extra;
@@ -380,6 +410,14 @@ function render() {
   else $('chain').innerHTML = 'How this distance is anchored: <b>' + ch.map(x => x[0]).join('</b> &larr; <b>') + '</b>. That is <b>' + (ch.length - 1) + ' calibration step' + (ch.length > 2 ? 's' : '') + '</b> down to radar, and each one adds uncertainty.';
   draw();
 }
+function renderSimple(pc) {
+  const r = activeRung(), i = RUNGS.indexOf(r);
+  $('results').innerHTML = row('distance', plainDist(pc)) + row('most direct method', i === 0 ? 'radar' : i === 1 ? 'parallax' : 'not parallax: too far') + row('light travel time', plainTime(pc)) + (i === 0 ? row('radar echo round trip', plainTime(pc * 2)) : '');
+  $('chain').innerHTML = i === 0 ? '<b>Radar</b>: send a radio pulse, time its echo, and you have the distance in kilometers. It stands on nothing below it. It works only inside the solar system.'
+    : i === 1 ? '<b>Parallax</b>: a star seems to shift as the Earth goes around the Sun. The farther the star, the smaller its shift. It stands on the length of the <b>au</b>, which <b>radar</b> measures.'
+      : 'The <b>parallax</b> of something this far is too small to measure this way. Other methods take over, and every one of them is first tested on nearer objects whose parallax is known.';
+  draw();
+}
 function row(k, v) { return '<div class="resrow"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>'; }
 function ltt(pc) {
   const yr = pc * 3.262;
@@ -394,21 +432,23 @@ function ltt(pc) {
 }
 
 $('dSlider').addEventListener('input', render);
-document.querySelectorAll('#chips button').forEach(b => b.addEventListener('click', () => { $('dSlider').value = Math.log10(+b.dataset.d).toFixed(3); render(); }));
+document.querySelectorAll('#chips button').forEach(b => b.addEventListener('click', () => { pick = +b.dataset.d; $('dSlider').value = Math.log10(pick).toFixed(3); render(); }));
+if (SIMPLE) $('dSlider').value = Math.log10(pick).toFixed(3);
 // drag on the canvas to set the distance; clicking near an object name jumps to it
 (function () {
   const c = $('ladder'); let drag = false;
   const toL = e => { const r = c.getBoundingClientRect(), k = Math.min(r.width / CW, r.height / CH); const x = (e.clientX - r.left - (r.width - CW * k) / 2) / k; return LMIN + (x - GX0) / (GX1 - GX0) * (LMAX - LMIN); };
   const set = L => { const sl = $('dSlider'); sl.value = Math.max(+sl.min, Math.min(+sl.max, L)); render(); };
   c.addEventListener('pointerdown', e => {
-    drag = true; c.setPointerCapture(e.pointerId);
-    const L = toL(e); let best = null, bd = 0.35;
+    const L = toL(e);
+    if (SIMPLE) { pick = OBJ.map((o) => o[1]).sort((a, b) => Math.abs(Math.log10(a) - L) - Math.abs(Math.log10(b) - L))[0]; $('dSlider').value = Math.log10(pick).toFixed(3); render(); return; }
+    drag = true; c.setPointerCapture(e.pointerId); let best = null, bd = 0.35;
     for (const [, d] of OBJ) { const dd = Math.abs(Math.log10(d) - L); if (dd < bd) { bd = dd; best = Math.log10(d); } }
     set(best != null ? best : L);
   });
   c.addEventListener('pointermove', e => { if (drag) set(toL(e)); });
   c.addEventListener('pointerup', () => { drag = false; });
-  c.style.cursor = 'ew-resize'; c.style.touchAction = 'none';
+  c.style.cursor = SIMPLE ? 'pointer' : 'ew-resize'; c.style.touchAction = SIMPLE ? 'auto' : 'none';
 })();
 window.addEventListener('resize', render);
 
@@ -425,7 +465,7 @@ function katexAll() {
   }
 }
 const SIM_ID = 'cosmic-distance-ladder';
-const RP_IDS = ['dSlider'];
+const RP_IDS = SIMPLE ? [] : ['dSlider'];
 
 // ---- header menu ----
 const _menu = $('menu'), _menuBtn = $('menuBtn');
@@ -433,6 +473,7 @@ function closeMenu() { _menu.hidden = true; }
 _menuBtn.addEventListener('click', e => { e.stopPropagation(); _menu.hidden = !_menu.hidden; });
 document.addEventListener('click', e => { if (!_menu.hidden && !_menu.contains(e.target) && e.target !== _menuBtn) closeMenu(); });
 $('mInfo').addEventListener('click', () => { closeMenu(); $('infoModal').classList.add('show'); });
+$('mSimple').addEventListener('click', () => { const u = new URL(location.href); if (SIMPLE) u.searchParams.delete('simple'); else u.searchParams.set('simple', '1'); location.assign(u); });
 $('mExample').addEventListener('click', () => { closeMenu(); $('exampleModal').classList.add('show'); });
 $('mBug').addEventListener('click', () => { closeMenu(); $('bugModal').classList.add('show'); $('bugText').focus(); });
 $('infoClose').addEventListener('click', () => $('infoModal').classList.remove('show'));

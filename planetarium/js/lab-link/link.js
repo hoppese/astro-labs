@@ -21,11 +21,11 @@ const telescope = !!W && new URLSearchParams(W.location.search).get('telescope')
 /** wants: the readings of the object panel, the angle tool's position angle and the Events finder that the guide asks for (?send=eclon,dist): those get a button of their own.
     at: the step of the activity that goes with the part the guide is in (1 is the first).
     extra: set by index.js, more rows for the object panel. */
-export const link = { lab: null, step: null, at: 0, inline: false, wants: new Set(), extra: () => [] };
+export const link = { lab: null, step: null, at: 0, part: 0, inline: false, wants: new Set(), extra: () => [] };
 export function readLink() {
   if (!W || telescope) return;
   const h = parseHash(W.location.hash), p = peer();
-  if (h) { link.lab = h.lab; link.step = h.step; link.at = h.at || 0; }
+  if (h) { link.lab = h.lab; link.step = h.step; link.at = h.at || 0; link.part = h.part || 0; }
   link.wants = new Set((new URLSearchParams(W.location.search).get('send') || '').split(',').filter((x) => /^[a-z]{1,12}$/.test(x)));
   link.inline = link.inline || !!h || !!(p && isAllowed(p.origin));
 }

@@ -80,7 +80,7 @@ files from the telescope-control repository; update it by copying them again, no
 |---|---|
 | `galaxy-rotation/` | Why galaxies need dark matter: stars orbiting a tilted spiral, the flat observed rotation curve vs the visible-only fall-off, M(<r) = v²r/G. |
 | `hubble-law/` | A field of galaxies flying apart; realistic noisy v-vs-d data with a fitted H₀; re-centre on any galaxy; age ≈ 1/H₀. |
-| `cosmic-distance-ladder/` | The rungs (radar → parallax → main-sequence fitting → Cepheids → Type Ia → Hubble) on a log distance scale; the calibration chain for any distance. |
+| `cosmic-distance-ladder/` | The rungs (radar → parallax → main-sequence fitting → Cepheids → Type Ia → Hubble) on a log distance scale; the calibration chain for any distance. `?simple=1` opens a simple view for an introductory course: buttons only, on the Moon; km, au and light-years; radar and parallax. |
 
 ## Conventions
 

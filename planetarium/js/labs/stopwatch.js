@@ -3,7 +3,7 @@
 // durations (eclipse contacts, a moonrise, a transit) are measured by the student instead of being read from a table.
 
 import { state, on, emit } from '../state.js';
-import { setTime } from '../clock.js';
+import { setTime, stepTime } from '../clock.js';
 import { wallParts, fmtDate, fmtTime } from '../timeutil.js';
 import { toast } from '../xui.js';
 import { makeCard } from './dock.js';
@@ -65,7 +65,9 @@ export function restoreMarks(list) { if (Array.isArray(list)) marks.push(...list
 export function clearMarks() { marks.length = 0; picked = []; render(); }
 
 const utcStr = (t) => { const p = wallParts(t, 'UTC'); return fmtDate(p) + ' ' + fmtTime(p); };
-const KEYS = '<p class="sw-keys"><kbd>Shift</kbd> + <kbd>&larr;</kbd> <kbd>&rarr;</kbd> 1 s &ensp;<kbd>Shift</kbd> + <kbd>&darr;</kbd> <kbd>&uarr;</kbd> 1 min<br><kbd>L</kbd> faster <kbd>J</kbd> slower <kbd>7</kbd> run / stop<br>(an arrow without <kbd>Shift</kbd> moves the view, not the clock)</p>';
+const STEP = [['\u22121 min', -60000], ['\u22121 s', -1000], ['+1 s', 1000], ['+1 min', 60000]];
+const STEPS = `<div class="sw-steps" role="group" aria-label="Step the clock">${STEP.map(([l, d]) => `<button type="button" class="btn" data-hold data-step="${d}" title="Hold to keep going">${l}</button>`).join('')}</div>`;
+const KEYS = STEPS + '<p class="sw-keys"><kbd>Shift</kbd> + <kbd>&larr;</kbd> <kbd>&rarr;</kbd> 1 s &ensp;<kbd>Shift</kbd> + <kbd>&darr;</kbd> <kbd>&uarr;</kbd> 1 min<br><kbd>L</kbd> faster <kbd>J</kbd> slower <kbd>7</kbd> run / stop<br>(an arrow without <kbd>Shift</kbd> moves the view, not the clock)</p>';
 /** The newest mark with its Send button, near the top of the card, while no pair is being chosen. */
 const latest = () => { const n = marks.length; if (!n || picked.length || !link.inline) return ''; return `<div class="sw-new">mark ${n}: <b>${markText(marks[n - 1]).time}</b>${sendButtons('mark:' + (n - 1), 'mark ' + n)}</div>`; };
 function render() {
@@ -101,7 +103,8 @@ export function initStopwatch() {
   card = makeCard('stopwatch', 'Stopwatch · mark time', { onOpen: render });
   card.body.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.act === 'mark') mark();
+    if (b.dataset.step) { state.playing = false; emit('rate'); stepTime(+b.dataset.step); }      // (a step stops a running clock: it is for the exact moment)
+    else if (b.dataset.act === 'mark') mark();
     else if (b.dataset.act === 'clear') clearMarks();
     else if (b.dataset.act === 'copy') { const t = copyText(); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copied'; }, () => {}); }
     else if (b.dataset.go != null) { state.playing = false; emit('rate'); setTime(marks[+b.dataset.go].t); emit('progress', 'clock'); }      // the clock stops at the mark: it is there to be looked at

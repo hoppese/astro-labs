@@ -21,12 +21,13 @@ hubble tools: in a paragraph: Zoom starts at 385–410 nm; type your own range i
 hubble eleven: no action: Distances. Calibrate the ruler: M101’s panel gives its Size (the first number, in arcminutes). M101 is 6.85 Mp
 hubble law: no action: Think. Where would M101, M 82 and M 31, at a few million parsecs, sit on your plot, and why do nearby galaxies
 kepler-earth circle: no action: The Earth’s places. Formula columns (Add Column › Calculate from other columns; type λ0 as a number from row 1
+kepler-mars angles: 8 steps in one part: join some
 parallax cygni: no action: The star. The activity centers 61 Cygni A in a tiny field, with proper motion and aberration off, so only para
 parallax cygni: in a paragraph: Then press +1 month (on the activity’s card) and send both again, 12 times.
 parallax loop: no action: The distance in parsecs is 1 over p in arcseconds; 1 parsec is 3.26 light-years.
 precession-equinox result: no action: The rate. How many degrees per century did the longitude grow? How long does the equinox take to go once round
 precession-pole then: no action: 2701 BC, at Giza. The clock shows −2700 (astronomers count a year 0). The blue grid is that date’s, centered o
-precession-pole life: no action: Your lifetime. The last step of the activity panel (top right) gives the pole’s period P round its circle. How
+precession-pole life: no action: Your lifetime. The last note of the activity panel (top right) gives the pole’s period P round its circle. How
 proper-motion measure: no action: The star. The activity opens on Barnard’s star in a tiny field, from Richmond, with only proper motion on.
 proper-motion result: no action: The proper motion: the separation over the number of years.
 proxima-parallax measure: in a paragraph: Send both to this guide.

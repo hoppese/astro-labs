@@ -41,7 +41,7 @@ left: spots 9
   <!--OLD spots 1-6-->
   <!--OLD spots 7.1-7.3-->
   <!--FIELDS The track
-  w | Half-chord w | mm
+  w | Half-chord w | mm | min=0.1 | max=2000
   -->
   <!--SHOT tr | your tracing | opt-->
   <!--CHECK bunch
@@ -63,7 +63,7 @@ left: spots 9
   <!--GRID s | Your sunspot
   head: Image
   col: d | Date and time | | text
-  col: t | Days since the first | days
+  col: t | Days since the first | days | min=0 | max=60
   col: x | x (minus on one side) | mm | min=-1000 | max=1000 | unlike=x + 0 * sqrt(x^2 - w^2),0.001 That is outside the disk: x cannot be more than w.
   col: L | Angle L, from the slider (same sign) | ° | min=-90 | max=90 | fits=atan(x / sqrt(w^2 - x^2)),+5
   rows: 10
@@ -96,15 +96,15 @@ left: spots 9
   <!--OLD size 1-4-->
   <!--GRID j | January
   head: Image
-  col: a | Across | px
-  col: b | Top to bottom | px
+  col: a | Across | px | min=10 | max=20000
+  col: b | Top to bottom | px | min=10 | max=20000
   rows: 5
   need: 3
   -->
   <!--GRID y | May
   head: Image
-  col: a | Across | px
-  col: b | Top to bottom | px
+  col: a | Across | px | min=10 | max=20000
+  col: b | Top to bottom | px | min=10 | max=20000
   rows: 5
   need: 3
   -->

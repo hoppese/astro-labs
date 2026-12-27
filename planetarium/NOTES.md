@@ -354,7 +354,11 @@ is untouched). Instructor key with measured-vs-true values: LABS.md in the priva
 `target=<body | star or DSO name | HIP n>` `track=1` · `fov=<deg>` · `az`+`alt` or `ra`+`dec` (deg) · `mount=eq|altaz` ·
 `on=` / `off=` comma lists of `state.show` keys, `state.fx` keys and `lightTime` · `play=1` `rate=<n>` ·
 `obs2=<lat>,<lon>,<name>` `align=sun|stars` · `trail=<body>,<step days>,<before>,<after>,<stars|horizon>[,<t0>]` ·
-`tools=stopwatch,events,compare,trails,corrections,measure` · `instructor=1`. Lab + extra parameters combine
+`tools=stopwatch,events,compare,trails,corrections,measure` · `instructor=1` ·
+`task=<text>` one line at the top of the sky that says what to do (plain text, URL-encoded, 160 characters at most; web addresses are
+left out) · `panel=0` the panel of the selected object stays away until the student taps an object. Both: `js/task.js`. For a link
+from a course page to a phone, use the two together: `?from=Above&target=Earth&track=1&fov=0.05&panel=0&task=Step%20one%20day%20at%20a%20time`.
+In the hash (guides only): `lab=` `step=` `at=<n>` (the note) `part=<n>` (the guide's part, named in the activity card). Lab + extra parameters combine
 (the lab is applied first). Not covered: the other agent's panels (quiz, Hubble, list) and night mode.
 
 ## Changes to shared / core files (each small; search for "labs")

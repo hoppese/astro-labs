@@ -46,7 +46,7 @@ panel: alt
   rows: 13
   need: 6
   -->
-  <!--SEND [altitude] the row <b>Az / Alt</b> of Polaris’s panel (left)-->
+  <!--SEND [altitude] the row <b>Az / Alt</b> of Polaris’s panel (left), each time before you step on-->
   <!--CHECK second
   ? In <b>Az / Alt</b>, the altitude is the ___ number.
   + second :: It is the height above the horizon.
@@ -61,7 +61,7 @@ panel: alt
 <section id="best" data-part="project" data-min="10">
   <h2>The greatest and the least</h2>
   <!--OLD steps 2.3-->
-  <!--SEND [altitude] Polaris’s panel, at the top, then at the bottom-->
+  <!--SEND [altitude] Polaris’s panel, at the top before you move on, then at the bottom-->
   <!--FIELDS Your two readings
   hi | Greatest altitude | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:off | fits=most(day_a),+0.4
   hiT | Time on the clock | | text | opt

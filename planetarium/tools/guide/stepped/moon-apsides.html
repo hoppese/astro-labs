@@ -41,13 +41,13 @@ at: idea=1 size=1 measure=1 result=4 overhead=5
   <h2>Measure the Moon, near and far</h2>
   <!--OPEN-->
   <!--OLD steps 2.1-2.3-->
-  <!--SEND the Moon’s row in the angle tool, and beside the clock-->
+  <!--SEND the Moon’s row in the angle tool, and beside the clock, at each date before you go to the other-->
   <p>The clock shows local time. What you send is written in UTC.</p>
   <p>To type it yourself, click the clock: the UTC time is at the bottom.</p>
   <!--GRID m | The Moon
   head: At
   col: d | Date and time (UTC) | | text | get=time | ask
-  col: s | Angular diameter | ′ | get=separation | at=d,3600 | min=20 The Moon is never this small. Measure from edge to edge, straight across. | max=38 The Moon is never this wide. Did the angle tool catch another edge instead? | of=Moon,edges | above=m_s_2; | ask
+  col: s | Angular diameter | ′ | get=separation | at=d,3600 | min=20 The Moon is never this small. Measure from edge to edge, straight across. | max=38 The Moon is never this wide. Did the angle tool catch another edge instead? | of=Moon,edges | above=m_s_2; | apart=;m_s_1,9 | ask
   row: Perigee
   row: Apogee
   -->

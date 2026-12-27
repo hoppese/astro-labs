@@ -34,7 +34,7 @@ try {
   // ---- check by measuring, at mid-totality, with the Moon inside the umbra
   await g.evaluate(() => document.getElementById('f-mm').scrollIntoView({ block: 'center' }));
   await g.evaluate(() => [...document.querySelectorAll('.step.cur a.beside')].find((x) => x.offsetParent).click()); await sleep(1500);      // “Back to the planetarium”: the same window, at step 7, with everything still there
-  ok(await p.evaluate(() => /Step 7 of 7/.test(document.body.innerText) && planetarium.labs.marks.length === 4), 'the guide’s button shows step 7, and the four marks are still there'); await clock('2018-07-27T21:01:00Z');
+  ok(await p.evaluate(() => /Planetarium note 7 of 7/.test(document.body.innerText) && planetarium.labs.marks.length === 4), 'the guide’s button shows step 7, and the four marks are still there'); await clock('2018-07-27T21:01:00Z');
   await p.evaluate(() => [...document.querySelectorAll('[data-do=shadow]')].find((x) => x.offsetParent).click()); await p.keyboard.press('r'); await sleep(500);
   const zoom = async (f) => { await p.evaluate((f) => { planetarium.cam.fov = f; planetarium.emit('render'); }, f); await sleep(900); };
   const at = () => p.evaluate(() => { const r = document.getElementById('sky').getBoundingClientRect(), m = planetarium.allPicks().find((x) => x.ref && x.ref.id === 'Moon'), u = planetarium.labs.allTargets().find((t) => t.id === 'umbra'); return { x: m.x + r.left, y: m.y + r.top, r: planetarium.getBodies(planetarium.getFrame()).byId.Moon.angRadius * planetarium.cam.pxPerDeg, ux: u.x + r.left, uy: u.y + r.top, ur: u.r }; });

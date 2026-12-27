@@ -62,7 +62,11 @@
   function fnv(s) { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
   /** What is saved, cleaned: checks done, furthest part, values typed, where they came from. */
   function readSaved(raw, S) { let o = null; try { o = JSON.parse(raw); } catch (e) { /* nothing saved */ } o = o && typeof o === 'object' ? o : {}; const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => typeof v === 'string')) : {}); return { c: new Set(Array.isArray(o.c) ? o.c.filter((x) => typeof x === 'string') : []), f: Number.isInteger(o.f) ? Math.max(0, Math.min(S - 1, o.f)) : 0, k: Number.isInteger(o.k) ? Math.max(0, Math.min(S - 1, o.k)) : null, v: obj(o.v), src: obj(o.src), how: obj(o.how), pic: obj(o.pic), view: obj(o.view) }; }
-  const api = { parse, show, work, spell, unit, judge, names, when, csv, fnv, readSaved };
+  /** Not an answer yet: nothing but signs or x's; in a long box also anything without a word of two letters or a number. */
+  const blank = (t, long) => !/[\p{L}\d]/u.test(t) || /^[x\W_]*$/i.test(t) && !/[^\x00-\x7f]/.test(t) || !!long && !/\p{L}{2}|\d/u.test(t);
+  /** Is n so far outside min..max that it cannot be a reading at all? A little outside is only marked: the ranges are wide, but they are not laws. */
+  function absurd(n, min, max) { const lo = parse(min), hi = parse(max), w = hi - lo; return Number.isFinite(lo) && n < (lo > 0 ? lo / 2 : lo - (w || 0)) || Number.isFinite(hi) && n > hi + (Number.isFinite(w) ? w : Math.abs(hi)); }
+  const api = { blank, absurd, parse, show, work, spell, unit, judge, names, when, csv, fnv, readSaved };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   const doc = document, main = doc.querySelector('main[data-guide]'); if (!main) return;
@@ -109,16 +113,22 @@
   });
   // what the page says about one box: k is 'good', 'miss', 'more' (rounded too far), 'type' (not a number), 'wait' or '' (the sum so far).
   // It compares only with the student's own numbers, never with the activity's answer.
-  const BAD = { miss: 'does not fit', more: 'rounded too far', type: 'not a number' }, wrong = new Map();
+  const BAD = { miss: 'does not fit', more: 'rounded too far', type: 'not a number', word: 'not an answer yet' }, wrong = new Map();
   const FX = { aberration: 'Annual aberration', parallax: 'Parallax', properMotion: 'Proper motion', lightTime: 'Light-travel time', refraction: 'Refraction', flat: 'Divide by the continuum' };
   const suns = (on) => (on ? 'the Sun’s disk' : 'the stars');
   const setting = (i, fx) => { const w = own1(i, 'fx'), q = w && fx && w.map((x) => x.split(':')).find(([k, v]) => typeof fx[k] === 'boolean' && fx[k] !== (v === 'on')); return q && q[0] === 'flat' ? `“Divide by the continuum” was ${fx.flat ? 'ticked' : 'not ticked'} when it was read. ${fx.flat ? 'Take the tick away' : 'Tick it'} in the Spectrograph card, then measure again` : q && q[0] === 'sunDisk' ? `“Line up on” was set to ${suns(fx.sunDisk)} when it was measured. In the Two observers card, set “Line up on” to ${suns(!fx.sunDisk)}, then measure again` : q ? `${FX[q[0]]} was ${q[1] === 'on' ? 'off' : 'on'} when it was read, and this box is for ${FX[q[0]].toLowerCase()} ${q[1]}` : ''; };
   const offDay = (i, s) => { const w = own1(i, 'day'); return !!w && Number.isFinite(s) && Math.abs(s - when(w[0]).s) > +(w[1] || 1) * 86400 + 43200; };
+  // apart=a1,300: the moment recorded with this reading must be at least 300 days from that of the reading in a1; with=a1: the same moment. true: they do not go together
+  const clash = (i, s) => { const w = own1(i, 'apart'), a = w && near(i)(w[0]), h = a && how(a); return !!(h && h.t && Number.isFinite(s) && Math.abs(s - h.t) < +w[1] * 86400) && a; };
+  const sameDay = (i, a) => `This was read at about the same date as “${label(a)}”. They belong to different dates: did you move the clock between the two?`;
   function about(i) {
     const d = i.dataset, t = i.value.trim(), n = parse(t), g = getter(i), f = d.calc; if (d.slider) return null;
     const bt = t && own1(i, 'between'), tw = bt && bt.map((q) => boxTime(i, q));
     if (t) { const h = how(i), a = h && setting(i, h.fx); if (a) return { k: 'miss', t: a + '.' }; if (h && h.t && offDay(i, h.t) || d.text != null && (when(t) || {}).abs && offDay(i, when(t).s)) return { k: 'miss', t: `This was not read on or near ${own1(i, 'day')[0]}. Which date is this box for?` };
+      if (h && h.t) { const a_ = clash(i, h.t), w_ = own1(i, 'with'), b_ = w_ && near(i)(w_[0]), k_ = b_ && how(b_); if (a_) return { k: 'miss', t: sameDay(i, a_) }; if (k_ && k_.t && Math.abs(k_.t - h.t) > 120) return { k: 'miss', t: `This and “${label(b_)}” were read at different moments, and they belong together. Did the clock move between the two? Measure both again at one date.` }; }
       const pl = own1(i, 'plus'), z = pl && boxTime(i, pl[0]), y = z && when(t); if (y && z.abs && y.abs && Math.abs(y.s - z.s - pl[1]) > (y.day ? 43200 : +pl[2])) return { k: 'miss', t: `This does not follow from “${label(near(i)(pl[0]))}” (${near(i)(pl[0]).value}). Look at the date and the time again.` }; if (pl && z && z.abs && !(y && y.abs)) return { k: 'miss', t: 'Type the date and the time, as in 2025-01-31 18:05:00 UTC.' }; }
+    if (t && d.text != null && blank(t, i.tagName === 'TEXTAREA')) return { k: 'word', far: true, t: 'Write a word or two here.' };
+    if (t && d.text != null && d.get === 'time' && !/\d/.test(t)) return { k: 'word', far: true, t: 'Type a date, as in 2027-01-31, or a clock time, as in 18:05.' };
     if (t && d.must) { const [, re, w] = /^(\S+) +(.*)$/.exec(d.must); if (!new RegExp(re).test(t)) return { k: 'miss', t: w }; }      // must=^[+-] words: how it has to be written
     if (d.text != null) { const x = tw && when(t); if (tw && x && tw.every((q) => q && q.abs === x.abs) && !x.day && (x.s < Math.min(tw[0].s, tw[1].s) - (tw[0].day || tw[1].day ? 43200 : 1) || x.s > Math.max(tw[0].s, tw[1].s) + (tw[0].day || tw[1].day ? 43200 : 1))) return { k: 'miss', t: `That moment is not between “${label(near(i)(bt[0]))}” and “${label(near(i)(bt[1]))}”. Look again.` }; 
       if (t) { const y = when(t), a = own1(i, 'after'), z = a && boxTime(i, a[0]); if (y && z && y.abs === z.abs && y.abs && y.s <= z.s && !(y.day || z.day)) return { k: 'miss', t: `This moment is not later than “${label(near(i)(a[0]))}” (${near(i)(a[0]).value}). Are the two the wrong way round?` };
@@ -139,7 +149,7 @@
     if (t && (!i.readOnly || byPage(i))) {
       if (d.unit === 's' && /^\d+:\d\d$/.test(t)) return { k: 'type', t: 'Type the seconds as one number: 60 for every minute, and the seconds.' };
       if (!Number.isFinite(n)) return { k: 'type', t: 'Type only the number here, without its unit.' };
-      for (const [o, s] of [['min', -1], ['max', 1]]) if (d[o]) { const [, a, w] = /^(\S+) *(.*)$/.exec(d[o]); if ((n - Number(a)) * s > 0) return { k: 'miss', t: (w || 'That cannot be right here.') + ' Look at your numbers again.' }; }
+      for (const [o, s] of [['min', -1], ['max', 1]]) if (d[o]) { const [, a, w] = /^(\S+) *(.*)$/.exec(d[o]); if ((n - Number(a)) * s > 0) return { k: 'miss', far: !d.fits && !f && absurd(n, (d.min || '').split(' ')[0], (d.max || '').split(' ')[0]), t: (w || 'That cannot be right here.') + ' Look at your numbers again.' }; }
       for (const [o, s, w] of [['above', -1, 'larger'], ['below', 1, 'smaller']]) if (own1(i, o)) { const z = own1(i, o)[0], v = g(z), b = near(i)(z); if (Number.isFinite(v) && (n - v) * s >= 0) return { k: 'miss', t: `This should be ${w} than “${label(b)}” (${b.value}).` }; }
     }
     if (!f) return null; const v = work(f, g); if (!Number.isFinite(v)) return { k: 'wait', t: '' };
@@ -157,14 +167,14 @@
     });
   }
   main.addEventListener('focusin', (e) => { if (e.target.matches('.grid .fld')) hows(); });
-  const reds = (s) => [...wrong].filter(([i, k]) => k !== 'type' && s.contains(i)).map(([i]) => i);
+  const reds = (s) => [...wrong].filter(([i, k]) => k !== 'type' && k !== 'word' && !i.far && s.contains(i)).map(([i]) => i);
   const begun = (s) => $$('.fld:not([readonly])', s).some((i) => i.type !== 'range' && !i.matches('select') && i.value.trim()) || $$('.shot', s).some((n) => M.pic[n.dataset.shot]);
   const unskip = () => steps.forEach((s, k) => { if (skipped(s) && s.skipPaint && begun(s) && !need(k, true).all.length) { M.c.delete('skip:' + s.id); s.skipPaint(); save(); } });
   function refresh() {
     unskip();
     for (let k = 0; k < 3; k++) Object.values(F).forEach((i) => { if (byPage(i)) { const g = getter(i), ns = names(i.dataset.calc), v = ns.every((n) => { const x = g(n); return Array.isArray(x) ? x.some(Number.isFinite) : Number.isFinite(x); }) ? work(i.dataset.calc, g) : NaN; i.full = v; i.value = Number.isFinite(v) ? show(v, 'keep' in i.dataset ? 6 : 4) : ''; if (i.value) M.v[i.dataset.f] = i.value; else delete M.v[i.dataset.f]; } });
     Object.values(F).forEach((i) => {
-      const w = about(i), bad = !!w && !!BAD[w.k]; wrong.delete(i); if (bad) wrong.set(i, w.k); i.classList.toggle('bad', bad); i.classList.toggle('fits', !!w && w.k === 'good'); i.setAttribute('aria-invalid', bad); i.classList.toggle('sent', !!M.src[i.dataset.f]); i.title = M.src[i.dataset.f] ? 'From ' + M.src[i.dataset.f] + '. You can change it.' : '';
+      const w = about(i), bad = !!w && !!BAD[w.k]; i.far = !!(w && w.far); wrong.delete(i); if (bad) wrong.set(i, w.k); i.classList.toggle('bad', bad); i.classList.toggle('fits', !!w && w.k === 'good'); i.setAttribute('aria-invalid', bad); i.classList.toggle('sent', !!M.src[i.dataset.f]); i.title = M.src[i.dataset.f] ? 'From ' + M.src[i.dataset.f] + '. You can change it.' : '';
       if (i.dataset.slider) { i.nextElementSibling.textContent = (i.dataset.unit === 'yr' ? i.value : show(+i.value)) + (i.dataset.unit ? ' ' + i.dataset.unit : ''); }
     });
     $$('.gridw').forEach((g) => g.classList.toggle('wide', g.scrollWidth > g.clientWidth + 2)); hows(); $$('.plot').forEach((g) => { draw(g); squares(g); }); paint(); sheet();
@@ -265,6 +275,8 @@
   //   nth=2/2         the second of two marks made at one place, by their times (one entry per row)
   //   after=c1        a later moment than the one in the box c1
   //   day=2025-08-04,2     read on that day, give or take 2 days
+  //   min=1 words, max=10 words   a number outside is marked, and the words say why; one far outside (absurd()) does not open the next part (not for a number worked out from the student's own). The words never name the answer
+  //   apart=a1,300        read at least 300 days from the reading in a1
   //   fx=lightTime:on      with that switch of the Corrections card on (or off)
   //   to=Barnard           a separation or angle: the SECOND thing clicked (a pair clicked the other way round has the opposite direction)
   //   sameref              … and the first thing clicked is the same in every row
@@ -303,7 +315,7 @@
     if (d.is) { if (!plainName(m.label).includes(plainName(d.is))) return no((ct ? `It was read ${fl ? `through the ${fl[1]} filter` : 'with no filter'}. ` : '') + `This box asks for “${d.is}”`); s += 1; }
     if (d.site && m.site && m.site.name) { if (!hit(d.site, m.site.name)) return no(`It was measured at ${m.site.name}, and this box is for ${d.site}`); s += 1; }
     const fx_ = setting(i, m.extra.fx); if (fx_) return no(fx_); if (d.fx && m.extra.fx) s += 1;
-    if (offDay(i, t)) return no(`It was read on ${dayOf(m.time)}, and this box is for ${own1(i, 'day')[0]}`); if (d.day && Number.isFinite(t)) s += 1;
+    if (offDay(i, t)) return no(`It was read on ${dayOf(m.time)}, and this box is for ${own1(i, 'day')[0]}`); if (d.day && Number.isFinite(t)) s += 1; const cl_ = clash(i, t); if (cl_) return no(`It was read at about the same date as “${label(cl_)}”, and this box is for another date. Move the clock first`); if (d.apart && Number.isFinite(t)) s += 1;
     const to = own1(i, 'to'), sky_ = (o) => !o || /sky point/i.test(o); if (to && m.object && !hit(to[0], m.object2 || '') && (hit(to[0], m.object) || !sky_(m.object2))) return no(hit(to[0], m.object) ? `You clicked ${m.object} first and the reference star second. Click the reference star first` : `The second thing you clicked was ${m.object2}, and this table is for ${to[0]}`);
     if (d.sameref != null && cell(i) && !sky_(m.object)) { const b = $$('.fld[data-sameref]', rowOf(i).closest('table')).find((x) => x !== i && how(x) && !sky_(how(x).o.split('|')[0])), r = b && how(b).o.split('|')[0]; if (r && r !== m.object) return no(`It was measured from ${m.object}, and your other rows from ${r}`); }
     const of_ = own1(i, 'of'), its = !of_ || F[of_[0]] || of_[0] === 'row' || of_.some((q) => obj.some((o) => hit(q, o)));
@@ -361,7 +373,7 @@
       const all = homes(m, k).map((x) => ({ ...x, ...weigh(m, x) })); if (!all.length) continue;
       const fine = all.filter((x) => x.s >= 0), top = Math.max(...fine.map((x) => x.s)), w = fine.filter((x) => x.s === top), empty = w.filter((x) => x.i.value.trim() === ''), old = w.filter((x) => alike(m, x.i));
       if (!w.length) { if (!ask) { const by = all.filter((q) => q.near), l = by.length ? by : all, x = l.find((q) => q.i.value.trim() === '') || l[0]; ask = { m, k, w: [x], off: true, why: x.why, hard: x.hard }; } continue; }
-      const there = old.find(same); if (there) return { m, k, here: true, i: there.i };
+      const there = old.find(same); if (there) { const o = numbered(there.i) || there.i.dataset.text != null ? [] : w.filter((x) => x.i !== there.i && !same(x)); return o.length ? { m, k, w: o.slice(0, 1), why: `This reading is already in “${full(there.i)}”. If it is for another box, choose that box`, dup: true } : { m, k, here: true, i: there.i }; }
       const mn = !empty.length && w.find((x) => x.i.dataset.mean != null && how(x.i)); if (mn) { const h = how(mn.i), l = h.a || [[h.t, exactly(mn.i)]]; if (l.some(([t]) => Math.abs(t - sec(m)) < 1)) return { m, k, here: true, i: mn.i }; l.push([sec(m), mn.p.value]); fill(mn.i, { ...mn.p, value: l.reduce((a, b) => a + b[1], 0) / l.length }, from, m); M.how[mn.i.dataset.f] = JSON.stringify({ ...how(mn.i), a: l }); return { m, k, i: mn.i, mean: l.length }; }
       const twice_ = old.find((x) => !numbered(x.i) && x.i.dataset.again == null && x.i.dataset.text == null);
       if (twice_ && empty.length) return { m, k, w: [twice_, empty[0]], why: 'The same thing, at the same moment, is already there' };
@@ -369,7 +381,7 @@
       if (empty.length && fill(empty[0].i, empty[0].p, from, m)) return { m, k, i: empty[0].i };
       if (!ask || ask.off) ask = { m, k, w };
     }
-    return ask ? (ask.w.length === 1 && !ask.off && same(ask.w[0]) ? { m, here: true, i: ask.w[0].i } : ask) : { m };
+    if (ask && ask.w.length === 1 && !ask.off && same(ask.w[0])) { fill(ask.w[0].i, ask.w[0].p, from, m); return { m, here: true, i: ask.w[0].i }; } return ask || { m };
   }
   const wordsIn = (m, x) => { const c = x && !x.p.words && m.kind !== 'time' ? L.convert(x.p.value, x.p.unit, x.i.dataset.unit) : null, u = x && x.i.dataset.unit; return words(m) + (c && c.changed ? ` = ${neat(x.i, x.p, c)}${/^[°′″]$/.test(u) ? '' : ' '}${u}` : ''); };
   const receipts = new Map(); let told = null, newsT = 0;
@@ -468,7 +480,7 @@
   });
   // links to the graph page and the planetarium open beside the guide, and say which guide and part sent them
   $$('a.beside').forEach((a) => a.addEventListener('click', (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; const u = a.href.replace(/#.*/, '').replace(/[?&]\w+=%7B(\w+)%7D|[?&]\w+=\{(\w+)\}/g, (s, p, q) => { const b = F[p || q], d_ = b && b.dataset.text != null && when(b.value); if (d_ && d_.abs) return s.replace(/=.*/, '=' + new Date((d_.s + (d_.day ? 18000 : 0)) * 1000).toISOString().slice(0, 16) + 'Z'); const v = b ? Math.abs(parse(b.value)) : NaN; return Number.isFinite(v) && !wrong.has(b) ? s.replace(/=.*/, '=' + v) : s[0] === '?' ? '?' : ''; }) + `#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}${steps[cur].dataset.at ? '&at=' + steps[cur].dataset.at : ''}` + (PRACTICE ? '&practice=1' : ''), W = screen.availWidth, w = Math.max(620, Math.round(W * 0.55)), wide = W >= 1000;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; const u = a.href.replace(/#.*/, '').replace(/[?&]\w+=%7B(\w+)%7D|[?&]\w+=\{(\w+)\}/g, (s, p, q) => { const b = F[p || q], d_ = b && b.dataset.text != null && when(b.value); if (d_ && d_.abs) return s.replace(/=.*/, '=' + new Date((d_.s + (d_.day ? 18000 : 0)) * 1000).toISOString().slice(0, 16) + 'Z'); const v = b ? Math.abs(parse(b.value)) : NaN; return Number.isFinite(v) && !wrong.has(b) ? s.replace(/=.*/, '=' + v) : s[0] === '?' ? '?' : ''; }) + `#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}&part=${cur + 1}${steps[cur].dataset.at ? '&at=' + steps[cur].dataset.at : ''}` + (PRACTICE ? '&practice=1' : ''), W = screen.availWidth, w = Math.max(620, Math.round(W * 0.55)), wide = W >= 1000;
     const p = window.open(u, /planetarium/.test(u) ? 'astro-planetarium' : 'astro-graph-' + LAB, wide ? `popup,left=${(screen.availLeft || 0) + W - w},top=${screen.availTop || 0},width=${w},height=${screen.availHeight}` : ''); if (p) { e.preventDefault(); p.focus(); if (wide) makeRoom((screen.availLeft || 0) + W - w - screenX, p); }
   }));
 
@@ -483,10 +495,11 @@
   if (PRACTICE) { doc.body.classList.add('practice'); nav.after(el('p', { class: 'prac', role: 'note' }, el('b', {}, 'Practice: not your data. '), PSET.about + ' Your own work is kept apart and is not touched. ', el('a', { href: other() }, 'Back to my own work'))); }
   const skipped = (s) => M.c.has('skip:' + s.id);
   steps.forEach((s, k) => { if (s.dataset.skip == null || k === last) return; const t = el('span', {}), b = btn('', () => { if (skipped(s)) M.c.delete('skip:' + s.id); else M.c.add('skip:' + s.id); p.paint(); save(); refresh(); }), p = el('p', { class: 'skip' }, t, ' ', b); p.paint = () => { t.textContent = skipped(s) ? 'You are going on without this part. Your hand-in sheet says so.' : s.dataset.skip; b.textContent = skipped(s) ? 'We did it after all' : 'Go on without this part'; }; p.paint(); s.skipPaint = p.paint; s.append(p); if (PSET && !PRACTICE) p.append(' or ', el('a', { class: 'mini', href: other() }, 'Practice with made-up numbers')); });
+  const gone = (i) => !!i.far || (i.dataset.text != null ? !i.value.trim() : !Number.isFinite(parse(i.value)));      // empty, not a number, or a number that cannot be (far outside min= and max=)
   const need = (k, all_) => {
-    const s = steps[k]; if (skipped(s) && !all_) return { text: '', all: [] }; if (s.dataset.optional != null) return { text: '', all: [] }; const in_ = (x) => !x.closest('details.adv') && x.dataset.opt == null, c = $$('.rc:not(.rc-done)', s).filter(in_); let b = $$('.flds .fld:not([readonly]), .wr .fld', s).filter((i) => in_(i) && (i.dataset.text != null ? !i.value.trim() : !Number.isFinite(parse(i.value))));
-    $$('.grid', s).filter(in_).forEach((g) => { const rows = $$('tbody tr', g).map((r) => $$('.fld:not([readonly])', r).filter((i) => in_(i) && (i.dataset.text != null ? !i.value.trim() : !Number.isFinite(parse(i.value))))), full = rows.filter((r) => !r.length).length; if (full < +g.dataset.need) b = b.concat(rows.filter((r) => r.length).slice(0, g.dataset.need - full).flat()); });
-    const odd = b.filter((i) => i.value.trim()), e = b.length - odd.length, n = [c.length && `answer ${c.length === 1 ? 'the quick check' : c.length + ' quick checks'}`, e && `fill in ${e === 1 ? 'one box' : e + ' boxes'}`, odd.length && `type only a number in “${label(odd[0])}”`].filter(Boolean); return { text: n.length ? 'To open the next part: ' + n.join(', and ') + '.' : '', first: c[0] || b[0], all: [...c, ...b] };
+    const s = steps[k]; if (skipped(s) && !all_) return { text: '', all: [] }; if (s.dataset.optional != null) return { text: '', all: [] }; const in_ = (x) => !x.closest('details.adv') && x.dataset.opt == null, c = $$('.rc:not(.rc-done)', s).filter(in_); let b = $$('.flds .fld:not([readonly]), .wr .fld', s).filter((i) => in_(i) && gone(i));
+    $$('.grid', s).filter(in_).forEach((g) => { const rows = $$('tbody tr', g).map((r) => $$('.fld:not([readonly])', r).filter((i) => in_(i) && gone(i))), full = rows.filter((r) => !r.length).length; if (full < +g.dataset.need) b = b.concat(rows.filter((r) => r.length).slice(0, g.dataset.need - full).flat()); });
+    const odd = b.filter((i) => i.value.trim()), e = b.length - odd.length, n = [c.length && `answer ${c.length === 1 ? 'the quick check' : c.length + ' quick checks'}`, e && `fill in ${e === 1 ? 'one box' : e + ' boxes'}`, odd.length && (odd[0].dataset.text != null ? `write an answer in “${label(odd[0])}”` : Number.isFinite(parse(odd[0].value)) ? `look again at “${label(odd[0])}”: that number cannot be right` : `type only a number in “${label(odd[0])}”`)].filter(Boolean); return { text: n.length ? 'To open the next part: ' + n.join(', and ') + '.' : '', first: c[0] || b[0], all: [...c, ...b] };
   };
   const feet = steps.map((s, k) => {
     const left = el('p', { class: 'st-left', id: 'left-' + k, 'aria-live': 'polite' }), back = el('button', { type: 'button', class: 'st-btn' }, '‹ Back'), next = k < last ? el('button', { type: 'button', class: 'st-btn st-go', 'aria-describedby': 'left-' + k }, k === last - 1 ? 'Continue to the hand-in sheet ›' : 'Continue ›') : null; back.hidden = !k; back.onclick = () => go(k - 1);

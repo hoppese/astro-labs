@@ -34,7 +34,7 @@ hand: 1.2
     <b>Photometer and comparison star,</b> as for δ Cephei: click => <b>Photometer and comparison star.</b> Click
     , set up the notebook (record <b>Hours since the activity’s start</b>) => 
   -->
-  <!--SEND the counts in the star’s panel-->
+  <!--SEND the counts in the star’s panel, each one before the next step of the clock-->
   <!--FIELDS The comparison star
   cn | Comparison star <small>(its name comes with its counts)</small> | | text
   cm | Its magnitude | | min=-2 | max=15
@@ -94,8 +94,8 @@ hand: 1.2
   -->
   <!--OLD photometry 2-->
   <!--FIELDS RR Lyrae
-  up | Rise time | h | below=P
-  dn | Fade time | h | below=P | fits=P-up,0.2
+  up | Rise time | h | below=P | min=0.1 | max=48
+  dn | Fade time | h | below=P | fits=P-up,0.2 | min=0.1 | max=48
   av | Average | counts | fits=avg(d_n),0.25
   m | Average m | | min=5 | max=12 | fits=cm-2.5*log(av/ca),+0.1
   -->

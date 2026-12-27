@@ -62,7 +62,7 @@ PATCHES = {'build.py': [
   // what the page says about one box: k is"""),
     ("    if (/not in this table$/.test(o.why)) li.lastChild.remove();\n    items.append(li); news();", "    const vw = x.i.dataset.of && F[x.i.dataset.of], to = vw && vw.view && vw.view.find(things(o.m)); if (to && to !== vw.value) { li.lastChild.remove(); li.append(btn(`Change the table to ${to}, and put it there`, () => { li.remove(); vw.view.to(to); receive([o.m], from); })); }\n    if (/not in this table$/.test(o.why)) li.lastChild.remove();\n    items.append(li); news();"),
     # the planetarium opens at the step of its activity that goes with this part
-    ("`#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}`", "`#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}${steps[cur].dataset.at ? '&at=' + steps[cur].dataset.at : ''}`"),
+    ("`#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}&part=${cur + 1}`", "`#lab=${encodeURIComponent(LAB)}&step=${encodeURIComponent(steps[cur].id)}&part=${cur + 1}${steps[cur].dataset.at ? '&at=' + steps[cur].dataset.at : ''}`"),
     # a faint star is renamed a few seconds after the click, when Gaia answers (“Gaia DR3 star, G 11.42”, then “Gaia DR3 4596…”): its B, G and R counts went into two rows.
     # Its catalog place comes with the reading (extra.place) and says it is the same star: one name for it in the whole guide, the full one as soon as there is one
     ("  function fill(i, p, from, m) {", r"""  const close = (a, b) => Math.hypot(((a[0] - b[0] + 540) % 360 - 180) * Math.cos(a[1] * Math.PI / 180), a[1] - b[1]) < 2 / 3600, brief = (n) => /^Gaia DR3 star, G /.test(n);

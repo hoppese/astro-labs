@@ -80,6 +80,8 @@
   :focus-visible { outline:2px solid #7d5ba6; outline-offset:2px; }
   .modal .close { padding:0; font-size:17px; line-height:1; }
   @media (max-width:520px){ .wrap { padding:8px; } .canvasCol { padding:10px; } }
+  /* on a phone the results come right under the picture and the Play button, in two columns; the controls follow */
+  @media (max-width:680px){ .ctlCol .reslab { order:-2; margin-top:0 !important; } .ctlCol #results { order:-1; display:grid; grid-template-columns:1fr 1fr; gap:6px; } #results .resrow { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; padding:6px 10px; } #results .resrow .v { text-align:left; } }
 </style>
 <script>
 /* Phone legibility: most canvases draw in a fixed design space that is scaled to the screen width, so on a
@@ -181,7 +183,7 @@
         </div></div>
         <label class="checkrow"><input type="checkbox" id="focusChk" checked> show both foci</label>
         <label class="checkrow"><input type="checkbox" id="refChk" checked> planet orbits for scale</label>
-        <div class="section-label" style="margin-top:4px;">Results</div>
+        <div class="section-label reslab" style="margin-top:4px;">Results</div>
         <div class="results" id="results"></div>
       </div>
     </div>

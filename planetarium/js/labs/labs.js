@@ -41,7 +41,9 @@ let card = null, modal = null, step = 0, all = false;      // all: every step at
 
 export const labStep = () => step;
 /** The card's name for the step on screen now (the notebook's copy of the prompt uses it too). */
-export const labStepName = () => (lab.current ? stepName(lab.current, step) : '');
+export const labStepName = () => (lab.current ? cardName(lab.current, step) : '');
+/** Opened from a guide, whose own pages are called “Part 2 of 4”: here the steps are called notes, so that the two counts are not taken for one. */
+const cardName = (L, k) => (link.inline ? stepName(L, k).replace(/\bstep (?=\d)/i, (m) => (m[0] === 'S' ? 'Planetarium note ' : 'planetarium note ')) : stepName(L, k));
 export function setLabStep(k) { if (!lab.current) return; offer = null; step = Math.max(0, Math.min(lab.current.steps.length - 1, k)); stepEntered(step); renderCard(); rememberLab(lab.current.id, step); emit('labstep'); }
 /** The offer to go back is still on the card and nothing has been done yet: what it would go back to must not be overwritten. */
 let starting = false;             // a lab is being set up: the sky is not at its date yet, nothing to remember
@@ -76,13 +78,13 @@ export async function startLab(id, { extra = null, at = 0, fresh = false, marks 
   return true;
 }
 /** The clock steps this activity's own words ask for ("+1 month", ten or twenty times over), on its card: the date box covers the panels and the angle tool. */
-const KEYSTEP = { ']': 'day', '&gt;': 'h' };
+const KEYSTEP = { ']': 'day', '&gt;': 'h', '\u2191': 'min', '\u2192': 's', '&uarr;': 'min', '&rarr;': 's' };
 export function dateSteps(L) {
   const t = L.steps.map((s, k) => s + stepText(L, k)).join(' '), out = new Set();
-  for (const m of t.matchAll(/<b>[+\u2212]\d+ ((?:min|h|day|week|month|year|Mars yr|yr))<\/b>|<kbd>(\]|&gt;)<\/kbd>/g)) { const u = m[1] ? /\d+ .*(?=<)/.exec(m[0])[0] : '1 ' + KEYSTEP[m[2]]; if (!stepHidden('+' + u)) out.add(u); }
-  return [...out].slice(0, 3);
+  for (const m of t.matchAll(/<b>[+\u2212]\d+ ((?:s|min|h|day|week|month|year|Mars yr|yr))<\/b>|<kbd>(\]|&gt;)<\/kbd>|<kbd>Shift<\/kbd> \+ <kbd>(\u2191|\u2192|&uarr;|&rarr;)<\/kbd>/g)) { const u = m[1] ? /\d+ .*(?=<)/.exec(m[0])[0] : '1 ' + KEYSTEP[m[2] || m[3]]; if (!stepHidden('+' + u) && !(/ (s|min)$/.test(u) && (L.setup.tools || []).includes('stopwatch'))) out.add(u); }      // (the Stopwatch card has its own seconds and minutes)
+  return [...out].slice(0, 4);
 }
-const dateRow = (L) => { const l = dateSteps(L); return l.length ? `<div class="lab-date" role="group" aria-label="Step the date">${l.map((u) => ['\u2212', '+'].map((s) => `<button class="btn" data-do="stepdate" data-l="${s}${u}">${s}${u}</button>`).join('')).join('')}</div>` : ''; };
+const dateRow = (L) => { const l = dateSteps(L); return l.length ? `<div class="lab-date" role="group" aria-label="Step the date">${l.map((u) => ['\u2212', '+'].map((s) => `<button class="btn" data-hold data-do="stepdate" data-l="${s}${u}">${s}${u}</button>`).join('')).join('')}</div>` : ''; };
 function renderCard() {
   const L = lab.current; if (!L) return;
   const l = state.loc;
@@ -91,10 +93,10 @@ function renderCard() {
   card.body.innerHTML = `<h3>${esc(L.title)}</h3><div class="who">${esc(L.who)}</div>` +
     // the full guide (guide/<id>.html: background, diagrams from other points of view, the steps in detail), where there is one
     // (opened from the guide: it is already beside this window, and has the tables)
-    (link.inline ? `<p class="lab-via">Follow the steps in your guide. For each reading, press <b>Send to guide</b> beside it.</p>` : GUIDES.has(L.id) ? `<a class="lab-guide" href="guide/${L.id}.html" target="_blank" rel="noopener">Full guide: background, diagrams, step by step ↗</a>` : '') +
+    (link.inline ? `<p class="lab-via">Follow the steps in your guide${link.part ? `: you are in its <b>Part ${link.part}</b>` : ''}. For each reading, press <b>Send to guide</b> beside it. The notes below only repeat what to do here.</p>` : GUIDES.has(L.id) ? `<a class="lab-guide" href="guide/${L.id}.html" target="_blank" rel="noopener">Full guide: background, diagrams, step by step ↗</a>` : '') +
     // one step at a time, so that the prompt leaves the sky (and the stopwatch) free; its buttons above the text, so that they stay where they are
     (offer ? `<p class="lab-offer">You were here before: ${esc(resumeText(offer))}. <button class="btn" data-act="resume">Go back there</button></p>` : '') +
-    (!all || L.notebook ? `<div class="lab-nav"><button class="btn" data-act="prev" aria-label="Previous step"${step ? '' : ' disabled'}>&lsaquo;</button><span>${esc(stepName(L, step))}</span><button class="btn" data-act="next" aria-label="Next step"${step < L.steps.length - 1 ? '' : ' disabled'}>&rsaquo;</button></div>${BACK_ROW}${dateRow(L)}<div class="lab-step">${stepText(L, step)}</div>`
+    (!all || L.notebook ? `<div class="lab-nav"><button class="btn" data-act="prev" aria-label="Previous step"${step ? '' : ' disabled'}>&lsaquo;</button><span>${esc(cardName(L, step))}</span><button class="btn" data-act="next" aria-label="Next step"${step < L.steps.length - 1 ? '' : ' disabled'}>&rsaquo;</button></div>${BACK_ROW}${dateRow(L)}<div class="lab-step">${stepText(L, step)}</div>`
       : `<div class="lab-nav"><span>All the steps</span></div>${BACK_ROW}${dateRow(L)}<div class="lab-all">${L.steps.map((s, k) => `<p><b>${esc(stepName(L, k, true))}</b> ${stepText(L, k)}</p>`).join('')}</div>`) +
     `<details><summary>About this measurement, restart, links</summary><p><i>${esc(L.who)}.</i> ${L.about}</p>${see.seed > 0 ? `<p class="lab-seed">Your seed: <b>${see.seed}</b>. It makes your measurement errors${L.photometer ? ' and your sky' : ''} your own${link.inline ? '' : '; give it to your instructor with your results'}.</p>` : ''}` +
     `<div class="row"><button class="btn" data-act="restart" title="Put the date, place and view back to the start of this activity">Restart activity</button><button class="btn" data-act="list">All activities</button><button class="btn" data-act="link" title="Copy a link that opens this activity">Copy activity link</button>${L.notebook ? '' : `<button class="btn" data-act="all">${all ? 'One step at a time' : 'All steps at once'}</button>`}</div></details>`;
@@ -107,7 +109,7 @@ let saidStep = '';
 function sayStep(L) {
   const box = document.getElementById('srSay'), k = L.id + ':' + step; if (!box || k === saidStep) return; saidStep = k;
   const t = document.createElement('div'); t.innerHTML = stepText(L, step) || '';
-  box.textContent = `${L.title}. ${stepName(L, step)}. ${t.textContent.replace(/\s+/g, ' ').trim()}`;
+  box.textContent = `${L.title}. ${cardName(L, step)}. ${t.textContent.replace(/\s+/g, ' ').trim()}`;
 }
 // "Back to this step" (js/labs/stepback.js): always on the card, also when it is folded (a copy in its title bar)
 const BACK_TIP = 'Go back to the date, place and view of your last clock step or measurement in this step; when you are there already, to those the step began with. Your measurements stay.';

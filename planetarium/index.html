@@ -79,8 +79,8 @@
 
 <!-- ===== date / time editor ===== -->
 <div class="popover timepop" id="timePop" hidden role="dialog" aria-label="Date and time">
-  <div class="pop-head">Date &amp; time <label class="dt-utc" title="Tick this to read and type the date and time in UTC instead of the place’s own time"><input type="checkbox" id="dtUtc"> use UTC</label> <span class="tzline" id="timeTz"></span><button class="close" id="timeClose" aria-label="Close">&times;</button></div>
-  <div class="dt-row">
+  <div class="pop-head"><span class="pop-t">Date &amp; time</span> <button class="btn dt-type" id="dtType" type="button" aria-expanded="false" aria-controls="dtRow">Type a date</button> <label class="dt-utc" title="Tick this to read and type the date and time in UTC instead of the place’s own time"><input type="checkbox" id="dtUtc"> use UTC</label> <span class="tzline" id="timeTz"></span><button class="close" id="timeClose" aria-label="Close">&times;</button></div>
+  <div class="dt-row" id="dtRow">
     <label class="yr">Year <input type="number" id="dtYear" min="-3000" max="3000" step="1" inputmode="numeric"></label>
     <label class="sm">Month <input type="number" id="dtMonth" min="1" max="12" step="1" inputmode="numeric"></label>
     <label class="sm">Day <input type="number" id="dtDay" min="1" max="31" step="1" inputmode="numeric"></label>

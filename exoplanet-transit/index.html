@@ -76,6 +76,9 @@
   :focus-visible { outline:2px solid #c99a2b; outline-offset:2px; }
   .modal .close { padding:0; font-size:17px; line-height:1; }
   @media (max-width:520px){ .wrap { padding:8px; } .canvasCol { padding:10px; } }
+  .extra { border-top:1px solid #e8ebee; padding-top:9px; } .extra summary { cursor:pointer; font-size:12.5px; font-weight:600; color:#5a636c; } .extra .exin { display:flex; flex-direction:column; gap:12px; padding-top:11px; }
+  /* on a phone the results come right under the picture and the Play button, in two columns; the controls follow */
+  @media (max-width:680px){ .ctlCol .reslab { order:-2; margin-top:0 !important; } .ctlCol #results { order:-1; display:grid; grid-template-columns:1fr 1fr; gap:6px; } #results .resrow { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; padding:6px 10px; } #results .resrow .v { text-align:left; } }
 </style>
 <script>
 /* Phone legibility: most canvases draw in a fixed design space that is scaled to the screen width, so on a
@@ -164,7 +167,7 @@
           <button data-r="1" data-a="1">Earth<br>1 au</button>
         </div>
         <div class="slider-row">
-          <div class="lbl"><span>planet radius</span><span class="val" id="rpVal">11.2 R⊕</span></div>
+          <div class="lbl"><span>planet radius</span><span class="val" id="rpVal">11.2 × Earth (R⊕)</span></div>
           <input type="range" id="rpSlider" min="0.5" max="13" step="0.1" value="11.2">
         </div>
         <div class="slider-row">
@@ -172,19 +175,21 @@
           <input type="range" id="aSlider" min="0.02" max="1" step="0.005" value="0.05">
         </div>
         <div class="slider-row">
-          <div class="lbl"><span>star radius</span><span class="val" id="rsVal">1.00 R☉</span></div>
+          <div class="lbl"><span>star radius</span><span class="val" id="rsVal">1.00 × the Sun</span></div>
           <input type="range" id="rsSlider" min="0.3" max="2" step="0.05" value="1">
         </div>
+        <details class="extra" id="extra"><summary>More: off-center crossings, tilt, a dimmer edge</summary><div class="exin">
         <div class="slider-row">
-          <div class="lbl"><span>impact parameter <i>b</i></span><span class="val" id="bVal">0.20</span></div>
+          <div class="lbl"><span>how far off center it crosses (impact parameter <i>b</i>)</span><span class="val" id="bVal">0.20</span></div>
           <input type="range" id="bSlider" min="0" max="1.3" step="0.02" value="0.2">
         </div>
-        <label class="checkrow"><input type="checkbox" id="ldChk"> limb darkening (star dimmer at its edge)</label>
-        <div class="section-label" style="margin-top:4px;">Results</div>
+        <label class="checkrow"><input type="checkbox" id="ldChk"> star dimmer at its edge (limb darkening)</label>
+        </div></details>
+        <div class="section-label reslab" style="margin-top:4px;">Results</div>
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Circular orbit; star mass fixed at 1 M☉; the side view exaggerates the tilt so it can be seen.</div>
+    <div class="footer-note">Draft (astro-labs): Circular orbit; the star has the Sun’s mass; the side view exaggerates the tilt so it can be seen.</div>
   </div>
 </div>
 
@@ -198,7 +203,7 @@
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
-        <p>Set a planet size and orbit and hit Play. On the left, a side view shows how far the orbit is tilted from edge-on; the planet transits only if it passes through the gold band in front of the star. On the right is what a telescope would see if it could resolve the star, and the lower panel builds the light curve. Grow the planet and the dip deepens as the <i>square</i> of its radius. Slide the impact parameter <i>b</i> toward 1 and the crossing gets shorter and more V-shaped; past 1 + <i>R<sub>p</sub></i>/<i>R</i><sub>&#9733;</sub> there is no transit at all. Turn on limb darkening to see why real transits have rounded bottoms.</p>
+        <p>Set a planet size and orbit and hit Play. On the left, a side view shows the orbit almost edge-on; the planet crosses the star only if it passes through the gold band in front of the star. On the right is what a telescope would see if it could resolve the star, and the lower panel builds the light curve. Grow the planet and the dip deepens as the <i>square</i> of its radius. Open <b>More</b> to go further. Slide the impact parameter <i>b</i> (how far off center it crosses) toward 1 and the crossing gets shorter and more V-shaped; past 1 + <i>R<sub>p</sub></i>/<i>R</i><sub>&#9733;</sub> there is no transit at all. Turn on limb darkening to see why real transits have rounded bottoms.</p>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
         <div class="yellow">Relevant relationships</div>
@@ -361,11 +366,11 @@ function drawScene() {
     ctx.fillStyle = '#1b2230'; ctx.beginPath(); ctx.arc(nx, ny, pr, 0, 7); ctx.fill();
     ctx.fillStyle = '#7fa8d8'; ctx.beginPath(); ctx.arc(nx, ny, pr, Math.PI / 2, 3 * Math.PI / 2); ctx.fill();
     // inclination: angle from Earth's line of sight to the orbit plane is 90° − i
-    if (h > 1.5) {
+    if (h > 1.5 && more()) {
       ctx.strokeStyle = 'rgba(255,214,107,0.85)'; ctx.beginPath(); ctx.arc(cx, cy, 44, 0, tilt, false); ctx.stroke();
       label(ctx, '90° − i', cx + 47, cy + 48 * Math.sin(tilt) + 12, '#ffd66b', '9.5px "Source Sans 3",sans-serif', 'left');
     }
-    label(ctx, 'i = ' + incDeg().toFixed(2) + '°', 10, H - 14, '#ffd66b', '600 10.5px "Source Sans 3",sans-serif', 'left');
+    if (more()) label(ctx, 'i = ' + incDeg().toFixed(2) + '°', 10, H - 14 - 12 * ctx.fontGrow(10), '#ffd66b', '600 10.5px "Source Sans 3",sans-serif', 'left');
     label(ctx, transits() ? 'passes in front' : 'misses the star', split - 8, H - 14, transits() ? '#9be3b0' : '#ff9b9b', '600 9.5px "Source Sans 3",sans-serif', 'right');
   }
 
@@ -395,7 +400,7 @@ function drawScene() {
       ctx.strokeStyle = 'rgba(159,208,255,0.85)'; ctx.beginPath(); ctx.moveTo(bx, cy); ctx.lineTo(bx, py);
       ctx.moveTo(bx - 4, py); ctx.lineTo(bx + 4, py); ctx.moveTo(bx - 4, cy); ctx.lineTo(bx + 4, cy); ctx.stroke();
     }
-    label(ctx, 'b = ' + bImp().toFixed(2), bx - 7, bImp() > 0.4 ? (cy + py) / 2 : cy - 10, '#9fd0ff', 'italic 10px "Source Serif 4",serif', 'right');
+    if (more()) label(ctx, 'b = ' + bImp().toFixed(2), bx - 7, bImp() > 0.4 ? (cy + py) / 2 : cy - 10, '#9fd0ff', 'italic 10px "Source Serif 4",serif', 'right');
     const onDisc = Math.cos(2 * Math.PI * (phase - 0.5)) > 0;
     if (onDisc && px > split + 4 - pr && px < W + pr) {
       ctx.save(); ctx.beginPath(); ctx.rect(split + 1, 0, W - split, H); ctx.clip();
@@ -450,7 +455,7 @@ function drawLC() {
     const xm = X(0.5) + 1, ym = Y(1 - dep);
     if (Y(1 - dep) - Y(1) > 16) {
       ctx.strokeStyle = 'rgba(159,208,255,0.75)'; ctx.beginPath(); ctx.moveTo(x1 - 26, Y(1)); ctx.lineTo(x1 - 26, ym); ctx.moveTo(x1 - 30, ym); ctx.lineTo(x1 - 22, ym); ctx.stroke();
-      label(ctx, 'depth ' + fmtDepth(dep), x1 - 32, (Y(1) + ym) / 2, '#9fd0ff', '600 10px "Source Sans 3",sans-serif', 'right');
+      label(ctx, 'depth ' + fmtDepth(dep).split(' (')[0], x1 - 32, (Y(1) + ym) / 2, '#9fd0ff', '600 10px "Source Sans 3",sans-serif', 'right');
     }
   } else {
     ctx.strokeStyle = '#ffd66b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, Y(1)); ctx.lineTo(x1, Y(1)); ctx.stroke(); ctx.lineWidth = 1;
@@ -465,12 +470,13 @@ function drawLC() {
   label(ctx, 'y-axis spans ' + range + '%', x1, 12, 'rgba(255,255,255,0.5)', '9.5px "Source Sans 3",sans-serif', 'right');
 }
 function fmtNum(v) { return +v.toFixed(v < 1 ? 2 : v < 10 ? 1 : 0) + ''; }
-function fmtDepth(d) { return d >= 0.001 ? (d * 100).toFixed(2) + '%' : Math.round(d * 1e6) + ' ppm'; }
+function fmtDepth(d) { return d >= 0.001 ? (d * 100).toFixed(2) + '%' : (d * 100).toPrecision(2) + '% (' + Math.round(d * 1e6) + ' ppm)'; }
+function more() { return $('extra').open; }      // the fold with b, the tilt and the dimmer edge
 
 function render() {
-  $('rpVal').textContent = (+$('rpSlider').value).toFixed(1) + ' R⊕';
+  $('rpVal').textContent = (+$('rpSlider').value).toFixed(1) + ' × Earth (R⊕)';
   $('aVal').textContent = aAU().toFixed(3) + ' au';
-  $('rsVal').textContent = rs().toFixed(2) + ' R☉';
+  $('rsVal').textContent = rs().toFixed(2) + ' × the Sun';
   $('bVal').textContent = bImp().toFixed(2);
   document.querySelectorAll('#chips button').forEach(b =>
     b.classList.toggle('on', Math.abs(+b.dataset.r - +$('rpSlider').value) < 0.05 && Math.abs(+b.dataset.a - aAU()) < 0.003 && Math.abs(rs() - 1) < 0.01));
@@ -481,15 +487,15 @@ function render() {
   const grazing = transits() && bImp() > 1 - kRatio();
   $('results').innerHTML =
     row(grazing ? 'dip (grazing, V-shaped)' : 'transit depth', transits() ? fmtDepth(observed) : 'no transit') +
-    row(tex('R_p/R_\\star'), kRatio().toFixed(3)) +
+    (more() ? row('planet width ÷ star width', kRatio().toFixed(3)) : '') +
     row('orbital period', P < 90 ? P.toFixed(2) + ' d' : (P / 365.25).toFixed(2) + ' yr') +
     row('transit duration', transits() ? (T < 1 ? (T * 60).toFixed(0) + ' min' : T.toFixed(1) + ' h') : '—') +
-    row('inclination ' + tex('i'), incDeg().toFixed(2) + '°') +
-    row('chance a random orbit transits', (100 / aInStellarRadii()).toFixed(aInStellarRadii() > 100 ? 2 : 1) + '%');
+    (more() ? row('inclination ' + tex('i') + ' (90° is edge-on)', incDeg().toFixed(2) + '°') : '') +
+    row('chance we see it cross', (100 / aInStellarRadii()).toFixed(aInStellarRadii() > 100 ? 2 : 1) + '%');
 
   $('note').innerHTML = !transits()
-    ? 'At this impact parameter the planet passes above or below the star as seen from Earth: no dip at all. Only orbits within about ' + (Math.asin(Math.min(1, 1 / aInStellarRadii())) * 180 / Math.PI).toFixed(2) + '° of edge-on transit, which is why surveys watch many thousands of stars.'
-    : (grazing ? 'Grazing transit: only part of the planet ever covers the star, so the dip (' + fmtDepth(observed) + ') is smaller than the full ' + tex('(R_p/R_\\star)^2') + ' = ' + fmtDepth(depth()) + ', and the light curve is V-shaped.' : 'Depth ≈ ' + tex('(R_p/R_\\star)^2') + ' = ' + fmtDepth(depth()) + ': the planet blocks that fraction of the star’s disk. Doubling the planet’s radius would quadruple the dip.') + (limb() ? ' With limb darkening the center of the star is brighter than its edge, so the bottom is rounded and the center is a little deeper.' : '');
+    ? 'As seen from Earth, the planet passes above or below the star: no dip at all. Only orbits within about ' + (Math.asin(Math.min(1, 1 / aInStellarRadii())) * 180 / Math.PI).toFixed(2) + '° of edge-on transit, which is why surveys watch many thousands of stars.'
+    : (grazing ? 'It only grazes the star: only part of the planet ever covers the star, so the dip (' + fmtDepth(observed) + ') is smaller than the full ' + tex('(R_p/R_\\star)^2') + ' = ' + fmtDepth(depth()) + ', and the light curve is V-shaped.' : 'The planet covers ' + fmtDepth(depth()) + ' of the star’s disk, so the star looks that much dimmer. A planet twice as wide makes a dip four times as deep.') + (limb() ? ' With limb darkening the center of the star is brighter than its edge, so the bottom is rounded and the center is a little deeper.' : '');
 
   drawScene(); drawLC();
 }
@@ -519,6 +525,8 @@ $('resetBtn').addEventListener('click', () => {
 });
 ['rpSlider', 'aSlider', 'rsSlider', 'bSlider'].forEach(id => $(id).addEventListener('input', () => { const sp = spanPhase(); if (Math.abs(phase - 0.5) > sp / 2) phase = 0.5; render(); }));
 $('ldChk').addEventListener('change', render);
+$('extra').addEventListener('toggle', render);
+function rpAfter() { if (!more()) { $('bSlider').value = 0.2; render(); } }      // a random planet crosses the star while the fold is closed
 document.querySelectorAll('#chips button').forEach(b => b.addEventListener('click', () => {
   $('rpSlider').value = b.dataset.r; $('aSlider').value = b.dataset.a; $('rsSlider').value = 1; phase = 0.5; render();
 }));

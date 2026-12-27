@@ -211,3 +211,7 @@ body.pl-calc { padding-bottom: 0 !important; }
 body.pl-calc > .pc-btn { display: none; }
 body.pl-calc .pc-panel { --pc-acc: #e8b56a; --pc-soft: rgba(232, 181, 106, 0.18); --pc-paper: #0d1522; --pc-ink: #e8eef5; --pc-muted: #a9b6c4; --pc-rule: rgba(160, 185, 215, 0.3); --pc-bg: #16202f; --pc-bad: #ff9d8a; z-index: 40; }
 @media (min-width: 561px) { body.pl-calc .pc-panel { right: calc(var(--nb-w, 0px) + 350px); bottom: calc(var(--bar-h) + 10px); max-height: calc(100vh - var(--bar-h) - 80px); } }
+
+/* the stopwatch's steps of the clock */
+.sw-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; } .sw-steps .btn { padding: 5px 0; text-align: center; justify-content: center; font: 600 12px var(--mono); white-space: nowrap; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) { .sw-steps .btn { min-height: 38px; } .sw-keys { display: none; } }

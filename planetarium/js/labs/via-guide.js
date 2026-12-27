@@ -10,7 +10,7 @@ const EAST = 'East is to the left on the sky. A minus sign means west, or south.
 const COUNTS = `Select the variable star. Each time, send two things to the guide: the date and time (${'<b>Send to guide</b>'} beside the clock) and the <b>counts</b> (in the star’s panel).`;
 const FOLD = `${BACK}It draws your counts against the date and folds them by a period: `;
 const ASTROMETRY = {
-  2: 'Measure <b>from your reference star to the star in the middle</b> with the angle tool (its box is at the bottom left; <kbd>R</kbd> puts it away and brings it back). <b>Click near your reference star first</b>: a magnifier opens. Click the center of the blurred image in it. Then do the same for the star in the middle. A row with a separation appears in the box.',
+  2: 'Measure <b>from your reference star to the star in the middle</b> with the angle tool (its box is at the bottom left; its button below the sky, or <kbd>R</kbd>, puts it away and brings it back). <b>Click near your reference star first</b>: a magnifier opens. Click the center of the blurred image in it. Then do the same for the star in the middle. A row with a separation appears in the box.',
   3: `In that row, ${SEND} the separation, and again beside the position angle. The guide works out how far east and how far north the star has moved: two sides of a triangle whose long side is the separation. ${EAST}`,
   4: 'Change the date (<b>+1 month</b>, above), measure again from the same reference star, clicking it first, and send both readings. Go on for at least a year and a half: 12 dates or more, a month or two apart. Include two dates one whole year apart.',
   5: `${BACK}It draws the path. Is it straight? Compare two dates a year apart: the Earth was back in the same place, so what moved the star between them?`,
@@ -18,7 +18,7 @@ const ASTROMETRY = {
 };
 export const VIA = {
   'jupiter-mass': {
-    1: 'Measure its angle from Jupiter with the angle tool (<kbd>R</kbd>): click Jupiter (it snaps to its center), then near the moon: a magnifier opens; click the center of the moon’s image in it. Send the angle to the guide, and type the hours beside it.',
+    1: 'Measure its angle from Jupiter with the angle tool (<b>Measure an angle</b> below the sky, or <kbd>R</kbd>): click Jupiter (it snaps to its center), then near the moon: a magnifier opens; click the center of the moon’s image in it. Send the angle to the guide, and type the hours beside it.',
     2: 'Step the clock by hours. The row follows the same moon: read it, and send it again. Go on until you pass its greatest distance on one side.' },
   aberration: {
     1: `In the star’s panel, ${SEND} <b>Moved north</b>: how far north of its average place the star seems to be, in arcseconds; south is negative. Then press <b>+1 month</b> and send again, for a year.`,
@@ -35,7 +35,7 @@ export const VIA = {
     4: `${BACK}Work out the color ratio, <span class="frac"><span>B counts</span><span>R counts</span></span>. A star whose light is mostly blue has a big ratio, a red one a small ratio. Put the eleven stars in order of their ratio.` },
   'hr-diagram': {
     0: 'Every star gets two numbers on the Hertzsprung–Russell diagram: how hot it is, and how much light it gives out. You get both from the photometer and from the star’s distance, which is in its panel. The ground and the daylight are off, so any star will do at any hour. Every reading goes to the guide, which has a row for each star.',
-    1: 'Your <b>comparison star</b> is Alhena (selected now), with every other star measured against it. Click <b>G</b> in its Photometer row and send the counts. Step the clock a second (<kbd>Shift</kbd> + <kbd>→</kbd>: each second is a new exposure) and send again, a few times.',
+    1: 'Your <b>comparison star</b> is Alhena (selected now), with every other star measured against it. Click <b>G</b> in its Photometer row and send the counts. Step the clock a second (<b>+1 s</b> or <kbd>Shift</kbd> + <kbd>→</kbd>: each second is a new exposure) and send again, a few times.',
     2: 'For each of these twenty stars: select it (the search box finds each one by these names), click <b>B</b>, <b>G</b> and <b>R</b>, and send the three counts and the <b>Distance</b>. The stars: STARS. Last, the <b>Sun</b>: search “Sun” and do the same.',
     3: `${BACK}It works out each star’s temperature from <span class="frac"><span>B counts</span><span>R counts</span></span>. The formula is good to about 1% from 3,000 to 10,000 K. Above 10,000 K it reads too cool, and more so the hotter the star.`,
     4: `${BACK}It works out each star’s luminosity: 14.5 × <span class="frac"><span>G counts</span><span>G counts<sub>Alhena</sub></span></span> × (<span class="frac"><span>distance</span><span>10 pc</span></span>)<sup>2</sup>. Check the Sun’s row: about 5,800 K, and a luminosity of about 1.`,
@@ -62,7 +62,7 @@ export const VIA = {
     4: 'This star changes fast: send the time and its counts every hour for a day and a half.',
     5: `${FOLD}move the slider until they fall on one clean curve. How long is one cycle? How long does the star take to brighten, and to fade? What is the average of its counts, and what magnitude is that (the counts slider in the guide)?` },
   'cepheid-calibrate': {
-    1: 'For each Cepheid: choose a steady comparison star near it with a magnitude in its panel (not a planet or another variable) and average a few of its readings (step the clock a second between them, <kbd>Shift</kbd> + <kbd>→</kbd>: each second is a new exposure). Then send the time and the Cepheid’s counts night after night until you have at least two cycles. ℓ Carinae is slow: give it two months. The guide turns counts into magnitudes.',
+    1: 'For each Cepheid: choose a steady comparison star near it with a magnitude in its panel (not a planet or another variable) and average a few of its readings (step the clock a second between them, <b>+1 s</b> or <kbd>Shift</kbd> + <kbd>→</kbd>: each second is a new exposure). Then send the time and the Cepheid’s counts night after night until you have at least two cycles. ℓ Carinae is slow: give it two months. The guide turns counts into magnitudes.',
     3: `${BACK}One row per Cepheid: log <i>P</i> and <i>M</i>. Fit the straight line by hand with the sliders. That line is your own period–luminosity law. How much do the stars scatter about it, and why might they?` },
   'sn-ia': {
     2: 'Send the time and the supernova’s counts every other night for about two months, and every night near its best.',

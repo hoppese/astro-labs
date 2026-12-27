@@ -45,14 +45,14 @@ safety: sun
   <!--OLD measure 2.1-2.3-->
   <!--OLD measure 4-6-->
   <!--FIELDS The hole
-  H | The hole’s height H | cm
+  H | The hole’s height H | cm | min=1 | max=500
   -->
   <!--GRID m | The marks
   head: Mark
   col: d | Date | | text
-  col: n | Days since the first mark | days
-  col: i | d, along the north line | cm
-  col: D | D, straight | cm | unlike=D + 0 * sqrt(i * 0.99 - D),0.001 D is the straight distance to the mark. It cannot be shorter than d.
+  col: n | Days since the first mark | days | min=0 | max=400
+  col: i | d, along the north line | cm | min=0 | max=1000
+  col: D | D, straight | cm | unlike=D + 0 * sqrt(i * 0.99 - D),0.001 D is the straight distance to the mark. It cannot be shorter than d. | min=1 | max=1000
   col: a | Altitude a, from the drawing | ° | min=0 | max=90 | fits=atan(H/D),+4
   rows: 16
   need: 5

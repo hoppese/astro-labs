@@ -27,7 +27,7 @@ hand: 1.2
   <h2>A comparison star for both dates</h2>
   <!--OPEN-->
   <!--OLD sn-types 7.1-->
-  <!--SEND the counts in the star’s panel-->
+  <!--SEND the counts in the star’s panel, in 2011 before you go to 2023-->
   <!--FIELDS The comparison star
   cn | Comparison star, and its magnitude | | text
   c1 | Its counts in 2011 | counts | get=custom | not=SN | day=2011-10-10,75
@@ -87,8 +87,8 @@ hand: 1.2
   head: Supernova
   col: d | Days from discovery to peak | days | min=0 | max=95
   col: p | Counts at the peak | counts | fits=most(a_n),0.05;most(b_n),0.05
-  col: m | Times fainter a month after the peak | | min=1 | max=100000
-  col: q | Times fainter in the month after that | | min=1 | max=100000
+  col: m | Times fainter a month after the peak | | min=1 | max=1000
+  col: q | Times fainter in the month after that | | min=1 | max=1000
   col: k | Type | | text | claim=Ia:r_m_1>r_m_2,II:r_m_1<r_m_2;Ia:r_m_2>r_m_1,II:r_m_2<r_m_1
   row: SN 2011fe
   row: SN 2023ixf
@@ -103,7 +103,7 @@ hand: 1.2
   <h2>How much more luminous?</h2>
   <!--OLD sn-types 7.5-->
   <!--FIELDS The ratio
-  q | Bigger peak ÷ smaller peak | | min=1 | max=100000 | fits=most(r_p)/least(r_p),0.05
+  q | Bigger peak ÷ smaller peak | | fits=most(r_p)/least(r_p),0.05 | min=1 | max=1000
   -->
   <!--WRITE trust | Which kind would you trust as a standard candle, and why?-->
   <!--CHECK samed

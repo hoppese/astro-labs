@@ -77,6 +77,8 @@
   :focus-visible { outline:2px solid #2b7a9e; outline-offset:2px; }
   .modal .close { padding:0; font-size:17px; line-height:1; }
   @media (max-width:520px){ .wrap { padding:8px; } .canvasCol { padding:10px; } }
+  /* on a phone the results come right under the picture and the Play button, in two columns; the controls follow */
+  @media (max-width:680px){ .ctlCol .reslab { order:-2; margin-top:0 !important; } .ctlCol #results { order:-1; display:grid; grid-template-columns:1fr 1fr; gap:6px; } #results .resrow { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; padding:6px 10px; } #results .resrow .v { text-align:left; } }
 </style>
 <script>
 /* Phone legibility: most canvases draw in a fixed design space that is scaled to the screen width, so on a
@@ -174,7 +176,7 @@
           <div class="lbl"><span>local time at &ldquo;you&rdquo;</span><span class="val" id="tVal">00:00</span></div>
           <input type="range" id="tSlider" min="0" max="25" step="0.1" value="0">
         </div>
-        <div class="section-label" style="margin-top:4px;">Results</div>
+        <div class="section-label reslab" style="margin-top:4px;">Results</div>
         <div class="results" id="results"></div>
       </div>
     </div>
@@ -390,12 +392,13 @@ function drawEarth() {
 function drawCurve() {
   const W = 520, H = 150, ctx = prep('curve', W, H);
   ctx.fillStyle = '#0d1420'; ctx.fillRect(0, 0, W, H);
-  const x0 = 50, x1 = W - 12, y0 = H - 30, y1 = 22, mid = (y0 + y1) / 2;
+  const g = ctx.fontGrow(9.5) - 1;      // > 0 on phones, where the letters are enlarged: wider margins, shorter words
+  const x0 = 50 + 38 * g, x1 = W - 12 - 14 * g, y0 = H - 30 - 14 * g, y1 = 22 + 10 * g, mid = (y0 + y1) / 2;
   const X = t => x0 + t / 25 * (x1 - x0);
   const hMax = (1 + SUN_FRAC) * H_MOON * 1.05;                 // metres, fixed scale so spring vs neap shows
   const Y = m => mid - m / hMax * (mid - y1);
   ctx.font = '9.5px "JetBrains Mono",monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  [-0.4, -0.2, 0, 0.2, 0.4].forEach(m => {
+  (g > 0.05 ? [-0.4, 0, 0.4] : [-0.4, -0.2, 0, 0.2, 0.4]).forEach(m => {
     if (Math.abs(m) > hMax) return;
     ctx.strokeStyle = m === 0 ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.moveTo(x0, Y(m)); ctx.lineTo(x1, Y(m)); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillText((m > 0 ? '+' : m < 0 ? '−' : '') + Math.abs(m).toFixed(1) + ' m', x0 - 5, Y(m));
@@ -403,7 +406,7 @@ function drawCurve() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   for (const t of [0, 6, 12, 18, 24]) {
     ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.moveTo(X(t), y0); ctx.lineTo(X(t), y0 + 3); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillText(clock(t === 24 ? 0 : t) + (t === 0 ? ' midnight' : t === 12 ? ' noon' : ''), X(t), y0 + 13);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillText(g > 0.05 ? (t % 24 === 0 ? 'midnight' : t === 12 ? 'noon' : clock(t)) : clock(t === 24 ? 0 : t) + (t === 0 ? ' midnight' : t === 12 ? ' noon' : ''), X(t), y0 + 13 + 8 * g);
   }
   ctx.font = '9.5px "Source Sans 3",sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.fillText('local time (hours)', (x0 + x1) / 2, H - 4);

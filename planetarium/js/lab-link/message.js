@@ -28,7 +28,7 @@ const ID = /^[A-Za-z0-9][\w.:-]{0,63}$/;
 /** "#lab=jupiter-mass&step=3" -> {lab, step}, each null when missing or not a plain id; null when there is no lab. */
 export function parseHash(hash) {
   const q = new URLSearchParams(String(hash || '').replace(/^#/, '')), id = (k) => { const v = q.get(k); return v && ID.test(v) ? v : null; };
-  const lab = id('lab'); const at = +(q.get('at') || 0); return lab ? { lab, step: id('step'), ...(Number.isInteger(at) && at > 0 && at < 100 ? { at } : {}) } : null;
+  const lab = id('lab'); const n = (k) => { const v = +(q.get(k) || 0); return Number.isInteger(v) && v > 0 && v < 100 ? { [k]: v } : {}; }; return lab ? { lab, step: id('step'), ...n('at'), ...n('part') } : null;
 }
 
 const text = (s, n = 120) => { const t = s == null ? '' : String(s).replace(/\s+/g, ' ').trim(); return t ? t.slice(0, n) : null; };

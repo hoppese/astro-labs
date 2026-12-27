@@ -13,6 +13,7 @@ import { starRecord, BETTER_DIST, dso, dsoDoubt, constellations, DSO_TYPES, ASTR
 import { refEqj, refHorApparent, refKey } from './objects.js';
 import { jump } from './undo.js';
 import { select, centerOn, toggleTracking } from './nav.js';
+import { panel as away } from './task.js';
 import { deepRecord, PROVIDER } from './deepstars.js';
 import { fmtClock, wallParts } from './timeutil.js';
 import { linksFor, loadLinks } from './links.js';
@@ -55,6 +56,7 @@ const sig = (v, n) => Number(v.toPrecision(n)).toLocaleString('en-US', { maximum
 export function initInfo(el) {
   panel = el;
   on('selection', () => { render(true); announce(); });
+  let telling = 0; on('time', () => { if (state.playing) return; clearTimeout(telling); telling = setTimeout(tellTime, 900); });      // after a step of the clock, once, when the stepping has stopped
   on('gaia-info', () => render(true));          // the online look-up of a clicked Gaia star has answered
   on('frame', () => render(false));
   on('links', () => render(true));
@@ -242,7 +244,7 @@ export function moonPhaseName(elong) {
 
 function render(force) {
   const ref = state.selected;
-  if (!ref) { shownRows.clear(); if (!panel.hidden) { panel.hidden = true; panel.innerHTML = ''; panel.style.transform = ''; } return; }
+  if (!ref || away.away) { shownRows.clear(); if (!panel.hidden) { panel.hidden = true; panel.innerHTML = ''; panel.style.transform = ''; } return; }
   const now = performance.now();
   if (!force && now - lastUpdate < 240) {
     // throttled: make sure the panel still catches up with the last frame (a single time step must not leave stale numbers)
@@ -304,7 +306,8 @@ function render(force) {
     else if (b.kind === 'satellite') type = `Moon of <button class="btn" style="padding:1px 7px;font-size:11.5px" data-act="parent" data-id="${b.parent}">${b.parent}</button>`;
     else type = b.kind === 'dwarf' ? 'Dwarf planet' : b.kind === 'asteroid' ? 'Asteroid' : b.kind === 'comet' ? 'Comet' : 'Planet';
     { const f = b.id === 'Moon' ? moonLight(frame, b) : 1; row('Magnitude', f > 0.9995 ? fmtMag(b.mag) : (f < 1e-3 ? 'about ' : '') + fmtMag(b.mag - 2.5 * Math.log10(f), f < 1e-3 ? 0 : 1) + ' (in the Earth’s shadow)'); }
-    if (b.kind === 'moon' || (state.vantage && b.dist < 0.02)) row('Distance', Math.round(b.dist * AU_KM).toLocaleString('en-US') + ' km');
+    if (state.vantage === 'Above' && b.dist >= 0.02) row('Distance', `about ${+b.dist.toPrecision(2)} au from where you look`);
+    else if (b.kind === 'moon' || (state.vantage && b.dist < 0.02)) row('Distance', Math.round(b.dist * AU_KM).toLocaleString('en-US') + ' km');
     else row('Distance', b.dist.toFixed(b.dist < 2 ? 4 : 3) + ' au');
     if (b.kind !== 'satellite') row('Angular diameter', fmtAngle(2 * b.angRadius));
     else { row('From ' + b.parent, fmtAngle(b.sepDeg) + (b.occulted ? ' (behind the disk)' : b.light < 0.5 ? ' (in the planet’s shadow)' : b.transit ? ' (in front of the disk)' : b.behind ? ' (far side)' : ' (near side)')); row('Angular diameter', fmtAngle(2 * b.angRadius)); }
@@ -444,5 +447,11 @@ function announce() {
   if (!k || panel.hidden) { box.textContent = ''; return; }
   const h = panel.querySelector('h2, h3, .title'), rows = [...panel.querySelectorAll('tr.key')].map((r) => [...r.children].map((c) => c.textContent.trim()).join(' ')).join('; ');
   box.textContent = `Selected: ${h ? h.textContent.trim() : ''}. ${rows}`;
+}
+/** For a screen reader: the date and time after a step, and where the selected object is now. */
+function tellTime() {
+  const box = document.getElementById('srSay'), clock = document.getElementById('clockBtn'); if (!box || !clock || state.playing) return;
+  const row = panel.hidden ? null : [...panel.querySelectorAll('tr')].find((r) => /Az/.test(r.textContent) && /Alt/.test(r.textContent));
+  box.textContent = clock.innerText.replace(/\s+/g, ' ').trim() + (row ? '. ' + [...row.children].map((c) => c.textContent.trim()).join(' ') : '');
 }
 export { DEG, RAD, emit };

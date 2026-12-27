@@ -10,6 +10,7 @@ import { sameRef } from './objects.js';
 import { getFrame } from './skyframe.js';
 import { pickAt } from './picks.js';
 import { takeEaten } from './clickguard.js';
+import { panel as away } from './task.js';
 import { orbitMode, orbitBy, panBy, zoomDistance, targetBody } from './orbitcam.js';
 import { select, centerOn, flyTo, cancelAnim, zoomAnim, takeView, moveSky, zoomTracked, skyUnder, hasOffset, holdCentre, driven, releaseDriver } from './nav.js';
 
@@ -100,6 +101,7 @@ export function initInput(canvas, { onClickSky } = {}) {
         else if (twice) doubleTap(p, lastTap.ref);
         else {
           lastTap = touch ? { t: now, x: p[0], y: p[1], ref } : null;
+          if (ref) away.away = false;      // ?panel=0: the panel comes when the student asks for it
           select(open && sameRef(ref, state.selected) ? null : ref);
         }
       }

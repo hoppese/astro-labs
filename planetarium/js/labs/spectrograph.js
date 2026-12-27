@@ -177,7 +177,7 @@ function build() {
   const chks = el('div', {},
     `<label class="chk"><input type="checkbox" data-k="rect"${sp.rect ? ' checked' : ''}><span>Divide by the continuum<small>The lines against a flat 1, for measuring their depths and positions.</small></span></label>` +
     `<label class="chk"><input type="checkbox" data-k="labels"${sp.labels ? ' checked' : ''}${hide ? ' disabled' : ''}><span>Label the lines${redshiftHidden() ? ' where they are in a laboratory' : ''}${hide ? '<small>Not during this activity: identifying them is the task.</small>' : ''}</span></label>`);
-  const pinRow = el('div', { class: 'row' }, '<button class="btn" data-act="clear" type="button">Clear pins</button>');
+  const pinRow = el('div', { class: 'row' }, '<button class="btn" data-act="clear" type="button">Clear pins</button> <button class="btn" data-hold data-act="left" type="button" title="Move the last pin a little to shorter wavelengths (hold to keep going)" aria-label="Nudge the last pin to the left">\u25c2</button> <button class="btn" data-hold data-act="right" type="button" title="Move the last pin a little to longer wavelengths (hold to keep going)" aria-label="Nudge the last pin to the right">\u25b8</button> <small>nudge the last pin</small>');
   const foot = el('p', { class: 'hint' }, sp.star && sp.star.galaxy
     ? 'A <b>model</b> galaxy spectrum built from the galaxy’s cataloged redshift and Hubble type (OpenNGC), not an observed one.'
     : 'A <b>model</b> spectrum built from the star’s cataloged spectral type and radial velocity, not an observed one.');
@@ -192,6 +192,11 @@ function lamAt(e) {
 /** For the notebook's Record (js/notebook/host.js): the pinned wavelengths (nm), in the order pinned, and whose spectrum, or null. */
 export function spectroPins() { return card && card.isOpen() && sp.star ? { name: sp.name, flat: !!sp.rect, pins: sp.pins.slice() } : null; }
 
+/** The last pin moves by a quarter of a pixel's width of wavelength (times k). */
+function nudge(k) {
+  if (!sp.pins.length) return;
+  const pw = Math.max(1, plot.clientWidth - M.l - M.r); sp.pins[sp.pins.length - 1] += k * (sp.hi - sp.lo) / pw / 4; draw(); readout();
+}
 export function initSpectrograph() {
   card = makeCard('spectro', 'Spectrograph', { onOpen: render });
   card.body.addEventListener('pointermove', (e) => { if (e.target !== plot || !sp.star) return; sp.hover = lamAt(e); draw(); readout(); });
@@ -200,6 +205,7 @@ export function initSpectrograph() {
     if (e.target === plot && sp.star) { const l = lamAt(e); if (l != null) { sp.pins = [...sp.pins.slice(-1), l]; draw(); readout(); } return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'clear') { sp.pins = []; draw(); readout(); }
+    else if (b.dataset.act === 'left' || b.dataset.act === 'right') nudge(b.dataset.act === 'left' ? -1 : 1);
     else if (b.dataset.view) {
       const was = sp.view; sp.view = b.dataset.view;
       if (VIEWS[sp.view]) [sp.lo, sp.hi] = VIEWS[sp.view];
@@ -229,9 +235,7 @@ export function initSpectrograph() {
   // width of wavelength a press, ten times that with Shift
   card.body.addEventListener('keydown', (e) => {
     if (e.target !== plot || !sp.pins.length || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-    const pw = Math.max(1, plot.clientWidth - M.l - M.r), step = (sp.hi - sp.lo) / pw / 4 * (e.shiftKey ? 10 : 1);
-    sp.pins[sp.pins.length - 1] += e.key === 'ArrowLeft' ? -step : step;
-    e.preventDefault(); e.stopPropagation(); draw(); readout();
+    e.preventDefault(); e.stopPropagation(); nudge((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1));
   });
   on('selection', render);
   on('lab', () => { lastGal = null; render(); });

@@ -93,6 +93,8 @@
   .modal .close { padding:0; font-size:17px; line-height:1; }
   .header { min-height:59px; }   /* same height as sims whose header has the Random problem button */
   @media (max-width:520px){ .wrap { padding:8px; } .canvasCol { padding:10px; } }
+  /* on a phone the results come right under the picture and the Play button, in two columns; the controls follow */
+  @media (max-width:740px){ .ctlCol .reslab { order:-2; margin-top:0 !important; } .ctlCol #results { order:-1; display:grid; grid-template-columns:1fr 1fr; gap:6px; } #results .resrow { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; padding:6px 10px; } #results .resrow .v { text-align:left; } }
 </style>
 <script>
 /* Inside a frame (a Bridge page sizes its frame to this page's content), the window height follows the page,
@@ -199,7 +201,7 @@ try { if (window.self !== window.top) document.documentElement.classList.add('in
         <label class="checkrow"><input type="checkbox" id="sightChk" checked> sight line Earth &rarr; planet &rarr; stars</label>
         <label class="checkrow"><input type="checkbox" id="trailChk" checked> apparent track on the sky</label>
         <label class="checkrow"><input type="checkbox" id="snapChk" checked> numbered snapshots (both views)</label>
-        <div class="section-label" style="margin-top:4px;">Results</div>
+        <div class="section-label reslab" style="margin-top:4px;">Results</div>
         <div class="results" id="results"></div>
       </div>
     </div>
@@ -824,7 +826,7 @@ $('resetBtn').addEventListener('click', () => { setPlaying(false); tX = null; $(
 $('tSlider').addEventListener('input', () => { if (playing) setPlaying(false); tX = null; render(); });
 $('spdSlider').addEventListener('input', render);
 ['sightChk', 'trailChk', 'snapChk'].forEach(id => $(id).addEventListener('change', render));
-window.addEventListener('resize', () => render());
+window.addEventListener('resize', () => { if (track.length) render(); });
 document.querySelectorAll('.toggleRow button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.toggleRow button').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); planet = b.dataset.p;

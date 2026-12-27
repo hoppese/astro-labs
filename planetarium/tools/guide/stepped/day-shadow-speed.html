@@ -74,10 +74,10 @@ safety: sun
   <h2>A prediction for the equinox</h2>
   <!--OLD equinox 1-5-->
   <!--FIELDS Your prediction
-  h | h, the height of the hole | cm | opt
+  h | h, the height of the hole | cm | opt | min=1 | max=500
   phi | φ, your latitude | ° | opt | from=day-noon.lat | min=0 | max=80
-  D | My prediction: the line lies this far north of the foot | cm | opt | fits=h * sin(phi) / cos(phi),0.05
-  got | Found in class: it lies this far north | cm | opt
+  D | My prediction: the line lies this far north of the foot | cm | opt | fits=h * sin(phi) / cos(phi),0.05 | min=0 | max=1000
+  got | Found in class: it lies this far north | cm | opt | min=0 | max=1000
   -->
   <!--WRITE agree | Your marks at the equinox: how well did they agree? | opt-->
   <!--CHECK straight

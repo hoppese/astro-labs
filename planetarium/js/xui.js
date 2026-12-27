@@ -35,6 +35,20 @@ export const isNarrow = () => window.matchMedia('(max-width: 560px)').matches;
 export const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // ---- panels ---------------------------------------------------------------------------
+/** Hold a button marked data-hold (a step of the clock) and it goes on; a tap is one step. One listener for the page, so a card may be drawn again under it. */
+let holding = null, eat = 0;
+export function initHold(doc = document) {
+  const stop = () => { if (!holding) return; clearTimeout(holding.t); if (holding.n) eat = performance.now(); holding = null; };
+  doc.addEventListener('pointerdown', (e) => {
+    stop(); const b = e.target.closest && e.target.closest('[data-hold]'); if (!b || b.disabled || (e.pointerType === 'mouse' && e.button)) return;
+    const h = holding = { b, n: 0, t: 0 }, go = () => { if (holding !== h || !b.isConnected || b.hidden) { stop(); return; } h.n++; b.click(); h.t = setTimeout(go, 110); };
+    h.t = setTimeout(go, 480);
+  });
+  for (const t of ['pointerup', 'pointercancel', 'blur']) (t === 'blur' ? window : doc).addEventListener(t, stop);
+  doc.addEventListener('pointerout', (e) => { if (holding && e.target === holding.b && !holding.b.contains(e.relatedTarget)) stop(); });
+  doc.addEventListener('click', (e) => { if (e.isTrusted && e.detail && performance.now() - eat < 400 && e.target.closest && e.target.closest('[data-hold]')) { e.preventDefault(); e.stopPropagation(); eat = 0; } }, true);      // the click at the end of a hold is not one more step
+  doc.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); });
+}
 const panels = [];
 const CHEV = '<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg>';
 

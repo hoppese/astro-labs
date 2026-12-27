@@ -30,6 +30,7 @@ import { initDeepStars, deep } from './deepstars.js';
 import { initPoint } from './point/index.js';
 import { fieldAdjust } from './render/density.js';
 import { drawScope } from './render/scope.js';
+import { initTask } from './task.js';
 
 // read before the labs suite tidies the address
 const OBSERVE_ASKED = /^(1|true|on)$/i.test(new URLSearchParams(location.search).get('observe') || '');
@@ -40,7 +41,7 @@ let scopeLink = null;
 async function start() {
   const loading = document.getElementById('loading');
   if (!A) { loading.textContent = 'The ephemeris library did not load. Check the connection and reload.'; loading.classList.add('err'); return; }
-  load();
+  load(); initTask();
   try {
     // the planets' positions for the date on the clock (and for a date in the address) come with the first picture
     const t = Date.parse(new URLSearchParams(location.search).get('t') || '');
@@ -61,13 +62,15 @@ async function start() {
   initInput(canvas, { onClickSky: (x, y, ref) => extrasClick(x, y, ref) || measureClick(x, y, ref) || clustersClick(x, y, ref) || !!(scopeLink && scopeLink.skyClick(x, y, ref)) });      // (scope-link: last)
   // keep grid labels clear of the top bar and the bottom bar
   const bar = document.querySelector('.bottombar');
+  const pop = document.getElementById('timePop');
   const inset = () => {
-    const h = bar.offsetHeight;
-    document.documentElement.style.setProperty('--bar-h', h + 'px');      // panels sit just above the bar, however it wraps
+    const strip = pop.offsetHeight && window.innerWidth <= 560 ? pop.offsetHeight : 0, h = bar.offsetHeight + strip, root = document.documentElement;      // (on a phone the date box is a strip between the sky and the bar)
+    root.style.setProperty('--bar-only', bar.offsetHeight + 'px'); root.classList.toggle('timestrip', strip > 0);
+    root.style.setProperty('--bar-h', h + 'px');      // panels sit just above the bar, however it wraps
     const c = canvas.getBoundingClientRect(), r = document.body.getBoundingClientRect();
-    setLabelInset(4 + r.left - c.left, 50 + r.top - c.top, 4 + c.right - r.right, h + 4 + Math.max(0, c.bottom - r.bottom));
+    setLabelInset(4 + r.left - c.left, 50 + r.top - c.top, 4 + c.right - r.right, 4 + Math.max(0, strip ? c.bottom - r.bottom + h : h + Math.max(0, c.bottom - r.bottom)));
   };
-  inset(); new ResizeObserver(inset).observe(bar); new ResizeObserver(inset).observe(canvas); window.addEventListener('app-viewport', inset);
+  inset(); new ResizeObserver(inset).observe(bar); new ResizeObserver(inset).observe(canvas); new ResizeObserver(inset).observe(pop); window.addEventListener('resize', inset); window.addEventListener('app-viewport', inset);
   initRenderer(canvas);
   loading.classList.add('done');
   setTimeout(() => loading.remove(), 600);

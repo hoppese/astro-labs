@@ -39,8 +39,8 @@ safety: sun
   <!--GRID p | The two places
   head: Place
   col: d | Date | | text
-  col: h | h | cm
-  col: r | Shortest r | cm
+  col: h | h | cm | min=1 | max=500
+  col: r | Shortest r | cm | min=1 | max=2000
   col: a | Altitude a | ° | min=0 | max=90 | fits=atan(h/r),+4
   col: z | z = 90 − a | ° | = 90 - a | tol=0.01
   row: Richmond

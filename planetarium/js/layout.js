@@ -83,7 +83,7 @@ function measure(atOnce) {
   if (document.documentElement.classList.contains('kb')) return;      // the keyboard is up: the sky waits where it is
   // the sky reaches under the notch and the home indicator; the bars do not
   const c = canvas.getBoundingClientRect(), s = document.body.getBoundingClientRect(), top = 52 + Math.max(0, s.top - c.top);
-  const bar = document.querySelector('.bottombar').offsetHeight + Math.max(0, c.bottom - s.bottom), free = freeSky(canvas.clientWidth, canvas.clientHeight, panels(), top, bar);
+  const low = document.documentElement.classList.contains('timestrip'), bar = low ? 0 : document.querySelector('.bottombar').offsetHeight + Math.max(0, c.bottom - s.bottom), free = freeSky(canvas.clientWidth, canvas.clientHeight, panels(), top, bar);
   // beside a tall panel the view moves sideways only: the bars have never counted
   const x = free ? (free.l + free.r) / 2 - canvas.clientWidth / 2 : 0, banded = free && (free.t > top || free.b < canvas.clientHeight - bar);
   const y = banded ? (free.t + free.b) / 2 - canvas.clientHeight / 2 : 0;
@@ -112,7 +112,8 @@ function stack() {
   set('--ro-h', (shown(ro) ? ro.offsetHeight : 0) + 'px');
   set('--ro-w', (shown(ro) ? ro.offsetWidth : 0) + 'px');
   set('--chip-w', (shown(chip) ? chip.offsetWidth : 0) + 'px');
-  let y = 56;
+  const task = document.querySelector('.tasktext'), th = shown(task) ? task.offsetHeight + 6 : 0; set('--task-h', th + 'px');
+  let y = 56 + th;
   const pb = document.querySelector('.ptbar'); if (shown(pb)) y += pb.offsetHeight + 6;
   set('--sn-top', y + 'px'); if (shown(note)) y += note.offsetHeight + 6;
   set('--mpt', y + 'px'); if (shown(mp)) y += mp.offsetHeight + 6;

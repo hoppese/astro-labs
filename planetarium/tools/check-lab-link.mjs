@@ -3,6 +3,8 @@
 //   node tools/check-lab-link.mjs                       (exit code 1 if a check fails)
 import { readFileSync } from 'node:fs';
 import * as M from '../js/lab-link/message.js';
+import { taskOf, panelAway, TASK_MAX } from '../js/task.js';
+import { labelPlace } from '../js/render/orbits.js';
 import { pick } from '../js/labs/stopwatch.js';
 
 export function checkLabLink({ line }) {
@@ -45,6 +47,15 @@ export function checkLabLink({ line }) {
   need(!/postMessage\([^)]*['"`]\*['"`]/.test(src) && (src.match(/\.postMessage\(/g) || []).length === 3, 'three postMessage calls (the opener, the fixed addresses, the channel), none to *');
   need(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|sessionStorage|cookie/.test(src), 'no network, nothing stored');
   need(!/addEventListener\(\s*['"]message|onmessage/.test(src), 'listens for no messages');
+  // the two parameters of a link from a course page (js/task.js), and the guide's part
+  const Q = (s) => new URLSearchParams(s);
+  need(taskOf(Q('task=Find+where+the+Sun+sets.')) === 'Find where the Sun sets.' && taskOf(Q('')) === '', 'the task line');
+  need(taskOf(Q('task=See+https://bad.test/x+www.bad.test%0Anow')) === 'See now', 'no addresses and one line'); need(taskOf(Q('task=' + 'word+'.repeat(80))).length <= TASK_MAX, 'not longer than it may be');
+  need(['0', 'no', 'off', 'FALSE'].every((v) => panelAway(Q('panel=' + v))) && !panelAway(Q('panel=1')) && !panelAway(Q('')), 'panel=0');
+  need(M.parseHash('#lab=kepler-mars&step=x&at=2&part=3').part === 3 && !('part' in M.parseHash('#lab=kepler-mars&part=-1')), 'the part');
+  // the name of a path sits on the path, up and to the right, and never outside the screen
+  const ring = (cx, cy, r) => Array.from({ length: 73 }, (_, k) => ({ x: cx + r * Math.cos(k * Math.PI / 36), y: cy + r * Math.sin(k * Math.PI / 36) })), at = labelPlace(ring(200, 400, 120), 390, 800);
+  need(at && at.x > 200 && at.y < 400, 'the name of an orbit'); need(labelPlace(ring(200, 400, 20), 390, 800) === null, 'a small path has no name'); need(labelPlace(ring(200, 400, 5000), 390, 800) === null, 'a path off the screen has no name');
   line(`  lab-guide link: ${n} checks passed`);
 }
 if (process.argv[1] && process.argv[1].endsWith('check-lab-link.mjs')) { try { checkLabLink({ line: console.log }); } catch (e) { console.error(e.message); process.exit(1); } }
