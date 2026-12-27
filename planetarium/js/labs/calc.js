@@ -1,5 +1,6 @@
 // labs/calc.js: the course calculator (guide/calc.js, the copy of astro-book's calc.js that tools/guide/build.py makes) inside the
-// planetarium: a button in the activity panel and in the Activities menu opens it beside the panel. Loaded the first time it is
+// planetarium: a button in the activity panel and in the Activities menu opens it beside the panel. It can be dragged anywhere, and made
+// small. Loaded the first time it is
 // asked for. It reads angles as this program writes them (40° 27′ 05″), clock times and dates, and answers with six figures.
 
 let api = null, loading = null;
@@ -16,10 +17,10 @@ export async function toggleCalc() {
   if (!api) {
     try { await load(); } catch (e) { loading = null; return; }
     if (!api) {
-      api = globalThis.phys115Calc.mount({ figs: 6, body: 'pl-calc' });
+      api = globalThis.phys115Calc.mount({ figs: 6, body: 'pl-calc', home: document.getElementById('sky') });
       if (!api) return;
-      // what is typed here must not drive the sky; Escape closes it (its own handler, on the document)
-      api.panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { api.close(false); document.getElementById('sky').focus({ preventScroll: true }); } e.stopPropagation(); });
+      // what is typed here must not drive the sky (Escape makes it small: its own handler)
+      api.panel.addEventListener('keydown', (e) => e.stopPropagation());
     }
   }
   if (api.isOpen()) api.close(false); else api.open();

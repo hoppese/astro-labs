@@ -6,6 +6,7 @@ Used by stepped_build.py on every stepped guide; it needs nothing else of this s
                          do something is an action; two that follow each other are one step. Every other sentence is muted text under its step.
   bars(html)             a colored bar down the left of every run of steps says WHERE the student works; its name stands at the top of the bar (Seth, 2026-12-27).
                          What is only to be read, between two runs, has no bar. key(html) is the line about the bars at the top of a guide.
+  boxes(html)            the boxes, tables, sliders and drawings of a part stand in a green bar too: they are work in this guide.
   mark(html, place, own) "Enter …": the few words of a step that tell the student to put something into a box of this guide.
   captions(html, ...)    every box says how it gets filled: it arrives, the guide works it out, you work it out (from which boxes), you type it.
   will(html)             "You will: send 3 readings, work out 1 number, …" for the top of a part.
@@ -19,7 +20,7 @@ TO SAY THAT SOMETHING GOES INTO A BOX: "Enter its magnitude below." The word Ent
 write <b class="enter">Enter its magnitude</b>. Never "write down" when a box waits for it, and "Send …" when the planetarium sends it.
 A VALUE TO TYPE INTO THE PLANETARIUM OR ANOTHER PROGRAM, letter for letter: <kbd class="in">Spica</kbd>. A click copies it."""
 import html as H, re
-PLACE = {'planetarium': 'In the planetarium', 'guide': 'In this guide', 'outdoors': 'Outdoors', 'web': 'On that website', 'computer': 'On the computer', 'skynet': 'In Skynet', 'afterglow': 'In Afterglow', 'spreadsheet': 'In the spreadsheet', 'graph': 'On the graph page', 'paper': 'On paper', 'table': 'At your table', 'scope': 'At the telescope', 'floor': 'At the window', 'app': 'In the Parallax Lab app', 'class': 'In the class table'}
+PLACE = {'planetarium': 'In the planetarium', 'guide': 'In this guide', 'outdoors': 'Outdoors', 'web': 'On that website', 'computer': 'On the computer', 'skynet': 'In Skynet', 'afterglow': 'In Afterglow', 'spreadsheet': 'In the spreadsheet', 'graph': 'On the graph page', 'paper': 'On paper', 'table': 'At your table', 'scope': 'At the telescope', 'floor': 'At the window', 'app': 'In the Parallax Lab app', 'class': 'In the class table', 'spectrum': 'On your spectrum'}
 # the bars: one look for each kind of place (doing.css). A name that is not here is another program or page.
 SLOT = {'planetarium': 'planetarium', 'guide': 'guide', 'skynet': 'skynet', 'outdoors': 'away', 'paper': 'away', 'table': 'away', 'scope': 'away', 'floor': 'away'}
 slot = lambda words: SLOT.get(next((k for k, w in PLACE.items() if w == words), ''), 'tool')
@@ -190,6 +191,40 @@ def bars(t):
         elif x.startswith('<ol class="acts"') and at: body += loose + x; loose = ''
         else: loose += x
     return out + close() + loose
+ACTS = r'data-by="(?:you|calc|write|slide|from|pick|send)"|class="shot"'
+def boxes(t):
+    """The boxes, tables, sliders and drawings of a part are work in this guide: they stand in a green bar, the one of the steps before them when that is green too.
+    Run after steps(). What the guide only shows (a table it fills in, a drawing without a slider) gets no bar of its own, but stays in the one it stands in."""
+    def pieces(t):
+        out, i, buf = [], 0, ''
+        for m in iter(lambda: re.compile(r'<(table|div|figure|p|ul|ol|details|h[2-6]|aside|dl|svg|blockquote)\b[^>]*>').search(t, i), None):
+            d, j = 0, m.start()
+            for x in re.compile(rf'<(/?){m[1]}\b[^>]*>').finditer(t, m.start()):
+                d += -1 if x[1] else 1; j = x.end()
+                if not d: break
+            if t[i:m.start()]: out.append(['', t[i:m.start()]])
+            out.append([m[1], t[m.start():j]]); i = j
+        if t[i:]: out.append(['', t[i:]])
+        return out
+    def kind(tag, x):
+        if not tag: return 'gap' if not x.strip() else ''
+        if re.match(r'<table class="rec flds"|<div class="(?:gridw|wr|shot|view)"|<figure class="plot"', x): return 'own' if re.search(ACTS, x) else 'show'
+        return 'steps' if x.startswith('<div class="steps">') else 'show' if x.startswith('<div class="earlier"') else ''
+    P = pieces(t); out, i = '', 0
+    while i < len(P):
+        k = kind(*P[i])
+        if k not in ('own', 'show'): out += P[i][1]; i += 1; continue
+        j = i; end = i
+        while j < len(P) and kind(*P[j]) in ('own', 'show', 'gap'):
+            if kind(*P[j]) != 'gap': end = j + 1
+            j += 1
+        run = ''.join(x for _, x in P[i:end])
+        if not any(kind(*q) == 'own' for q in P[i:end]): out += run; i = end; continue
+        last = out.rstrip(); green = last.endswith('</div></div>') and last.rfind('<div class="at at-') == last.rfind('<div class="at at-guide">') >= 0 and re.search(r'</ol></div></div>$', last)
+        if green: out = last[:-12] + f'<div class="boxes">{run}</div></div></div>'
+        else: out += f'<div class="steps only-boxes"><div class="at at-guide boxes"><p class="place">{PLACE["guide"]}</p>{run}</div></div>'
+        i = end
+    return out
 def key(t):
     """One line at the top of a guide: which bar is which place (only the places of this guide), and what an empty box looks like."""
     names = list(dict.fromkeys(re.findall(r'<p class="place">(.*?)</p>', t)))
@@ -361,8 +396,8 @@ def captions(body, title=lambda g: ''):
     return re.sub(r'<section id=.*?</section>', section, body, flags=re.S)
 
 def hints(t):
-    """“type here” in every empty box that the student fills in: it goes away with the first letter. A box that a reading arrives in has none."""
-    return re.sub(r'<(?:input|textarea) class="fld"(?=[^>]*data-by="(?:you|calc|write|from)")(?![^>]*(?:placeholder|readonly))', lambda m: m[0] + ' placeholder="type here"', t)
+    """“type here” in every empty box that the student fills in: it goes away with the first letter. A box that a reading arrives in has none; one that may stay empty says “optional”."""
+    return re.sub(r'<(?:input|textarea) class="fld"(?=[^>]*data-by="(?:you|calc|write|from)")(?![^>]*(?:placeholder|readonly))(?=([^>]*)>)', lambda m: m[0] + f' placeholder="{"given in class" if re.search(r" data-f=.gv", m[1]) else "optional" if " data-opt" in m[1] else "type here"}"', t)
 
 def alltyped(m):
     """A table in which the student types every box says so once, in its title; the line at each box is then only for a screen reader."""

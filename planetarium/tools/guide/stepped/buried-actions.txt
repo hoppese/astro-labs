@@ -49,8 +49,7 @@ skynet-color-images balance: in a paragraph: Choose on purpose, and say what you
 skynet-galaxy-mass speed: no action: How far out. Each end is 1.5° from the center. With Andromeda’s distance d (given in class, or yours from the 
 skynet-jupiter-moons fit: no action: Your graph. Time across, distance up. It draws itself from the table.
 skynet-jupiter-moons fit: no action: The model. Sine wave: A the amplitude (half the swing), P the period, y₀ the middle value, c the day the wave 
-skynet-milky-way-rotation request: no action: New radio observation. On skynet.unc.edu, My Observatory, Radio Observing, Add New Observation. The telescope 
-skynet-milky-way-rotation request: no action: The receiver. Current Receiver must say L-band: if not, stop and tell your professor. High Resolution Mode; Ce
+skynet-jupiter-moons fit: 9 steps in one part: join some
 skynet-moon-size fit: no action: The model. The curve is a sine wave. Its sliders set the middle value, the amplitude (half the swing), the per
 skynet-nebula-color size: no action: Into an angle. Pixels times the scale, then into radians.
 skynet-rr-lyrae measure: no action: Your star’s magnitude, from each comparison star. The two values should agree; if a frame’s do not, note it.

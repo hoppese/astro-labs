@@ -98,16 +98,16 @@ left: fit 2; fit 3.2; measure 4; fit 4
   <h2>Fit the wave by hand</h2>
   <!--OLD fit 1-->
   <!--OLD fit 3.1-->
-  <p>Type or paste your moon’s rows here. Leave out frames where it was hidden.</p>
+  <ol class="steps"><li class="one"><!--in guide--><b class="enter">Enter your day zero</b>: a date and a time (UTC) just before your first frame, such as 2027-01-20 00:00:00 UTC.</li><li class="one"><!--in guide--><b class="enter">Enter your moon’s rows</b> in the table: copy its date and time from part 4, and the guide counts the days since your day zero. Leave out the nights when it was hidden.</li></ol>
+  <!--FIELDS Your moment
+  zero | Day zero is | | text
+  -->
   <!--GRID w | Your moon
   head: Row
-  col: t | Days since your moment | days
+  col: t | Days since your moment | days | since=zero
   col: s | Signed distance | ″ | min=-1200 | max=1200
   rows: 16
   need: 6
-  -->
-  <!--FIELDS Your moment
-  zero | Day zero is | | text
   -->
   <!--OLD fit 3.3-3.4
     On the <b>Graph and model</b> side, time across, distance up; name the axes with <b>Edit Chart Labels</b>. => Time across, distance up. It draws itself from the table.

@@ -108,26 +108,13 @@ ALIASES = {k: v for k, v in ALIASES.items() if v[0] in ready and k not in ready}
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' \
         '<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">'
 import hashlib, shutil
-# the course calculator (astro-book calc.js, calc.css): a copy here, on every guide page and in the planetarium (js/labs/calc.js)
+# the course calculator (astro-book calc.js, calc.css; made from the Physics 1 calculator): an exact copy here, on every guide page and in the
+# planetarium (js/labs/calc.js). Change it in astro-book, never here
 for _f in ('calc.js', 'calc.css'):
-    _s = os.path.join(ROOT, '..', '..', 'astro-book', _f)
-    if os.path.exists(_s): shutil.copyfile(_s, os.path.join(OUT, _f))
-# its gray examples are answers here (“150 million / 384,000” is the half Moon's, 0.7 au is Venus's orbit): others in their place, until astro-book has them;
-# and a date sent by the planetarium may end in UTC
-_c = os.path.join(OUT, 'calc.js'); _t = open(_c, encoding='utf8').read(); _n = _t.replace("'150 million / 384,000'", "'(2.5 + 7) × 12'").replace("'0.7 au'", "'2.5 light-years'").replace("readings(String(text).toLowerCase(), k)", "readings(String(text).toLowerCase().replace(/(\\d) *utc(?! *[+\\u2212-]? *\\d)/g, '$1'), k)")
-# a date plus a length of time is a date (it was a number of days, "63,405.1"), and 129 d 4 h 52 m 40 s is a length of time. For astro-book's calc.js too
-for _a, _b in ((r"HMS = /(\d+)\s*h(?:ours?", r"HMS = /(?:(\d+)\s*d(?:ays?)?\s*)?\b(\d+)\s*h(?:ours?"),
-               ("s.replace(HMS, (m, h, mi, se) => put('t', (+h + mi / 60", "s.replace(HMS, (m, dd, h, mi, se) => put('t', ((+dd || 0) * 24 + +h + mi / 60"),
-               ("const v = evaluate(text, ans), seen = readings(String(text).toLowerCase(), SAME)[1],", "const seen = readings(String(text).toLowerCase(), SAME)[1], SAME_ = seen.d && seen.t ? { a: 1, t: 1 / 24, d: 0 } : SAME, v = evaluate(text, ans, SAME_),"),
-               ("evaluate(text, ans, { ...SAME, ...k })", "evaluate(text, ans, { ...SAME_, ...k })"),
-               ("    if (kinds.length === 1 && v !== 0) {", "    if (seen.d && !seen.a && close(at({ d: 1000 }), v + 1000)) kind = 'date'; else if (seen.d && seen.t && close(at({ d: 1000 }), v)) kind = 'days';\n    else if (kinds.length === 1 && v !== 0) {"),
-               ("    return w.kind === 'angle' ?", "    if (w.kind === 'date') return `= ${new Date(Math.round((w.v - 40000) * 86400) * 1000).toISOString().slice(0, 19).replace('T', ' ')} (a date, on the same clock as yours)`;\n    return w.kind === 'angle' ?")):
-    if _b not in _n:
-        if _n.count(_a) != 1: raise SystemExit('calc.js has changed: ' + _a[:60])
-        _n = _n.replace(_a, _b)
-if _n != _t: open(_c, 'w', encoding='utf8').write(_n)
+    _s = next((x for x in (os.path.join(ROOT, '..', '..', 'astro-book', _f), '/Users/hoppese/Documents/GitHub/astro-book/' + _f) if os.path.exists(x)), None)
+    if _s: shutil.copyfile(_s, os.path.join(OUT, _f))
 _v = lambda f: hashlib.md5(open(os.path.join(OUT, f), 'rb').read()).hexdigest()[:8]
-CALC = f'<link rel="stylesheet" href="calc.css?v={_v("calc.css")}"><script defer src="calc.js?v={_v("calc.js")}" data-mount data-figs="6"></script><link rel="stylesheet" href="calc-move.css?v={_v("calc-move.css")}"><script defer src="calc-move.js?v={_v("calc-move.js")}"></script>'
+CALC = f'<link rel="stylesheet" href="calc.css?v={_v("calc.css")}"><script defer src="calc.js?v={_v("calc.js")}" data-mount data-figs="6"></script>'
 CSSV = hashlib.md5(open(os.path.join(OUT, 'guide.css'), 'rb').read()).hexdigest()[:8]     # a version on the stylesheet's URL, so an edit is never hidden by a cache
 JSV = hashlib.md5(open(os.path.join(OUT, 'guide.js'), 'rb').read()).hexdigest()[:8]
 BV = hashlib.md5(open(os.path.join(OUT, 'bodies.js'), 'rb').read()).hexdigest()[:8]     # the figure kit guide.js imports (guide/bodies.js)

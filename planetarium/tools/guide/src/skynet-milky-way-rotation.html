@@ -58,13 +58,13 @@ lede: Cold hydrogen gas fills the disk of the Milky Way, and it gives out radio 
   <h2>Part A. Ask for your spectra</h2>
   <p>Radio works by day and through clouds, so your spectra can come back within a day or two. Each group takes two longitudes from the class list: 15°, 20°, 25° … 70°, all with galactic latitude <i>b</i> = 0°.</p>
   <ol class="steps">
-    <li><b>New radio observation.</b> On {{SKYNET}}, [[unc: <b>My Observatory</b>, <b>Radio Observing</b>, <b>Add New Observation</b>. The telescope is the Green Bank 20-meter.||go: choose the Green Bank 20-meter telescope.]]</li>
-    <li><b>Where.</b> [[unc: Set <b>Coordinate Type</b> to <b>Galactic Lng/Lat</b>. Type your first longitude as <b>Galactic Longitude</b>, and 0 as <b>Galactic Latitude</b>. (No such choice? Use the RA and Dec below.) Set <b>Min Target Elevation</b> to 20.||go: Your first longitude and <i>b</i> = 0, in galactic coordinates (or its RA and Dec, below).]]</li>
-    <li><b>The receiver.</b> [[unc: <b>Current Receiver</b> must say <b>L-band</b>: if not, stop and tell your professor. <b>High Resolution Mode</b>; <b>Center Frequency</b> and <b>Secondary Frequency</b> both 1420 MHz; <b>Channels</b> 1024.||go: High resolution mode; both frequencies 1420 MHz; 1024 channels.]]</li>
-    <li><b>How.</b> [[unc: As <b>Path Type</b>, <b>Track</b>. <b>Duration</b> 60 seconds and <b>Integration Time</b> 0.3 seconds, unless you are given others in class. <b>Repeat</b> 0.||go: Track, 60 seconds, unless you are given another time in class.]] Name it with your group and the longitude.</li>
-    <li><b>Who pays.</b> Where the form asks for [[unc: a <b>Time Account</b>||go: an account]], choose the class’s, not the one already ticked.</li>
-    <li><b>Submit.</b> Read everything once more, then <b>Submit</b>. Then the same again for your second longitude: [[unc: on the page of the first, click <b>Resubmit</b> and change||go: copy the first and change]] only the longitude and the name.</li>
-    <li><b>Watch it.</b> Look every day. A good spectrum is a nearly level, noisy line with one or more broad humps near 1420.4 MHz standing clearly above the noise. No hump, or only a sharp spike? Send that one again, once, and tell your professor.</li>
+    <li class="one">On {{SKYNET}}, [[unc: open <b>My Observatory</b>, <b>Radio Observing</b>, <b>Add New Observation</b>. <!--why-->The telescope is the Green Bank 20-meter.||go: choose the Green Bank 20-meter telescope.]]</li>
+    <li class="one">[[unc: Say where to point:<ul><li><b>Coordinate Type</b>: Galactic Lng/Lat. (No such choice? Use the RA and Dec below.)</li><li><b>Galactic Longitude</b>: your first longitude.</li><li><b>Galactic Latitude</b>: <kbd class="in">0</kbd></li><li><b>Min Target Elevation</b>: <kbd class="in">20</kbd></li></ul>||go: Type your first longitude and <i>b</i> = 0, in galactic coordinates (or its RA and Dec, below).]]</li>
+    <li class="one">[[unc: Check that <b>Current Receiver</b> says <b>L-band</b>: if not, stop and tell your professor. Then set the receiver:<ul><li><b>High Resolution Mode</b></li><li><b>Center Frequency</b>: <kbd class="in">1420</kbd> MHz</li><li><b>Secondary Frequency</b>: <kbd class="in">1420</kbd> MHz</li><li><b>Channels</b>: 1024</li></ul>||go: Set the receiver: high resolution mode, both frequencies 1420 MHz, 1024 channels.]]</li>
+    <li class="one">[[unc: Set how it listens (use the times given in class, if they are others):<ul><li><b>Path Type</b>: Track</li><li><b>Duration</b>: <kbd class="in">60</kbd> seconds</li><li><b>Integration Time</b>: <kbd class="in">0.3</kbd> seconds</li><li><b>Repeat</b>: <kbd class="in">0</kbd></li><li>Its name: your group and the longitude</li></ul>||go: Set <b>Track</b> and 60 seconds, unless you are given another time in class. Name it with your group and the longitude.]]</li>
+    <li class="one">Where the form asks for [[unc: a <b>Time Account</b>||go: an account]], choose the class’s, not the one already ticked.</li>
+    <li class="one">Read everything once more, then press <b>Submit</b>. For your second longitude, [[unc: on the page of the first, click <b>Resubmit</b> and change||go: copy the first and change]] only the longitude and the name.</li>
+    <li class="one">Look every day whether your spectra are back. If they are good, you are done: <b>send nothing again</b>. <!--why-->A good spectrum is a nearly level, noisy line with one or more broad humps near 1420.4 MHz standing clearly above the noise. Only a spectrum with no hump, or with only a sharp spike, is sent again: once, and tell your professor. Every request costs telescope time.</li>
   </ol>
   <aside class="dig" data-title="Your longitudes in RA and Dec">
       <table class="rec">
@@ -92,10 +92,10 @@ lede: Cold hydrogen gas fills the disk of the Milky Way, and it gives out radio 
     <figcaption><b>Reading the far edge.</b> Not the tallest hump: the last one, where it has fallen halfway to the noise. Made up.</figcaption>
   </figure>
   <ol class="steps">
-    <li><b>Look at the whole spectrum.</b> How many humps? Which is gas near the Sun?</li>
-    <li><b>Find the far edge.</b> On the low-frequency side (moving away, for these longitudes), the last hump before the noise. Mark where it has fallen halfway to the noise. Read its frequency.</li>
-    <li><b>How sure?</b> Also read where it starts to fall and where it reaches the noise. That range is your uncertainty.</li>
-    <li><b>Into a velocity.</b> With the Doppler formula, then add the correction for the Earth’s own motion given in class.</li>
+    <li class="one"><!--in spectrum-->Look at your whole first spectrum, printed or on the screen: the one that came back from Skynet. <!--why-->How many humps? Which is gas near the Sun?</li>
+    <li class="one"><!--in spectrum-->Find the far edge: on the low-frequency side, the last hump before the noise. Mark where it has fallen halfway to the noise, and read its frequency. <!--why-->Low frequency: moving away, for these longitudes.</li>
+    <li class="one"><!--in spectrum-->Also read where it starts to fall and where it reaches the noise. <!--why-->That range is your uncertainty.</li>
+    <li class="one"><!--in guide--><b class="enter">Enter the three frequencies</b> below, and work out the velocity with the Doppler formula. Then add the correction for the Earth’s own motion given in class, and do the same with your second spectrum.</li>
   </ol>
   <aside class="dig" data-title="Why a correction for the Earth?">
     <p>The Earth spins and goes round the Sun at about 30 km/s, so the telescope itself moves toward or away from the gas, by a different amount each day. The correction takes it out, so every group’s velocity is measured as if from the Sun, moving round the galaxy in a perfect circle.</p>

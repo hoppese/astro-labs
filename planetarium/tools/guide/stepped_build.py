@@ -224,7 +224,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
                 b, f, rows = given[gid]; inner = (skynet_time.line(gid, skynet_site.SITE) if sid == (f or b) else '') + (re.sub(r'<input class="fld" id="f-(gv\d+)"(.*?)<div class="how"', r'<input class="fld" data-by="you" aria-describedby="by-\1" id="f-\1"\2<div class="fb fb-you" id="by-\1"><span>You type this in class.</span></div><div class="how"', skynet_site.class_box(rows, lambda q, l: SH.fields(q, l, seen))) if sid == b else '') + inner + (skynet_site.form_list(gid=gid) if sid == f else '')
             wl = re.search(r'<p class="will">.*?</p>', inner)      # under the heading, before anything else
             if wl and 'class="safety' not in inner: inner = wl[0] + inner.replace(wl[0], '', 1)
-            inner = re.sub(r'<table class="rec flds".*?</table>', doing.alltyped, inner, flags=re.S)
+            inner = re.sub(r'<table class="rec flds".*?</table>', doing.alltyped, inner, flags=re.S); inner = inner if sid == 'handin' else doing.boxes(inner)
             out += f'<section class="step" id="{sid}" data-title="{esc(strip(h2))}" data-part="project" data-min="{mn}"{f""" data-skip="{sk}" """.rstrip() if sk is not None else ""}{go_}><h2>{h2}</h2>{inner}</section>'
         for a, (g, sec) in ALIASES.items():      # a section of the long guide that is an activity of its own
             if g == src and a != gid: out = out.replace(f'href="#{sec}"', f'href="{a}.html"')
@@ -238,6 +238,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
         # a link that sets the planetarium's sky (../?t=…) is a button like the others: it opens beside the guide, which takes what is sent from there
         out = re.sub(r'<a( class="go")? href="\.\./\?(t=[^"#]*)" target="_blank" rel="noopener">', lambda x: f'<a class="{"go " if x[1] else ""}beside" href="../?{x[2]}{esc(send_)}" target="_blank" rel="opener">', out)
         out = re.sub(r'<a (href="(?!index)[a-z0-9-]+\.html(?:#[\w-]+)?")>', r'<a \1 target="_blank">', out)      # another guide opens in a tab of its own: this one stays where it is
+        out = re.sub('([▶◀⏩⏪⏸⏯↩])(?!\ufe0e)', '\\1\ufe0e', out)      # signs, not orange pictures
         out = doing.hints(out); k = kind(gid); title = meta.get('title') or (BY[gid]['title'] if src != gid else o.meta.get('title', BY[gid]['title'])); lede = said
         if title == '@': title = BY[gid]['title']
         blank = lambda h: h.replace('<a href=', '<a target="_blank" href=')

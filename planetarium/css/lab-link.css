@@ -19,4 +19,4 @@
 @media (min-width: 1000px) { .ll-inline .toolbar { justify-content: flex-start; } .toolbar .tool[data-key="measure"] { position: sticky; right: 0; background: #0a0f18; box-shadow: -8px 0 8px #0a0f18; } }
 @media (min-width: 1000px) and (max-width: 1640px) { .ll-inline .tool { width: 31px; } .ll-inline .toolbar { gap: 2px; } .ll-inline .toolbar .gap { margin: 0 2px; } .ll-inline .bottombar .clock .wd { display: none; } .ll-inline .timebox { gap: 5px; } }
 @media (pointer: coarse) { .ll-b { min-height: 36px; } }
-.ll-ans { flex: 1 0 100%; color: #cfd9e5; font: 400 12px/1.35 var(--font); white-space: normal; }
+.ll-ans { flex: 1 0 100%; min-height: 2.7em; color: #cfd9e5; font: 400 12px/1.35 var(--font); white-space: normal; }

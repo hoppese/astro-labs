@@ -13,7 +13,7 @@ section.tray:not(.news) { border-left: 1px solid var(--rule); }      /* no bar: 
 .sg .places { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 12px; font-size: 15.5px; color: var(--muted); } .places .k { padding-left: 8px; border-left: var(--w) var(--line) var(--at); color: var(--at); font-weight: 600; } .places .k-box { border: 0; padding: 0; color: inherit; font-weight: 400; } .k-box i { border: 2px solid var(--at-guide); border-radius: 6px; padding: 0 7px; color: var(--at-guide); }
 /* "Enter …": into a box of this guide. The empty box has the same green round it. <kbd class="in">: type this, letter for letter; a click copies it (doing.js). */
 .sg .enter { font-weight: 700; text-decoration: underline 2.5px var(--at-guide); text-underline-offset: 3px; }
-.sg .fld:is([data-by="you"], [data-by="calc"], [data-by="write"], [data-by="from"], [data-by="send"]):placeholder-shown:not(:disabled) { border: 1px solid var(--at-guide); box-shadow: 0 0 0 1px var(--at-guide); } .sg .fld::placeholder { color: var(--at-guide); opacity: 1; font: italic 400 14px var(--sans); }
+.sg .fld:is([data-by="you"], [data-by="calc"], [data-by="write"], [data-by="from"], [data-by="send"]):placeholder-shown:not(:disabled, [data-opt]) { border: 1px solid var(--at-guide); box-shadow: 0 0 0 1px var(--at-guide); } .sg .fld::placeholder { color: var(--at-guide); opacity: 1; font: italic 400 14px var(--sans); }
 .sg kbd.in { font: 600 .95em var(--mono); padding: 1px 7px; border: 1.5px solid var(--at); border-radius: 6px; background: var(--bg); color: var(--ink); white-space: nowrap; box-shadow: none; } .sg kbd.in[role="button"] { cursor: copy; } .sg kbd.in[role="button"]:hover { text-decoration: underline; } .sg kbd.in.copied::after { content: ' copied'; font: 400 13px var(--sans); color: var(--at); }
 .sg .steps > :first-child { margin-top: 0; } .sg .steps > :last-child { margin-bottom: 0; }
 .steps .place { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--at); }
@@ -23,10 +23,14 @@ section.tray:not(.news) { border-left: 1px solid var(--rule); }      /* no bar: 
 .sg .fld.locked:not([type=range]) { cursor: default; caret-color: transparent; }
 .fb.once, div.fb:is(.fb-you, .fb-write):not(:has(a, button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .flds td { position: relative; }
 .type-instead, .miss-go { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; } .gbar .type-instead { font-size: 14px; color: var(--muted); margin-right: 10px; }
+.sg .gtop { margin: 0; position: sticky; left: 0; width: max-content; max-width: 100%; } .gtop .type-instead { font-size: 14px; color: var(--muted); } .sg main { position: relative; } .bub { position: absolute; z-index: 25; max-width: 270px; padding: 7px 11px; border: 1.5px solid var(--at-guide); border-radius: 8px; background: var(--paper); font-size: 14.5px; box-shadow: 0 3px 10px rgba(0, 0, 0, .2); } .bub[hidden] { display: none; }
+.nightbar { margin: 12px 0 6px; padding: 9px 13px; border: 1.5px solid var(--at-guide); border-radius: 10px; } .sg .nightbar p { margin: 0 0 5px; max-width: none; } .sg .nightbar p:last-child { margin: 0; } .nightbar select { font: inherit; padding: 4px 6px; } .grid tr.now th[scope=row] { box-shadow: inset 4px 0 var(--at-guide); }
+.steps .boxes > :first-child { margin-top: 0; } .steps .boxes > .place + * { margin-top: 4px; }
+.sg .grid th[scope=row] { position: sticky; left: 0; z-index: 1; }
 .type-instead:hover, .miss-go:hover { color: var(--link); }
 .miss { margin: 18px 0 0; font-size: 15.5px; color: var(--muted); } .miss[hidden] { display: none; } .st-foot.told .st-left:not(.warn) { visibility: hidden; }
 body.sg-read .step.reading :is(.will, .earlier, .miss, .fb, .type-instead) { display: none; }
 /* what was measured in earlier parts, where it is used */
 .earlier { margin: 12px 0; } .earlier p { margin: 0; font-weight: 600; } .earlier ul { margin: 2px 0 0; padding-left: 1.2em; } .earlier li { margin: 2px 0; }
-@media print { .miss, .type-instead { display: none; } .steps .at { background: none; border-radius: 0; break-inside: avoid-page; } .sg .fld::placeholder { color: transparent; } }
+@media print { .miss, .type-instead, .bub, .nightbar { display: none; } .steps .at { background: none; border-radius: 0; break-inside: avoid-page; } .sg .fld::placeholder { color: transparent; } }
 @media (max-width: 480px) { .st-foot { position: relative; } .st-foot.told .st-left:not(.warn) { position: absolute; } .steps .at { padding: 8px 10px; } }

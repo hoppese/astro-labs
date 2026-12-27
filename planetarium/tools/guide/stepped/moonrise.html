@@ -88,10 +88,11 @@ at: idea=1 rise=1 time=1 day=3 result=4
   -->
   <!--OLD steps 2.9-2.10-->
   <!--SEND the angle tool’s row-->
+  <ol class="steps"><li class="one"><!--in planetarium-->In the activity panel, open <i>About this measurement</i> and read <b>Your seed</b>, a whole number. <!--why-->It makes your measurement errors your own.</li><li class="one"><!--in guide--><b class="enter">Enter your seed</b> below, and work out how far apart your two diameters are.</li></ol>
   <!--FIELDS The check
   chk | Diameter from the angle tool | ′ | get=separation | of=Moon,edges | min=20 The Moon is never this small. Measure from edge to edge, straight across. | max=38 The Moon is never this wide. Did the angle tool catch another edge instead?
   pc | How far apart the two are | % | = abs(wm - chk) / chk * 100 | tol=0.1
-  seed | Your seed (in the activity panel, under <i>About this measurement</i>) | | text
+  seed | Your seed | | text | must=^\s*\d+\s*$ Your seed is a whole number. It stands in the planetarium’s activity panel, under “About this measurement”.
   -->
   <!--OLD steps 3-->
   <!--CHECK mark2

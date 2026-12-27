@@ -21,7 +21,7 @@ const telescope = !!W && new URLSearchParams(W.location.search).get('telescope')
 /** wants: the readings of the object panel, the angle tool's position angle and the Events finder that the guide asks for (?send=eclon,dist): those get a button of their own.
     at: the step of the activity that goes with the part the guide is in (1 is the first).
     extra: set by index.js, more rows for the object panel. */
-export const link = { lab: null, step: null, at: 0, part: 0, inline: false, wants: new Set(), extra: () => [] };
+export const link = { lab: null, step: null, at: 0, part: 0, inline: false, wants: new Set(), extra: () => [], shown: () => '' };
 export function readLink() {
   if (!W || telescope) return;
   const h = parseHash(W.location.hash), p = peer();
@@ -31,8 +31,10 @@ export function readLink() {
 }
 readLink();
 
-/** What the guide answered to the last sending of a reading, by the reading's id: shown under its buttons until the clock moves. */
-export const answers = new Map();
+/** What the guide answered to the last sending of a reading, by the reading's id: { text, now }. Shown under its buttons until the clock moves or the reading is another one (now: its name and number
+    as they were sent). link.shown(id), set by index.js, gives them as they are at this moment. Its room is kept once it was used: the panels grow upward, and a button that jumps is missed by the next click. */
+export const answers = new Map(), room = new Set();
+const answerOf = (id) => { const a = answers.get(id); return a && a.now === link.shown(id) ? a.text : ''; };
 const attr = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const wanted = (k) => link.inline && link.wants.has(k);
 /** One labeled button for a reading that sits in a crowded place (a row of the object panel, a pin, an event). */
@@ -41,5 +43,5 @@ export const sendOne = (id, what, words = 'Send to guide') => `<button type="but
 export function sendButtons(id, what) {
   if (!link.inline) return '';
   const w = attr(what);
-  return `<span class="ll-btns"><button type="button" class="ll-b" data-labsend="${id}" aria-label="Send to guide: ${w}">Send to guide</button><button type="button" class="ll-b quiet" data-labcopy="${id}" title="Copy one line of text, to paste into the guide" aria-label="Copy for the guide: ${w}">Copy for the guide</button>${answers.has(id) ? `<span class="ll-ans">${attr(answers.get(id))}</span>` : ''}</span>`;
+  return `<span class="ll-btns"><button type="button" class="ll-b" data-labsend="${id}" aria-label="Send to guide: ${w}">Send to guide</button><button type="button" class="ll-b quiet" data-labcopy="${id}" title="Copy one line of text, to paste into the guide" aria-label="Copy for the guide: ${w}">Copy for the guide</button>${answerOf(id) || room.has(id) ? `<span class="ll-ans">${attr(answerOf(id))}</span>` : ''}</span>`;
 }

@@ -67,8 +67,8 @@ def options(parts):
     for p in parts:
         if not p: continue
         if p.startswith('='): o['calc'] = p[1:].strip()
-        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart)=', p): k, v = p.split('=', 1); o[k] = v.strip()
-        elif p in ('opt', 'page', 'text', 'keep', 'ask', 'again', 'sameref', 'one', 'name', 'mean'): o[p] = '1'
+        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since)=', p): k, v = p.split('=', 1); o[k] = v.strip()
+        elif p in ('opt', 'edit', 'page', 'text', 'keep', 'ask', 'again', 'sameref', 'one', 'name', 'mean'): o[p] = '1'
         else: fail(f'option not understood: {p}')
     bad = re.search(FUNCS + r'(?!\s*\()', o.get('calc', ''))
     if bad: fail(f'"{bad[1]}" is the name of a function: give that box another id')
@@ -101,7 +101,7 @@ def fields(arg, lines, used):
         used.add(p[0]); a, o = options(p[3:]); out += f'<tr><th scope="row">{p[1]}</th><td>{box(p[0], p[1], p[2], a, o)} <span class="u">{p[2]}</span><div class="how" data-for="{p[0]}"></div></td></tr>'
     return out + '</table>'
 def grid(arg, lines, used):
-    gid, title = (cut(arg) + [''])[:2]; cols, rows, n, need, hand, head = [], [], 0, None, 0, ''
+    gid, title = (cut(arg) + [''])[:2]; cols, rows, n, need, hand, head, night = [], [], 0, None, 0, '', ''
     if not ID.match(gid) or gid in used: fail(f'grid id "{gid}"')
     used.add(gid)
     for l in lines:
@@ -112,9 +112,10 @@ def grid(arg, lines, used):
         elif k == 'need': need = int(v)
         elif k == 'hand': hand = int(v)
         elif k == 'head': head = v
+        elif k == 'night': night = v      # one row is one night: the column with the time of its picture (guide.js, nightly)
         else: fail(f'grid {gid}: {l}')
     if n: rows += [(str(i + 1), {}) for i in range(len(rows), len(rows) + n)]
-    out = f'<div class="gridw"><table class="rec grid" id="g-{gid}" data-g="{gid}" data-title="{esc(title)}" data-need="{len(rows) if need is None else need}" data-hand="{hand}"><caption>{title}</caption><thead><tr><th scope="col">{head}</th>'
+    out = f'<div class="gridw"><table class="rec grid" id="g-{gid}" data-g="{gid}" data-title="{esc(title)}" data-need="{len(rows) if need is None else need}" data-hand="{hand}"{f' data-night="{night}"' if night else ''}><caption>{title}</caption><thead><tr><th scope="col">{head}</th>'
     out += ''.join(f'<th scope="col">{c[1]}{f"<small>{c[2]}</small>" if c[2] else ""}</th>' for c in cols) + '</tr></thead><tbody>'
     for i, (name, given) in enumerate(rows, 1):
         out += f'<tr data-row="{esc(name)}"><th scope="row">{name}</th>'
@@ -198,7 +199,7 @@ def build(src):
             inner, none = steps(inner, at.get('place') or home(inner), doing.OWN.search(inner)); hints = [f'no action: {x}' for x in none] + doing.buried(inner)
             for x in hints: NOTES.append(f'{where} {sid}: {x}')
             w = doing.will(inner, at.get('will', '')); s_ = re.match(r'\s*<div class="safety.*?</div>', inner, re.S); k_ = s_.end() if s_ else 0; inner = inner[:k_] + w + inner[k_:]
-        inner = re.sub(r'<table class="rec flds".*?</table>', doing.alltyped, inner, flags=re.S)
+        inner = re.sub(r'<table class="rec flds".*?</table>', doing.alltyped, inner, flags=re.S); inner = inner if sid == 'handin' else doing.boxes(inner)
         if sid == 'handin': inner += '<div id="sheet"></div>'
         out += f'<section class="step" id="{sid}" data-title="{esc(re.sub("<[^>]+>", "", h2))}" data-part="{part}" data-min="{mn}"{" data-optional" if opt else ""}{f' data-skip="{at["skip"]}"' if "skip" in at else ""}><h2>{h2}{" <small>(optional)</small>" if opt else ""}</h2>{inner}</section>'
     lost = [f for f in PSET.get('v', {}) if f'data-f="{f}"' not in out]
@@ -216,7 +217,7 @@ def build(src):
     out = re.sub(r'<!--(?:in|named) .*?-->', '', out)
     out = doing.hints(out)
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>{esc(meta["title"])} · Guide</title>{FONTS}'
-            f'<link rel="stylesheet" href="{LIVE}guide.css"><link rel="stylesheet" href="{LIVE}calc.css"><link rel="stylesheet" href="{up}/guide.css"><link rel="stylesheet" href="{up}/doing.css"><link rel="stylesheet" href="{up}/calc-move.css"><script defer src="{LIVE}calc.js" data-mount data-figs="6"></script><script defer src="{up}/calc-move.js"></script></head><body class="sg">'
+            f'<link rel="stylesheet" href="{LIVE}guide.css"><link rel="stylesheet" href="{LIVE}calc.css"><link rel="stylesheet" href="{up}/guide.css"><link rel="stylesheet" href="{up}/doing.css"><script defer src="{LIVE}calc.js" data-mount data-figs="6"></script></head><body class="sg">'
             f'<main data-guide="{esc(lab)}" data-spreadsheet="{esc(meta.get("spreadsheet", ""))}"><header><div class="eyebrow"><a href="{os.path.relpath(F, d)}/index.html">Guides</a> · {esc(meta["group"])}</div><h1>{meta["title"]}</h1><p class="bigq">{meta["question"]}</p><div class="first"><p class="lede">{meta["lede"]}</p><p class="plan">{plan}</p>{doing.key(out)}</div></header>'
             f'{out}</main>{pset}<script src="{up}/link.js"></script><script src="{up}/guide.js"></script><script defer src="{up}/doing.js"></script></body></html>\n')
     open(os.path.join(d, name + '.html'), 'w', encoding='utf8').write(page)

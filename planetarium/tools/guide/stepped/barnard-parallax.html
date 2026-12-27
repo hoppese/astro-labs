@@ -101,7 +101,13 @@ left: part2 10.3; part2 10.4; part2 10.5; part2 10.6
 </section>
 <section id="fit" data-part="project" data-min="12">
   <h2>Fit the curve by hand</h2>
-  <p>The curve knows where the star is and where the Earth was on each date. It does not know how far the star is. Set the drift first, to your number from the last part. Then move the slider <i>p</i> until the curve swings as much as your points do and the sum of squared residuals is as small as you can get it. (A residual is how far a point is from the curve, up or down.) Then try the starting place and the drift a little, and <i>p</i> once more.</p>
+  <p>The curve knows where the star is and where the Earth was on each date. It does not know how far the star is.</p>
+  <ol class="steps">
+    <li class="one"><!--in guide-->Set the slider <b>Drift, eastward</b> to your number from part 3.</li>
+    <li class="one">Move <b>Starting place</b> until the curve lies on your points, not above or below them.</li>
+    <li class="one">Move <b>Parallax p</b> until the curve swings as much as your points do. <!--why-->The sum of squared residuals should be as small as you can get it. (A residual is how far a point is from the curve, up or down.)</li>
+    <li class="one">Try all three once more, a little at a time. Then work out the distance.</li>
+  </ol>
   <!--PLOT wave | East against the date, and the curve you move
   x: m.y | date (years)
   y: m.e | east (arcseconds)
@@ -111,8 +117,8 @@ left: part2 10.3; part2 10.4; part2 10.5; part2 10.6
   slider: x0 | Starting place | -2 | 2 | 0.01 | 0 | ″
   -->
   <!--FIELDS Barnard’s star
-  d | Distance | pc | = 1 / p | tol=0.01 | min=0.3 | max=20
-  ly | Distance | light-years | = d * 3.26 | tol=0.01 | min=1 | max=60
+  d | Distance in parsecs | pc | = 1 / p | tol=0.01 | min=0.3 | max=20
+  ly | Distance in light-years | light-years | = d * 3.26 | tol=0.01 | min=1 | max=60
   -->
   <!--OLD part2 15
     <b>narrow</b> gives finer steps. => The arrow keys give the finest steps.

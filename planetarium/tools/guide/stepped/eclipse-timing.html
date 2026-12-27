@@ -68,7 +68,7 @@ at: shadow=1 contacts=1 first=1 rest=3 width=6 earth=7
 <section id="rest" data-part="project" data-min="12">
   <h2>The other three contacts</h2>
   <!--OLD steps 2.3-2.5-->
-  <!--SEND each mark in the Stopwatch card-->
+  <!--SEND each mark in the Stopwatch card, right after you make it-->
   <!--GRID u | The other contacts
   head: Contact
   col: at | Date and time | | text | get=time | nth=2/4;3/4;4/4 | after=t_at_1;u_at_1;u_at_2
@@ -91,8 +91,9 @@ at: shadow=1 contacts=1 first=1 rest=3 width=6 earth=7
 <section id="width" data-part="project" data-min="10">
   <h2>How wide is the shadow?</h2>
   <!--OLD steps 2.6
-    Fill in the table and use the formulas above. => Send each time, or enter it below, in seconds.
+    Fill in the table and use the formulas above. => Do it for the four pairs in the table below.
   -->
+  <!--SEND the time between the two marks you pressed (such as “mark 1 to mark 3”), before you press the next two-->
   <!--GRID i | Times between the contacts
   head: Interval
   col: s | Seconds | s | get=time | between=t_at_1,u_at_1;t_at_1,u_at_2;u_at_2,u_at_3;u_at_1,u_at_3 | like=;;i_s_1 0.05;i_s_2 0.05 | min=300 | max=40000
@@ -101,7 +102,6 @@ at: shadow=1 contacts=1 first=1 rest=3 width=6 earth=7
   row: U3 → U4 (one Moon diameter)
   row: U2 → U4 (the whole umbra)
   -->
-  <!--SEND the time between the two marks you pressed (such as “mark 1 to mark 3”)-->
   <!--FIELDS The shadow in Moon diameters
   w1 | (U1 → U3) ÷ (U1 → U2) | | = i_s_2 / i_s_1 | min=1.1 | max=7
   w2 | (U2 → U4) ÷ (U3 → U4) | | = i_s_4 / i_s_3 | min=1.1 | max=7

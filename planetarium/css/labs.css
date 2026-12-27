@@ -207,9 +207,9 @@ html.nb-slim .bottombar .place { display: none; }
 .pickednote[hidden] { display: none; }
 
 /* the course calculator (js/labs/calc.js; its own styles come from guide/calc.css), in the panels' dark colors, left of the activity panel */
-body.pl-calc { padding-bottom: 0 !important; }
-body.pl-calc > .pc-btn { display: none; }
-body.pl-calc .pc-panel { --pc-acc: #e8b56a; --pc-soft: rgba(232, 181, 106, 0.18); --pc-paper: #0d1522; --pc-ink: #e8eef5; --pc-muted: #a9b6c4; --pc-rule: rgba(160, 185, 215, 0.3); --pc-bg: #16202f; --pc-bad: #ff9d8a; z-index: 40; }
+body.pl-calc, body.pl-calc.pc-open.pc-docked { padding-bottom: 0 !important; }
+body.pl-calc > .pc-btn:not(.pc-small) { display: none; }
+body.pl-calc :is(.pc-panel, .pc-btn) { --pc-acc: #e8b56a; --pc-soft: rgba(232, 181, 106, 0.18); --pc-paper: #0d1522; --pc-ink: #e8eef5; --pc-muted: #a9b6c4; --pc-rule: rgba(160, 185, 215, 0.3); --pc-bg: #16202f; --pc-bad: #ff9d8a; } body.pl-calc .pc-panel { z-index: 40; }
 @media (min-width: 561px) { body.pl-calc .pc-panel { right: calc(var(--nb-w, 0px) + 350px); bottom: calc(var(--bar-h) + 10px); max-height: calc(100vh - var(--bar-h) - 80px); } }
 
 /* the stopwatch's steps of the clock */

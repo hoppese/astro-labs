@@ -28,7 +28,7 @@ import { toast } from '../xui.js';
 import { deepPlace } from '../deepstars.js';
 import { cmp } from '../labs/compare.js';
 import { spectroPins } from '../labs/spectrograph.js';
-import { link, peer, readLink, wanted, answers } from './link.js';
+import { link, peer, readLink, wanted, answers, room } from './link.js';
 import { shownEvents } from '../labs/events.js';
 import { memberOf } from '../labs/clusters.js';
 import { lab, setLabStep } from '../labs/labs.js';
@@ -157,11 +157,11 @@ function send(id) {
   const x = find(id); if (!x) { gone(); return; }
   const m = messageFor(x), how = post(m), t = describe(m); keepUnit(x);
   answers.delete(id);
-  if (how === 'guide') answered(m.extra.id, (a) => { const w = a ? a.text : `Sent: ${t}. Look in the guide: it files it, or asks you about it.`; toast(w, { ms: a && !a.ok ? 9000 : 5000, ...(a && !a.ok ? { kind: 'warn' } : {}) }); say(w); if (a) { if (Math.abs(state.timeMs - answeredAt) >= 1000) answers.clear(); answeredAt = state.timeMs; answers.set(id, a.text); emit('answer'); emit('measure'); } });
+  if (how === 'guide') answered(m.extra.id, (a) => { const w = a ? a.text : `Sent: ${t}. Look in the guide: it files it, or asks you about it.`; toast(w, { ms: a && !a.ok ? 9000 : 5000, ...(a && !a.ok ? { kind: 'warn' } : {}) }); say(w); if (a) { if (Math.abs(state.timeMs - answeredAt) >= 1000) answers.clear(); answeredAt = state.timeMs; answers.set(id, { text: a.text, now: shownNow(x) }); room.add(id); emit('answer'); emit('measure'); } });
   else if (how) { toast(`Sent to any guide open in this browser: ${t}. If it is not there, use “Copy for the guide”.`, { ms: 6500 }); say(`Sent: ${t}. If it is not in the guide, use Copy.`); }
   else { toast('This browser cannot send it. Use “Copy for the guide” and paste it into the guide.', { ms: 6500, kind: 'warn' }); }
 }
-let answeredAt = 0;
+let answeredAt = 0; const shownNow = (x) => (x ? `${x.name}|${x.show}` : '');
 /** The guide's answer to one sending: { ok, text }, or null when its page cannot be read (another site) or is an older one. */
 function answered(id, done, tries = 12) {
   let r = null; try { const p = peer(), G = p && p.win.labGuide; if (!G || !G.receipts) tries = 0; else r = G.receipts.get(id); } catch (e) { tries = 0; }
@@ -222,6 +222,7 @@ export function initLabLink() {
   let down = null;
   document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('[data-labsend]'); down = b && { b, id: b.dataset.labsend }; }, true);
   document.addEventListener('pointerup', (e) => { const d = down, b = e.target.closest && e.target.closest('[data-labsend]'); down = null; if (d && !d.b.isConnected && b && b.dataset.labsend === d.id) send(d.id); }, true);
+  link.shown = (id) => shownNow(find(id));
   link.extra = () => notebookReadings().filter((x) => (x.key === 'poseast' || x.key === 'posnorth') && wanted(x.key) && x.value != null).map((x) => ({ name: x.key === 'poseast' ? 'Moved east' : 'Moved north', show: String(x.value).replace('-', '−') + '″' }));
   for (const e of ['frame', 'time', 'selection', 'measure', 'loc', 'lab']) on(e, () => render());
   on('time', () => { if (answers.size && Math.abs(state.timeMs - answeredAt) >= 1000) { answers.clear(); emit('measure'); } });      // (the event also comes when nothing moved)

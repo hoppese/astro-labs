@@ -10,7 +10,7 @@ test('every box says how it gets filled, and the words are there', () => {
   assert.ok(ids.length > 60 && n > 1000, `${ids.length} guides, ${n} boxes`);
 });
 test('the place stands above the steps, once a run, and the steps are numbered through a part', () => {
-  let n = 0; for (const g of ids) for (const p of parts(page(g))) for (const [c, k] of [...p.matchAll(/<div class="steps">([\s\S]*?)(?=<div class="steps">|$)/g)].map((m, k) => [m[1], k])) { const a = c.indexOf('<li class="act'), q = c.indexOf('<p class="place">'); if (a < 0) continue; n++; if (!k) assert.ok(q >= 0 && q < a, `${g} ${at(p, 'id')}`); assert.doesNotMatch(c, /<p class="place">([^<]*)<\/p>(?:(?!<p class="place">)[\s\S])*?<p class="place">\1<\/p>/, `${g} ${at(p, 'id')}: the same place twice`); }
+  let n = 0; for (const g of ids) for (const p of parts(page(g))) for (const [c, k] of [...p.matchAll(/<div class="steps">([\s\S]*?)(?=<div class="steps(?: only-boxes)?">|$)/g)].map((m, k) => [m[1], k])) { const a = c.indexOf('<li class="act'), q = c.indexOf('<p class="place">'); if (a < 0) continue; n++; if (!k) assert.ok(q >= 0 && q < a, `${g} ${at(p, 'id')}`); assert.doesNotMatch(c, /<p class="place">([^<]*)<\/p>(?:(?!<p class="place">)[\s\S])*?<p class="place">\1<\/p>/, `${g} ${at(p, 'id')}: the same place twice`); }
   for (const g of ids) for (const p of parts(page(g))) { let k = 0; for (const m of p.matchAll(/<ol class="acts" start="(\d+)">|<li class="act/g)) if (m[1]) assert.equal(+m[1], k + 1, g); else k++; }
   assert.ok(n > 200, n);
 });
@@ -19,8 +19,8 @@ test('moonrise: nobody subtracts two times by hand', () => {
   assert.match(t, /Click the row numbers <b>1<\/b> and <b>2<\/b>: the rise time shows, in seconds\./); assert.match(t, /click the row numbers <b>3<\/b> and <b>4<\/b>: the lunar day shows, in seconds\./);
 });
 test('the calculator cannot leave the window, and starts beside the text only where there is room', () => {
-  const { inside, beside } = require(path.join(G, 'calc-move.js'));
-  assert.deepEqual(inside(-50, -50, 300, 300, 1000, 800), { x: 6, y: 6 }); assert.deepEqual(inside(2000, 2000, 300, 300, 1000, 800), { x: 694, y: 494 }); assert.deepEqual(inside(50, 50, 500, 900, 390, 600), { x: 6, y: 6 });
+  const { inside, beside } = require(path.join(G, 'calc.js'));
+  assert.deepEqual(inside(-50, -50, 300, 300, 1000, 800), { x: 2, y: 2 }); assert.deepEqual(inside(2000, 2000, 300, 300, 1000, 800), { x: 698, y: 498 }); assert.deepEqual(inside(50, 50, 500, 900, 390, 600), { x: 2, y: 2 });
   assert.equal(beside(370, 390, 844, 300), null); const b = beside(1130, 1440, 900, 330); assert.ok(b.x > 1130 && b.x + b.w <= 1440);
 });
 test('report only: actions still inside a paragraph, and fill-ins that ask "because ___"', (t) => {

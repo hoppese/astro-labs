@@ -1,9 +1,0 @@
-/* guide/calc-move.css: with calc-move.js, over calc.css */
-.pc-panel { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); padding-top: 0; }
-.pc-head { display: flex; justify-content: space-between; align-items: center; margin: 0 -12px 6px; padding: 2px 6px 2px 4px; background: var(--pc-soft); border-bottom: 1px solid var(--pc-rule); border-radius: 13px 13px 0 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; position: sticky; top: 0; z-index: 1; } .pc-head:active { cursor: grabbing; }
-.pc-panel .pc-grip { border: 0; background: none; font: 600 14px 'Source Sans 3', system-ui, sans-serif; color: var(--pc-ink); padding: 8px 10px; cursor: inherit; touch-action: none; } .pc-end { display: flex; } .pc-mini { font-weight: 700 !important; }
-.pc-btn { touch-action: none; } .pc-btn.pc-small { width: 40px !important; height: 40px !important; }
-.pc-panel.pc-dock { left: 0; right: auto; top: auto; bottom: 0; border-radius: 14px 14px 0 0; border-width: 1px 0 0; max-height: 56vh; max-height: 56dvh; }
-body.pc-open { padding-bottom: 72px; } body.pc-docked { padding-bottom: calc(var(--pc-h, 50vh) + 20px) !important; }
-.st-nav { position: relative; } .pc-nav { display: none; margin-top: 8px; } body.pc-tight.pc-hasnav .pc-nav { display: inline-block; } body.pc-tight.pc-hasnav:not(.pc-open) .pc-btn:not(.pc-small) { display: none; } body.pc-open .pc-btn { display: none; }
-@media print { .pc-nav { display: none; } }

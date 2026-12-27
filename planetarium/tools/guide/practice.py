@@ -56,7 +56,7 @@ def star(q, m, corr, z, t=(6, 90, 4, 60)):
     vs = z * 10 ** (.4 * m); bs = vs * q / corr; p = 2 if vs * t[3] > 6e5 else 1; tb, tv = (t[1], t[3]) if p == 1 else (t[0], t[2])
     e = lambda c: c + R.gauss(0, math.sqrt(c) + .006 * c); return round(e(bs * tb)), round(e(vs * tv)), p, tb, tv
 sc = [(('Ref 1', .82), star(.82, .6, 1.31, 900)), (('Ref 2', .64), star(.64, .3, 1.31, 900))] + [((str(i), q), star(q, m, 1.31, 900)) for i, (q, m) in enumerate(RT[:10], 3)]
-add('skynet-star-colors', INV + 'The stars are in no real cluster.', {'bs': 6, 'bl': 90, 'vs': 4, 'vl': 60, 'r1': .82, 'r2': .64, **grid('s', sc, n=lambda r: r[0][0], b=lambda r: r[1][0], bt=lambda r: r[1][3], v=lambda r: r[1][1], vt=lambda r: r[1][4])})
+add('skynet-star-colors', INV + 'The stars are in no real cluster.', {'r1': .82, 'r2': .64, **grid('s', sc, n=lambda r: r[0][0], b=lambda r: r[1][0], bt=lambda r: r[1][3], v=lambda r: r[1][1], vt=lambda r: r[1][4])})
 hr = [star(q + R.gauss(0, .012), m + R.gauss(0, .16), 1.27, 900) for q, m in RT for _ in range(2)] + [star(.42, 3.6, 1.27, 900), star(.46, 3.1, 1.27, 900), star(.88, -2.2, 1.27, 900)]
 add('skynet-cluster-hr', INV + 'The stars are in no real cluster.', {'bs': 6, 'bl': 90, 'vs': 4, 'vl': 60, **grid('r', [(.82, star(.82, .6, 1.27, 900)), (.64, star(.64, .3, 1.27, 900))], t=lambda r: r[0], b=lambda r: r[1][0], v=lambda r: r[1][1], p=lambda r: r[1][2]),
     **grid('s', hr, n=lambda r: hr.index(r) + 1, b=lambda r: r[0], v=lambda r: r[1], p=lambda r: r[2])})

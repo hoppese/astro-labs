@@ -97,6 +97,8 @@
     if (M.v[f] != null) i.value = M.v[f];
     else if (i.dataset.from) { const [g, k] = i.dataset.from.split('.'); const v = readSaved(store.get('astro-guide:' + g), 1).v[k]; if (v) set(i, v, 'your other guide'); }
     if (byPage(i)) { i.readOnly = true; i.classList.add('bypage'); i.tabIndex = -1; }
+    // since=zero: a date and time typed or pasted here becomes the days since the moment in the box “zero”
+    if (i.dataset.since) i.addEventListener('change', () => { const x = when(i.value), z = F[i.dataset.since] && when(F[i.dataset.since].value); if (x && z && x.abs && z.abs) { set(i, String(+((x.s - z.s) / 86400).toFixed(3))); refresh(); save(); } });
     i.addEventListener('change', () => { const h = /^\s*(\d+):(\d\d):(\d\d)\s*$/.exec(i.value), c = h && i.dataset.text == null && /^(min|s|days?|d)$/.test(i.dataset.unit) && L.convert(h[1] * 3600 + h[2] * 60 + +h[3], 's', i.dataset.unit.replace(/^days?$/, 'd')); if (c) { set(i, String(+c.value.toPrecision(6))); refresh(); save(); } });
     i.addEventListener('input', () => { set(i, i.value.trim() === '' ? '' : i.value); refresh(); save(); });
   });
@@ -121,13 +123,17 @@
   // apart=a1,300: the moment recorded with this reading must be at least 300 days from that of the reading in a1; with=a1: the same moment. true: they do not go together
   const clash = (i, s) => { const w = own1(i, 'apart'), a = w && near(i)(w[0]), h = a && how(a); return !!(h && h.t && Number.isFinite(s) && Math.abs(s - h.t) < +w[1] * 86400) && a; };
   const sameDay = (i, a) => `This was read at about the same date as “${label(a)}”. They belong to different dates: did you move the clock between the two?`;
+  // unlike=w / 2,0.04 words: a number that comes out like this is a known slip; the words say which. One entry per row (;), several slips for one box ( // ).
+  // Words that begin with ! close the next part: a number that is printed on the page as an example, say.
+  const slip = (i, n) => { const d = i.dataset, u = d.unlike && (d.unlike.includes(';') ? d.unlike.split(';')[cell(i).r - 1] || '' : d.unlike); for (const q of u ? u.split(' // ') : []) { const e = /^(.*?),([\d.]+) +(!?)(.*)$/.exec(q.trim()), v = e ? work(e[1], getter(i)) : NaN; if (Number.isFinite(v) && Math.abs(n - v) <= e[2] * Math.abs(v)) return { t: e[4], far: !!e[3] }; } return null; };
   function about(i) {
     const d = i.dataset, t = i.value.trim(), n = parse(t), g = getter(i), f = d.calc; if (d.slider) return null;
     const bt = t && own1(i, 'between'), tw = bt && bt.map((q) => boxTime(i, q));
     if (t) { const h = how(i), a = h && setting(i, h.fx); if (a) return { k: 'miss', t: a + '.' }; if (h && h.t && offDay(i, h.t) || d.text != null && (when(t) || {}).abs && offDay(i, when(t).s)) return { k: 'miss', t: `This was not read on or near ${own1(i, 'day')[0]}. Which date is this box for?` };
       if (h && h.t) { const a_ = clash(i, h.t), w_ = own1(i, 'with'), b_ = w_ && near(i)(w_[0]), k_ = b_ && how(b_); if (a_) return { k: 'miss', t: sameDay(i, a_) }; if (k_ && k_.t && Math.abs(k_.t - h.t) > 120) return { k: 'miss', t: `This and “${label(b_)}” were read at different moments, and they belong together. Did the clock move between the two? Measure both again at one date.` }; }
       const pl = own1(i, 'plus'), z = pl && boxTime(i, pl[0]), y = z && when(t); if (y && z.abs && y.abs && Math.abs(y.s - z.s - pl[1]) > (y.day ? 43200 : +pl[2])) return { k: 'miss', t: `This does not follow from “${label(near(i)(pl[0]))}” (${near(i)(pl[0]).value}). Look at the date and the time again.` }; if (pl && z && z.abs && !(y && y.abs)) return { k: 'miss', t: 'Type the date and the time, as in 2025-01-31 18:05:00 UTC.' }; }
-    if (t && d.text != null && blank(t, i.tagName === 'TEXTAREA')) return { k: 'word', far: true, t: 'Write a word or two here.' };
+    if (t && d.text != null && !((d.min || d.max) && /^[-–—−]$/.test(t)) && blank(t, i.tagName === 'TEXTAREA'))      // (a dash is an answer in a table of numbers: no dot there)
+      return { k: 'word', far: true, t: 'Write a word or two here.' };
     if (t && d.text != null && d.get === 'time' && !/\d/.test(t)) return { k: 'word', far: true, t: 'Type a date, as in 2027-01-31, or a clock time, as in 18:05.' };
     if (t && d.must) { const [, re, w] = /^(\S+) +(.*)$/.exec(d.must); if (!new RegExp(re).test(t)) return { k: 'miss', t: w }; }      // must=^[+-] words: how it has to be written
     if (d.text != null) { const x = tw && when(t); if (tw && x && tw.every((q) => q && q.abs === x.abs) && !x.day && (x.s < Math.min(tw[0].s, tw[1].s) - (tw[0].day || tw[1].day ? 43200 : 1) || x.s > Math.max(tw[0].s, tw[1].s) + (tw[0].day || tw[1].day ? 43200 : 1))) return { k: 'miss', t: `That moment is not between “${label(near(i)(bt[0]))}” and “${label(near(i)(bt[1]))}”. Look again.` }; 
@@ -139,9 +145,10 @@
         const c = how(i); if (c && c.w && !(Number.isFinite(n) && (d.min || d.max || d.fits))) return { k: '', t: 'On the clock of that place: ' + c.w }; }
       if (!Number.isFinite(n) || !(d.above || d.below || d.min || d.max || d.fits)) return null; }
     if (tw && d.text == null && Number.isFinite(n) && tw.every(Boolean) && tw[0].abs === tw[1].abs) { const yr = /^(yr|years?)$/.test(d.unit) && 31557600, c = yr ? { value: n * yr } : L.convert(n, d.unit, 's'), u = yr ? { value: unit(t) / 2 * yr } : L.convert(unit(t) / 2, d.unit, 's'), dy = tw[0].day && tw[1].day ? 600 : tw[0].day || tw[1].day ? 86400 : 2; let q = Math.abs(tw[1].s - tw[0].s); if (!tw[0].abs && tw[1].s < tw[0].s) q = 86400 - q; if (c && Math.abs(c.value - q) > Math.max(dy, tw[0].day && tw[1].day ? 0 : 0.003 * q, u ? u.value * (tw[0].day && tw[1].day && !yr ? 0.2 : 1.01) : 0)) return { k: 'miss', t: `This is not the time between your “${label(near(i)(bt[0]))}” and “${label(near(i)(bt[1]))}”. Look again.` }; }
+    // a number that cannot be, however it came about: a sum that fits its numbers is no excuse, one of those is wrong then
+    if (t && !i.readOnly && Number.isFinite(n) && absurd(n, (d.min || '').split(' ')[0], (d.max || '').split(' ')[0])) { const w = /^\S+ *(.*)$/.exec(n < Number(d.min ? d.min.split(' ')[0] : -Infinity) ? d.min : d.max || d.min)[1]; return { k: 'miss', far: true, t: (w || 'That cannot be right here.') + ' Look at your numbers again.' }; }
     const lk = t && own1(i, 'like'); if (lk) { const [q, tol] = lk[0].split(' '), v = g(q); if (Number.isFinite(v) && Number.isFinite(n) && Math.abs(n - v) > tol * Math.abs(v)) return { k: 'miss', t: `This and “${label(near(i)(q))}” (${near(i)(q).value}) should be nearly the same. Look at both again.` }; }
-    // unlike=w / 2,0.04 words: a number that comes out like this is a known slip; the words say which
-    const ut = d.unlike && (d.unlike.includes(';') ? d.unlike.split(';')[cell(i).r - 1] || '' : d.unlike), ul = Number.isFinite(n) && ut && /^(.*?),([\d.]+) +(.*)$/.exec(ut.trim()); if (ul) { const v = work(ul[1], g); if (Number.isFinite(v) && Math.abs(n - v) <= ul[2] * Math.abs(v)) return { k: 'miss', t: ul[3] }; }
+    const sl = Number.isFinite(n) && slip(i, n); if (sl) return { k: 'miss', far: sl.far, t: sl.t };
     // bearing=x,y,12: the direction from the origin to the student's own point, in degrees, any number of whole turns out
     const br = Number.isFinite(n) && own1(i, 'bearing'); if (br) { const [x, y] = [g(br[0]), g(br[1])], q = Math.atan2(y, x) * 180 / Math.PI; if (Number.isFinite(q) && (x || y) && Math.abs(((n - q) % 360 + 540) % 360 - 180) > +br[2]) return { k: 'miss', t: `This does not point from the Sun to your center (“${label(near(i)(br[0]))}”, “${label(near(i)(br[1]))}”). Look at the signs of the two, and at the rule for adding 180° or 360°.` }; }
     // fits=expression,0.05: a number typed from a slider, a table or a drawing should be near what the student's own numbers give (0.05: 5%; +0.1: 0.1 either way). The number itself is never shown.
@@ -149,7 +156,7 @@
     if (t && (!i.readOnly || byPage(i))) {
       if (d.unit === 's' && /^\d+:\d\d$/.test(t)) return { k: 'type', t: 'Type the seconds as one number: 60 for every minute, and the seconds.' };
       if (!Number.isFinite(n)) return { k: 'type', t: 'Type only the number here, without its unit.' };
-      for (const [o, s] of [['min', -1], ['max', 1]]) if (d[o]) { const [, a, w] = /^(\S+) *(.*)$/.exec(d[o]); if ((n - Number(a)) * s > 0) return { k: 'miss', far: !d.fits && !f && absurd(n, (d.min || '').split(' ')[0], (d.max || '').split(' ')[0]), t: (w || 'That cannot be right here.') + ' Look at your numbers again.' }; }
+      for (const [o, s] of [['min', -1], ['max', 1]]) if (d[o]) { const [, a, w] = /^(\S+) *(.*)$/.exec(d[o]); if ((n - Number(a)) * s > 0) return { k: 'miss', t: (w || 'That cannot be right here.') + ' Look at your numbers again.' }; }
       for (const [o, s, w] of [['above', -1, 'larger'], ['below', 1, 'smaller']]) if (own1(i, o)) { const z = own1(i, o)[0], v = g(z), b = near(i)(z); if (Number.isFinite(v) && (n - v) * s >= 0) return { k: 'miss', t: `This should be ${w} than “${label(b)}” (${b.value}).` }; }
     }
     if (!f) return null; const v = work(f, g); if (!Number.isFinite(v)) return { k: 'wait', t: '' };
@@ -177,7 +184,7 @@
       const w = about(i), bad = !!w && !!BAD[w.k]; i.far = !!(w && w.far); wrong.delete(i); if (bad) wrong.set(i, w.k); i.classList.toggle('bad', bad); i.classList.toggle('fits', !!w && w.k === 'good'); i.setAttribute('aria-invalid', bad); i.classList.toggle('sent', !!M.src[i.dataset.f]); i.title = M.src[i.dataset.f] ? 'From ' + M.src[i.dataset.f] + '. You can change it.' : '';
       if (i.dataset.slider) { i.nextElementSibling.textContent = (i.dataset.unit === 'yr' ? i.value : show(+i.value)) + (i.dataset.unit ? ' ' + i.dataset.unit : ''); }
     });
-    $$('.gridw').forEach((g) => g.classList.toggle('wide', g.scrollWidth > g.clientWidth + 2)); hows(); $$('.plot').forEach((g) => { draw(g); squares(g); }); paint(); sheet();
+    $$('.grid[data-night]').forEach(nightBar); $$('.gridw').forEach((g) => g.classList.toggle('wide', g.scrollWidth > g.clientWidth + 2)); hows(); $$('.plot').forEach((g) => { draw(g); squares(g); }); paint(); sheet();
   }
 
   // ------------------------------------------------------------------ checks
@@ -275,11 +282,14 @@
   //   nth=2/2         the second of two marks made at one place, by their times (one entry per row)
   //   after=c1        a later moment than the one in the box c1
   //   day=2025-08-04,2     read on that day, give or take 2 days
-  //   min=1 words, max=10 words   a number outside is marked, and the words say why; one far outside (absurd()) does not open the next part (not for a number worked out from the student's own). The words never name the answer
+  //   min=1 words, max=10 words   a number outside is marked, and the words say why; one far outside (absurd()) does not open the next part, whether typed, sent or worked out. The words never name the answer
   //   apart=a1,300        read at least 300 days from the reading in a1
   //   fx=lightTime:on      with that switch of the Corrections card on (or off)
   //   to=Barnard           a separation or angle: the SECOND thing clicked (a pair clicked the other way round has the opposite direction)
   //   sameref              … and the first thing clicked is the same in every row
+  //   since=zero           a date and time typed or pasted into this box of days is counted from the moment in the box “zero”
+  //   edit                 a box that a reading arrives in, which the student then changes (a minus sign): it can be typed in once it is filled
+  //   night: d (a line of a GRID)   one row is one night: see nightly()
   //   ask             rows nothing can tell apart (perigee, apogee): the student says which
   //   again           the same thing measured more than once on purpose
   // Without any of these, a row's own name counts: an object, a city, or a date.
@@ -304,7 +314,7 @@
   const full = (i) => { const l = label(i), s = steps[stepOf(i)]; return s && $$('.fld', s).some((x) => x !== i && label(x) === l) ? `${tableName(i)}, ${/^\d/.test(l) ? 'row ' : ''}${l}` : /^\d/.test(l) && cell(i) ? 'Row ' + l : l; };
   function outside(i, n) {
     const d = i.dataset; if (d.text != null || !Number.isFinite(n)) return '';
-    const u = /^(.*?),([\d.]+) +(.*)$/.exec((d.unlike && !d.unlike.includes(';') ? d.unlike : '').trim()), v = u ? work(u[1], getter(i)) : NaN; if (Number.isFinite(v) && Math.abs(n - v) <= u[2] * Math.abs(v)) return u[3];
+    const u = slip(i, n); if (u) return u.t;
     for (const [o, s] of [['min', -1], ['max', 1]]) if (d[o]) { const [, a, w] = /^(\S+) *(.*)$/.exec(d[o]); if ((n - Number(a)) * s > 0) return w || `${show(n)}${d.unit ? ' ' + d.unit : ''} cannot be right for “${label(i)}”`; }
     return '';
   }
@@ -341,6 +351,7 @@
       for (const b of $$('.fld[data-after]')) if (b !== i) { const a = own1(b, 'after'), z = a && near(b)(a[0]) === i && when(b.value); if (z && z.abs && !z.day && t >= z.s) return no(`It is not earlier than “${full(b)}” (${b.value})`); }
       const o = own1(i, 'nth'); if (o && m.extra.nth) { const [k, n] = o[0].split('/').map(Number); if (+m.extra.count === n && +m.extra.nth !== k) return no(`By its time it is number ${m.extra.nth} of your ${n} marks there, and this box is for number ${k}`); if (+m.extra.count <= n && +m.extra.nth === k) s += 1; }
     }
+    if (d.fits && !d.fits.includes(';') && !x.p.words) { const c = L.convert(x.p.value, x.p.unit, d.unit), k = d.fits.lastIndexOf(','), v = work(d.fits.slice(0, k), getter(i)), tol = d.fits.slice(k + 1).trim(); if (c && Number.isFinite(v) && Math.abs(c.value - v) <= (tol[0] === '+' ? +tol : tol * Math.abs(v))) s += 1; }      // of two boxes for the same kind of reading (greatest, least), the one it fits
     const mate = d.with && F[d.with] && how(F[d.with]); if (mate && Number.isFinite(t) && Math.abs(mate.t - t) > 120) return no(`It was read at another moment than “${label(F[d.with])}”. Set the clock back to that moment first`);
     const tr = rowOf(i);
     if (tr && d.one != null && obj.length && numbered(i)) {
@@ -389,10 +400,16 @@
   /** Something arrived: the line of the tray stays in sight wherever the student is on the page, and a question until it is answered. */
   const news = () => { tray.classList.add('news'); clearTimeout(newsT); newsT = setTimeout(() => (items.children.length ? news() : tray.classList.remove('news')), 15000); };
   const stop_ = (t) => t + (/[.?!]$/.test(t) ? '' : '.');
-  const putIn = (x) => (x.i.value.trim() ? `Replace “${full(x.i)}” (now ${x.i.value.trim()})` : `Put it in “${full(x.i)}”`);
+  const putIn = (x) => (x.i.value.trim() ? `Replace “${full(x.i)}” (now ${x.i.value.trim()}${x.i.dataset.text == null && x.i.dataset.unit && !/[a-z°′″:]/i.test(x.i.value) ? (/^[°′″%]$/.test(x.i.dataset.unit) ? '' : ' ') + x.i.dataset.unit : ''})` : `Put it in “${full(x.i)}”`);
+  // An open question stays until it is answered. Only a newer reading of the same thing (the same kind of reading of the same object for the same box) takes its place.
+  const about_ = (o) => [o.w.length === 1 ? 'box ' + o.w[0].i.dataset.f : `${o.m.label}|${things(o.m).join('|')}|${sec(o.m)}`].join();
+  const instead = (li, o) => { const k = about_(o); items.querySelectorAll('.ask').forEach((x) => { if (x !== li && x.about === k) x.remove(); }); li.about = k; li.of = o.m; };
+  /** The sender hears what became of a reading that was asked about first. */
+  const settled = (m, ok, text) => { receipt(m, ok, text); if (m && m.extra.id) dispatchEvent(new CustomEvent('labguide-told', { detail: { id: m.extra.id, ok, text } })); };
+  items.addEventListener('click', (e) => { const li = e.target.closest('button') && e.target.closest('li.ask'); if (li && li.of) setTimeout(() => { if (!li.isConnected) settled(li.of, !/^(Left|Kept|Not |The guide asks|Night \d+ is still)/.test(say.textContent), say.textContent); items.querySelectorAll('button').forEach((b) => { if (b.words) b.textContent = b.words(); }); }, 0); });
   /** A reading of something else than the box asks for: never put there without asking. */
   function mismatch(o, from) {
-    items.querySelectorAll('.odd').forEach((x) => x.remove()); const x = o.w[0], li = el('li', { class: 'ask odd' });
+    const x = o.w[0], li = el('li', { class: 'ask odd' }); instead(li, o);
     if (o.hard) { told = { ok: false, text: `Not accepted: ${stop_(o.why)}` }; li.classList.add('hard'); li.append(el('span', {}, `${words(o.m)}. Not accepted: ${stop_(o.why)}`), btn('OK', () => { li.remove(); say.textContent = 'Left out.'; paint(); })); items.append(li); news(); return; }
     told = { ok: false, text: `Not filed yet: ${stop_(o.why)} The guide asks what to do with it.` };
     li.append(el('span', {}, `${wordsIn(o.m, x)}. ${stop_(o.why)}`), btn('Leave it out', () => { li.remove(); say.textContent = 'Left out.'; paint(); }), btn(putIn(x) + ' anyway', () => { fill(x.i, x.p, from, o.m); li.remove(); say.textContent = 'It is in the box. You can change it.'; refresh(); save(); }));
@@ -402,7 +419,7 @@
   }
   /** Which box? Every choice names its row. A press of the graph page's button (several numbers at once) is answered once for all of them. */
   function question(ask, from) {
-    items.querySelectorAll('.ask:not(.odd)').forEach((x) => x.remove()); const li = el('li', { class: 'ask' }), end = (t) => { li.remove(); say.textContent = t; refresh(); save(); };
+    const li = el('li', { class: 'ask' }), end = (t) => { li.remove(); say.textContent = t; refresh(); save(); }; ask.forEach((o) => instead(li, o));
     if (ask.length > 1 && ask.every((o) => o.w.length === 1)) {
       li.append(el('span', {}, ask.map((o) => `${words(o.m)}${inPart(o.k)} (now ${o.w[0].i.value})`).join('; ') + '.'), btn('Keep the old ones', () => end('Kept.')), btn('Use the new ones', () => { ask.forEach((o) => fill(o.w[0].i, o.w[0].p, from, o.m)); end('Replaced.'); }));
     } else if (ask.length > 1 && ask.every((o) => o.m.extra.key && !o.why && o.w.length === ask[0].w.length && o.w.every((x) => cell(x.i) && x.i.value.trim()))) {
@@ -411,12 +428,49 @@
     } else for (const o of ask) {
       const p = el('div', {}, el('span', {}, `${wordsIn(o.m, o.w[0])}${inPart(o.k)}. ${o.why ? o.why + (/\?$/.test(o.why) ? '' : '.') : ''}`)), put = (x) => { const was = !!x.i.value.trim(); fill(x.i, x.p, from, o.m); p.remove(); if (li.children.length) { refresh(); save(); } else end(was ? 'Replaced.' : `It is in “${full(x.i)}”.`); };
       p.append(btn(o.w.every((x) => x.i.value.trim()) ? 'Keep what is there' : 'Leave it out', () => { p.remove(); if (!li.children.length) end('Left as it was.'); }));
-      if (o.w.length <= 4) o.w.forEach((x) => p.append(btn(putIn(x), () => put(x))));
+      if (o.w.length <= 4) o.w.forEach((x) => { const b = btn(putIn(x), () => put(x)); b.words = () => putIn(x); p.append(b); });
       else { const s = el('select', { 'aria-label': 'Which row' }, el('option', { value: '' }, 'Choose a row…'), ...o.w.map((x, j) => el('option', { value: j }, putIn(x)))); p.append(s, btn('Put it there', () => { if (s.value === '') { s.focus(); return; } put(o.w[+s.value]); })); }
       li.append(p);
     }
     { const o = ask[0], x = o.w[0], v = x.i.value.trim(); told = { ok: false, text: o.w.length === 1 && v ? `Not filed yet: “${full(x.i)}” in the guide already holds ${v}. The guide asks: keep it, or replace it?` : 'Not filed yet: the guide asks which box it is for.' }; }
     items.append(li); news();
+  }
+  // ---- one row, one night (GRID line "night: d"; d: the column with the time of the picture)
+  // The student starts a night by sending its picture's time, and ends it: with the last box, or with the button "No more dots". A dot goes to the night whose picture it was
+  // measured on, whatever was sent before it, and never into a night by being the next in line. A box without a dot says "none", written by the button.
+  const NONE = /^(none|no|[-–—−])$/i, nights = (g) => $$('tbody tr', g).map((r, k) => { const t = r.querySelector(`.fld[data-f^="${g.dataset.g}_${g.dataset.night}_"]`), dots = $$('.fld[data-get]', r).filter((x) => x !== t); return { r, n: k + 1, t, dots, on: !!t.value.trim(), has: dots.filter((x) => x.value.trim() && !NONE.test(x.value.trim())), free: dots.filter((x) => !x.value.trim()) }; });
+  const many_ = (n) => (n === 0 ? 'no dots' : n === 1 ? '1 dot' : n + ' dots'), openNight = (Q) => Q.find((q) => (q.on || q.has.length) && q.free.length), endNight = (q) => q.free.forEach((x) => set(x, 'none')), unlock = (l) => doc.dispatchEvent(new CustomEvent('labguide-unlock', { detail: l.map((x) => x.dataset.f) })), utc = (m) => m.time.replace(/^(.*)T(\d\d:\d\d:\d\d).*$/, '$1 $2 UTC');
+  function card(m, text, ...choices) {
+    const li = el('li', { class: 'ask' }, el('span', {}, text)); li.of = m; li.about = `${m.extra.key}|${m.extra.text}|${sec(m)}`; items.querySelectorAll('.ask').forEach((x) => { if (x.about === li.about) x.remove(); });
+    for (const [w, f, said] of choices) li.append(btn(w, () => { li.remove(); told = null; if (f) f(); if (said) say.textContent = said; refresh(); save(); })); items.append(li); told = { ok: false, text: 'Not filed yet: ' + text + ' Answer in the guide.' }; say.textContent = 'The guide asks you something.'; return true;
+  }
+  function nightly(m, from) {
+    const l = m.lab === LAB && m.extra.key ? wants(m, cur) : [], g = l.length && l[0].i.closest('.grid[data-night]'); if (!g || !m.time) return false;
+    const Q = nights(g), s = sec(m), out = ['Leave it out', null, 'Left out.'], began = (q) => { const h = how(q.t), w = when(q.t.value); return h && h.t ? [h.t, 2] : w && w.abs ? [w.s, 90] : [NaN, 0]; }, fit = Q.find((q) => { const [z, tol] = q.on ? began(q) : [NaN, 0]; return Math.abs(z - s) < tol; }), open = openNight(Q), next = Q.find((q) => !q.on && !q.has.length), good = (t) => { told = { ok: true, text: t }; say.textContent = t; return true; };
+    const start = () => { fill(next.t, { value: utc(m), words: true }, from, m); }, x = l.find((q) => fit && fit.r.contains(q.i)) || l[0], v = x.p.value;
+    if (l.some((q) => Q.some((z) => z.t === q.i))) {
+      if (fit) return good(`That picture is already night ${fit.n} in the guide.${fit.free.length ? ' Send its dots.' : ''}`);
+      if (!next) { told = { ok: false, text: 'Not filed: every row of the table has a night already.' }; say.textContent = told.text; return true; }
+      if (open) return card(m, `A new picture, ${utc(m)}. Night ${open.n} is still open, with ${many_(open.has.length)}. Is that night finished?`, [`Yes: end night ${open.n} and start night ${next.n}`, () => { endNight(open); nightly(m, from); }], ['No: leave this time out', null, `Night ${open.n} is still open. Go back to its picture for the other dots.`]);
+      start(); return good(`Night ${next.n} is started. Now send its dots, one after another.`);
+    }
+    if (!fit) {
+      if (!next) { told = { ok: false, text: 'Not filed: this dot is from a picture that is not in the table, and the table is full.' }; say.textContent = told.text; return true; }
+      return open ? card(m, `The dot ${v}″ is from another picture (${utc(m)}) than night ${open.n}, which is still open with ${many_(open.has.length)}.`, [`End night ${open.n}, start night ${next.n} with this picture, and put the dot there`, () => { endNight(open); start(); nightly(m, from); }], out) : card(m, `The dot ${v}″ is from a picture that is no night yet (${utc(m)}).`, [`Start night ${next.n} with this picture, and put the dot there`, () => { start(); nightly(m, from); }], out);
+    }
+    const put = (i) => { fill(i, { value: v, words: true }, from, m); const q = nights(g)[fit.n - 1]; good(`Night ${fit.n}: ${label(i).replace(/^.*?: /, '')} is ${v}″.${q.free.length ? '' : ' That is all four: the night is finished.'}`); }, twin = fit.has.find((b) => Math.abs(parse(b.value) - parse(v)) < 0.35);
+    const file = () => { const q = nights(g)[fit.n - 1]; if (q.free.length) { put(q.free[0]); return true; } const no_ = q.dots.find((b) => NONE.test(b.value.trim()));
+      return no_ ? card(m, `Night ${q.n} was ended with ${many_(q.has.length)}. Add the dot ${v}″ to it?`, ['Yes, add it', () => put(no_)], out) : card(m, `Night ${q.n} has ${q.dots.length} dots already, and Jupiter has only four large moons. The dot ${v}″ is one more: perhaps one of them is a star.`, ...q.dots.map((b) => [`Replace ${b.value.trim()}″`, () => put(b)]), out); };
+    return twin ? card(m, `Night ${fit.n} already has ${twin.value.trim()}″. Two moons this close are easily taken for one: zoom in until they are apart, and click right on the other one.`, ['It is the same dot: leave it out', null, 'Left out.'], ['It is another moon: keep both', file]) : file();
+  }
+  /** Above the table: which night is open, what is in it, and the button that ends it. Only the nights begun and the next one are shown. */
+  function nightBar(g) {
+    const Q = nights(g), open = openNight(Q), on = Q.filter((q) => q.on || q.has.length), last_ = on[on.length - 1], next = Q.find((q) => !q.on && !q.has.length), w = g.closest('.gridw'); let b = w.previousElementSibling; if (!b || !b.matches('.nightbar')) { b = el('div', { class: 'nightbar', role: 'status' }); w.before(b); $$('.fld', g).forEach((x) => x.addEventListener('change', () => { if (NONE.test(x.value.trim()) && x.dataset.get && x.value !== 'none') { set(x, 'none'); refresh(); save(); } })); }
+    Q.forEach((q) => { q.r.hidden = !(q.on || q.has.length || q === next || q.r.contains(doc.activeElement) || q.n <= (last_ ? last_.n : 0)); q.r.classList.toggle('now', q === (open || null)); });
+    const key = JSON.stringify([open && [open.n, open.t.value, open.has.map((x) => x.value)], on.map((q) => [q.n, q.has.length])]); if (b.dataset.now === key) return; b.dataset.now = key; const redo = () => { refresh(); save(); };
+    const typing = (q) => btn(q === next ? 'Type a night by hand' : 'Type in this row', () => { q.r.hidden = false; unlock([q.t, ...q.dots]); const i = q.t.value.trim() ? q.free[0] || q.dots[0] : q.t; i.focus(); });
+    if (open) b.replaceChildren(el('p', {}, el('b', {}, `Night ${open.n} is open`), `${open.t.value ? ` (${open.t.value})` : ''}: ${open.has.length ? open.has.map((x) => x.value.trim() + '″').join(', ') : 'no dots yet'}.`), el('p', {}, btn(`No more dots: end night ${open.n}`, () => { endNight(open); redo(); }), ' ', typing(open)));
+    else b.replaceChildren(el('p', {}, el('b', {}, last_ ? `Night ${last_.n} is finished` : 'No night is open'), last_ ? `, with ${many_(last_.has.length)}. ` : '. ', next ? `Night ${next.n} starts when you press Send time.` : 'The table is full.'), el('p', {}, next ? typing(next) : '', ' ', ...(on.length ? [(() => { const z = el('select', { 'aria-label': 'Which night to change' }, el('option', { value: '' }, 'Change a night…'), ...on.map((q) => el('option', { value: q.n }, `Night ${q.n}: ${many_(q.has.length)}`))); z.onchange = () => { const q = Q[z.value - 1]; if (!q) return; q.dots.forEach((x) => { if (NONE.test(x.value.trim())) set(x, ''); }); redo(); unlock([q.t, ...q.dots]); (q.free[0] || nights(g)[q.n - 1].free[0] || q.dots[0]).focus(); }; return z; })()] : [])));
   }
   function picture(m) {
     const here = steps[cur].querySelector('.shot'), s = here || $$('.shot').find((x) => stepOf(x) <= M.f && !M.pic[x.dataset.shot]); if (!s) { const k = steps.findIndex((x, j) => j <= M.f && x.querySelector('.shot')); say.textContent = 'A picture arrived, but this part has no place for one.' + (k < 0 ? '' : ` Go to part ${k + 1} and send it again.`); return; }
@@ -428,6 +482,7 @@
     const two = list.filter((m) => m.extra.sites && m.extra.sites[0] !== m.extra.sites[1]); if (two.length) { say.textContent = `${words(two[0])}: not taken. The two marks were made at different places (${two[0].extra.sites.join(' and ')}). Choose two marks of one place.`; list = list.filter((m) => !two.includes(m)); if (!list.length) return; }
     const pics = list.filter((m) => m.extra.image), nums = list.filter((m) => !m.extra.image), keyed = nums.length && nums.every((m) => m.extra.key); if (pics.length) picture(pics.pop()); if (!nums.length) return;
     if (keyed && nums.every((m) => openParts().some((k) => homes(m, k).some(same)))) { say.textContent = 'These numbers are already in the guide.'; return; }
+    const mine_ = nums.filter((m) => nightly(m, from)); if (mine_.length) { nums.splice(0, nums.length, ...nums.filter((m) => !mine_.includes(m))); if (!nums.length) { news(); refresh(); save(); return; } }
     const out = nums.map((m) => place(m, from)), got = out.filter((o) => o.i && !o.here), odd = out.filter((o) => o.off), ask = out.filter((o) => o.w && !o.off), none = out.filter((o) => !o.i && !o.w && !o.here).map((o) => o.m), tell = [];
     if (got.length === 1) tell.push(`${words(got[0].m)} went into “${full(got[0].i)}”${inPart(got[0].k)}${got[0].mean ? `, which is now the average of ${got[0].mean} readings` : ''}. You can change it.`, ...gaps(got[0].i)); else if (got.length) tell.push(`${got.length} numbers arrived: ${got.map((o) => `“${label(o.i)}”${inPart(o.k)} is ${o.i.value}`).join('; ')}.`);
     for (const o of odd) { mismatch(o, from); tell.push(o.hard ? 'A reading was not accepted.' : 'This one may not belong in this part.'); }
@@ -498,8 +553,10 @@
   const gone = (i) => !!i.far || (i.dataset.text != null ? !i.value.trim() : !Number.isFinite(parse(i.value)));      // empty, not a number, or a number that cannot be (far outside min= and max=)
   const need = (k, all_) => {
     const s = steps[k]; if (skipped(s) && !all_) return { text: '', all: [] }; if (s.dataset.optional != null) return { text: '', all: [] }; const in_ = (x) => !x.closest('details.adv') && x.dataset.opt == null, c = $$('.rc:not(.rc-done)', s).filter(in_); let b = $$('.flds .fld:not([readonly]), .wr .fld', s).filter((i) => in_(i) && gone(i));
-    $$('.grid', s).filter(in_).forEach((g) => { const rows = $$('tbody tr', g).map((r) => $$('.fld:not([readonly])', r).filter((i) => in_(i) && gone(i))), full = rows.filter((r) => !r.length).length; if (full < +g.dataset.need) b = b.concat(rows.filter((r) => r.length).slice(0, g.dataset.need - full).flat()); });
-    const odd = b.filter((i) => i.value.trim()), e = b.length - odd.length, n = [c.length && `answer ${c.length === 1 ? 'the quick check' : c.length + ' quick checks'}`, e && `fill in ${e === 1 ? 'one box' : e + ' boxes'}`, odd.length && (odd[0].dataset.text != null ? `write an answer in “${label(odd[0])}”` : Number.isFinite(parse(odd[0].value)) ? `look again at “${label(odd[0])}”: that number cannot be right` : `type only a number in “${label(odd[0])}”`)].filter(Boolean); return { text: n.length ? 'To open the next part: ' + n.join(', and ') + '.' : '', first: c[0] || b[0], all: [...c, ...b] };
+    $$('.grid', s).filter(in_).forEach((g) => { const late = g.dataset.night && nights(g), rows = $$('tbody tr', g).map((r, j) => $$('.fld:not([readonly])', r).filter((i) => (in_(i) || late && late[j].dots.includes(i)) && gone(i))), full = rows.filter((r) => !r.length).length; if (full < +g.dataset.need) b = b.concat(rows.filter((r) => r.length).slice(0, g.dataset.need - full).flat()); });
+    // a curve that was never moved is not a fit: the first slider of every plot with points on it
+    $$('.plot', s).filter((f) => in_(f) && JSON.parse(f.dataset.plot).fit && hasPoints(f)).forEach((f) => { const q = f.querySelector('.fld[data-slider]'); if (q && M.v[q.dataset.f] == null) b.push(q); });
+    const still = b.filter((i) => i.dataset.slider), odd = b.filter((i) => !i.dataset.slider && i.value.trim()), e = b.length - odd.length - still.length, n = [c.length && `answer ${c.length === 1 ? 'the quick check' : c.length + ' quick checks'}`, e && `fill in ${e === 1 ? 'one box' : e + ' boxes'}`, still.length && `move the slider “${label(still[0])}” until the curve follows your points`, odd.length && (odd[0].dataset.text != null ? `write an answer in “${label(odd[0])}”` : Number.isFinite(parse(odd[0].value)) ? `look again at “${label(odd[0])}”: that number cannot be right` : `type only a number in “${label(odd[0])}”`)].filter(Boolean); return { text: n.length ? 'To open the next part: ' + n.join(', and ') + '.' : '', first: c[0] || b[0], all: [...c, ...b] };
   };
   const feet = steps.map((s, k) => {
     const left = el('p', { class: 'st-left', id: 'left-' + k, 'aria-live': 'polite' }), back = el('button', { type: 'button', class: 'st-btn' }, '‹ Back'), next = k < last ? el('button', { type: 'button', class: 'st-btn st-go', 'aria-describedby': 'left-' + k }, k === last - 1 ? 'Continue to the hand-in sheet ›' : 'Continue ›') : null; back.hidden = !k; back.onclick = () => go(k - 1);
@@ -525,6 +582,7 @@
   const everything = () => steps.map((s, k) => ({ k, list: $$('.flds, .sl .fld, .grid, .shot, .wr .fld, .plot', s).flatMap((n) => (n.matches('.plot') ? (hasPoints(n) ? [{ plot: n }] : []) : n.matches('.grid') ? ($$('.fld:not([readonly])', n).some((i) => !blankish(i)) ? [{ g: n }] : []) : n.matches('.flds') ? ((one, t) => (one.length && (!n.closest('details.adv') || one.some((i) => !i.readOnly)) ? [{ one, t }] : []))($$('.fld', n).filter((i) => i.value), n.dataset.title) : n.matches('.shot') ? (M.pic[n.dataset.shot] ? [{ pic: M.pic[n.dataset.shot] }] : []) : n.dataset.slider ? (M.v[n.dataset.f] ? [{ one: [n] }] : []) : n.value.trim() ? [{ wr: n }] : [])) })).filter((e) => e.list.length);
   const hasPoints = (f) => { const o = JSON.parse(f.dataset.plot), n = (q) => column(...q.split('.')); return o.y.some((y) => { const a = n(y[2] || o.x[0]), b = n(y[0]); return a.filter((v, i) => Number.isFinite(v) && Number.isFinite(b[i])).length > 1; }); };
   const plotImage = (f) => { const c = el('canvas'); draw(f, c); return el('div', { class: 'keep' }, el('p', { class: 'sq' }, f.dataset.title), el('img', { src: c.toDataURL('image/png'), alt: f.dataset.title, class: 'gr' })); };
+  const plotSheet = (f) => { const d = plotImage(f), q = f.querySelector('.ssq'), l = JSON.parse(f.dataset.plot).fit ? $$('.fld[data-slider]', f).filter((x) => M.v[x.dataset.f] == null) : [], w = [q && /does not follow/.test(q.textContent) ? 'The curve does not follow the points.' : '', l.length ? `Never moved: ${l.map(label).join(', ')}.` : ''].filter(Boolean).join(' '); if (w) d.append(el('p', { class: 'flag' }, '◄ ' + w)); return d; };
   const view = el('div', { class: 'sheet' }), done = el('span', { role: 'status' }), warn = (g) => lost(g).map((i) => `${label(i)}: ${i.value}${flag(i)}`);
   const notDone = () => steps.filter(skipped).map((s) => (begun(s) ? 'Only partly done: ' : 'Not done: ') + s.dataset.title);
   const asText = () => [...(PRACTICE ? ['PRACTICE: not your data'] : []), doc.querySelector('h1').textContent, `Names: ${people()}`, `Date: ${date()}`, ...notDone()].join('\n') + '\n' + everything().map((e) => `\n${title(e.k)}\n` + e.list.map((x) => (x.one ? x.one.map((i) => `  ${label(i)}: ${i.value} ${i.dataset.unit || ''}`.trimEnd() + flag(i)).join('\n') : x.g ? ['  ' + tableName($$('.fld', x.g)[0]), ...gridRows(x.g, true).map((r) => '  ' + r.join(' | ')), ...warn(x.g).map((t) => '  ' + t)].join('\n') : x.wr ? `  ${label(x.wr)}\n  ${x.wr.value}` : x.plot ? '  (graph: ' + x.plot.dataset.title + ')' : '  (picture)')).join('\n')).join('\n') + '\n';
@@ -536,7 +594,7 @@
     const red = (t) => el('span', { class: 'flag' }, t), bad = [...wrong].filter(([i]) => i.value.trim());
     const show1 = (x) => (x.one ? el('table', { class: 'rec' }, x.t ? el('caption', {}, x.t) : null, el('tbody', {}, ...x.one.map((i) => el('tr', {}, el('th', { scope: 'row' }, label(i)), el('td', {}, asTyped(i) + (i.dataset.unit && !/[°′″:]/.test(i.value) ? ' ' + i.dataset.unit : ''), red(flag(i)))))))
       : x.g ? ((r) => el('div', { class: r.filter((q) => !q.skip).length > 14 ? 'long' : 'keep' }, el('p', { class: 'sq' }, tableName($$('.fld', x.g)[0])), el('table', { class: `rec${r[0].length > 7 ? ' c8' : r[0].length > 5 ? ' c6' : ''}` }, el('thead', {}, el('tr', {}, ...r[0].map((c) => el('th', { scope: 'col' }, c)))), el('tbody', {}, ...r.slice(1).filter((q) => q.slice(1).some((v) => v !== '') && !q.skip).map((q) => el('tr', {}, ...q.map((c) => el('td', {}, typeof c === 'number' ? show(c, 6) : c)))))), ...warn(x.g).map((t) => el('p', { class: 'flag' }, t))))(gridRows(x.g, true))
-        : x.plot ? plotImage(x.plot) : x.pic ? el('img', { src: x.pic, alt: 'Your picture' }) : el('div', { class: 'keep' }, el('p', { class: 'sq' }, label(x.wr)), el('p', { class: 'sa' }, x.wr.value)));
+        : x.plot ? plotSheet(x.plot) : x.pic ? el('img', { src: x.pic, alt: 'Your picture' }) : el('div', { class: 'keep' }, el('p', { class: 'sq' }, label(x.wr)), el('p', { class: 'sa' }, x.wr.value)));
     view.replaceChildren(PRACTICE ? el('p', { class: 'prac' }, el('b', {}, 'PRACTICE: not your data. '), PSET.about) : '', el('h3', {}, doc.querySelector('h1').textContent), el('p', { class: 'names' }, el('b', {}, 'Names: '), people() || '____________________________', '   ', el('b', {}, 'Date: '), date() || '______________'), ...$$('.safety', main).slice(0, 1).map((n) => n.cloneNode(true)), ...(bad.length ? [el('p', { class: 'flag' }, `${bad.length === 1 ? 'One number does' : bad.length + ' numbers do'} not fit the numbers before ${bad.length === 1 ? 'it' : 'them'} (marked ◄).`)] : []),
       ...notDone().map((t) => el('p', { class: 'u' }, t)),
       ...everything().flatMap((e) => { const l = e.list.map(show1); return [el('div', { class: 'keep' }, el('h4', {}, title(e.k)), l[0]), ...l.slice(1)]; }));
