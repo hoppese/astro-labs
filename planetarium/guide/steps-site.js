@@ -15,7 +15,7 @@
   // reading one part of a guide that has not got that far
   const unread = () => { document.body.classList.remove('sg-read'); document.querySelectorAll('.readbar').forEach((b) => b.remove()); document.querySelectorAll('.step.reading').forEach((s) => s.classList.remove('reading')); };
   const read = (h, s) => {
-    const G = window.labGuide; unread(); if (!document.getElementById('sg-read')) { const c = document.createElement('style'); c.id = 'sg-read'; c.textContent = 'body.sg-read .step{display:none!important}body.sg-read .step.reading{display:block!important}body.sg-read main>:not(.step):not(header):not(.readbar),body.sg-read header .first,body.sg-read .reading :is(.rc,.flds,.gridw,.grid,.wr,.shot,.plot,.sl,.st-foot,.send-it,.skip,.mini,.csv,.sheet,.sheetbar,#sheet){display:none!important}.readbar{margin:14px 0;padding:12px 16px;border:2px solid var(--link);border-radius:10px;font:16px/1.45 var(--sans)}.readbar p{margin:0 0 8px}@media print{body.sg-read .step.reading{display:block!important}}'; document.head.append(c); }
+    const G = window.labGuide; unread(); if (!document.getElementById('sg-read')) { const c = document.createElement('style'); c.id = 'sg-read'; c.textContent = 'body.sg-read .step{display:none!important}body.sg-read .step.reading{display:block!important}body.sg-read main>:not(.step):not(header):not(.readbar),body.sg-read header .first,body.sg-read .reading :is(.only-boxes,.rc,.flds,.gridw,.grid,.wr,.shot,.plot,.sl,.st-foot,.send-it,.skip,.mini,.csv,.sheet,.sheetbar,#sheet){display:none!important}.readbar{margin:14px 0;padding:12px 16px;border:2px solid var(--link);border-radius:10px;font:16px/1.45 var(--sans)}.readbar p{margin:0 0 8px}@media print{body.sg-read .step.reading{display:block!important}}'; document.head.append(c); }
     history.replaceState(null, '', location.pathname + location.search); document.body.classList.add('sg-read'); s.classList.add('reading');
     const b = document.createElement('div'), p = document.createElement('p'), t = document.createElement('b'), g = document.createElement('button'); b.className = 'readbar'; b.setAttribute('role', 'note'); t.textContent = 'To read only. ';
     p.append(t, `This is part ${steps.indexOf(s.id) + 1} of this guide, “${s.dataset.title}”, without its boxes and questions. Read what you need, close this tab, and go on in your own guide.`); g.type = 'button'; g.className = 'st-btn'; g.textContent = `Work through this guide itself (part ${G.cur + 1})`; g.onclick = () => { unread(); G.go(G.cur); };
@@ -47,8 +47,9 @@ document.addEventListener('paste', (e) => {
 // A table wider than the window (a phone) says so: a table cut off at the edge looks complete.
 (function () {
   const mark = () => document.querySelectorAll('section.step.cur .gridw, .sheet .keep').forEach((b) => {
-    b.style.margin = ''; let more = b.scrollWidth - b.clientWidth;      // on a wide window the table first takes the empty margins of the page
-    if (more > 0 && b.matches('.gridw') && !document.body.classList.contains('roomy')) { const r = b.getBoundingClientRect(), free = Math.min(r.left - 16, document.documentElement.clientWidth - r.right - 80); if (free > 20) { const m = Math.min(free, Math.ceil(more / 2) + 2); b.style.margin = `0 -${m}px`; more = b.scrollWidth - b.clientWidth; } }
+    const o = b.closest('.at') || b; o.style.margin = ''; let more = b.scrollWidth - b.clientWidth;      // on a wide window the table first takes the empty margins of the page
+    if (more > 0 && b.matches('.gridw') && !document.body.classList.contains('roomy')) { const r = o.getBoundingClientRect(), free = Math.min(r.left - 16, document.documentElement.clientWidth - r.right - 80); if (free > 20) { const m = Math.min(free, Math.ceil(more / 2) + 2); o.style.margin = `0 -${m}px`;      // (with the bar it stands in)
+      more = b.scrollWidth - b.clientWidth; } }
     b.classList.toggle('wide', more > 4);
   });
   let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(mark, 120); };

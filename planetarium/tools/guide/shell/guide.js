@@ -98,7 +98,7 @@
     else if (i.dataset.from) { const [g, k] = i.dataset.from.split('.'); const v = readSaved(store.get('astro-guide:' + g), 1).v[k]; if (v) set(i, v, 'your other guide'); }
     if (byPage(i)) { i.readOnly = true; i.classList.add('bypage'); i.tabIndex = -1; }
     // since=zero: a date and time typed or pasted here becomes the days since the moment in the box “zero”
-    if (i.dataset.since) i.addEventListener('change', () => { const x = when(i.value), z = F[i.dataset.since] && when(F[i.dataset.since].value); if (x && z && x.abs && z.abs) { set(i, String(+((x.s - z.s) / 86400).toFixed(3))); refresh(); save(); } });
+    if (i.dataset.since) i.addEventListener('change', () => { const x_ = when(i.value), x = x_ && x_.abs ? x_ : when(i.value.trim() + ' UTC'), z = F[i.dataset.since] && when(F[i.dataset.since].value); if (x && z && x.abs && z.abs) { set(i, String(+((x.s - z.s) / 86400).toFixed(3))); refresh(); save(); } });
     i.addEventListener('change', () => { const h = /^\s*(\d+):(\d\d):(\d\d)\s*$/.exec(i.value), c = h && i.dataset.text == null && /^(min|s|days?|d)$/.test(i.dataset.unit) && L.convert(h[1] * 3600 + h[2] * 60 + +h[3], 's', i.dataset.unit.replace(/^days?$/, 'd')); if (c) { set(i, String(+c.value.toPrecision(6))); refresh(); save(); } });
     i.addEventListener('input', () => { set(i, i.value.trim() === '' ? '' : i.value); refresh(); save(); });
   });
@@ -406,7 +406,7 @@
   const instead = (li, o) => { const k = about_(o); items.querySelectorAll('.ask').forEach((x) => { if (x !== li && x.about === k) x.remove(); }); li.about = k; li.of = o.m; };
   /** The sender hears what became of a reading that was asked about first. */
   const settled = (m, ok, text) => { receipt(m, ok, text); if (m && m.extra.id) dispatchEvent(new CustomEvent('labguide-told', { detail: { id: m.extra.id, ok, text } })); };
-  items.addEventListener('click', (e) => { const li = e.target.closest('button') && e.target.closest('li.ask'); if (li && li.of) setTimeout(() => { if (!li.isConnected) settled(li.of, !/^(Left|Kept|Not |The guide asks|Night \d+ is still)/.test(say.textContent), say.textContent); items.querySelectorAll('button').forEach((b) => { if (b.words) b.textContent = b.words(); }); }, 0); });
+  items.addEventListener('click', (e) => { const li = e.target.closest('button') && e.target.closest('li.ask'); if (li && li.of) setTimeout(() => { if (!li.isConnected) settled(li.of, !/^(Left|Kept|Not |The guide asks|Night \d+ is still)/.test(say.textContent), /^The guide asks/.test(say.textContent) && told ? told.text : say.textContent); items.querySelectorAll('button').forEach((b) => { if (b.words) b.textContent = b.words(); }); }, 0); });
   /** A reading of something else than the box asks for: never put there without asking. */
   function mismatch(o, from) {
     const x = o.w[0], li = el('li', { class: 'ask odd' }); instead(li, o);
