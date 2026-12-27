@@ -1,18 +1,32 @@
 /* guide/doing.css: the steps of a part, and how each box gets filled. Quiet on purpose (Seth, 2026-12-26: "This has gotten too busy"): one card, an
-   ordinary numbered list, the place once above a run of steps, the rest in the muted color. With doing.js and tools/guide/doing.py. */
-.sg div.steps { margin: 14px 0; padding: 12px 18px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; }
+   ordinary numbered list, the place once above a run of steps, the rest in the muted color.
+   2026-12-27: a bar down the left of every run says WHERE: planetarium, this guide, Skynet, another program or page, or away from the screen. With doing.js and tools/guide/doing.py. */
+:root { --at-planetarium: #1450cc; --at-guide: #0f7e54; --at-skynet: #c02a9f; --at-tool: #5c1a08; --at-away: #434853; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --at-planetarium: #3f97f2; --at-guide: #86e8af; --at-skynet: #f9c6ee; --at-tool: #cc7a62; --at-away: #8b909d; } }
+:root[data-theme="dark"] { --at-planetarium: #3f97f2; --at-guide: #86e8af; --at-skynet: #f9c6ee; --at-tool: #cc7a62; --at-away: #8b909d; }
+/* The colors differ in hue AND in lightness, also for red-green color-blind eyes, and none is the gold of the quick checks. The line itself differs too
+   (solid, double, dashed, dotted, thin), so the bars can be told apart on a gray printout; the name stands at the top of each. */
+.at-planetarium { --at: var(--at-planetarium); --line: solid; --w: 7px; } .at-guide { --at: var(--at-guide); --line: double; --w: 9px; } .at-skynet { --at: var(--at-skynet); --line: dashed; --w: 7px; }
+.at-tool { --at: var(--at-tool); --line: dotted; --w: 7px; } .at-away { --at: var(--at-away); --line: solid; --w: 3px; }
+.sg div.steps { margin: 14px 0; } .steps .at { margin: 12px 0; padding: 9px 16px; background: var(--paper); border-left: var(--w) var(--line) var(--at); border-radius: 0 10px 10px 0; }
+section.tray:not(.news) { border-left: 1px solid var(--rule); }      /* no bar: bars say where to work */
+.sg .places { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 12px; font-size: 15.5px; color: var(--muted); } .places .k { padding-left: 8px; border-left: var(--w) var(--line) var(--at); color: var(--at); font-weight: 600; } .places .k-box { border: 0; padding: 0; color: inherit; font-weight: 400; } .k-box i { border: 2px solid var(--at-guide); border-radius: 6px; padding: 0 7px; color: var(--at-guide); }
+/* "Enter …": into a box of this guide. The empty box has the same green round it. <kbd class="in">: type this, letter for letter; a click copies it (doing.js). */
+.sg .enter { font-weight: 700; text-decoration: underline 2.5px var(--at-guide); text-underline-offset: 3px; }
+.sg .fld:is([data-by="you"], [data-by="calc"], [data-by="write"], [data-by="from"], [data-by="send"]):placeholder-shown:not(:disabled) { border: 1px solid var(--at-guide); box-shadow: 0 0 0 1px var(--at-guide); } .sg .fld::placeholder { color: var(--at-guide); opacity: 1; font: italic 400 14px var(--sans); }
+.sg kbd.in { font: 600 .95em var(--mono); padding: 1px 7px; border: 1.5px solid var(--at); border-radius: 6px; background: var(--bg); color: var(--ink); white-space: nowrap; box-shadow: none; } .sg kbd.in[role="button"] { cursor: copy; } .sg kbd.in[role="button"]:hover { text-decoration: underline; } .sg kbd.in.copied::after { content: ' copied'; font: 400 13px var(--sans); color: var(--at); }
 .sg .steps > :first-child { margin-top: 0; } .sg .steps > :last-child { margin-bottom: 0; }
-.steps .place { margin: 14px 0 4px; font-size: 15px; font-weight: 600; }
+.steps .place { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--at); }
 .steps ol.acts { margin: 4px 0; padding-left: 1.7em; } .steps li.act { margin: 7px 0; max-width: none; }
 .steps .why, .sg p.will { margin: 3px 0; font-size: 15.5px; color: var(--muted); } .steps .why b { font-weight: 600; } .steps li .why { padding-left: 1em; } .sg p.will { margin: -4px 0 12px; }
 .fb { font-size: 14px; line-height: 1.35; color: var(--muted); font-weight: 400; } .fb b { font-weight: 600; } .flds .fb { margin-top: 3px; } .fbr td { font-size: 13px; padding: 2px 6px !important; vertical-align: top; }
 .sg .fld.locked:not([type=range]) { cursor: default; caret-color: transparent; }
-.fb.once { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .flds td { position: relative; }
+.fb.once, div.fb:is(.fb-you, .fb-write):not(:has(a, button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .flds td { position: relative; }
 .type-instead, .miss-go { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; } .gbar .type-instead { font-size: 14px; color: var(--muted); margin-right: 10px; }
 .type-instead:hover, .miss-go:hover { color: var(--link); }
 .miss { margin: 18px 0 0; font-size: 15.5px; color: var(--muted); } .miss[hidden] { display: none; } .st-foot.told .st-left:not(.warn) { visibility: hidden; }
 body.sg-read .step.reading :is(.will, .earlier, .miss, .fb, .type-instead) { display: none; }
 /* what was measured in earlier parts, where it is used */
 .earlier { margin: 12px 0; } .earlier p { margin: 0; font-weight: 600; } .earlier ul { margin: 2px 0 0; padding-left: 1.2em; } .earlier li { margin: 2px 0; }
-@media print { .miss, .type-instead { display: none; } }
-@media (max-width: 480px) { .st-foot { position: relative; } .st-foot.told .st-left:not(.warn) { position: absolute; } .sg div.steps { padding: 10px 12px; } }
+@media print { .miss, .type-instead { display: none; } .steps .at { background: none; border-radius: 0; break-inside: avoid-page; } .sg .fld::placeholder { color: transparent; } }
+@media (max-width: 480px) { .st-foot { position: relative; } .st-foot.told .st-left:not(.warn) { position: absolute; } .steps .at { padding: 8px 10px; } }

@@ -34,3 +34,24 @@ test('a part that works with earlier measurements shows them by name, never the 
   for (const g of ids) for (const p of parts(page(g))) assert.doesNotMatch(p, /<span class="u">[°′″]<\/span>/, g);
   const G = require('../shell/guide.js'), v = { rt: 124, ld: 88900 }; assert.equal(G.spell('360° * rt / ld', (n) => v[n], (n) => String(v[n]), () => ' s'), '360° × 124 s ÷ 88,900 s');
 });
+// ---------------------------------------------------------------- the bars, the key line, what is typed where (12/27/2026)
+const css = fs.readFileSync(path.join(G, 'doing.css'), 'utf8'), SLOTS = ['planetarium', 'guide', 'skynet', 'tool', 'away'];
+test('every step stands in a bar with the name of its place, and the key names every bar of the guide', () => {
+  for (const g of ids) { const t = page(g), used = new Set([...t.matchAll(/<div class="at at-(\w+)"><p class="place">([^<]+)<\/p>/g)].map((m) => m[1] + ' ' + m[2]));
+    assert.equal((t.match(/<div class="at at-/g) || []).length, (t.match(/<p class="place">/g) || []).length, g); assert.ok(used.size, g); assert.doesNotMatch(t, /<!--in \w+ /, g);
+    const key = t.match(/<p class="places">[\s\S]*?<\/p>/)[0]; for (const u of used) { const [s, ...w] = u.split(' '); assert.ok(SLOTS.includes(s), u); assert.ok(key.includes(`<span class="k at-${s}">${w.join(' ')}</span>`), g + ': ' + u); }
+    for (const c of t.matchAll(/<ol class="acts"/g)) { const b = t.slice(0, c.index); assert.ok(b.lastIndexOf('<div class="at at-') > b.lastIndexOf('<div class="steps">'), g + ': steps outside a bar'); } }
+});
+test('the bars are a color, a kind of line and a name, never the color alone', () => {
+  const look = SLOTS.map((s) => css.match(new RegExp(`\\.at-${s} \\{ --at: var\\(--at-${s}\\); --line: (\\w+); --w: (\\d+px)`)).slice(1).join(' ')); assert.equal(new Set(look).size, SLOTS.length, look.join(', '));
+  for (const s of SLOTS) assert.equal((css.match(new RegExp(`--at-${s}: #`, 'g')) || []).length, 3, s + ': light, dark by the system, dark by the button');
+});
+test('“type here” stands in the boxes a student fills, and in no box that Send fills', () => {
+  let n = 0; for (const g of ids) for (const x of page(g).match(/<(?:input|textarea) class="fld"[^>]*>/g) || []) { const own = /data-by="(?:you|calc|write|from)"/.test(x) && !/readonly/.test(x), has = /placeholder="/.test(x); if (own) { n++; assert.ok(has, g + ': ' + x.slice(0, 120)); } else assert.ok(!/placeholder="type here"/.test(x), g + ': ' + x.slice(0, 120)); }
+  assert.ok(n > 1000, n);
+});
+test('“Enter” is marked in few words, only where a box waits, and a value to type is a chip', () => {
+  let e = 0, k = 0; for (const g of ids) for (const p of parts(page(g))) { for (const m of p.matchAll(/<b class="enter">([\s\S]*?)<\/b>/g)) { e++; const w = m[1].replace(/<[^>]+>/g, ''); assert.ok(w.split(' ').length < 11, g + ': ' + w); assert.match(w, /^(?:enter|type)\b/i, g); assert.match(p, /data-by="(?:you|calc|write|from|name)"/, g + ': ' + w); }
+    for (const m of p.matchAll(/<kbd class="in"[^>]*>([^<]+)<\/kbd>/g)) { k++; assert.ok(m[1].length < 16, m[1]); } }
+  assert.ok(e >= 30 && k >= 30, `${e} marks, ${k} chips`);
+});

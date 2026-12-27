@@ -46,7 +46,7 @@ lede: For two weeks in March a robotic telescope photographed Jupiter for your g
   <h2>Part B. Look at the nights in order</h2>
   <ol class="steps">
     <li><b>Open the group’s images.</b> Into one session, sorted by time: {{IN-AFTERGLOW}}.</li>
-    <li><b>Step through them.</b> <kbd>Shift</kbd> + <kbd>→</kbd>. For every frame, write down the date and time (UTC, <b>File Info</b>, <kbd>i</kbd>) and how many dots are on each side. Some nights there are fewer than four.</li>
+    <li><b>Step through them.</b> <kbd>Shift</kbd> + <kbd>→</kbd>. For every frame, write down on paper the date and time (UTC, <b>File Info</b>, <kbd>i</kbd>) and how many dots are on each side. Some nights there are fewer than four.</li>
     <li><b>Scale and east.</b> Work out each frame’s image scale (<a href="skynet-first-images.html#scale">first-images project</a>). Some cameras flip the picture: move the pointer across and watch the <b>RA</b> under the image. East is where RA is larger. Check every telescope’s frames.</li>
   </ol>
   <aside class="dig" data-title="Why some dots go missing">
@@ -102,7 +102,7 @@ lede: For two weeks in March a robotic telescope photographed Jupiter for your g
     <li><b>The model.</b> <b>Sine wave</b>: <i>A</i> the amplitude (half the swing), <i>P</i> the period, <i>y</i>₀ the middle value, φ the phase.</li>
     <li><b>Fit it by hand.</b> Start from your graph: middle near zero (why?), amplitude near your largest distance, period near top to top. Move one slider at a time. Switch on <b>Show residuals under the graph</b> (<b>Graph options</b>) and make the <b>sum of squared residuals</b> as small as you can, until the residuals scatter evenly about zero.</li>
     <li><b>Check the period twice.</b> With a day between frames, a wave that goes round a little more or less between nights can fit nearly as well. Slide the period slowly across its range, and after each step set the day it crosses the middle again: more than one dip? Your frames were taken at different times of night, and that settles it: a wrong wave misses the frames taken hours earlier or later. Look at their residuals.</li>
-    <li><b>Write it down:</b> the four values with units, and how far <i>A</i> and <i>P</i> can move before the fit gets clearly worse: your uncertainties.</li>
+    <li><b>Your uncertainties.</b> <b class="enter">Enter how far</b> <i>A</i> and <i>P</i> can move before the fit gets clearly worse, below.</li>
   </ol>
   <aside class="dig" data-title="More on the notebook’s sine wave">
     <p>Each parameter has a slider and a box to type in. <b>Phase given as</b> can switch φ to a moment <i>x</i>₀, when the wave crosses the middle going up. <b>narrow</b> next to a slider makes it finer; <b>Reset sliders</b> starts again. There is no button that does the fit for you.</p>

@@ -12,7 +12,7 @@
   // ---- boxes that fill themselves
   const open = new Set(), sent = $$('.fld[data-by="send"]'), key = (i) => { const g = i.closest('.grid'); return g ? 'g-' + g.dataset.g : i.dataset.f; };
   const typed = (i) => i.value.trim() !== '' && !G.M.src[i.dataset.f], locked = (i) => i.dataset.by === 'send' && !open.has(key(i)) && !typed(i) && !open.has(i.dataset.f), was = new Map();
-  const lockAll = () => sent.forEach((i) => { const l = locked(i); i.classList.toggle('locked', l); if (l) i.setAttribute('aria-readonly', 'true'); else i.removeAttribute('aria-readonly'); if (l) was.set(i, i.value); });
+  const lockAll = () => sent.forEach((i) => { const l = locked(i); i.classList.toggle('locked', l); if (l) i.setAttribute('aria-readonly', 'true'); else i.removeAttribute('aria-readonly'); if (l) { was.set(i, i.value); i.removeAttribute('placeholder'); } else i.placeholder = 'type here'; });
   const nudge = (i) => { const c = i.closest('.gridw') || i.closest('td'), b = c && c.querySelector('.type-instead'); if (b) { b.classList.remove('st-flash'); void b.offsetWidth; b.classList.add('st-flash'); } };
   main.addEventListener('beforeinput', (e) => { if (e.target.matches('.fld') && locked(e.target)) { e.preventDefault(); nudge(e.target); } });
   // a phone's keyboard may write without asking first: what arrived before stays (only for a box that is not open for typing)
@@ -21,6 +21,15 @@
   document.addEventListener('paste', (e) => { const i = e.target.closest && e.target.closest('.grid .fld'), t = e.clipboardData && e.clipboardData.getData('text/plain'); if (i && t && /[\t\n]/.test(t.replace(/\s+$/, ''))) { open.add(key(i)); lockAll(); } }, true);
   $$('.flds .fb-send').forEach((c) => { const i = c.parentElement.querySelector('.fld'), b = btn('Type it instead', () => { open.add(i.dataset.f); lockAll(); i.focus(); i.select(); }, 'type-instead'); c.append(' ', b); });
   $$('.gridw').forEach((w) => { const f = w.querySelector('.fld[data-by="send"]'); if (!f) return; const b = btn('Type into this table instead', () => { open.add(key(f)); lockAll(); const i = $$('.fld[data-by="send"]', w).find((x) => !x.value.trim()) || f; i.focus(); }, 'type-instead'); w.querySelector('.gbar').prepend(b, ' '); });
+
+  // ---- a value to type into the planetarium or another program: a click copies it
+  $$('kbd.in').forEach((k) => {
+    const v = k.dataset.copy || k.textContent; k.setAttribute('role', 'button'); k.tabIndex = 0; k.title = 'Click to copy';
+    const done = () => { k.classList.add('copied'); setTimeout(() => k.classList.remove('copied'), 1400); };
+    const old = () => { const t = el('textarea', { style: 'position:fixed;opacity:0' }); t.value = v; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* not allowed here */ } t.remove(); k.focus({ preventScroll: true }); if (ok) done(); };
+    const go = () => { if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(v).then(done, old); else old(); };
+    k.addEventListener('click', go); k.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
 
   // ---- the calculator, beside a box the student works out
   if (window.calcMove) {

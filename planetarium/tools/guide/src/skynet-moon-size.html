@@ -80,11 +80,11 @@ lede: For two months, robotic telescopes photograph the Moon for the class on ev
   <ol class="steps">
     <li><b>Open the tiles.</b> One night at a time: {{IN-AFTERGLOW}}.</li>
     <li><b>Stitch.</b> As in the <a href="skynet-first-images.html#stitch">first-images project</a>: the <b>Aligner</b> (<kbd>a</kbd>) with <b>Mosaic Mode</b> on, then the <b>Stacker</b> (<kbd>Shift</kbd> + <kbd>S</kbd>). Check every seam that crosses the Moon’s edge.</li>
-    <li class="one">Write down the date and time (UTC), the <b>Size</b> and the <b>FOV</b> from <b>File Info</b> (<kbd>i</kbd>), and work out that night’s scale in arcseconds per pixel (<a href="skynet-first-images.html#scale">first-images project</a>). <!--why-->Telescopes differ, so every night has its own.</li>
+    <li class="one"><b class="enter">Enter the date and time</b> (UTC, from <b>File Info</b>, <kbd>i</kbd>) below, and work out that night’s scale from its <b>Size</b> and <b>FOV</b>, in arcseconds per pixel (<a href="skynet-first-images.html#scale">first-images project</a>). <!--why-->Telescopes differ, so every night has its own.</li>
     <li class="one">Measure cusp to cusp three times: in the <b>Plotter</b> (<kbd>Shift</kbd> + <kbd>P</kbd>), with <b>Centroid clicks</b> off, zoom in on each end and click it. <!--why-->Near full Moon, measure straight across.</li>
     <li class="one">Measure by three points, with three pairs A and B well apart on the edge: click both, and the <b>Length</b> is <i>c</i>. Then measure from the chord’s middle (average their positions) straight out to the edge: that is <i>h</i>.</li>
     <li class="one"><!--in guide-->Multiply the pixels by the scale to get arcseconds, and convert those to arcminutes.</li>
-    <li class="one">Split your group’s nights, and enter every measurement, and who made it, in the class table. <!--why-->Two of you should measure some of the same nights, separately.</li>
+    <li class="one"><!--in class-->Split your group’s nights, and enter every measurement, and who made it, in the class table. <!--why-->Two of you should measure some of the same nights, separately.</li>
   </ol>
   <p><b>The class table</b> (link given in class) has one row per measurement. Before the first entries, the class agrees on its columns and units: both methods, who measured, notes on the night, and enough to check the arithmetic.</p>
   <aside class="dig" data-title="Could bad stitching fake the change?">
@@ -144,7 +144,7 @@ lede: For two months, robotic telescopes photograph the Moon for the class on ev
     <li><b>Your graph.</b> On the <b>Graph and model</b> side, pick the axes. Name them with <b>Edit Chart Labels</b>.</li>
     <li><b>The model.</b> Under <b>Model</b>, choose <b>Sine wave</b>. Its sliders set the middle value, the amplitude (half the swing), the period and the phase.</li>
     <li><b>Fit it.</b> Move one slider at a time. In <b>Graph options</b>, switch on <b>Show residuals under the graph</b>. Make the <b>sum of squared residuals</b> as small as you can, until the residuals scatter evenly about zero. Lost? <b>Reset sliders</b>.</li>
-    <li><b>Write it down.</b> The four values with units, and how far each slider can move before the fit gets clearly worse.</li>
+    <li><b>Your uncertainties.</b> <b class="enter">Enter how far each slider can move</b> before the fit gets clearly worse, below.</li>
   </ol>
   <p>The size swings by about the fraction <i>e</i> either side of its middle value, so</p>
   <div class="eq"><div class="row"><i>e</i> ≈ <span class="frac"><span><i>amplitude</i></span><span><i>middle value</i></span></span></div></div>

@@ -4,6 +4,9 @@ Used by stepped_build.py on every stepped guide; it needs nothing else of this s
   steps(html, place)     the numbered steps of a long guide become ACTIONS and reading (calmed down the same day: "This has gotten too busy").
                          The place ("In the planetarium") stands once above a run of steps. A sentence that begins with a verb that tells the student to
                          do something is an action; two that follow each other are one step. Every other sentence is muted text under its step.
+  bars(html)             a colored bar down the left of every run of steps says WHERE the student works; its name stands at the top of the bar (Seth, 2026-12-27).
+                         What is only to be read, between two runs, has no bar. key(html) is the line about the bars at the top of a guide.
+  mark(html, place, own) "Enter …": the few words of a step that tell the student to put something into a box of this guide.
   captions(html, ...)    every box says how it gets filled: it arrives, the guide works it out, you work it out (from which boxes), you type it.
   will(html)             "You will: send 3 readings, work out 1 number, …" for the top of a part.
   buried(html)           for the author: actions that are still inside a paragraph, or a part with more than 7 steps (report only).
@@ -11,9 +14,15 @@ Used by stepped_build.py on every stepped guide; it needs nothing else of this s
 A STEP WRITTEN BY HAND (best, and the only way to be sure): <li class="one">What to do, one or two sentences. <!--why-->What is only to be read.</li>
 TO WRITE A STEP: begin the sentence with the verb and end it where the action ends. Put the end state after a colon ("Press Mark time: row 1
 appears"). Put the reason in a sentence of its own. Where the place is not the one the guide is mostly in, say it once: <!--in guide-->,
-<!--in planetarium-->, <!--in skynet-->, <!--in afterglow-->, <!--in spreadsheet-->, <!--in outdoors-->, <!--in paper-->, <!--in web-->, <!--in computer--> before the sentence; it holds to the end of the step."""
+<!--in planetarium-->, <!--in skynet-->, <!--in afterglow-->, <!--in spreadsheet-->, <!--in outdoors-->, <!--in paper-->, <!--in web-->, <!--in computer--> before the sentence; it holds to the end of the step.
+TO SAY THAT SOMETHING GOES INTO A BOX: "Enter its magnitude below." The word Enter is marked by itself (green line under it); to mark the name of the box too,
+write <b class="enter">Enter its magnitude</b>. Never "write down" when a box waits for it, and "Send …" when the planetarium sends it.
+A VALUE TO TYPE INTO THE PLANETARIUM OR ANOTHER PROGRAM, letter for letter: <kbd class="in">Spica</kbd>. A click copies it."""
 import html as H, re
-PLACE = {'planetarium': 'In the planetarium', 'guide': 'Here in the guide', 'outdoors': 'Outdoors', 'web': 'On that website', 'computer': 'On the computer', 'skynet': 'In Skynet', 'afterglow': 'In Afterglow', 'spreadsheet': 'In the spreadsheet', 'graph': 'On the graph page', 'paper': 'On paper', 'table': 'At your table', 'scope': 'At the telescope'}
+PLACE = {'planetarium': 'In the planetarium', 'guide': 'In this guide', 'outdoors': 'Outdoors', 'web': 'On that website', 'computer': 'On the computer', 'skynet': 'In Skynet', 'afterglow': 'In Afterglow', 'spreadsheet': 'In the spreadsheet', 'graph': 'On the graph page', 'paper': 'On paper', 'table': 'At your table', 'scope': 'At the telescope', 'floor': 'At the window', 'app': 'In the Parallax Lab app', 'class': 'In the class table'}
+# the bars: one look for each kind of place (doing.css). A name that is not here is another program or page.
+SLOT = {'planetarium': 'planetarium', 'guide': 'guide', 'skynet': 'skynet', 'outdoors': 'away', 'paper': 'away', 'table': 'away', 'scope': 'away', 'floor': 'away'}
+slot = lambda words: SLOT.get(next((k for k, w in PLACE.items() if w == words), ''), 'tool')
 # verbs that begin an instruction …
 VERBS = set('''add adjust aim answer apply ask average bring calculate call center change check choose clear click close collect compare complete copy count cover cut decide describe divide do download drag draw drop enter export
 fill find follow give go hold include keep leave let line list lock look lower make mark match measure move multiply name note number open paste pause photograph pick place plan play plot point predict press print pull put raise read record
@@ -170,6 +179,34 @@ def one(inner, now):
     if why.strip(): out.append(['why', why.strip()])
     return out
 
+def bars(t):
+    """The inside of one <div class="steps">: every run of steps in its own bar, with the name of the place at the top. A line that is only to be read
+    stays inside when the same run goes on after it, and stands outside, without a bar, when it does not."""
+    out, at, body, loose = '', None, '', ''
+    def close(): return f'<div class="at at-{slot(at)}">{body}</div>' if at else ''
+    for _, x in cutup(t):
+        m = re.match(r'<p class="place">(.*?)</p>', x)
+        if m: out += close() + loose; at, body, loose = m[1], x, ''
+        elif x.startswith('<ol class="acts"') and at: body += loose + x; loose = ''
+        else: loose += x
+    return out + close() + loose
+def key(t):
+    """One line at the top of a guide: which bar is which place (only the places of this guide), and what an empty box looks like."""
+    names = list(dict.fromkeys(re.findall(r'<p class="place">(.*?)</p>', t)))
+    box = '<span class="k k-box"><i>type here</i> a box you fill in</span>' if re.search(r'<(?:input|textarea)\b[^>]*data-by="(?:you|calc|write|from)"', t) else ''
+    return f'<p class="places"><span>The bar beside the steps says where you work:</span> {" ".join(f"""<span class="k at-{slot(n)}">{n}</span>""" for n in names)} {box}</p>' if names else ''
+ENTER = re.compile(r'(?<!press )(?<!Press )\b(?:[Ee]nter|[Tt]ype)\b(?= )')
+def mark(h, place, own):
+    """The word that says "into a box of this guide". Only in a part that has such a box, and never for what is typed into another page, a calculator or the class's own table."""
+    if not own or 'class="enter"' in h: return h
+    out = []
+    for s in sentences(h):
+        p = strip(s); here = re.search(r'\b(?:below|in row|in (?:its|the|this) (?:box|boxes|table)|here)\b', p)
+        if (place == 'guide' or here) and not re.search(r'class table|calculator|Settings|search box|on paper', p) and not (place not in ('guide', 'planetarium') and SLOT.get(place) != 'away' and not here):
+            s = re.sub(r'<[^>]+>|[^<]+', lambda m: m[0] if m[0][0] == '<' else ENTER.sub(lambda v: f'<b class="enter">{v[0]}</b>', m[0]), s)
+        out.append(s)
+    return ''.join(out)
+
 def lis(ol):
     """The items of a list, without those of lists inside it: [(start, end of the inside)], and the tag of each."""
     out, d, st = [], 0, None
@@ -180,6 +217,7 @@ def lis(ol):
             else: out.append((st, m.start()))
     return out
 
+OWN = re.compile(r' data-by="(?:you|calc|write|from|name)"')
 def steps(t, home, log=None, none=None):
     """Every <ol class="steps"> of a part: one quiet card, ordinary numbers through the whole part, the place said once above a run of steps
     (again after a table, a figure or a question), what is only to be read as muted text under its step."""
@@ -187,17 +225,16 @@ def steps(t, home, log=None, none=None):
     def last(m): return f'<li data-send="{m[1]}">{m[2].replace(" Or type it.", "")}</li>'
     t = re.sub(r'<p class="(send-it[^"]*)">(.*?)</p>', lambda m: '<ol class="steps">' + last(m) + '</ol>', t, flags=re.S)
     t = re.sub(r'</ol>\s*<ol class="steps">(?=<li data-send)', '', t)
-    out, i, n, at = '', 0, 0, None
+    out, i, n, at = '', 0, 0, None; own = OWN.search(t)
     while (m := re.compile(r'<ol class="steps[^>]*>').search(t, i)):
         d, e = 0, m.start()
         for x in re.compile(r'<(/?)ol\b[^>]*>').finditer(t, m.start()):
             d += -1 if x[1] else 1; e = x.end()
             if not d: break
-        ol = t[m.start():e]; new, open_, between = '<div class="steps">', False, strip(t[i:m.start()]).strip() or re.search(r'<(?:table|figure|input|textarea|a)\b', t[i:m.start()])
-        if between: at = None
+        ol = t[m.start():e]; new, open_ = '', False; at = None      # the name of the place stands at the top of every bar
         for a, z in lis(ol):
             inner = ol[a.end():z]; snd = re.search(r'data-send="([^"]*)"', a[0])
-            if snd: items, k = [['act', re.sub(r'^<b>(?:Send it\.|Type it in:)</b> ?', '' if snd[1] == 'send-it' else 'Type in: ', inner), 'planetarium' if snd[1] == 'send-it' else 'guide']], 1
+            if snd: items, k = [['act', re.sub(r'^<b>(?:Send it\.|Type it in:)</b> ?', '' if snd[1] == 'send-it' else 'Enter ', inner), 'planetarium' if snd[1] == 'send-it' else 'guide']], 1
             elif re.search(r'\bclass="one"', a[0]): items, k = one(inner, at if new.count('<li') else home), 1
             else: items, k = step(inner, home, log)
             if not k and none is not None: none.append(re.sub(r'\s+', ' ', strip(inner))[:110])
@@ -209,13 +246,13 @@ def steps(t, home, log=None, none=None):
                         if x[2] != at: new += f'<p class="place">{PLACE[x[2]]}</p>'
                         at = x[2]; n += 1; new += f'<ol class="acts" start="{n}">'; open_ = True
                     else: n += 1; new += '</li>'
-                    new += (f'<li class="act {snd[1]}">' if snd else '<li class="act">') + f'<span class="do">{x[1].strip()}</span>'; li = True
+                    new += (f'<li class="act {snd[1]}">' if snd else '<li class="act">') + f'<span class="do">{mark(x[1].strip(), x[2], own)}</span>'; li = True
                 elif x[0] == 'why':
                     if not li and open_: new += '</li></ol>'; open_ = False      # it belongs to what comes next
                     new += f'<p class="why">{x[1].strip()}</p>'
                 else: new += x[1]
             if not items: continue
-        out += t[i:m.start()] + new + ('</li></ol>' if open_ else '') + '</div>'; i = e
+        out += t[i:m.start()] + '<div class="steps">' + bars(new + ('</li></ol>' if open_ else '')) + '</div>'; i = e
     return out + t[i:]
 
 # ------------------------------------------------------------------ how a box gets filled
@@ -322,6 +359,10 @@ def captions(body, title=lambda g: ''):
         t = re.sub(r'<select class="fld"(?=[^>]*data-view)', '<select class="fld" data-by="pick"', t)
         return t
     return re.sub(r'<section id=.*?</section>', section, body, flags=re.S)
+
+def hints(t):
+    """“type here” in every empty box that the student fills in: it goes away with the first letter. A box that a reading arrives in has none."""
+    return re.sub(r'<(?:input|textarea) class="fld"(?=[^>]*data-by="(?:you|calc|write|from)")(?![^>]*(?:placeholder|readonly))', lambda m: m[0] + ' placeholder="type here"', t)
 
 def alltyped(m):
     """A table in which the student types every box says so once, in its title; the line at each box is then only for a screen reader."""

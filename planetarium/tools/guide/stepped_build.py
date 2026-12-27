@@ -238,7 +238,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
         # a link that sets the planetarium's sky (../?t=…) is a button like the others: it opens beside the guide, which takes what is sent from there
         out = re.sub(r'<a( class="go")? href="\.\./\?(t=[^"#]*)" target="_blank" rel="noopener">', lambda x: f'<a class="{"go " if x[1] else ""}beside" href="../?{x[2]}{esc(send_)}" target="_blank" rel="opener">', out)
         out = re.sub(r'<a (href="(?!index)[a-z0-9-]+\.html(?:#[\w-]+)?")>', r'<a \1 target="_blank">', out)      # another guide opens in a tab of its own: this one stays where it is
-        k = kind(gid); title = meta.get('title') or (BY[gid]['title'] if src != gid else o.meta.get('title', BY[gid]['title'])); lede = said
+        out = doing.hints(out); k = kind(gid); title = meta.get('title') or (BY[gid]['title'] if src != gid else o.meta.get('title', BY[gid]['title'])); lede = said
         if title == '@': title = BY[gid]['title']
         blank = lambda h: h.replace('<a href=', '<a target="_blank" href=')
         adv = f'<p class="needs"><b>Advanced and optional.</b> The class does not need this activity. {meta["adv"]}</p>' if 'adv' in meta else ''
@@ -249,7 +249,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
 ('' if not BY[gid].get('scope') or gid in THIS_TERM else '<p class="sketch-note">This project belongs to the second semester of the course (2027–28). Your professor gives its dates in class.</p>' if gid.startswith('skynet-') else '<p class="sketch-note">This one is not on the Spring 2027 calendar. If your class does it, the dates are given in class.</p>')
         page = (head(f'{title} · {KIND_WORD[k]} guide', strip(lede), calc=True).replace('</head><body>', f'<link rel="stylesheet" href="steps/guide.css?v={version("steps/guide.css")}"><link rel="stylesheet" href="steps-site.css?v={version("steps-site.css")}"><link rel="stylesheet" href="doing.css?v={version("doing.css")}"></head><body class="sg">') + band(k)
             + f'<main data-guide="{gid}" data-spreadsheet="" data-old="{esc(json.dumps(old_ids))}" data-moved="{esc(json.dumps(alias_ids))}"><header><div class="eyebrow"><a href="index.html">Guides</a> · {KIND_WORD[k]} · {esc(BY[gid]["group"])}</div><h1>{title}</h1>'
-            f'<div class="first"><p class="lede">{lede}</p>{adv}{needs}<p class="plan">{plan_line(each)} {meta.get("plan", "")}</p>{extra}</div></header>{out}</main>'
+            f'<div class="first"><p class="lede">{lede}</p>{adv}{needs}<p class="plan">{plan_line(each)} {meta.get("plan", "")}</p>{doing.key(out)}{extra}</div></header>{out}</main>'
             '@@PRACTICE@@'
             f'<script src="steps-site.js?v={version("steps-site.js")}"></script><script src="steps/link.js?v={version("steps/link.js")}"></script><script src="steps/guide.js?v={version("steps/guide.js")}"></script><script defer src="doing.js?v={version("doing.js")}"></script>')
         if gid in practice.SETS:
