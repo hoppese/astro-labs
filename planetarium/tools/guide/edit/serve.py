@@ -1,4 +1,4 @@
-"""tools/guide/edit/serve.py: the astronomy pages on this Mac, with an Edit switch: lab guides, lesson plans, old homework pages.
+"""tools/guide/edit/serve.py: the astronomy pages on this Mac, with an Edit switch: the lab guides.
 (The book, the Bridges and the class pages moved to the course site's own repository on 2026-12-15: astro-book has its
 own editor, astro-book/edit/serve.py. This server also shows that site at /astro-book/, so the top bar's links work.)
 
@@ -6,9 +6,7 @@ own editor, astro-book/edit/serve.py. This server also shows that site at /astro
 
 It serves the whole astro-labs site at http://localhost:PORT/ and adds the editor to every page that has a source:
   lab guide     guide/<id>.html           from tools/guide/src/<id>.html
-  lesson plan   guide/course/<id>.html    from tools/guide/course/<id>.html (a rerun's class pages, such as s1f-03, reuse
-                                          the first run's plan: edit that one)
-  homework      guide/homework/<id>.html  from tools/guide/homework/<id>.html
+  (The old lesson plans and homework pages went to the private course repository on 2026-12-26.)
 The editor is added HERE, never by the
 build, so the public site carries no Edit switch. Each Save rewrites the source, rebuilds the guide, and makes ONE COMMIT
 holding only that page (its source, its built page, any pictures), which is pushed: THE PAGE IS THEN LIVE on the public
@@ -29,8 +27,8 @@ REPO = os.path.dirname(PL)                                      # astro-labs
 IMG = os.path.join(PL, 'guide', 'img')
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8135
 MARK = 'Saved from the page editor.'
-KEY = r'(homework|guide|course)/([\w-]+)'
-FOLDER = {'homework': 'homework', 'guide': 'src', 'course': 'course'}
+KEY = r'(guide)/([\w-]+)'
+FOLDER = {'guide': 'src'}
 BOOKSITE = os.path.join(os.path.dirname(REPO), 'astro-book')     # the course site, shown at /astro-book/ (read only here)
 # the editor's colours are named for the physics pages; these are the same roles in guide.css
 CSS_VARS = ':root { --acc: var(--accent); --acc-soft: var(--accent-soft); --good: #2e7d4f; --know: var(--warn); --know-line: var(--warn-line); }\n'
@@ -160,8 +158,8 @@ class H(SimpleHTTPRequestHandler):
         if m:
             kind, pid, rev = m.groups(); src = at(kind, pid, rev)
             return self.send({'source': src, 'before': at(kind, pid, rev + '^')} if src else {'error': 'That version could not be read.'})
-        m = re.match(r'^/planetarium/guide/(?:(homework|course)/)?([\w-]+)\.html$', p)
-        kp = (m.group(1) or 'guide', m.group(2)) if m else None
+        m = re.match(r'^/planetarium/guide/([\w-]+)\.html$', p)
+        kp = ('guide', m.group(1)) if m else None
         if kp and os.path.exists(src_path(*kp)) and os.path.isfile(os.path.join(REPO, p.lstrip('/'))):
             page = open(os.path.join(REPO, p.lstrip('/')), encoding='utf8').read()
             return self.send(page.replace('</body>', INJECT % json.dumps(config(*kp, page))), 'text/html')
@@ -192,7 +190,7 @@ class H(SimpleHTTPRequestHandler):
             # one save = one commit holding ONLY this page: its source, its built page, pictures, the list of videos wanted
             # a lesson plan is also shown on the class pages of a rerun of its semester (s1f-05 shows s1-05's plan): those
             # pages, if this save changed them (and nothing else had), go in the same commit
-            paths = [rel(f), rel(built_path(kind, pid)), rel(os.path.join(GUIDE_SRC, 'videos-wanted.txt'))] + ([rel(IMG)] if os.path.isdir(IMG) else []) + sorted(reruns() - clean)
+            paths = [rel(f), rel(built_path(kind, pid))] + ([rel(IMG)] if os.path.isdir(IMG) else []) + sorted(reruns() - clean)
             git('add', '--', *[x for x in paths if os.path.exists(os.path.join(REPO, x))])
             # nothing new in the source (and no new picture): no commit, even if the rebuild changed the built page
             if git('diff', '--cached', '--quiet', '--', rel(f), *([rel(IMG)] if os.path.isdir(IMG) else []))[0]: git('reset', '-q', '--', *[x for x in paths if os.path.exists(os.path.join(REPO, x))])

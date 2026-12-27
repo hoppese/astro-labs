@@ -37,6 +37,8 @@ test('the long guides, the instructor’s notes and the keys are not in this pub
   const fs = require('node:fs'), p = require('node:path'), root = p.join(__dirname, '../../..'), d = p.join(root, 'guide'), src = p.join(__dirname, '../src');
   for (const f of fs.readdirSync(d)) { assert.doesNotMatch(f, /-whole\.html$/); if (f.endsWith('.html')) assert.doesNotMatch(fs.readFileSync(p.join(d, f), 'utf8'), /-whole\.html|data-whole|class="instr"/, f); }
   for (const f of fs.readdirSync(src)) assert.doesNotMatch(fs.readFileSync(p.join(src, f), 'utf8'), /class="instr"|<summary>Instructor/, `${f}: notes for the instructor go in the private course repository (planetarium-keys)`);
+  for (const x of ['guide/homework', 'tools/guide/homework', 'tools/guide/course']) assert.equal(fs.existsSync(p.join(root, x)), false, x);
+  for (const f of fs.readdirSync(p.join(d, 'course'))) assert.ok(fs.statSync(p.join(d, 'course', f)).size < 2500, `${f}: only a short page belongs here`);
   for (const f of ['DAYLIGHT.md', 'LABS.md', 'tools/daylight.mjs', 'tools/check-labs.mjs']) assert.equal(fs.existsSync(p.join(root, f)), false, f); assert.doesNotMatch(fs.readFileSync(p.join(root, 'js/labs/presets.js'), 'utf8'), /TRUTH/);
 });
 // ---- one object to a row, one star to a table

@@ -1,5 +1,5 @@
 """tools/guide/coursebar.py: the top bar of every page here that belongs to the PHYS 115 course site (the project and activity
-guides, the old class and homework pages): the course's own flat bar, Calendar · Bridges · Projects · Book · Sprints · Planetarium.
+guides): the course's own flat bar, Calendar · Bridges · Projects · Book · Sprints · Planetarium.
 (There is no Labs tab since 2026-12-16: Seth, "it's all in the bridges".)
 
 The course site itself lives in its own repository, astro-book (published at https://hoppese.github.io/astro-book/), on the
@@ -12,7 +12,7 @@ BOOK = os.environ.get('ASTRO_BOOK', '/astro-book/')
 if not BOOK.endswith('/'): BOOK += '/'
 
 def bar(up, active=''):
-    """up: the relative path from the page to planetarium/ ('../' from guide/, '../../' from guide/course/)."""
+    """up: the relative path from the page to planetarium/ ('../' from guide/, '../../' from a folder below it)."""
     items = [('calendar', 'Calendar', BOOK), ('bridges', 'Bridges', BOOK + 'bridge/index.html'), ('projects', 'Projects', BOOK + 'project/index.html'),
              ('book', 'Book', BOOK + 'book/index.html'), ('sprints', 'Sprints', BOOK + 'sprints/index.html'), ('planetarium', 'Planetarium', up)]
     return ('<nav class="band topnav" aria-label="Course"><div class="in">'

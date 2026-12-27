@@ -1,10 +1,9 @@
 """PHYS 115 book: the chapters of both semesters. FROZEN COPY: the book moved on 2026-12-15 to the course site's own
-repository, astro-book (src/book_data.py is the live list there). Here it only names the chapters for the old class and
-homework pages and for the pointer pages guide/book/<id>.html, which send readers to the book's new address.
+repository, astro-book (src/book_data.py is the live list there). Here it only names the chapters for the pointer pages guide/book/<id>.html, which send readers to the book's new address.
 
 A chapter:
   id      the page name (guide/book/<id>.html) and its source, tools/guide/book/<id>.html when written
-  sem     's1' or 's2' (course_data.SEMESTERS)
+  sem     's1' or 's2' (semester 1 or 2)
   title   the chapter title
   days    the class numbers (1-based, as in the schedule) the chapter goes with: their labs, kickoffs and
           homework are listed on the chapter page, and each class page links back to the chapter
