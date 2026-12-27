@@ -1,7 +1,7 @@
 {
  "note": "A copy. Do not edit: see tools/guide/sync_shell.py",
  "from": "intro-astronomy/frontier/shell",
- "commit": "b99f25dde2a876ae5a06f732809ea25ba9f8ef17",
+ "commit": "2ddddedd56cbacc94aaae2f089af9b1948c26925",
  "source": {
   "build.py": "4e57be6c746f16f1736bc969a82777ae149a1e22a44753eff2a59eeac84eab5a",
   "guide.js": "af311ff8bf6565e98f6ed9c9076f78fb63d69859e33dacba11427719fd07ac16",

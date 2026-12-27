@@ -429,7 +429,9 @@ def will(t, extra=''):
     n = lambda k: c.get(k, 0); acts = places(bare); out = [extra] if extra else []
     if marks: out.append('mark ' + many(marks, 'moment'))
     if n('send'): out.append('send ' + many(n('send'), 'reading'))
-    elif acts and (k := max(dict.fromkeys(acts), key=acts.count)) != 'guide': out.append(f'do {many(acts.count(k), "step")} ' + PLACE[k][0].lower() + PLACE[k][1:])
+    else:      # the steps of every other place, the two with the most, in the order of the page
+        L = [k for k in dict.fromkeys(acts) if k and k != 'guide']; L = [k for k in L if k in sorted(L, key=acts.count, reverse=True)[:2]]
+        for j, k in enumerate(L): out.append(('' if j else 'do ') + many(acts.count(k), 'step') + ' ' + PLACE[k][0].lower() + PLACE[k][1:])
     if n('calc'): out.append('work out ' + many(n('calc'), 'number'))
     if n('you') + n('from'): out.append('type in ' + many(n('you') + n('from'), 'box', 'boxes'))
     if n('slide'): out.append('move ' + many(n('slide'), 'slider'))
