@@ -45,7 +45,7 @@ for i, (h, a, b) in enumerate(((1.2, .031, .042), (1.55, .022, .051), (2.05, .04
     x, y = at(h); xa, ya = at(h - a); xb, yb = at(h + b); e = lambda: R.gauss(0, .2)
     v.update({f't{i}': hms(h), f'xs{i}': put(x + shift * .28 + e()), f'ys{i}': put(y - shift * .96 + e()), f'ta{i}': hms(h - a), f'xa{i}': put(xa + e()), f'ya{i}': put(ya + e()), f'tb{i}': hms(h + b), f'xb{i}': put(xb + e()), f'yb{i}': put(yb + e())})
 add('skynet-asteroid-parallax', INV + 'No real asteroid was here.', {'where': 'practice asteroid', 'k': k, 'b': 7140, 'dau': .617, 'site': 'Chapel Hill', **v})
-add('skynet-observing-project', INV + 'The practice project is the separation of a double star; the request is a sample one.', {'names': 'practice group', 'kind': 'a double star', 'mp': 90, 'ms': 40, 'fi': 'practice: one filter', 'ex': 4, 'np': 5, 'nf': 1, 'ng': 3, 'nt': 1,
+add('skynet-observing-project', INV + 'The practice project is the separation of a double star; the request is a sample one.', {'ex2': '0', 'np2': '0', 'names': 'practice group', 'kind': 'a double star', 'mp': 90, 'ms': 40, 'fi': 'practice: one filter', 'ex': 4, 'np': 5, 'nf': 1, 'ng': 3, 'nt': 1,
     **grid('m', [(w, x) for w, x in zip('AABBCC', ('13.8″', '14.3″', '14.1″', '14.6″', '13.9″', '14.0″'))], w=lambda r: 'person ' + r[0], t=lambda r: 'practice star', v=lambda r: r[1])})
 
 # ---------------------------------------------------------------- telescope guides, second semester
@@ -60,7 +60,7 @@ add('skynet-star-colors', INV + 'The stars are in no real cluster.', {'r1': .82,
 hr = [star(q + R.gauss(0, .012), m + R.gauss(0, .16), 1.27, 900) for q, m in RT for _ in range(2)] + [star(.42, 3.6, 1.27, 900), star(.46, 3.1, 1.27, 900), star(.88, -2.2, 1.27, 900)]
 add('skynet-cluster-hr', INV + 'The stars are in no real cluster.', {'bs': 6, 'bl': 90, 'vs': 4, 'vl': 60, **grid('r', [(.82, star(.82, .6, 1.27, 900)), (.64, star(.64, .3, 1.27, 900))], t=lambda r: r[0], b=lambda r: r[1][0], v=lambda r: r[1][1], p=lambda r: r[1][2]),
     **grid('s', hr, n=lambda r: hr.index(r) + 1, b=lambda r: r[0], v=lambda r: r[1], p=lambda r: r[2])})
-add('skynet-color-images', INV, {'tr': 2, 'tg': 3.5, 'tb': 9, 'gap': 3.4, 'rad': 20.6, 'sc': .62})
+add('skynet-color-images', INV, {'tl': 1, 'tr': 2, 'tg': 3.5, 'tb': 9, 'gap': 3.4, 'rad': 20.6, 'sc': .62})
 def cmd(turn, top, Z, E, tip):
     """A cluster's stars, counts per second: a main sequence from its turnoff (color, v) down, a bend above it, and red giants."""
     pts = [(turn + .02 + .055 * i ** 1.05 + R.gauss(0, .012), top + .28 * i + .02 * i * i + R.gauss(0, .07)) for i in range(13)] + [(turn + d + R.gauss(0, .01), top - u + R.gauss(0, .05)) for d, u in ((.0, .3), (.05, .65), (.14, .85), (.24, .9))] + tip

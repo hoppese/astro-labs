@@ -22,7 +22,7 @@ needs: Your table and diagram from the <a href="skynet-cluster-hr.html">cluster 
 </section>
 <section id="request" data-part="project" data-min="14">
   <h2>Request your clusters</h2>
-  <!--OLD request all-->
+  <p>Plan the request here first. Skynet charges for every second, and counts at least 1 second for each picture.</p>
   <!--FIELDS Your three clusters
   y | The young open cluster | | text
   o | The older open cluster | | text
@@ -30,13 +30,15 @@ needs: Your table and diagram from the <a href="skynet-cluster-hr.html">cluster 
   -->
   <!--GRID x | The exposure times of your two new clusters
   head: Cluster
-  col: bs | B, short | s | min=0.001 | max=3600
-  col: bl | B, long | s | min=0.001 | max=3600
-  col: vs | V, short | s | min=0.001 | max=3600
-  col: vl | V, long | s | min=0.001 | max=3600
+  col: bs | B, short | s | min=0.001 An exposure is longer than that. | max=60 A short exposure is for the bright stars. | cost=1
+  col: bl | B, long | s | min=0.001 An exposure is longer than that. | max=300 Five minutes is the longest you need here. | cost=1
+  col: vs | V, short | s | min=0.001 An exposure is longer than that. | max=60 A short exposure is for the bright stars. | cost=1
+  col: vl | V, long | s | min=0.001 An exposure is longer than that. | max=300 Five minutes is the longest you need here. | cost=1
   row: The older open cluster
   row: The globular
   -->
+  <!--COST 25-->
+  <!--OLD request all-->
   <!--CHECK bv
   ? For each cluster you ask for B and V, each with ___.
   + a short and a long exposure ::

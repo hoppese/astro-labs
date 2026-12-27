@@ -65,4 +65,4 @@ document.addEventListener('paste', (e) => {
 })();
 
 // The planetarium on a phone: its panels cover the sky.
-(function () { if (Math.min(screen.width, innerWidth) > 700) return; document.querySelectorAll('a.go.beside').forEach((a) => { const p = document.createElement('p'); p.className = 'small-screen'; p.textContent = 'Use a laptop or a large tablet for the planetarium. On a phone its panels cover most of the sky, and measuring is hard.'; a.closest('p').after(p); }); })();
+(function () { if (Math.min(screen.width, innerWidth) > 700) return; document.querySelectorAll('a.go.beside').forEach((a) => { const p = document.createElement('p'); p.className = 'small-screen'; p.textContent = 'Use a laptop or a large tablet for this. On a phone the panels cover most of the picture, and measuring is hard.'; a.closest('p').after(p); }); })();

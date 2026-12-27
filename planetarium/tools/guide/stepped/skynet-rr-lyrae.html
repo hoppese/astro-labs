@@ -21,6 +21,12 @@ left: curve 1
 </section>
 <section id="request" data-part="project" data-min="12">
   <h2>Part A. One image an hour, for a week</h2>
+  <p>Plan the request here first. Skynet charges for every second, and counts at least 1 second for each picture.</p>
+  <!--FIELDS The class’s plan, for one telescope
+  ni | Pictures in the week, one an hour | pictures | strict | min=5 | max=90 Only the dark hours count: about 60 in a week.
+  es | Exposure time of one picture | s | min=0.001 An exposure is longer than that. | max=90 A minute is enough for this star. | cost=ni
+  -->
+  <!--COST 80-->
   <!--OLD request 1-3-->
   <!--FIELDS Your log
   log | What came back | | text | opt
@@ -76,6 +82,7 @@ left: curve 1
   y: s.m | magnitude
   flip: y
   fit: m0 - A * sin(360 * (x - x0) / P)
+  close: 0.5
   slider: P | Period P | 0.2 | 1.2 | 0.0005 | 0.9 | days
   slider: A | Amplitude | 0 | 1 | 0.01 | 0.2 | magnitudes
   slider: m0 | Middle value | 10 | 18 | 0.02 | 14 |

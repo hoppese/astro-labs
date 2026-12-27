@@ -208,7 +208,7 @@ def boxes(t):
         return out
     def kind(tag, x):
         if not tag: return 'gap' if not x.strip() else ''
-        if re.match(r'<table class="rec flds"|<div class="(?:gridw|wr|shot|view)"|<figure class="plot"', x): return 'own' if re.search(ACTS, x) else 'show'
+        if re.match(r'<table class="rec flds"|<div class="(?:gridw|wr|shot|view|cost)"|<figure class="plot"', x): return 'own' if re.search(ACTS, x) else 'show'
         return 'steps' if x.startswith('<div class="steps">') else 'show' if x.startswith('<div class="earlier"') else ''
     P = pieces(t); out, i = '', 0
     while i < len(P):
@@ -295,7 +295,7 @@ def steps(t, home, log=None, none=None):
 
 # ------------------------------------------------------------------ how a box gets filled
 BY = {'send': 'Arrives when you press Send to guide.', 'you': 'You type this.', 'given': 'Given.', 'name': 'Fills itself in with your first reading.', 'write': 'You write this.', 'slide': 'You move this slider.', 'pick': 'You choose this.'}
-SHORT = {'send': 'arrives by <b>Send</b>', 'you': 'you type this', 'given': 'given', 'name': 'fills itself in', 'calc': '<b>you</b> work this out', 'page': 'the guide works this out', 'from': 'from an earlier guide', 'write': 'you write this'}
+SHORT = {'send': 'arrives by <b>Send</b>', 'you': 'you type this', 'given': 'given', 'name': 'fills itself in', 'calc': '<b>you</b> work this out', 'page': 'the guide works this out', 'from': 'from an earlier guide', 'write': 'you write this', 'along': 'arrives with the reading'}
 at = lambda x, k: (lambda m: H.unescape(m[1]) if m else None)(re.search(rf' data-{k}="([^"]*)"', x))
 def by(x, row=0, hand=0, named=()):
     if at(x, 'slider'): return 'slide'
@@ -378,7 +378,7 @@ def captions(body, title=lambda g: ''):
         for x in re.findall(r'<(?:input|textarea|select)\b[^>]*class="fld"[^>]*>', sec):
             f = at(x, 'f'); l = re.sub(r'\s+', ' ', re.sub(r'<small>.*?</small>|<[^>]+>', '', at(x, 'label') or '')).strip(); label[f] = l; part[f] = n
             if (m := re.match(r'(\w+?)_(\w+?)_\d+$', f)): label.setdefault(m[1] + '_' + m[2], l.split(': ', 1)[-1]); part.setdefault(m[1] + '_' + m[2], n)
-    stamps = set(re.findall(r' data-stamp="(\w+)"', body)); named = {v for v in re.findall(r' data-of="(\w+)"', body) if v in label} | stamps
+    stamps = set(re.findall(r' data-stamp="(\w+)"', body)); named = {v for v in re.findall(r' data-of="(\w+)"', body) if v in label} | stamps; along = {(m_[1], m_[3]) for m_ in re.findall(r'(?=( data-f="(\w+?)_\w+?_1"[^>]* data-elapsed="(\w+)"))', body) for m_ in [(None, m_[1], None, m_[2])]}      # a column that is filled along with a reading in its row
     def src(x, here, short=False):
         f = at(x, 'f'); m = re.match(r'(\w+?)_(\w+?)_\d+$', f); names = []
         for q in re.findall(r'[A-Za-z]\w*', re.sub(r'\d[\d.]*e[+-]?\d+', '', at(x, 'calc') or '')):
@@ -422,7 +422,7 @@ def captions(body, title=lambda g: ''):
         def grid(g):
             w = g[0]; hand = int(at(w, 'hand') or 0); ks = {}
             def one(c):
-                f = re.match(r'(\w+?)_(\w+?)_(\d+)$', at(c[0], 'f')); k = by(c[0], int(f[3]), hand, named); ks.setdefault(f[2], []).append(k)
+                f = re.match(r'(\w+?)_(\w+?)_(\d+)$', at(c[0], 'f')); k = 'along' if (f[1], f[2]) in along else by(c[0], int(f[3]), hand, named); ks.setdefault(f[2], []).append(k)
                 w_ = said(c[0]) if k == 'calc' else ''; return c[0].replace('<input class="fld"', f'<input class="fld" data-by="{k}"' + (f' data-words="{w_.replace(chr(34), "&quot;")}"' if w_ else '') + f' aria-describedby="by-{f[1]}-{f[2]}"', 1)
             w = re.sub(r'<input class="fld"[^>]*>', one, w); gid = at(w, 'g')
             def col(c, l):

@@ -25,9 +25,16 @@ left: steps 3
 </section>
 <section id="request" data-part="project" data-min="5">
   <h2>Your Venus requests</h2>
+  <p>Plan the request here first. Skynet charges for every second, and counts at least 1 second for each picture.</p>
+  <!--FIELDS Your group’s plan
+  nd | Dates your group asks for | dates | strict | min=1 | max=10 That is far more than one group’s share.
+  np | Pictures on each date | pictures | strict | min=1 | max=10 Three are enough to pick the sharpest.
+  ve | Exposure time of one picture | s | min=0.001 An exposure is longer than that. | max=1 Venus needs a small part of a second. | cost=nd * np
+  -->
+  <!--COST 3-->
   <!--OLD request 1-3-->
   <!--FIELDS Your dates
-  n | How many dates came back |
+  n | How many dates came back | dates | strict | min=1 | max=30 There are not that many dates in this project.
   miss | Dates that never came | | text | opt
   -->
   <!--CHECK fixed
@@ -159,7 +166,7 @@ left: steps 3
   - only the size :: Open “What does the work?”
   -->
 </section>
-<section id="crescent" data-part="project" data-min="8">
+<section id="crescent" data-part="project" data-min="8" data-skip="No crescent pictures from class?">
   <h2>The crescent you could not get</h2>
   <!--OLD crescent 1-3-->
   <!--WRITE cres | Do the crescents continue your pattern? Does size × distance come out the same?-->

@@ -185,7 +185,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
             return (f'<div class="view"><label for="f-{i}"><b>{ask}</b></label> <select class="fld" id="f-{i}" data-f="{i}" data-label="{esc(ask)}" data-unit="" data-text="1" data-view="{esc(keys)}" data-count="{count}">' + ''.join(f'<option value="{esc(s.strip())}">{s.strip()}</option>' for s in stars.split(';'))
                     + '</select> <button type="button" class="mini next">Next star ›</button> <button type="button" class="mini clear">Clear this star’s numbers…</button><p class="u">Each star keeps its own numbers. Go back to one at any time.</p><p class="u" role="status"></p></div>')
         body = re.sub(r'<!--VIEW (.*?)-->', view, body, flags=re.S)
-        body = re.sub(r'<!--(SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|SHOT|OPEN)\b ?([^\n]*?)(?:\n(.*?))?-->', lambda x: SH.BLOCK[x[1]](x[2].strip(), [l.strip() for l in (x[3] or '').split('\n') if l.strip()], seen), body, flags=re.S)
+        body = re.sub(r'<!--(SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|COST|SHOT|OPEN)\b ?([^\n]*?)(?:\n(.*?))?-->', lambda x: SH.BLOCK[x[1]](x[2].strip(), [l.strip() for l in (x[3] or '').split('\n') if l.strip()], seen), body, flags=re.S)
         body, bare = ranged(body); nolimits.extend(f'{gid}: {b}' for b in bare)
         for u, w in {'°': 'degrees', '′': 'arcminutes', '″': 'arcseconds'}.items(): body = body.replace(f'<small>{u}</small>', f'<small>{w}</small>')      # alone under a heading the marks look like specks
         if re.search(r'<!--[A-Z]', body): stop(gid, 'unknown block ' + re.search(r'<!--[^\n]*', body)[0])

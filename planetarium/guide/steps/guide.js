@@ -43,12 +43,17 @@
     const n = m[3] ? +('.' + m[3]) : +(m[1].replace(/,/g, '') + '.' + (m[2] || '0')), k = x / n, e = Math.log10(k); if (!n || Math.abs(e - Math.round(e)) > 1e-9) return 0;
     const d = m[3] || m[2]; return k * (d ? 10 ** -d.length : 10 ** /0*$/.exec(m[1].replace(/,/g, ''))[0].length);
   }
-  /** Does the typed answer t fit v? 'good'; 'more': rounded too far for the next step; 'miss'. A correctly rounded answer is right.
-      keep: the next step needs it within tol. slack: how far v itself may be out because the numbers before it were rounded. */
+  /** Does the typed answer t fit v, what the student's own numbers give? 'good'; 'more': v rounded, but too far; 'miss'.
+      Within tol (2% unless the box says otherwise). A rounded v is right too, as long as the rounding itself moves it by no more than 2.5%: 45,000 for 44,735, but not 40,000.
+      keep: the next step needs it within tol, however it was rounded. slack: how far v itself may be out because the numbers before it were rounded. */
   function judge(t, v, tol = 0.02, keep = false, slack = 0) {
-    const d = Math.abs(parse(t) - v), a = Math.abs(v); if (d <= tol * a + Math.min(slack, 0.15 * a) + 1e-12) return 'good';
-    return d <= unit(t) / 2 * (1 + 1e-9) ? (!keep && d <= 0.2 * a ? 'good' : 'more') : 'miss';
+    const d = Math.abs(parse(t) - v), a = Math.abs(v); if (d <= tol * a + Math.min(slack, 0.05 * a) + 1e-12) return 'good';
+    return d <= unit(t) / 2 * (1 + 1e-9) && d <= 0.5 * a ? (!keep && d <= 0.025 * a ? 'good' : 'more') : 'miss';
   }
+  /** Telescope time in dollars and in words, at $75 for an hour of exposure. */
+  const dollars = (s) => { const d = s / 48; return d < 0.15 ? 'a few cents' : `about $${d < 10 ? d.toFixed(2) : Math.round(d).toLocaleString('en-US')}`; }, lasting = (s) => (s >= 5400 ? `${+(s / 3600).toFixed(1)} hours` : s >= 120 ? `${+(s / 60).toFixed(s < 600 ? 1 : 0)} minutes` : `${Math.max(1, Math.round(s))} second${Math.round(s) > 1 ? 's' : ''}`);
+  /** Seconds that are paid for: Skynet counts at least one second for each picture. */
+  const paid = (s, n) => Math.max(1, s) * n;
   function when(t) {
     t = String(t || '').replace(/\u2212/g, '-').trim(); if (/^\d{7}(\.\d+)?$/.test(t)) return { s: (Number(t) - 2440587.5) * 86400, abs: true };
     const dd = /^([+-]?\d{1,6})-(\d{1,2})-(\d{1,2})(?: *UTC)?$/.exec(t); if (dd) { const d = new Date(0); d.setUTCFullYear(+dd[1], dd[2] - 1, +dd[3]); return { s: d.getTime() / 1000 + 43200, abs: true, day: true }; }
@@ -66,7 +71,7 @@
   const blank = (t, long) => !/[\p{L}\d]/u.test(t) || /^[x\W_]*$/i.test(t) && !/[^\x00-\x7f]/.test(t) || !!long && !/\p{L}{2}|\d/u.test(t);
   /** Is n so far outside min..max that it cannot be a reading at all? A little outside is only marked: the ranges are wide, but they are not laws. */
   function absurd(n, min, max) { const lo = parse(min), hi = parse(max), w = hi - lo; return Number.isFinite(lo) && n < (lo > 0 ? lo / 2 : lo - (w || 0)) || Number.isFinite(hi) && n > hi + (Number.isFinite(w) ? w : Math.abs(hi)); }
-  const api = { blank, absurd, parse, show, work, spell, unit, judge, names, when, csv, fnv, readSaved };
+  const api = { blank, absurd, parse, show, work, spell, unit, judge, dollars, lasting, paid, names, when, csv, fnv, readSaved };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   const doc = document, main = doc.querySelector('main[data-guide]'); if (!main) return;
@@ -102,6 +107,16 @@
     i.addEventListener('change', () => { const h = /^\s*(\d+):(\d\d):(\d\d)\s*$/.exec(i.value), c = h && i.dataset.text == null && /^(min|s|days?|d)$/.test(i.dataset.unit) && L.convert(h[1] * 3600 + h[2] * 60 + +h[3], 's', i.dataset.unit.replace(/^days?$/, 'd')); if (c) { set(i, String(+c.value.toPrecision(6))); refresh(); save(); } });
     i.addEventListener('input', () => { set(i, i.value.trim() === '' ? '' : i.value); refresh(); save(); });
   });
+  // ---- readings sent in the wrong order: a numbered row can be taken out (the rows below move up), a table with times can be put in their order, and the boxes of one drawing or instant emptied
+  const keep_ = (i) => ({ v: i.value, src: M.src[i.dataset.f], how: M.how[i.dataset.f] }), lay = (i, k) => { set(i, k ? k.v : '', k && k.src); if (k && k.how) M.how[i.dataset.f] = k.how; };
+  $$('.grid').forEach((g) => {
+    const R = $$('tbody tr', g), bar = g.parentElement.querySelector('.gbar'); if (R.length < 2 || !R.every((r, k) => r.dataset.row === String(k + 1)) || $$('.fld', g).some((i) => i.dataset.given != null) || !$$('.fld[data-get]', g).length) return;
+    const own = (r) => $$('.fld', r).filter((i) => !i.readOnly), all = () => R.map((r) => own(r).map(keep_)), write = (l) => { R.forEach((r, k) => own(r).forEach((i, j) => lay(i, l[k] && l[k][j]))); refresh(); save(); };
+    R.forEach((r, k) => { const b = el('button', { type: 'button', class: 'rowx', title: `Take row ${k + 1} out: the rows below move up`, 'aria-label': `Take row ${k + 1} out` }, '✕'); b.onclick = () => { if (!confirm(`Take row ${k + 1} out? The rows below move up.`)) return; const l = all(); l.splice(k, 1); write(l); }; r.querySelector('th').append(' ', b); });
+    const moment = (r) => { const t = r.querySelector('.fld[data-get="time"]'), w = t && when(t.value), h = $$('.fld[data-get]', r).map((i) => how(i)).find((x) => x && Number.isFinite(x.t)); return w && w.abs ? w.s : h ? h.t : NaN; };
+    const s = el('button', { type: 'button', class: 'mini' }, 'Put the rows in order of time'); s.onclick = () => { const l = all(), t = R.map(moment), o = l.map((_, k) => k).filter((k) => l[k].some((x) => x.v.trim())); o.sort((a, b) => (Number.isFinite(t[a]) ? t[a] : 1e99) - (Number.isFinite(t[b]) ? t[b] : 1e99) || a - b); write(o.map((k) => l[k])); }; bar.append(' ', s);
+  });
+  $$('.flds').forEach((t) => { const l = $$('.fld', t).filter((i) => i.dataset.get && !i.dataset.name); if (l.length < 4) return; const all_ = $$('.fld', t).filter((i) => !i.readOnly && !i.dataset.slider), b = el('button', { type: 'button', class: 'mini' }, 'Empty these boxes…'); b.onclick = () => { if (!confirm('Empty all the boxes of this table? Then send its readings again.')) return; all_.forEach((i) => set(i, '')); refresh(); save(); }; t.after(el('p', { class: 'gbar' }, b)); });
   $$('select[data-view]').forEach((s) => {
     const keys = s.dataset.view.split(' '), mine = (f) => keys.some((k) => f === k || f.startsWith(k + '_')), names_ = [...s.options].map((o) => o.value), bar = s.closest('.view'), say_ = bar.querySelector('[role=status]'); let now = s.value; if (M.v[s.dataset.f] == null) M.v[s.dataset.f] = now;
     const kept = () => JSON.stringify(Object.fromEntries(['v', 'src', 'how'].map((q) => [q, Object.fromEntries(Object.entries(M[q]).filter(([f]) => mine(f)))]))), many = (v) => Object.keys(v).filter((f) => f.startsWith(s.dataset.count + '_')).length;
@@ -115,7 +130,7 @@
   });
   // what the page says about one box: k is 'good', 'miss', 'more' (rounded too far), 'type' (not a number), 'wait' or '' (the sum so far).
   // It compares only with the student's own numbers, never with the activity's answer.
-  const BAD = { miss: 'does not fit', more: 'rounded too far', type: 'not a number', word: 'not an answer yet' }, wrong = new Map();
+  const BAD = { miss: 'does not fit', more: 'not close enough', type: 'not a number', word: 'not an answer yet' }, wrong = new Map();
   const FX = { aberration: 'Annual aberration', parallax: 'Parallax', properMotion: 'Proper motion', lightTime: 'Light-travel time', refraction: 'Refraction', flat: 'Divide by the continuum' };
   const suns = (on) => (on ? 'the Sun’s disk' : 'the stars');
   const setting = (i, fx) => { const w = own1(i, 'fx'), q = w && fx && w.map((x) => x.split(':')).find(([k, v]) => typeof fx[k] === 'boolean' && fx[k] !== (v === 'on')); return q && q[0] === 'flat' ? `“Divide by the continuum” was ${fx.flat ? 'ticked' : 'not ticked'} when it was read. ${fx.flat ? 'Take the tick away' : 'Tick it'} in the Spectrograph card, then measure again` : q && q[0] === 'sunDisk' ? `“Line up on” was set to ${suns(fx.sunDisk)} when it was measured. In the Two observers card, set “Line up on” to ${suns(!fx.sunDisk)}, then measure again` : q ? `${FX[q[0]]} was ${q[1] === 'on' ? 'off' : 'on'} when it was read, and this box is for ${FX[q[0]].toLowerCase()} ${q[1]}` : ''; };
@@ -139,6 +154,7 @@
     if (t && d.must) { const [, re, w] = /^(\S+) +(.*)$/.exec(d.must); if (!new RegExp(re).test(t)) return { k: 'miss', t: w }; }      // must=^[+-] words: how it has to be written
     if (d.text != null) { const x = tw && when(t); if (tw && x && tw.every((q) => q && q.abs === x.abs) && !x.day && (x.s < Math.min(tw[0].s, tw[1].s) - (tw[0].day || tw[1].day ? 43200 : 1) || x.s > Math.max(tw[0].s, tw[1].s) + (tw[0].day || tw[1].day ? 43200 : 1))) return { k: 'miss', t: `That moment is not between “${label(near(i)(bt[0]))}” and “${label(near(i)(bt[1]))}”. Look again.` }; 
       if (t) { const y = when(t), a = own1(i, 'after'), z = a && boxTime(i, a[0]); if (y && z && y.abs === z.abs && y.abs && y.s <= z.s && !(y.day || z.day)) return { k: 'miss', t: `This moment is not later than “${label(near(i)(a[0]))}” (${near(i)(a[0]).value}). Are the two the wrong way round?` };
+        const dy = (u) => { const q = when(u); return q && q.abs ? q : when(u + ', 2000') || when(u + '/2000'); }, b_ = a && near(i)(a[0]), d1 = b_ && dy(b_.value.trim()), d2 = a && dy(t); if (d1 && d2 && d1.day && d2.day && d2.s < d1.s) return { k: 'miss', far: true, t: `This date is before “${label(b_)}” (${b_.value}).` };
         const h = d.halfway && y && y.abs && d.halfway.split('/').map((q) => q.split(',').map((c) => when((F[c.trim()] || {}).value))).filter((q) => q.every((c) => c && c.abs)); if (h && h.length && !h.some(([p, q]) => Math.abs((p.s + q.s) / 2 - y.s) <= 120)) return { k: 'miss', t: 'This is not half-way between your two contacts, at either place. Is it in UTC, as they are?' };
         // largest=Tahiti:c_D_1,Vardø:c_D_2: the one the student names should have the largest of the student's own numbers
         const w = d.largest && d.largest.split(',').map((q) => q.split(':')).map(([nm, q]) => [nm, g(q)]), said = w && w.filter(([nm]) => plainName(t).includes(plainName(nm))); if (said && said.length === 1 && w.every((q) => Number.isFinite(q[1])) && said[0][1] < Math.max(...w.map((q) => q[1]))) return { k: 'miss', t: 'Your own numbers say otherwise. Look at them again.' };
@@ -146,6 +162,8 @@
         const c = how(i); if (c && c.w && !(Number.isFinite(n) && (d.min || d.max || d.fits))) return { k: '', t: 'On the clock of that place: ' + c.w }; }
       if (!Number.isFinite(n) || !(d.above || d.below || d.min || d.max || d.fits)) return null; }
     if (tw && d.text == null && Number.isFinite(n) && tw.every(Boolean) && tw[0].abs === tw[1].abs) { const yr = /^(yr|years?)$/.test(d.unit) && 31557600, c = yr ? { value: n * yr } : L.convert(n, d.unit, 's'), u = yr ? { value: unit(t) / 2 * yr } : L.convert(unit(t) / 2, d.unit, 's'), dy = tw[0].day && tw[1].day ? 600 : tw[0].day || tw[1].day ? 86400 : 2; let q = Math.abs(tw[1].s - tw[0].s); if (!tw[0].abs && tw[1].s < tw[0].s) q = 86400 - q; if (c && Math.abs(c.value - q) > Math.max(dy, tw[0].day && tw[1].day ? 0 : 0.003 * q, u ? u.value * (tw[0].day && tw[1].day && !yr ? 0.2 : 1.01) : 0)) return { k: 'miss', t: `This is not the time between your “${label(near(i)(bt[0]))}” and “${label(near(i)(bt[1]))}”. Look again.` }; }
+    // cost=25 (how many pictures of this exposure time) or strict: outside min..max the next part stays closed, and an exposure says what it would have cost
+    if (t && !i.readOnly && Number.isFinite(n) && ('cost' in d || 'strict' in d)) for (const [o, s] of [['min', -1], ['max', 1]]) if (d[o]) { const [, a, w] = /^(\S+) *(.*)$/.exec(d[o]); if ((n - Number(a)) * s > 0) { const k = 'cost' in d ? work(d.cost, g) : NaN, c = paid(n, k); return { k: 'miss', far: true, t: `${s > 0 && Number.isFinite(k) ? `That is ${lasting(c)} of telescope time${k > 1 ? ` for ${k} pictures` : ''}, ${dollars(c)}. ` : ''}${w || 'That cannot be right here. Look at it again.'}` }; } }
     // a number that cannot be, however it came about: a sum that fits its numbers is no excuse, one of those is wrong then
     if (t && !i.readOnly && Number.isFinite(n) && absurd(n, (d.min || '').split(' ')[0], (d.max || '').split(' ')[0])) { const w = /^\S+ *(.*)$/.exec(n < Number(d.min ? d.min.split(' ')[0] : -Infinity) ? d.min : d.max || d.min)[1]; return { k: 'miss', far: true, t: (w || 'That cannot be right here.') + ' Look at your numbers again.' }; }
     const lk = t && own1(i, 'like'); if (lk) { const [q, tol] = lk[0].split(' '), v = g(q); if (Number.isFinite(v) && Number.isFinite(n) && Math.abs(n - v) > tol * Math.abs(v)) return { k: 'miss', t: `This and “${label(near(i)(q))}” (${near(i)(q).value}) should be nearly the same. Look at both again.` }; }
@@ -161,11 +179,11 @@
       for (const [o, s, w] of [['above', -1, 'larger'], ['below', 1, 'smaller']]) if (own1(i, o)) { const z = own1(i, o)[0], v = g(z), b = near(i)(z); if (Number.isFinite(v) && (n - v) * s >= 0) return { k: 'miss', t: `This should be ${w} than “${label(b)}” (${b.value}).` }; }
     }
     if (!f) return null; const v = work(f, g); if (!Number.isFinite(v)) return { k: 'wait', t: '' };
-    const line = spell(f, g, (q) => (near(i)(q) || {}).value) + ' = '; if (byPage(i)) return /^\w+$/.test(f) ? null : { k: '', t: line + show(v) }; 
+    const line = spell(f, g, (q) => (near(i)(q) || {}).value) + (Number.isFinite(n) && Math.abs(n - v) > unit(t) / 2 * (1 + 1e-9) ? ' ≈ ' : ' = '); if (byPage(i)) return /^\w+$/.test(f) ? null : { k: '', t: line + show(v) }; 
     // an empty box: the formula in names (data-words, from the build), never with the numbers in it. Putting them in is the student's work; so is finding the slip.
     const say_ = d.words ? d.words : ''; if (!t) return say_ && i.closest('.grid') ? { k: '', t: `Work it out: ${say_}.` } : null;
-    const slack = names(f).reduce((s, q) => { const b = near(i)(q); if (!b || !b.dataset.calc || 'keep' in b.dataset || byPage(b)) return s; const u = work(f, (z) => (z === q ? g(z) + unit(b.value) / 2 : g(z))); return s + (Number.isFinite(u) ? Math.abs(u - v) : 0); }, 0);
-    const k = judge(t, v, +(d.tol || 0.02), 'keep' in d, slack), from = k === 'good' && [...wrong.keys()].find((b) => b !== i && b.dataset.text == null && names(f).some((q) => near(i)(q) === b || (!near(i)(q) && b.dataset.f.startsWith(q + '_')))); if (from) return { k: 'held', t: `${line}${t}. The arithmetic fits, but “${label(from)}” (${from.value}), which it uses, is marked. Mend that one first.` }; const ag = k === 'good' && /^(\S+?),([\d.]+) +(.*)$/.exec(d.agree || ''), av = ag ? g(ag[1]) : NaN; if (Number.isFinite(av) && Math.abs(v - av) > ag[2] * Math.abs(av)) return { k: 'miss', t: `${line}${t}. ${ag[3]}` }; return { k, t: { good: `${line}${t} ✓ the arithmetic fits.`, more: 'This is about right, but rounded too far. Keep one more digit.', miss: `This does not fit your numbers. Work it out again${say_ ? ': ' + say_ : ''}.` }[k] };
+    const slack = names(f).reduce((s, q) => { const b = near(i)(q); if (!b || !b.dataset.calc || 'keep' in b.dataset || byPage(b)) return s; const w = g(q), e = Math.min(unit(b.value) / 2, Math.max(0.02, +(b.dataset.tol || 0.02)) * Math.abs(w)), u = work(f, (z) => (z === q ? w + e : g(z))); return s + (Number.isFinite(u) ? Math.abs(u - v) : 0); }, 0);
+    const k = judge(t, v, +(d.tol || 0.02), 'keep' in d, slack), from = k === 'good' && [...wrong.keys()].find((b) => b !== i && b.dataset.text == null && names(f).some((q) => near(i)(q) === b || (!near(i)(q) && b.dataset.f.startsWith(q + '_')))); if (from) return { k: 'held', t: `${line}${t}. The arithmetic fits, but “${label(from)}” (${from.value}), which it uses, is marked. Mend that one first.` }; const ag = k === 'good' && /^(\S+?),([\d.]+) +(.*)$/.exec(d.agree || ''), av = ag ? g(ag[1]) : NaN; if (Number.isFinite(av) && Math.abs(v - av) > ag[2] * Math.abs(av)) return { k: 'miss', t: `${line}${t}. ${ag[3]}` }; const ac = k === 'good' && /^([\d.e+-]+),([\d.e+-]+) +(.*)$/.exec(d.accept || ''); if (ac && (n < +ac[1] || n > +ac[2])) return { k: 'look', t: `${line}${t}. The arithmetic fits. ${ac[3]}` }; return { k, t: { good: `${line}${t} ✓ the arithmetic fits.`, more: 'This is not close enough to what your numbers give. If you rounded it, keep more digits.', miss: `This does not fit your numbers. Work it out again${say_ ? ': ' + say_ : ''}.` }[k] };
   }
   /** The lines under the boxes. Under a table: one for every box that does not fit, and one for the box in use. */
   function hows() {
@@ -173,7 +191,8 @@
       const grid = doc.getElementById('g-' + h.dataset.for), put = (l) => { const s = l.map((w) => w.k + w.t).join('|'); if (h.dataset.now === s) return; h.dataset.now = s; h.replaceChildren(...l.map((w) => el('div', { class: w.k === 'good' ? 'good' : BAD[w.k] ? 'miss' : null }, w.t))); };
       if (!grid) { const w = F[h.dataset.for] && about(F[h.dataset.for]); put(w && w.t ? [w] : []); return; }
       const all = $$('.fld', grid), a = doc.activeElement, sums = all.filter((x) => x.dataset.calc && !byPage(x)), say = (x) => { const w = about(x), n = label(x); return w && w.k !== 'wait' && { k: w.k, t: (/^\d/.test(n) ? 'Row ' : '') + n + ': ' + w.t }; };
-      const use = all.includes(a) && a.dataset.calc && say(a) ? a : sums.find((x) => !x.value && say(x)) || sums.filter((x) => x.value).pop(); put([...all.filter((x) => x !== use && wrong.has(x)), ...(use ? [use] : [])].map(say).filter(Boolean));
+      const use = all.includes(a) && a.dataset.calc && say(a) ? a : sums.find((x) => !x.value && say(x)) || sums.filter((x) => x.value).pop(); const same_ = [...new Set(all.filter((x) => x.dataset.signs).map((x) => cell(x).c))].map((c) => { const l = all.filter((x) => cell(x).c === c && Number.isFinite(parse(x.value))); return l.length >= 6 && (l.every((x) => parse(x.value) > 0) || l.every((x) => parse(x.value) < 0)) ? { k: 'note', t: l[0].dataset.signs } : null; });
+      put([...[...all.filter((x) => x !== use && wrong.has(x)), ...(use ? [use] : [])].map(say), ...same_].filter(Boolean));
     });
   }
   main.addEventListener('focusin', (e) => { if (e.target.matches('.grid .fld')) hows(); });
@@ -182,12 +201,21 @@
   const unskip = () => steps.forEach((s, k) => { if (skipped(s) && s.skipPaint && begun(s) && !need(k, true).all.length) { M.c.delete('skip:' + s.id); s.skipPaint(); save(); } });
   function refresh() {
     unskip();
-    for (let k = 0; k < 3; k++) Object.values(F).forEach((i) => { if (byPage(i)) { const g = getter(i), ns = names(i.dataset.calc), v = ns.every((n) => { const x = g(n); return Array.isArray(x) ? x.some(Number.isFinite) : Number.isFinite(x); }) ? work(i.dataset.calc, g) : NaN; i.full = v; i.value = Number.isFinite(v) ? show(v, 'keep' in i.dataset ? 6 : 4) : ''; if (i.value) M.v[i.dataset.f] = i.value; else delete M.v[i.dataset.f]; } });
+    // the rows the page works out wait for the ones above that are the student's: shown before, they give the method and the size of the answer away
+    const waits = (i) => { const c = cell(i); if ('page' in i.dataset || !c) return false; for (let r = 1; r <= c.hand; r++) { const b = F[`${c.g}_${c.c}_${r}`]; if (b && b.dataset.calc && !b.value.trim() && Number.isFinite(work(b.dataset.calc, getter(b)))) return true; } return false; };
+    for (let k = 0; k < 3; k++) Object.values(F).forEach((i) => { if (byPage(i)) { if (waits(i)) { i.full = NaN; i.value = ''; delete M.v[i.dataset.f]; return; } const g = getter(i), ns = names(i.dataset.calc), v = ns.every((n) => { const x = g(n); return Array.isArray(x) ? x.some(Number.isFinite) : Number.isFinite(x); }) ? work(i.dataset.calc, g) : NaN; i.full = v; i.value = Number.isFinite(v) ? show(v, 'keep' in i.dataset ? 6 : 4) : ''; if (i.value) M.v[i.dataset.f] = i.value; else delete M.v[i.dataset.f]; } });
     Object.values(F).forEach((i) => {
       const w = about(i), bad = !!w && !!BAD[w.k]; i.far = !!(w && w.far); wrong.delete(i); if (bad) wrong.set(i, w.k); i.classList.toggle('bad', bad); i.classList.toggle('fits', !!w && w.k === 'good'); i.setAttribute('aria-invalid', bad); i.classList.toggle('sent', !!M.src[i.dataset.f]); i.title = M.src[i.dataset.f] ? 'From ' + M.src[i.dataset.f] + '. You can change it.' : '';
       if (i.dataset.slider) { i.nextElementSibling.textContent = (i.dataset.unit === 'yr' ? i.value : show(+i.value)) + (i.dataset.unit ? ' ' + i.dataset.unit : ''); }
     });
-    $$('.grid[data-night]').forEach(nightBar); $$('.gridw').forEach((g) => g.classList.toggle('wide', g.scrollWidth > g.clientWidth + 2)); hows(); $$('.plot').forEach((g) => { draw(g); squares(g); }); paint(); sheet();
+    $$('.cost').forEach(costs); $$('.grid[data-night]').forEach(nightBar); $$('.gridw').forEach((g) => g.classList.toggle('wide', g.scrollWidth > g.clientWidth + 2)); hows(); $$('.plot').forEach((g) => { draw(g); squares(g); }); paint(); sheet();
+  }
+
+  /** COST limit: what the exposures of this part add up to, before Submit is pressed. Over the limit (dollars) the next part stays closed. */
+  function costs(p) {
+    const l = $$('.fld[data-cost]', p.closest('section')).filter((i) => i.value.trim()), t = l.map((i) => paid(parse(i.value), work(i.dataset.cost, getter(i)))), s = t.reduce((a, b) => a + b, 0), lim = +p.dataset.limit, bad = l.some((i) => i.far);
+    const w = !l.length || !Number.isFinite(s) ? 'Fill in the boxes above: what the request costs appears here.' : `Your request so far: ${lasting(s)} of telescope time, ${dollars(s)}.` + (bad ? ' Mend the marked number before you ask for anything.' : s / 48 > lim ? ` That is far more than planned (${dollars(lim * 48)} at most). Take fewer or shorter pictures, or ask your professor.` : ' Compare it with the cost on Skynet’s form before you press Submit.');
+    p.over = Number.isFinite(s) && s / 48 > lim; p.classList.toggle('over', p.over || bad); if (p.textContent !== w) p.textContent = w;
   }
 
   // ------------------------------------------------------------------ checks
@@ -224,7 +252,8 @@
     c.onpointermove = c.onpointerdown = (e) => { const r = c.getBoundingClientRect(), n = dots.map((p) => [Math.hypot(p[0] - e.clientX + r.left, p[1] - e.clientY + r.top), p]).sort((p, q) => p[0] - q[0])[0], tr = n && n[0] < 14 && doc.querySelectorAll(`#g-${n[1][2]} tbody tr`)[n[1][3]]; let p = fig.querySelector('.pname'); if (!p) { p = el('p', { class: 'pname' }); c.after(p); } p.textContent = tr ? tr.cells[0].textContent : ''; };
     g.textAlign = 'left'; g.font = '600 13px system-ui, sans-serif'; o.y.forEach((y, s) => { g.fillStyle = col[s % 2]; const b = F[y[0].replace('.', '_') + '_1'], r = b && b.dataset.of && F[b.dataset.of], t = (s % 2 ? '■ ' : '● ') + (r && r.value.trim() ? r.value.trim() + ', ' : '') + y[1]; g.fillStyle = col[s % 2]; g.fillText(t, l + 8, 14 + 17 * s); }); if (!all.length) { g.fillStyle = ink; g.fillText('Your points appear here as you fill in the table.', l + 8, h / 2); }
   }
-  function squares(fig) { const o = JSON.parse(fig.dataset.plot); if (!o.fit) return; const xs = column(...o.x[0].split('.')), ys = column(...o.y[0][0].split('.')), r = xs.map((x, i) => ys[i] - work(o.fit[0], (n) => (n === 'x' ? x : val(n)))).filter(Number.isFinite); let p = fig.querySelector('.ssq'); if (!p) { p = el('p', { class: 'ssq' }); fig.querySelector('canvas').after(p); } p.textContent = r.length ? 'Sum of squared residuals: ' + show(r.reduce((a, b) => a + b * b, 0)) + '. (A residual is how far a point lies above or below the curve. The smaller the sum, the better the fit.)' + (o.slider.length && r.length > 3 && ((z, m) => r.reduce((a, b) => a + b * b, 0) > z.reduce((a, b) => a + (b - m) ** 2, 0))(ys.filter((y, i) => Number.isFinite(y + xs[i])), ys.filter((y, i) => Number.isFinite(y + xs[i])).reduce((a, b, i, l) => a + b / l.length, 0)) ? ' The curve does not follow your points yet: a level line would fit them better. Move the slider.' : '') : ''; }
+  function squares(fig) { const o = JSON.parse(fig.dataset.plot); if (!o.fit) return; const xs = column(...o.x[0].split('.')), ys = column(...o.y[0][0].split('.')), r = xs.map((x, i) => ys[i] - work(o.fit[0], (n) => (n === 'x' ? x : val(n)))).filter(Number.isFinite); let p = fig.querySelector('.ssq'); if (!p) { p = el('p', { class: 'ssq' }); fig.querySelector('canvas').after(p); } const y_ = ys.filter((y, i) => Number.isFinite(y + xs[i])), m = y_.reduce((a, b) => a + b / y_.length, 0), S2 = r.reduce((a, b) => a + b * b, 0), T2 = y_.reduce((a, b) => a + (b - m) ** 2, 0); fig.share = S2 / T2; fig.loose = o.slider.length > 0 && r.length > 3 && S2 > +(o.close || [0.3])[0] * T2;
+    p.textContent = r.length ? 'Sum of squared residuals: ' + show(S2) + '. (A residual is how far a point lies above or below the curve. The smaller the sum, the better the fit.)' + (fig.loose ? ' The curve does not follow your points yet. Move the sliders.' : '') : ''; }
   addEventListener('resize', () => $$('.plot').forEach((f) => draw(f)));
 
   // ------------------------------------------------------------------ numbers that arrive
@@ -256,6 +285,9 @@
     M.how[i.dataset.f] = JSON.stringify({ o: things(m).join('|'), s: (m.site && m.site.name) || '', t: sec(m), l: m.label, ...placed(m), ...(m.extra.fx ? { fx: m.extra.fx } : {}), ...(p.words && p.value !== m.extra.text ? { w: m.extra.text } : {}) });      // what it was measured on: the next reading is routed by it
     const nm = i.dataset.one != null && rowOf(i) && rowOf(i).querySelector('.fld[data-name]'); if (nm && !nm.value.trim() && m.object) set(nm, m.object, from);
     const w = i.dataset.of && F[i.dataset.of]; if (w && !w.value.trim() && m.object) { set(w, things(m).find((o) => !plainName(LAB).startsWith(plainName(o))) || m.object, from); }
+    // side=Jupiter: + when the other end is east of it, − when west. elapsed=h: the hours since the first reading go into box h of the row
+    const sd = i.dataset.side, pa = m.extra.pa; if (sd && Number.isFinite(pa)) { const first = hit(sd, m.object || ''), e = (pa % 360 + 360) % 360 < 180, east = first ? e : !e; if ((first || hit(sd, m.object2 || '')) && !east && !/^[-−]/.test(i.value.trim())) { i.value = '−' + i.value.trim(); M.v[i.dataset.f] = i.value; } }
+    const hb = i.dataset.elapsed && near(i)(i.dataset.elapsed); if (hb && Number.isFinite(sec(m))) { const c = cell(i), col = $$('tbody tr', i.closest('.grid')).map((_, k) => [F[`${c.g}_${c.c}_${k + 1}`], F[`${c.g}_${i.dataset.elapsed}_${k + 1}`]]).find(([b, h]) => b !== i && b.value.trim() && how(b) && Number.isFinite(how(b).t) && Number.isFinite(parse(h.value))); set(hb, String(+(col ? (sec(m) - how(col[0]).t) / 3600 + parse(col[1].value) : 0).toFixed(2)), from); }
     const z = i.dataset.stamp && F[i.dataset.stamp]; if (z && Number.isFinite(sec(m))) set(z, clock(sec(m)), from);
     return true;
   }
@@ -561,10 +593,11 @@
   const gone = (i) => !!i.far || (i.dataset.text != null ? !i.value.trim() : !Number.isFinite(parse(i.value)));      // empty, not a number, or a number that cannot be (far outside min= and max=)
   const need = (k, all_) => {
     const s = steps[k]; if (skipped(s) && !all_) return { text: '', all: [] }; if (s.dataset.optional != null) return { text: '', all: [] }; const in_ = (x) => !x.closest('details.adv') && x.dataset.opt == null, c = $$('.rc:not(.rc-done)', s).filter(in_); let b = $$('.flds .fld:not([readonly]), .wr .fld', s).filter((i) => in_(i) && gone(i));
-    $$('.grid', s).filter(in_).forEach((g) => { const late = g.dataset.night && nights(g), rows = $$('tbody tr', g).map((r, j) => $$('.fld:not([readonly])', r).filter((i) => (in_(i) || late && late[j].dots.includes(i)) && gone(i))), full = rows.filter((r) => !r.length).length; if (full < +g.dataset.need) b = b.concat(rows.filter((r) => r.length).slice(0, g.dataset.need - full).flat()); });
-    // a curve that was never moved is not a fit: the first slider of every plot with points on it
-    $$('.plot', s).filter((f) => in_(f) && JSON.parse(f.dataset.plot).fit && hasPoints(f)).forEach((f) => { const q = f.querySelector('.fld[data-slider]'); if (q && M.v[q.dataset.f] == null) b.push(q); });
-    const still = b.filter((i) => i.dataset.slider), odd = b.filter((i) => !i.dataset.slider && i.value.trim()), e = b.length - odd.length - still.length, n = [c.length && `answer ${c.length === 1 ? 'the quick check' : c.length + ' quick checks'}`, e && `fill in ${e === 1 ? 'one box' : e + ' boxes'}`, still.length && `move the slider “${label(still[0])}” until the curve follows your points`, odd.length && (odd[0].dataset.text != null ? `write an answer in “${label(odd[0])}”` : Number.isFinite(parse(odd[0].value)) ? `look again at “${label(odd[0])}”: that number cannot be right` : `type only a number in “${label(odd[0])}”`)].filter(Boolean); return { text: n.length ? 'To open the next part: ' + n.join(', and ') + '.' : '', first: c[0] || b[0], all: [...c, ...b] };
+    $$('.grid', s).filter(in_).forEach((g) => { const late = g.dataset.night && nights(g), rows = $$('tbody tr', g).map((r, j) => $$('.fld:not([readonly])', r).filter((i) => (in_(i) || late && late[j].dots.includes(i)) && gone(i))), full = rows.filter((r) => !r.length).length; if (full < +g.dataset.need) b = b.concat(rows.filter((r) => r.length).slice(0, g.dataset.need - full).flat()); if (g.dataset.with) b = b.concat(g.dataset.with.split(',').flatMap((k) => rows[k - 1]).filter((i) => !b.includes(i))); });
+    // a curve that was never moved is not a fit, and neither is one that does not follow the points: every slider moved, and the curve near them
+    const off = []; $$('.plot', s).filter((f) => in_(f) && JSON.parse(f.dataset.plot).fit && hasPoints(f)).forEach((f) => { const q = $$('.fld[data-slider]', f), z = q.filter((x) => M.v[x.dataset.f] == null); if (z.length) b.push(...z); else if (q.length && f.loose) off.push(q[0]); }); b.push(...off);
+    const over = $$('.cost', s).some((p) => p.over) && $$('.fld[data-cost]', s).find((i) => i.value.trim()); if (over && !b.includes(over)) b.push(over);
+    const still = b.filter((i) => i.dataset.slider), odd = b.filter((i) => !i.dataset.slider && i !== over && i.value.trim()), e = b.length - odd.length - still.length - (over ? 1 : 0), n = [c.length && `answer ${c.length === 1 ? 'the quick check' : c.length + ' quick checks'}`, e && `fill in ${e === 1 ? 'one box' : e + ' boxes'}`, still.length && (off.length === still.length ? 'move the sliders until the curve follows your points' : `move the slider${still.length > 1 ? 's' : ''} ${still.map((x) => `“${label(x)}”`).join(', ')} until the curve follows your points`), over && 'bring the cost down', odd.length && (odd[0].dataset.text != null ? `write an answer in “${label(odd[0])}”` : Number.isFinite(parse(odd[0].value)) ? `look again at “${label(odd[0])}”: that number cannot be right` : `type only a number in “${label(odd[0])}”`)].filter(Boolean); return { text: n.length ? 'To open the next part: ' + n.join(', and ') + '.' : '', first: c[0] || b[0], all: [...c, ...b] };
   };
   const feet = steps.map((s, k) => {
     const left = el('p', { class: 'st-left', id: 'left-' + k, 'aria-live': 'polite' }), back = el('button', { type: 'button', class: 'st-btn' }, '‹ Back'), next = k < last ? el('button', { type: 'button', class: 'st-btn st-go', 'aria-describedby': 'left-' + k }, k === last - 1 ? 'Continue to the hand-in sheet ›' : 'Continue ›') : null; back.hidden = !k; back.onclick = () => go(k - 1);

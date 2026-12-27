@@ -101,6 +101,7 @@ function uncover(free) {
   const frame = getFrame(), h = refHorApparent(state.selected, frame, getBodies(frame)), p = [0, 0];
   update(frame);
   const [ax, ay] = lastKey.split(',').map(Number), ddx = cam.w / 2 + ax - cam.cx, ddy = cam.h / 2 + ay - cam.cy;      // where the sky is sliding to
+  if (h && h[2] < 0 && eff.ground) return;      // below the horizon there is nothing to bring out: the view stays on the place where the object will rise
   if (!h || !projectHor(h, p)) return;
   const m = 34, X = p[0] + ddx, Y = p[1] + ddy, nx = Math.min(free.r - m, Math.max(free.l + m, X)), ny = Math.min(free.b - m, Math.max(free.t + m, Y));
   if (Math.hypot(nx - X, ny - Y) > 1) flyTo(unproject(cam.cx - (nx - X), cam.cy - (ny - Y)), { dur: 320 });

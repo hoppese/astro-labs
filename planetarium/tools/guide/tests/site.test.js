@@ -13,7 +13,7 @@ test('the ends of a time between two marks arrive; nonsense does not', () => {
   const m = (extra) => L.clean({ type: 'astro-measure', v: 1, kind: 'time', label: 'Mark 1 to mark 3', value: 10126, unit: 's', extra });
   assert.equal(m({ start: '2018-07-27T18:24:26.000Z', end: '2018-07-27T21:13:12.000Z' }).extra.end, '2018-07-27T21:13:12.000Z'); assert.equal(m({ start: 'soon', end: 5 }).extra.start, undefined);
 });
-test('fair rounding passes', () => { assert.equal(G.judge('0.18', 0.0979 / 0.533), 'good'); assert.equal(G.judge('0.2', 0.0979 / 0.533), 'good'); assert.equal(G.judge('0.21', 0.0979 / 0.533), 'miss'); });
+test('fair rounding passes, one digit asks for more', () => { assert.equal(G.judge('0.18', 0.0979 / 0.533), 'good'); assert.equal(G.judge('0.2', 0.0979 / 0.533), 'more'); assert.equal(G.judge('0.21', 0.0979 / 0.533), 'miss'); });
 test('powers of ten as a calculator or a label writes them', () => { for (const s of ['1.9e27', '1.9e+27', '1.9 × 10^27', '1.9 × 10²⁷']) assert.equal(G.parse(s), 1.9e27, s); assert.equal(G.parse('3.1 × 10⁻⁵'), 3.1e-5); });
 test('a difference is spelled as a sum, never as its answer', () => { const g = (n) => ({ a: 329.5, b: 352.5 })[n]; assert.equal(G.spell('abs(a - b)', g), '352.5 − 329.5'); assert.equal(G.spell('abs(a - b) / 2', g), '(352.5 − 329.5) ÷ 2'); });
 test('the switches a reading was made under arrive, and the cluster of its star', () => {

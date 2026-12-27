@@ -79,7 +79,7 @@ left: steps 5; steps 3.5
     , and type it in its <b>V km/s</b> box in <b>2 · My table &amp; plot</b> (press <kbd>Tab</kbd> to keep it) => , and send it to the table below
   -->
   <!--OLD steps 3.4
-    open <b>Estimate distances from angular size</b> (under the table), type your <i>D</i> and press <b>Fill empty rows</b>. => so each one’s distance is D divided by its θ.
+    open <b>Estimate distances from angular size</b> (under the table), type your <i>D</i> and press <b>Fill empty rows</b>. => so each one’s distance is <i>d</i> = <i>D</i> ÷ θ. That needs matching units: θ in radians (arcminutes ÷ 60 ÷ 57.3), and <i>D</i> in megaparsecs (kiloparsecs ÷ 1,000).
   -->
   <!--FIELDS The ruler
   D | M101’s true diameter D | kpc | = n_a_1 / 60 / 57.3 * 6850 | tol=0.01 | min=5 | max=300
@@ -90,7 +90,7 @@ left: steps 5; steps 3.5
   col: s | Shift | nm | = k - 393.37 | tol=0.01
   col: v | v | km/s | = 300000 * s / 393.37 | tol=0.01
   col: a | Size θ | ′ | get=custom | of=row | one | min=0.05 | max=400
-  col: d | d = D ÷ θ | Mpc | = D / 1000 / (a / 60 / 57.3) | tol=0.02 | min=1 | max=1500
+  col: d | d = (D ÷ 1,000) ÷ (θ ÷ 60 ÷ 57.3) | Mpc | = D / 1000 / (a / 60 / 57.3) | tol=0.02 | min=1 | max=1500
   row: NGC 2955
   row: NGC 2998
   row: NGC 3646

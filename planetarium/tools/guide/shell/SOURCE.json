@@ -1,21 +1,21 @@
 {
  "note": "A copy. Do not edit: see tools/guide/sync_shell.py",
  "from": "intro-astronomy/frontier/shell",
- "commit": "9e1678cfc433741e5ce4fc7002f3b9df88d72f85",
+ "commit": "c8a5b482f113bc8fa5b222f5fc1dadddf13a4ca1",
  "source": {
-  "build.py": "b5be880914173ad519a267b47cbfd96f2094e48cd2667738597a135763956ff3",
-  "guide.js": "1f4813b01b73f1644d4a4ed531580fe90c01df3f21ccb09d012777c1e101f59f",
-  "link.js": "f1d2695b8dbdbfb80c5d226daf1c96800cf60858ca0443d2a451340291fbd79f",
-  "guide.css": "a514728a37e44d873c8a654d49fa392144df8d63de4fde7b89a5863654ad4cb4",
-  "tests/guide.test.js": "3d348ea8ec6c8124a38b676fb51fc5b6d6eac819f25a423a37f344f9faea74fc",
+  "build.py": "c9f38f48753d7ca71c969a64a3baabe8c944c09e9308d452159f6cb485a727ee",
+  "guide.js": "f3ca9a4a63be7d3c15c559c58763bd3b5e55b706f2377f14aba8d7d716e9a01a",
+  "link.js": "eb6d84da2907c428eee39e1a7bda83ea4ae5336f77ef8bf7f512a6f63ea4312e",
+  "guide.css": "27dae2bbb935ab505c3a40ff8235f32906f54dcb57b51974ed528d7b87e057e4",
+  "tests/guide.test.js": "383ccd3dd361d5b61b31e118442c61fe85eb0fae060212ca543c5901988de8b5",
   "tests/link.test.js": "73e0f733b946d740a6e16a37bceeaf56d73ef44dcbcc2d7710854949fe6e5fdd"
  },
  "copy": {
-  "build.py": "a9f5d51ce34833d7a6b40d12decc37ff12141d37e4f8379b3394564ed3e8db3e",
-  "guide.js": "f724b0e92d5909fc2952a9ce35bb11ac88cac8043917009020d14c36175b9b91",
-  "link.js": "7c503e826638d2146f66a051f3e082baf011b64d075fa3d46c3d333ed8ad0785",
-  "guide.css": "a514728a37e44d873c8a654d49fa392144df8d63de4fde7b89a5863654ad4cb4",
-  "tests/guide.test.js": "3d348ea8ec6c8124a38b676fb51fc5b6d6eac819f25a423a37f344f9faea74fc",
+  "build.py": "6ff2ddc0c4664c760a2091cb1281741f2fd0a500ed69b1fb70afcc0e885961db",
+  "guide.js": "cdd0cfa4fa8cea0ce17147ee0a61a5ae04d723614be01e7a9121b7ad97f72b53",
+  "link.js": "62ad25d8a720a3d98736b01d1d3d2603c86ac5fad8b5ca46ff4cca5c539ad62f",
+  "guide.css": "27dae2bbb935ab505c3a40ff8235f32906f54dcb57b51974ed528d7b87e057e4",
+  "tests/guide.test.js": "383ccd3dd361d5b61b31e118442c61fe85eb0fae060212ca543c5901988de8b5",
   "tests/link.test.js": "73e0f733b946d740a6e16a37bceeaf56d73ef44dcbcc2d7710854949fe6e5fdd"
  }
 }

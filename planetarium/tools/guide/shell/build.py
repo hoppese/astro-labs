@@ -67,8 +67,8 @@ def options(parts):
     for p in parts:
         if not p: continue
         if p.startswith('='): o['calc'] = p[1:].strip()
-        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since|stamp)=', p): k, v = p.split('=', 1); o[k] = v.strip()
-        elif p in ('opt', 'edit', 'page', 'text', 'keep', 'ask', 'again', 'sameref', 'one', 'name', 'mean'): o[p] = '1'
+        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since|stamp|cost|accept|side|elapsed|signs)=', p): k, v = p.split('=', 1); o[k] = v.strip()
+        elif p in ('opt', 'edit', 'page', 'text', 'keep', 'ask', 'strict', 'again', 'sameref', 'one', 'name', 'mean'): o[p] = '1'
         else: fail(f'option not understood: {p}')
     bad = re.search(FUNCS + r'(?!\s*\()', o.get('calc', ''))
     if bad: fail(f'"{bad[1]}" is the name of a function: give that box another id')
@@ -101,7 +101,7 @@ def fields(arg, lines, used):
         used.add(p[0]); a, o = options(p[3:]); out += f'<tr><th scope="row">{p[1]}</th><td>{box(p[0], p[1], p[2], a, o)} <span class="u">{p[2]}</span><div class="how" data-for="{p[0]}"></div></td></tr>'
     return out + '</table>'
 def grid(arg, lines, used):
-    gid, title = (cut(arg) + [''])[:2]; cols, rows, n, need, hand, head, night = [], [], 0, None, 0, '', ''
+    gid, title = (cut(arg) + [''])[:2]; cols, rows, n, need, hand, head, night, must = [], [], 0, None, 0, '', '', ''
     if not ID.match(gid) or gid in used: fail(f'grid id "{gid}"')
     used.add(gid)
     for l in lines:
@@ -112,10 +112,11 @@ def grid(arg, lines, used):
         elif k == 'need': need = int(v)
         elif k == 'hand': hand = int(v)
         elif k == 'head': head = v
+        elif k == 'with': must = v      # these rows have to be filled, whatever else is
         elif k == 'night': night = v      # one row is one night: the column with the time of its picture (guide.js, nightly)
         else: fail(f'grid {gid}: {l}')
     if n: rows += [(str(i + 1), {}) for i in range(len(rows), len(rows) + n)]
-    out = f'<div class="gridw"><table class="rec grid" id="g-{gid}" data-g="{gid}" data-title="{esc(title)}" data-need="{len(rows) if need is None else need}" data-hand="{hand}"{f' data-night="{night}"' if night else ''}><caption>{title}</caption><thead><tr><th scope="col">{head}</th>'
+    out = f'<div class="gridw"><table class="rec grid" id="g-{gid}" data-g="{gid}" data-title="{esc(title)}" data-need="{len(rows) if need is None else need}" data-hand="{hand}"{f' data-night="{night}"' if night else ''}{f' data-with="{must}"' if must else ''}><caption>{title}</caption><thead><tr><th scope="col">{head}</th>'
     out += ''.join(f'<th scope="col">{c[1]}{f"<small>{c[2]}</small>" if c[2] else ""}</th>' for c in cols) + '</tr></thead><tbody>'
     for i, (name, given) in enumerate(rows, 1):
         out += f'<tr data-row="{esc(name)}"><th scope="row">{name}</th>'
@@ -130,13 +131,16 @@ def plot(arg, lines, used):
     for l in lines:
         k, _, v = l.partition(':'); p = cut(v)
         if k in ('y', 'slider'): o[k].append(p)
-        elif k in ('x', 'fit', 'range', 'log', 'flip', 'zero', 'names', 'zoom'): o[k] = p
+        elif k in ('x', 'fit', 'range', 'log', 'flip', 'zero', 'names', 'zoom', 'close', 'opt'): o[k] = p
         else: fail(f'plot {pid}: {l}')
     for s in o['slider']:
         if len(s) < 7: fail(f'plot {pid}: slider: id | label | min | max | step | start | unit')
         used.add(s[0])
     sl = ''.join(f'<div class="sl"><label for="f-{s[0]}">{s[1]}</label><input type="range" class="fld" id="f-{s[0]}" data-f="{s[0]}" data-label="{esc(s[1])}" data-unit="{esc(s[6])}" data-slider="1" min="{s[2]}" max="{s[3]}" step="{s[4]}" value="{s[5]}"><output></output></div>' for s in o['slider'])
-    return f'<figure class="plot" data-title="{esc(title)}" data-plot="{esc(json.dumps(o))}"><canvas role="img" aria-label="{esc(title)}. The numbers are in the table."></canvas>{sl}<figcaption>{title}</figcaption></figure>'
+    return f'<figure class="plot"{" data-opt=1" if "opt" in o else ""} data-title="{esc(title)}" data-plot="{esc(json.dumps(o))}"><canvas role="img" aria-label="{esc(title)}. The numbers are in the table."></canvas>{sl}<figcaption>{title}</figcaption></figure>'
+def cost(arg, lines, used):
+    """<!--COST 5-->: the exposures of this part (boxes with cost=) added up in dollars; over the limit the next part stays closed."""
+    return f'<div class="cost" data-limit="{float(arg):g}" role="status"></div>'
 def write(arg, lines, used):
     p = cut(arg); a, o = options(p[2:]); used.add(p[0])
     return f'<div class="wr"><label for="f-{p[0]}">{p[1]}</label><textarea class="fld" id="f-{p[0]}" data-f="{p[0]}" data-label="{esc(re.sub("<[^>]+>", "", p[1]))}" data-text="1"{a} rows="2"></textarea></div>'
@@ -160,7 +164,7 @@ def practice(arg, lines, used):
     PSET.update(about=arg, v={k.strip(): v.strip() for k, _, v in (l.partition('=') for l in lines)})
     return '<p class="prac-go"><a class="mini" href="?practice=1">Practice with made-up numbers</a> Your own work is kept apart.</p>'
 PSET = {}
-BLOCK = {'PRACTICE': practice, 'SAFETY': safety, 'CHECK': check, 'FIELDS': fields, 'GRID': grid, 'PLOT': plot, 'WRITE': write, 'SHOT': shot, 'OPEN': opener}
+BLOCK = {'PRACTICE': practice, 'SAFETY': safety, 'CHECK': check, 'FIELDS': fields, 'GRID': grid, 'PLOT': plot, 'WRITE': write, 'COST': cost, 'SHOT': shot, 'OPEN': opener}
 
 NOTES, TITLES = [], {}
 def build(src):
@@ -180,8 +184,8 @@ def build(src):
         if sf not in SAFETY: fail(f'safety: {sf}: one of {", ".join(SAFETY)}, or none and why')
         if not first.startswith(f'<!--SAFETY {sf}-->'): fail(f'<!--SAFETY {sf}--> must come right after the heading of part 1')
     if re.search(r'<(?:details|aside)\b(?:(?!</(?:details|aside)>).)*<!--SAFETY', body, re.S): fail('the SAFETY box cannot be inside something that folds')
-    if len(re.findall(r'<!--(?:PRACTICE|SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|SHOT|OPEN)\b', body)) != len(re.findall(r'<!--(?:PRACTICE|SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|SHOT|OPEN)\b.*?-->', body, re.S)): fail('a block is not closed')
-    body = re.sub(r'<!--(PRACTICE|SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|SHOT|OPEN)\b ?([^\n]*?)(?:\n(.*?))?-->', lambda x: BLOCK[x[1]](x[2].strip(), [l.strip() for l in (x[3] or '').split('\n') if l.strip()], used), body, flags=re.S)
+    if len(re.findall(r'<!--(?:PRACTICE|SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|COST|SHOT|OPEN)\b', body)) != len(re.findall(r'<!--(?:PRACTICE|SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|COST|SHOT|OPEN)\b.*?-->', body, re.S)): fail('a block is not closed')
+    body = re.sub(r'<!--(PRACTICE|SAFETY|CHECK|FIELDS|GRID|PLOT|WRITE|COST|SHOT|OPEN)\b ?([^\n]*?)(?:\n(.*?))?-->', lambda x: BLOCK[x[1]](x[2].strip(), [l.strip() for l in (x[3] or '').split('\n') if l.strip()], used), body, flags=re.S)
     if re.search(r'<!--[A-Z]', body): fail('unknown block ' + re.search(r'<!--[A-Z]\w*', body)[0])
     body = re.sub(r'<aside class="dig" data-title="([^"]*)">', r'<details class="dig"><summary><span class="dig-k">Dig deeper</span> <span class="dig-t">\1</span></summary><div class="dig-body">', body)
     body = re.sub(r'<aside class="adv" data-title="([^"]*)" data-min="(\d+)">', r'<details class="adv"><summary><span class="dig-k">Advanced: work it out · about \2 more minutes</span> <span class="dig-t">\1</span></summary><div class="dig-body">', body).replace('</aside>', '</div></details>')

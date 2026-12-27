@@ -112,6 +112,7 @@ left: part2 10.3; part2 10.4; part2 10.5; part2 10.6
   x: m.y | date (years)
   y: m.e | east (arcseconds)
   fit: x0 + mu * (x - 2026.162) + p * (1.0 * cos(280.6 + 360 * (x - 2026) + 1.9 * sin(360 * (x - 2026) - 2.5)) - 0.0088 * sin(280.6 + 360 * (x - 2026) + 1.9 * sin(360 * (x - 2026) - 2.5)))
+  close: 0.1
   slider: p | Parallax p | 0.02 | 1.5 | 0.005 | 0.2 | ″
   slider: mu | Drift, eastward | -6 | 6 | 0.01 | 1 | ″ per year
   slider: x0 | Starting place | -2 | 2 | 0.01 | 0 | ″

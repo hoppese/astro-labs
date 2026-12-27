@@ -23,11 +23,16 @@ lab: skynet-color-images
 </section>
 <section id="request" data-part="project" data-min="7">
   <h2>Part A. Ask for three filters</h2>
-  <!--OLD request 1-4-->
+  <p>Plan the request here first. Skynet charges for every second, and counts at least 1 second for each picture.</p>
   <!--FIELDS Your three filters
-  tr | Red exposure | s | min=0.001 | max=3600
-  tg | Green exposure | s | min=0.001 | max=3600
-  tb | Blue exposure | s | min=0.001 | max=3600
+  tl | Tiles in one picture (Jupiter 1, the Moon 25) | tiles | strict | min=1 | max=36 A grid of 5 × 5 covers the whole Moon.
+  tr | Red exposure | s | min=0.001 An exposure is longer than that. | max=20 The Moon and Jupiter are bright: that is far too long. | cost=tl
+  tg | Green exposure | s | min=0.001 An exposure is longer than that. | max=20 The Moon and Jupiter are bright: that is far too long. | cost=tl
+  tb | Blue exposure | s | min=0.001 An exposure is longer than that. | max=20 The Moon and Jupiter are bright: that is far too long. | cost=tl
+  -->
+  <!--COST 5-->
+  <!--OLD request 1-4-->
+  <!--FIELDS Your log
   back | Did all three come back, same night, same telescope? | | text | opt
   -->
   <!--CHECK dup

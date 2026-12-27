@@ -40,14 +40,14 @@ panel: dist
     then <b>Record</b> => then <b>Send to guide</b>
   -->
   <!--SEND the angle in the angle tool’s row, at every hour-->
-  <ol class="steps"><li class="one"><!--in guide--><b class="enter">Enter the hours</b> since your first reading beside each angle. For a moon west of Jupiter, <b>put a minus sign</b> in front of the angle. <!--why-->Click an angle that has arrived, and you can change it.</li></ol>
+  <ol class="steps"><li class="one"><!--in guide-->Look at each new row: the hours since your first reading, and a minus sign when the moon is west of Jupiter. <!--why-->Both arrive with the angle. A row of your own needs both typed in.</li></ol>
   <!--FIELDS Your moon
   moon | Your moon <small>(its name comes with your first reading)</small> | | text
   -->
   <!--GRID t | Your moon’s distance from Jupiter
   head: Reading
   col: h | Hours since your first reading | h
-  col: s | Distance: east +, west − | ″ | get=separation | edit | of=moon | min=-800 | max=800
+  col: s | Distance: east +, west − | ″ | get=separation | edit | of=moon | side=Jupiter | elapsed=h | signs=All your distances have the same sign. If the moon was on both sides of Jupiter, one side must be −. | min=-800 | max=800
   rows: 36
   need: 8
   -->
@@ -65,12 +65,13 @@ panel: dist
 <section id="period" data-part="project" data-min="14">
   <h2>The period, and Jupiter’s distance</h2>
   <!--OLD steps 2.4
-    In place of this step you can fit a wave (below) => In place of this step you can fit the wave below
+    In place of this step you can fit a wave (below) => In place of this step you can fit the wave below and type its period, in days
   -->
   <!--OLD steps 3
     In the Notebook open <b>Graph and model</b>. Put hours on the horizontal axis and east on the vertical axis. Under <b>Model</b> choose <b>Sine wave</b>, and move its sliders => The graph below has your hours across and east up. Move the sliders
   -->
   <!--PLOT wave | Your moon, and the wave you move
+  opt: 1
   x: t.h | hours
   y: t.s | arcseconds (east is up)
   fit: A * sin(360 * (x - c) / P)

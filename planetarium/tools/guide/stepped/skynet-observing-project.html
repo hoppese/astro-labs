@@ -35,7 +35,7 @@ left:
   <h2>Choose a kind of object</h2>
   <!--OLD kinds 1-4-->
   <!--FIELDS Your choice
-  names | The three names | | text
+  names | The members of your group | | text
   kind | The kind of object | | text
   -->
   <!--WRITE why | Why did you choose it?-->
@@ -77,7 +77,7 @@ left:
   mp | Max Moon Phase | % | min=0 | max=100
   ms | Min Moon Separation | ° | min=0 | max=180
   [[unc: sa | First date |||go: sa | Start after |]] | text
-  [[unc: co | Last date (cancel) |||go: co | Cancel on |]] | text
+  [[unc: co | Last date (cancel; after the first) |||go: co | Cancel on |]] | text | after=sa
   -->
   <!--WRITE mwhy | Why these Moon settings and this window?-->
   <!--CHECK strict
@@ -91,13 +91,16 @@ left:
   <!--OLD exposure all-->
   <!--FIELDS Your request
   fi | Filters | | text
-  ex | Exposure time | s | min=0.001 | max=3600
-  np | Number of pictures in each filter | | min=1 | max=500
-  nf | Number of filters | | min=1 | max=8
-  ng | Number of targets | | min=1 | max=10
-  nt | Tiles in the mosaic (1 if you need none) | | min=1 | max=100
-  tot | Total: seconds × pictures × filters × targets × tiles, in minutes | min | = ex * np * nf * ng * nt / 60 | tol=0.03 | max=60 That is more than your group’s 60 minutes. Take fewer or shorter pictures, or fewer filters.
+  nf | Number of filters | | strict | min=1 | max=8
+  ng | Number of targets | | strict | min=1 | max=10
+  nt | Tiles in the mosaic (1 if you need none) | | strict | min=1 | max=100
+  np | Pictures of the first exposure time, in each filter | | strict | min=1 | max=500
+  ex | First exposure time | s | min=0.001 An exposure is longer than that. | max=300 Take several shorter pictures instead, and stack them. | cost=np * nf * ng * nt
+  np2 | Pictures of a second exposure time, in each filter (0 if you need none) | | strict | min=0 | max=500
+  ex2 | Second exposure time (0 if you need none) | s | min=0 | max=300 Take several shorter pictures instead, and stack them. | cost=np2 * nf * ng * nt
+  tot | Total, in minutes: (first seconds × pictures + second seconds × pictures) × filters × targets × tiles ÷ 60 | min | = (ex * np + ex2 * np2) * nf * ng * nt / 60 | tol=0.03 | max=60 That is more than your group’s 60 minutes. Take fewer or shorter pictures, or fewer filters.
   -->
+  <!--COST 76-->
   <!--WRITE ewhy | One sentence for each choice, saying why-->
   <!--CHECK blob
   ? Too long an exposure turns bright stars into ___.
@@ -130,8 +133,8 @@ left:
   <!--OLD history 1-4-->
   <!--WRITE hq | The question your history part will answer-->
   <!--FIELDS Two sources you have found
-  s1 | First source | | text
-  s2 | Second source | | text
+  s1 | First source | | text | must=^(?!.*[Cc][Hh][Aa][Tt].?[GgBb]) A chatbot is not a source. Name a book, an article or a web page you have read.
+  s2 | Second source | | text | must=^(?!.*[Cc][Hh][Aa][Tt].?[GgBb]) A chatbot is not a source. Name a book, an article or a web page you have read.
   -->
   <!--CHECK chat
   ? A chatbot is ___.
