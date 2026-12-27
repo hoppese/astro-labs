@@ -322,7 +322,7 @@
     const i = x.i, d = i.dataset, obj = things(m), t = sec(m), on = obj.length ? obj.slice(0, 2).filter((o, k, a) => a.indexOf(o) === k).join(' and ') : m.label, no = (why, z) => ({ s: -1, why, ...z }); let s = 0;
     const fl = /\b([BGR]) filter\b/.exec(m.label), ct = m.unit === 'counts';
     if (fl && !d.is && ct) return no(`It was read through the ${fl[1]} filter, and this box is for counts with no filter: press Clear in the photometer`);
-    if (d.is) { if (!plainName(m.label).includes(plainName(d.is))) return no((ct ? `It was read ${fl ? `through the ${fl[1]} filter` : 'with no filter'}. ` : '') + `This box asks for “${d.is}”`); s += 1; }
+    if (d.is) { if (!plainName(m.label).includes(plainName(d.is))) return no(ct ? `It was read ${fl ? `through the ${fl[1]} filter` : 'with no filter'}. This box asks for “${d.is}”` : `It is “${m.label}”, and this box asks for “${d.is}”`); s += 1; }
     if (d.site && m.site && m.site.name) { if (!hit(d.site, m.site.name)) return no(`It was measured at ${m.site.name}, and this box is for ${d.site}`); s += 1; }
     const fx_ = setting(i, m.extra.fx); if (fx_) return no(fx_); if (d.fx && m.extra.fx) s += 1;
     if (offDay(i, t)) return no(`It was read on ${dayOf(m.time)}, and this box is for ${own1(i, 'day')[0]}`); if (d.day && Number.isFinite(t)) s += 1; const cl_ = clash(i, t); if (cl_) return no(`It was read at about the same date as “${label(cl_)}”, and this box is for another date. Move the clock first`); if (d.apart && Number.isFinite(t)) s += 1;
