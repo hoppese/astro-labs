@@ -131,6 +131,7 @@
     const bt = t && own1(i, 'between'), tw = bt && bt.map((q) => boxTime(i, q));
     if (t) { const h = how(i), a = h && setting(i, h.fx); if (a) return { k: 'miss', t: a + '.' }; if (h && h.t && offDay(i, h.t) || d.text != null && (when(t) || {}).abs && offDay(i, when(t).s)) return { k: 'miss', t: `This was not read on or near ${own1(i, 'day')[0]}. Which date is this box for?` };
       if (h && h.t) { const a_ = clash(i, h.t), w_ = own1(i, 'with'), b_ = w_ && near(i)(w_[0]), k_ = b_ && how(b_); if (a_) return { k: 'miss', t: sameDay(i, a_) }; if (k_ && k_.t && Math.abs(k_.t - h.t) > 120) return { k: 'miss', t: `This and “${label(b_)}” were read at different moments, and they belong together. Did the clock move between the two? Measure both again at one date.` }; }
+      const o_ = t && how(i), q_ = o_ && o_.t && stamped(i)[0]; if (q_ && Math.abs(how(q_).t - o_.t) > 1) return { k: 'miss', t: `This is from the picture of ${clock(o_.t)}, and “${label(q_)}” from the picture of ${clock(how(q_).t)}. Both must be of the same picture: send this one again.` };
       const pl = own1(i, 'plus'), z = pl && boxTime(i, pl[0]), y = z && when(t); if (y && z.abs && y.abs && Math.abs(y.s - z.s - pl[1]) > (y.day ? 43200 : +pl[2])) return { k: 'miss', t: `This does not follow from “${label(near(i)(pl[0]))}” (${near(i)(pl[0]).value}). Look at the date and the time again.` }; if (pl && z && z.abs && !(y && y.abs)) return { k: 'miss', t: 'Type the date and the time, as in 2025-01-31 18:05:00 UTC.' }; }
     if (t && d.text != null && !((d.min || d.max) && /^[-–—−]$/.test(t)) && blank(t, i.tagName === 'TEXTAREA'))      // (a dash is an answer in a table of numbers: no dot there)
       return { k: 'word', far: true, t: 'Write a word or two here.' };
@@ -160,9 +161,11 @@
       for (const [o, s, w] of [['above', -1, 'larger'], ['below', 1, 'smaller']]) if (own1(i, o)) { const z = own1(i, o)[0], v = g(z), b = near(i)(z); if (Number.isFinite(v) && (n - v) * s >= 0) return { k: 'miss', t: `This should be ${w} than “${label(b)}” (${b.value}).` }; }
     }
     if (!f) return null; const v = work(f, g); if (!Number.isFinite(v)) return { k: 'wait', t: '' };
-    const line = spell(f, g, (q) => (near(i)(q) || {}).value) + ' = '; if (byPage(i)) return /^\w+$/.test(f) ? null : { k: '', t: line + show(v) }; if (!t) { const plain_ = !/\^|[a-z]\(/i.test(f), u_ = (q) => { const b = near(i)(q), u = b && b.dataset.unit; return !u || /\s/.test(u) || !/^[\d.,\s+-]+$/.test(b.value) || g(q) < 0 ? '' : /^[°′″%]$/.test(u) ? u : ' ' + u; }, own_ = i.closest('.grid') ? '' : label(i) + ' = '; return { k: '', t: own_ + spell(d.unit === '°' ? f.replace(/^360 \*/, '360° *') : f, g, (q) => (near(i)(q) || {}).value, plain_ ? u_ : null) + (own_ ? '' : ' = …') }; }
+    const line = spell(f, g, (q) => (near(i)(q) || {}).value) + ' = '; if (byPage(i)) return /^\w+$/.test(f) ? null : { k: '', t: line + show(v) }; 
+    // an empty box: the formula in names (data-words, from the build), never with the numbers in it. Putting them in is the student's work; so is finding the slip.
+    const say_ = d.words ? d.words : ''; if (!t) return say_ && i.closest('.grid') ? { k: '', t: `Work it out: ${say_}.` } : null;
     const slack = names(f).reduce((s, q) => { const b = near(i)(q); if (!b || !b.dataset.calc || 'keep' in b.dataset || byPage(b)) return s; const u = work(f, (z) => (z === q ? g(z) + unit(b.value) / 2 : g(z))); return s + (Number.isFinite(u) ? Math.abs(u - v) : 0); }, 0);
-    const k = judge(t, v, +(d.tol || 0.02), 'keep' in d, slack), from = k === 'good' && [...wrong.keys()].find((b) => b !== i && b.dataset.text == null && names(f).some((q) => near(i)(q) === b || (!near(i)(q) && b.dataset.f.startsWith(q + '_')))); if (from) return { k: 'held', t: `${line}${t}. The arithmetic fits, but “${label(from)}” (${from.value}), which it uses, is marked. Mend that one first.` }; const ag = k === 'good' && /^(\S+?),([\d.]+) +(.*)$/.exec(d.agree || ''), av = ag ? g(ag[1]) : NaN; if (Number.isFinite(av) && Math.abs(v - av) > ag[2] * Math.abs(av)) return { k: 'miss', t: `${line}${t}. ${ag[3]}` }; return { k, t: line + { good: t + ' ✓ the arithmetic fits.', more: 'about ' + t + ', but this is rounded too far. Keep one more digit.', miss: 'something else. Work it out again.' }[k] };
+    const k = judge(t, v, +(d.tol || 0.02), 'keep' in d, slack), from = k === 'good' && [...wrong.keys()].find((b) => b !== i && b.dataset.text == null && names(f).some((q) => near(i)(q) === b || (!near(i)(q) && b.dataset.f.startsWith(q + '_')))); if (from) return { k: 'held', t: `${line}${t}. The arithmetic fits, but “${label(from)}” (${from.value}), which it uses, is marked. Mend that one first.` }; const ag = k === 'good' && /^(\S+?),([\d.]+) +(.*)$/.exec(d.agree || ''), av = ag ? g(ag[1]) : NaN; if (Number.isFinite(av) && Math.abs(v - av) > ag[2] * Math.abs(av)) return { k: 'miss', t: `${line}${t}. ${ag[3]}` }; return { k, t: { good: `${line}${t} ✓ the arithmetic fits.`, more: 'This is about right, but rounded too far. Keep one more digit.', miss: `This does not fit your numbers. Work it out again${say_ ? ': ' + say_ : ''}.` }[k] };
   }
   /** The lines under the boxes. Under a table: one for every box that does not fit, and one for the box in use. */
   function hows() {
@@ -253,6 +256,7 @@
     M.how[i.dataset.f] = JSON.stringify({ o: things(m).join('|'), s: (m.site && m.site.name) || '', t: sec(m), l: m.label, ...placed(m), ...(m.extra.fx ? { fx: m.extra.fx } : {}), ...(p.words && p.value !== m.extra.text ? { w: m.extra.text } : {}) });      // what it was measured on: the next reading is routed by it
     const nm = i.dataset.one != null && rowOf(i) && rowOf(i).querySelector('.fld[data-name]'); if (nm && !nm.value.trim() && m.object) set(nm, m.object, from);
     const w = i.dataset.of && F[i.dataset.of]; if (w && !w.value.trim() && m.object) { set(w, things(m).find((o) => !plainName(LAB).startsWith(plainName(o))) || m.object, from); }
+    const z = i.dataset.stamp && F[i.dataset.stamp]; if (z && Number.isFinite(sec(m))) set(z, clock(sec(m)), from);
     return true;
   }
   function fillNumber(i, p, from) { const c = L.convert(p.value, p.unit, i.dataset.unit); if (!c) return false; set(i, neat(i, p, c), from + (c.changed ? `, changed from ${p.unit} to ${i.dataset.unit}` : '')); i.classList.remove('flash'); void i.offsetWidth; i.classList.add('flash'); return true; }
@@ -262,6 +266,8 @@
   const same = (x) => { const c = x.p.words ? x.p : L.convert(x.p.value, x.p.unit, x.i.dataset.unit), t = x.i.value.trim(); return t !== '' && !!c && (x.p.words ? t === String(c.value) : t === neat(x.i, x.p, c) || Math.abs(parse(t) - c.value) < 1e-9 * Math.abs(c.value)); };
   const own1 = (i, k) => { const s = i.dataset[k]; if (!s) return null; const l = s.split(';'), c = cell(i), e = (l.length > 1 ? l[c.r - 1] || '' : s).trim(); return e ? e.split(',').map((x) => x.trim()) : null; };
   const boxTime = (i, n) => { const b = near(i)(n); return b ? when(b.value) : null; };
+  // stamp=t1: the clock time (UTC) of the picture a reading was made on goes into the box t1 with it; readings with one stamp belong to one picture
+  const clock = (s) => new Date(Math.round(s) * 1000).toISOString().slice(11, 19), stamped = (i) => (i.dataset.stamp ? Object.values(F).filter((b) => b !== i && b.dataset.stamp === i.dataset.stamp && how(b)) : []);
   function belongs(m, i) {
     const b = own1(i, 'between'), a = own1(i, 'at');
     if (b && m.extra.start && m.extra.end) { const t = b.map((n) => boxTime(i, n)); if (t.some((x) => !x || !x.abs)) return 0; const s = [m.extra.start, m.extra.end].map((x) => Date.parse(x) / 1000), q = t.map((x) => x.s).sort((x, y) => x - y); const tol = t.some((x) => x.day) ? 86400 : 61; return Math.abs(s[0] - q[0]) < tol && Math.abs(s[1] - q[1]) < tol ? 1 : -1; }
@@ -291,6 +297,7 @@
   //   edit                 a box that a reading arrives in, which the student then changes (a minus sign): it can be typed in once it is filled
   //   night: d (a line of a GRID)   one row is one night: see nightly()
   //   ask             rows nothing can tell apart (perigee, apogee): the student says which
+  //   stamp=t1            the time of the picture goes into the box t1 with the reading, and every reading with this stamp must be of that same picture
   //   again           the same thing measured more than once on purpose
   // Without any of these, a row's own name counts: an object, a city, or a date.
   /** “2027-05-06T02:00…” as people write it: May 6, 2027 */
@@ -353,6 +360,7 @@
     }
     if (d.fits && !d.fits.includes(';') && !x.p.words) { const c = L.convert(x.p.value, x.p.unit, d.unit), k = d.fits.lastIndexOf(','), v = work(d.fits.slice(0, k), getter(i)), tol = d.fits.slice(k + 1).trim(); if (c && Number.isFinite(v) && Math.abs(c.value - v) <= (tol[0] === '+' ? +tol : tol * Math.abs(v))) s += 1; }      // of two boxes for the same kind of reading (greatest, least), the one it fits
     const mate = d.with && F[d.with] && how(F[d.with]); if (mate && Number.isFinite(t) && Math.abs(mate.t - t) > 120) return no(`It was read at another moment than “${label(F[d.with])}”. Set the clock back to that moment first`);
+    const st = Number.isFinite(t) && stamped(i)[0]; if (st) { if (Math.abs(how(st).t - t) > 1) return no(`It was read on the picture of ${clock(t)}, and “${label(st)}” beside it on the picture of ${clock(how(st).t)}`); s += 2; }
     const tr = rowOf(i);
     if (tr && d.one != null && obj.length && numbered(i)) {
       const rs = $$('tbody tr', tr.closest('table')).filter((r) => /^(\d*|your own \d+)$/i.test(r.cells[0].textContent.trim())), its = (r) => { const b = ones(r).find((x) => how(x) && how(x).o); return b ? how(b).o.split('|')[0] === obj[0] : !!starOf(r) && obj.some((o) => hit(starOf(r), o)); }, own = rs.find(its);
@@ -543,7 +551,7 @@
   const PART = { ideas: 'Today’s ideas', project: 'Project time' }, title = (k) => steps[k].dataset.title, chips = [], bar = el('div', { class: 'st-groups' }); let group;
   steps.forEach((s, k) => { if (!k || s.dataset.part !== steps[k - 1].dataset.part) { group = el('ol', { class: 'st-list' }); bar.append(el('div', {}, main.querySelector('[data-part="ideas"]') ? el('span', { class: 'st-g' }, PART[s.dataset.part]) : null, group)); } const b = el('button', { type: 'button', class: 'st-dot' }, String(k + 1)); b.onclick = () => go(k); chips.push(b); group.append(el('li', {}, b)); });
   const where = el('p', { class: 'st-where' }), nav = el('nav', { class: 'st-nav', 'aria-label': 'Parts of this guide' }, where, bar), again = el('button', { type: 'button', class: 'mini' }, 'Start over');
-  again.onclick = () => { if (confirm(PRACTICE ? 'Start the practice again? Your own work is not touched.' : 'Erase everything you typed in this guide, on this computer? Save your PDF first if you need it.')) { try { for (const k of Object.keys(localStorage)) if (k === KEY || k.startsWith(`astro-graph:${PRACTICE ? 'practice:' : ''}${LAB}:`)) localStorage.removeItem(k); } catch (e) { /* nothing kept */ } location.reload(); } };
+  again.onclick = () => { if (confirm(PRACTICE ? 'Start the practice again? Your own work is not touched.' : 'Erase everything you typed in this guide, on this computer? Save your PDF first if you need it.')) { try { for (const k of Object.keys(localStorage)) if (k === KEY || k.startsWith(`astro-graph:${PRACTICE ? 'practice:' : ''}${LAB}:`) || k.startsWith(`astro-ix:${LAB}:${PRACTICE ? 'practice:' : ''}`) && (PRACTICE || !k.startsWith(`astro-ix:${LAB}:practice:`))) localStorage.removeItem(k); } catch (e) { /* nothing kept */ } location.reload(); } };
   if (fnv('guide|' + (new URLSearchParams(location.search).get('preview') || '')) === '61da4f23') { const u = el('button', { type: 'button', class: 'mini' }, 'Unlock all parts'); u.onclick = () => { open_ = true; u.disabled = true; $$('.rc').forEach((p) => p.solve('teacher')); paint(); }; nav.append(el('p', { class: 'st-teacher' }, el('b', {}, 'Teacher view. '), u, ' Opens every part and shows the right choices, on this screen only.')); }
   main.querySelector('header').after(nav, tray);
   const other = () => { const u = new URL(location.href); if (PRACTICE) u.searchParams.delete('practice'); else u.searchParams.set('practice', '1'); u.hash = ''; return u.toString(); };

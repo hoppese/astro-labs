@@ -67,7 +67,7 @@ def options(parts):
     for p in parts:
         if not p: continue
         if p.startswith('='): o['calc'] = p[1:].strip()
-        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since)=', p): k, v = p.split('=', 1); o[k] = v.strip()
+        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since|stamp)=', p): k, v = p.split('=', 1); o[k] = v.strip()
         elif p in ('opt', 'edit', 'page', 'text', 'keep', 'ask', 'again', 'sameref', 'one', 'name', 'mean'): o[p] = '1'
         else: fail(f'option not understood: {p}')
     bad = re.search(FUNCS + r'(?!\s*\()', o.get('calc', ''))
@@ -214,11 +214,11 @@ def build(src):
     plan = f'<b>Today’s ideas:</b> {parts["ideas"]} minutes' + (f' ({talk[0]} of them a talk: {talk[1]})' if talk else '') + f'. <b>Project time:</b> {parts["project"]} minutes.' if parts['ideas'] else f'About {parts["project"]} minutes.'
     if 'plan' in meta: plan += ' ' + meta['plan']
     up = os.path.relpath(H, d)
-    out = re.sub(r'<!--(?:in|named) .*?-->', '', out)
+    out = re.sub(r'<!--(?:in|named|words) .*?-->', '', out)
     out = doing.hints(out)
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>{esc(meta["title"])} · Guide</title>{FONTS}'
             f'<link rel="stylesheet" href="{LIVE}guide.css"><link rel="stylesheet" href="{LIVE}calc.css"><link rel="stylesheet" href="{up}/guide.css"><link rel="stylesheet" href="{up}/doing.css"><script defer src="{LIVE}calc.js" data-mount data-figs="6"></script></head><body class="sg">'
-            f'<main data-guide="{esc(lab)}" data-spreadsheet="{esc(meta.get("spreadsheet", ""))}"><header><div class="eyebrow"><a href="{os.path.relpath(F, d)}/index.html">Guides</a> · {esc(meta["group"])}</div><h1>{meta["title"]}</h1><p class="bigq">{meta["question"]}</p><div class="first"><p class="lede">{meta["lede"]}</p><p class="plan">{plan}</p>{doing.key(out)}</div></header>'
+            f'<main data-guide="{esc(lab)}" data-spreadsheet="{esc(meta.get("spreadsheet", ""))}"><header><div class="eyebrow"><a href="{os.path.relpath(F, d)}/index.html">Guides</a> · {esc(meta["group"])}</div><h1>{meta["title"]}</h1><p class="bigq">{meta["question"]}</p><div class="first"><p class="lede">{meta["lede"]}</p><p class="plan">{plan}</p>{doing.key(out)[0]}</div>{doing.key(out)[1]}</header>'
             f'{out}</main>{pset}<script src="{up}/link.js"></script><script src="{up}/guide.js"></script><script defer src="{up}/doing.js"></script></body></html>\n')
     open(os.path.join(d, name + '.html'), 'w', encoding='utf8').write(page)
     return dict(meta, path=os.path.relpath(os.path.join(d, name + '.html'), F), n=len(secs), ideas=parts['ideas'], project=parts['project'], total=total)

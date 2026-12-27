@@ -1,18 +1,18 @@
 {
  "note": "A copy. Do not edit: see tools/guide/sync_shell.py",
  "from": "intro-astronomy/frontier/shell",
- "commit": "5d2e21c8876f685aec08aa841a43d4c32b94502b",
+ "commit": "9e1678cfc433741e5ce4fc7002f3b9df88d72f85",
  "source": {
-  "build.py": "4e57be6c746f16f1736bc969a82777ae149a1e22a44753eff2a59eeac84eab5a",
-  "guide.js": "7a2a72d4e2faadcb05aa1765c4cae03db7c6db801e48533f3e92106d9af38a29",
+  "build.py": "b5be880914173ad519a267b47cbfd96f2094e48cd2667738597a135763956ff3",
+  "guide.js": "1f4813b01b73f1644d4a4ed531580fe90c01df3f21ccb09d012777c1e101f59f",
   "link.js": "f1d2695b8dbdbfb80c5d226daf1c96800cf60858ca0443d2a451340291fbd79f",
   "guide.css": "a514728a37e44d873c8a654d49fa392144df8d63de4fde7b89a5863654ad4cb4",
   "tests/guide.test.js": "3d348ea8ec6c8124a38b676fb51fc5b6d6eac819f25a423a37f344f9faea74fc",
   "tests/link.test.js": "73e0f733b946d740a6e16a37bceeaf56d73ef44dcbcc2d7710854949fe6e5fdd"
  },
  "copy": {
-  "build.py": "7e0e5eb1c4b301dbc1644386cf19b52dca808501ab2e74d137e6b5556d893417",
-  "guide.js": "d373b7ab69da7887f50f1a2855a931cf98e7b1251e0d5c9bdc94ad7590927bce",
+  "build.py": "a9f5d51ce34833d7a6b40d12decc37ff12141d37e4f8379b3394564ed3e8db3e",
+  "guide.js": "f724b0e92d5909fc2952a9ce35bb11ac88cac8043917009020d14c36175b9b91",
   "link.js": "7c503e826638d2146f66a051f3e082baf011b64d075fa3d46c3d333ed8ad0785",
   "guide.css": "a514728a37e44d873c8a654d49fa392144df8d63de4fde7b89a5863654ad4cb4",
   "tests/guide.test.js": "3d348ea8ec6c8124a38b676fb51fc5b6d6eac819f25a423a37f344f9faea74fc",

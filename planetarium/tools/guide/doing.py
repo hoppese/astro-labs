@@ -226,10 +226,13 @@ def boxes(t):
         i = end
     return out
 def key(t):
-    """One line at the top of a guide: which bar is which place (only the places of this guide), and what an empty box looks like."""
+    """Two pieces, the open one for part 1 and the closed one for the other parts: which bar is which place (only the places of this guide), and what an empty box looks like."""
     names = list(dict.fromkeys(re.findall(r'<p class="place">(.*?)</p>', t)))
     box = '<span class="k k-box"><i>type here</i> a box you fill in</span>' if re.search(r'<(?:input|textarea)\b[^>]*data-by="(?:you|calc|write|from)"', t) else ''
-    return f'<p class="places"><span>The bar beside the steps says where you work:</span> {" ".join(f"""<span class="k at-{slot(n)}">{n}</span>""" for n in names)} {box}</p>' if names else ''
+    # part 1 has it open (the build puts it in the header's .first); from part 2 on it is one line that opens (doing.css)
+    if not names: return '', ''
+    k = f'{" ".join(f"""<span class="k at-{slot(n)}">{n}</span>""" for n in names)} {box}'
+    return f'<p class="places"><span>The bar beside the steps says where you work:</span> {k}</p>', f'<details class="places-fold"><summary>What do the bars mean?</summary><p class="places">{k}</p></details>'
 ENTER = re.compile(r'(?<!press )(?<!Press )(?<!or )(?<!Or )\b(?:[Ee]nter|[Tt]ype)\b(?= )')
 def mark(h, place, own):
     """The word that says "into a box of this guide". Only in a part that has such a box, and never for the second way ("or enter it"), for what is typed into another page, a calculator or the class's own table."""
@@ -305,11 +308,36 @@ def by(x, row=0, hand=0, named=()):
     return 'write' if x.startswith('<textarea') else 'you'
 FNS = {'abs', 'sqrt', 'cbrt', 'sin', 'cos', 'avg', 'ln', 'log', 'frac', 'most', 'least', 'firstof', 'lastof', 'yearly', 'interp', 'atan'}
 SIGN = {'*': '×', '/': '÷', '-': '−', '+': '+'}
-def inwords(calc, label):
-    """“w * 60” in the names of the boxes: Angular diameter × 60. '' when that is not short and plain."""
-    t = re.findall(r'[A-Za-z]\w*|[\d.]+|[-+*/()]|\S', calc); names = [q for q in t if q[0].isalpha()]
-    if not names or len(set(names)) > 2 or len(t) > 7 or any(q in FNS or q not in label or len(label[q]) > 34 or re.search(r'[:=(,+×÷−]', label[q]) for q in names) or any(not re.match(r'[\w.]+$|[-+*/()]$', q) for q in t): return ''
-    return re.sub(r'\( | \)', lambda m: m[0].strip(), ' '.join(H.escape(label[q], quote=False) if q[0].isalpha() else SIGN.get(q, q) for q in t))
+LOG = []
+SUP = str.maketrans('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹')
+def short(l):
+    """The name of a box inside a formula: “a = θ ÷ 206,265 × d” is a, “Slope, H₀” is Slope. Quoted when it still has a sign in it."""
+    l = l.rstrip('?'); l = re.sub(r'\s*\([^()]*\)', '', l) if not re.match(r'\(|\S+ [×÷−+] ', l) else l
+    if ' = ' in l: l = l.split(' = ')[0]
+    if re.search(r': [^:]*[−÷×]', l): l = l.split(': ')[0]
+    l = l.split(', ')[0] if ', ' in l and ': ' not in l.split(', ', 1)[1] else l
+    return f'“{l}”' if re.search(r'[:,(+×÷−→]', l) else l
+def inwords(calc, label, unit=''):
+    """“360 * rt / ld” in the names of the boxes: 360° × Rise time ÷ Lunar day. Never with the student's numbers in it: putting them in is the student's work (guide.js shows this line, or nothing).
+    '' when that would not be plain: the formula beside the boxes says it then."""
+    if calc.startswith('interp('): return ''
+    if unit == '°': calc = re.sub(r'^360 \*', '360° *', calc).replace('360 /', '360° /') if calc.startswith('360 ') else calc
+    f = re.sub(r'(\d[\d.]*)e(\d+)', lambda m: f'({m[1]} × 10{m[2].translate(SUP)})', calc); qs = [q for q in dict.fromkeys(re.findall(r'(?<![\w°])[A-Za-z]\w*', f)) if q not in FNS]
+    if any(q not in label for q in qs): return ''
+    nm = {q: short(label[q]) for q in qs}; one = list(nm.values())
+    for q in qs:      # two boxes with one name: their whole labels
+        if one.count(nm[q]) > 1: nm[q] = f'“{label[q]}”'
+    if len(set(nm.values())) < len(qs): return ''
+    f = re.sub(r'\babs\((\w+) - (\w+)\)', r'(the difference between \1 and \2)', f); f = re.sub(r'^\((the difference between \w+ and \w+)\)$', r'\1', f)
+    f = re.sub(r'\bavg\((\w+)\)', r'the average of the column \1' , f)
+    f = re.sub(r'(?<![\w.°⁰¹²³⁴⁵⁶⁷⁸⁹×])\d{4,}(?![\w.])', lambda m: f'{int(m[0]):,}', f)
+    f = re.sub(r'\bsqrt\(', '√(', f); f = re.sub(r'\bcbrt\((\w+)\)', r'the cube root of \1', f).replace('^', '\x00')
+    keep = {'the', 'difference', 'between', 'and', 'average', 'of', 'column', 'cube', 'root', 'to', 'power'} | FNS
+    f = re.sub(r'\((-)', '(−', f); f = re.sub(r'\s*([*/])\s*', lambda m: f' {SIGN[m[1]]} ', f); f = re.sub(r'\s+-\s*', ' − ', f); f = re.sub(r'(?<=\d)-(?=\d)', ' − ', f)
+    f = re.sub(r'(?<![\w°])[A-Za-z]\w*', lambda m: H.escape(nm[m[0]], quote=False) if m[0] in nm and (m[0] not in keep or m[0] in qs) else m[0], f)
+    f = re.sub(r'\s*\x00 *2(?!\d)', '²', f); f = re.sub(r'\s*\x00 *3(?!\d)', '³', f); f = re.sub(r'\s*\x00\s*', ' to the power ', f)
+    f = re.sub(r'\s+', ' ', f).strip()
+    return f if len(f) <= 190 else ''
 def earlier(body):
     """“From your earlier parts”: at the top of the working, every value measured before that the student needs there, by name, with its unit and a link
     to its part (doing.js fills them in). A guide may give a value a better name for it: <!--named rt=Time for the Moon to rise; ld=Lunar day-->."""
@@ -350,7 +378,7 @@ def captions(body, title=lambda g: ''):
         for x in re.findall(r'<(?:input|textarea|select)\b[^>]*class="fld"[^>]*>', sec):
             f = at(x, 'f'); l = re.sub(r'\s+', ' ', re.sub(r'<small>.*?</small>|<[^>]+>', '', at(x, 'label') or '')).strip(); label[f] = l; part[f] = n
             if (m := re.match(r'(\w+?)_(\w+?)_\d+$', f)): label.setdefault(m[1] + '_' + m[2], l.split(': ', 1)[-1]); part.setdefault(m[1] + '_' + m[2], n)
-    named = {v for v in re.findall(r' data-of="(\w+)"', body) if v in label}
+    stamps = set(re.findall(r' data-stamp="(\w+)"', body)); named = {v for v in re.findall(r' data-of="(\w+)"', body) if v in label} | stamps
     def src(x, here, short=False):
         f = at(x, 'f'); m = re.match(r'(\w+?)_(\w+?)_\d+$', f); names = []
         for q in re.findall(r'[A-Za-z]\w*', re.sub(r'\d[\d.]*e[+-]?\d+', '', at(x, 'calc') or '')):
@@ -360,8 +388,26 @@ def captions(body, title=lambda g: ''):
             t = f'“{H.escape(label[k], quote=False)}”' + (f' (part {part[k]})' if part[k] != here else '')
             if t not in names: names.append(t)
         return '' if not names else ' from ' + (', '.join(names[:-1]) + ' and ' * (len(names) > 1) + names[-1] if len(names) < 5 else 'the boxes before it')
+    over = dict(q.strip().split('=', 1) for l in re.findall(r'<!--named (.*?)-->', body, re.S) for q in l.split(';') if q.strip())
+    own = dict(q.strip().split('=', 1) for l in re.findall(r'<!--words (.*?)-->', body, re.S) for q in l.split(';') if q.strip())      # <!--words r_y=B counts ÷ …; q=…-->: the guide's own words for a formula
+    def said(x):
+        """The formula of a box in names. A label that is the whole formula already (“Umbra ÷ Moon”) needs no second one."""
+        c, l, m = at(x, 'calc'), at(x, 'label') or '', re.match(r'(\w+?)_(\w+?)_\d+$', at(x, 'f'))
+        if c is None or 'slider' in l: return ''
+        for q in ([m[1] + '_' + m[2]] if m else []) + [at(x, 'f')]:
+            if q in own: return H.escape(own[q], quote=False)
+        l = l.split(': ', 1)[-1] if m else l; signs = lambda t: len(re.findall(r'[×÷−/²³]| \+ ', t))
+        if signs(l) and signs(l) >= len(re.findall(r'[-*/^]| \+ ', re.sub(r'[eE(]-', '', c))): return ''
+        names = {}
+        for q in re.findall(r'[A-Za-z]\w*', re.sub(r'\d[\d.]*e[+-]?\d+', '', c)):
+            k = f'{m[1]}_{q}' if m and f'{m[1]}_{q}' in label else q
+            if k in label: names[q] = over.get(k, label[k])
+        w = inwords(c, names, at(x, 'unit') or ''); LOG.append((at(x, 'f'), l, c, w)); return w
     def words(x, k, here, sec):
-        if k == 'calc': w = inwords(at(x, 'calc'), {q: l for q, l in label.items() if part[q] == here}); return f'You work this out: {w}.' if w else 'You work this out.'
+        if k == 'calc':
+            if re.search(r'slider', at(x, 'label')): return 'You read this from the slider.'
+            w = said(x); return f'You work this out: {w}.' if w else 'You work this out.'
+        if k == 'name' and at(x, 'f') in stamps: return 'The time of that picture. It arrives with the reading below.'
         if k == 'page': return f'The guide works this out{src(x, here)}.'
         if k == 'from': g = at(x, 'from').split('.')[0]; return f'Comes from “{H.escape(title(g) or g)}” if you did it in this browser. If not, you type it.'
         if k == 'send' and at(x, 'between') and at(x, 'text') is None and re.search(r'between (?:the |your )?(?:two |half|them)', sec):
@@ -371,13 +417,13 @@ def captions(body, title=lambda g: ''):
     def section(m, count=[0]):
         count[0] += 1; here, t = count[0], m[0]
         def field(r):
-            x = re.search(r'<input class="fld"[^>]*>', r[0])[0]; k = by(x, named=named); y = x.replace('<input class="fld"', f'<input class="fld" data-by="{k}" aria-describedby="by-{at(x, "f")}"', 1)
+            x = re.search(r'<input class="fld"[^>]*>', r[0])[0]; k = by(x, named=named); w_ = said(x) if k == 'calc' else ''; y = x.replace('<input class="fld"', f'<input class="fld" data-by="{k}"' + (f' data-words="{w_}"' if w_ else '') + f' aria-describedby="by-{at(x, "f")}"', 1)
             return r[0].replace(x, y).replace('<div class="how"', f'<div class="fb fb-{k}" id="by-{at(x, "f")}"><span>{words(x, k, here, t)}</span></div><div class="how"', 1)
         def grid(g):
             w = g[0]; hand = int(at(w, 'hand') or 0); ks = {}
             def one(c):
                 f = re.match(r'(\w+?)_(\w+?)_(\d+)$', at(c[0], 'f')); k = by(c[0], int(f[3]), hand, named); ks.setdefault(f[2], []).append(k)
-                return c[0].replace('<input class="fld"', f'<input class="fld" data-by="{k}" aria-describedby="by-{f[1]}-{f[2]}"', 1)
+                w_ = said(c[0]) if k == 'calc' else ''; return c[0].replace('<input class="fld"', f'<input class="fld" data-by="{k}"' + (f' data-words="{w_.replace(chr(34), "&quot;")}"' if w_ else '') + f' aria-describedby="by-{f[1]}-{f[2]}"', 1)
             w = re.sub(r'<input class="fld"[^>]*>', one, w); gid = at(w, 'g')
             def col(c, l):
                 s = list(dict.fromkeys(l))

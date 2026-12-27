@@ -34,12 +34,18 @@ test('a part that works with earlier measurements shows them by name, never the 
   for (const g of ids) for (const p of parts(page(g))) assert.doesNotMatch(p, /<span class="u">[°′″]<\/span>/, g);
   const G = require('../shell/guide.js'), v = { rt: 124, ld: 88900 }; assert.equal(G.spell('360° * rt / ld', (n) => v[n], (n) => String(v[n]), () => ' s'), '360° × 124 s ÷ 88,900 s');
 });
+test('a formula stands beside its box in names, never with the numbers of the student in it', () => {
+  const say = (g, f) => { const x = page(g).match(new RegExp(`<input class="fld"[^>]*data-f="${f}"[^>]*>`))[0]; return (x.match(/data-words="([^"]*)"/) || [])[1]; };
+  assert.equal(say('moonrise', 'w'), '360° × Time for the Moon to rise ÷ Lunar day'); assert.equal(say('romer', 'dd'), 'Jupiter’s distance in August − Jupiter’s distance in December'); assert.equal(say('jupiter-mass', 'M'), undefined);      // a³ ÷ T²: its label says it
+  assert.equal(say('cepheid-distance', 'ca'), 'the average of the column Counts'); assert.equal(say('skynet-cluster-hr', 's_m_1'), 'V counts ÷ that exposure time'); assert.equal(say('skynet-supernova', 'q'), undefined);
+  const js = fs.readFileSync(path.join(__dirname, '../shell/guide.js'), 'utf8'), from = js.slice(js.indexOf('// an empty box: the formula in names')); assert.match(from.split('\n')[1], /if \(!t\) return say_/); assert.doesNotMatch(from.split('\n')[1], /spell/); assert.doesNotMatch(js, /something else\. Work it out/);
+});
 // ---------------------------------------------------------------- the bars, the key line, what is typed where (12/27/2026)
 const css = fs.readFileSync(path.join(G, 'doing.css'), 'utf8'), SLOTS = ['planetarium', 'guide', 'skynet', 'tool', 'away'];
 test('every step stands in a bar with the name of its place, and the key names every bar of the guide', () => {
   for (const g of ids) { const t = page(g), used = new Set([...t.matchAll(/<div class="at at-(\w+)"><p class="place">([^<]+)<\/p>/g)].map((m) => m[1] + ' ' + m[2]));
     assert.equal((t.match(/<div class="at at-/g) || []).length, (t.match(/<p class="place">/g) || []).length, g); assert.ok(used.size, g); assert.doesNotMatch(t, /<!--in \w+ /, g);
-    const key = t.match(/<p class="places">[\s\S]*?<\/p>/)[0]; for (const u of used) { const [s, ...w] = u.split(' '); assert.ok(SLOTS.includes(s), u); assert.ok(key.includes(`<span class="k at-${s}">${w.join(' ')}</span>`), g + ': ' + u); }
+    const key = t.match(/<p class="places">[\s\S]*?<\/p>/)[0], fold = t.match(/<details class="places-fold">[\s\S]*?<\/details><\/header>/); assert.ok(fold, g + ': the key for the parts after the first'); for (const k of key.match(/<span class="k at-.*?<\/span>/g)) assert.ok(fold[0].includes(k), g); for (const u of used) { const [s, ...w] = u.split(' '); assert.ok(SLOTS.includes(s), u); assert.ok(key.includes(`<span class="k at-${s}">${w.join(' ')}</span>`), g + ': ' + u); }
     for (const c of t.matchAll(/<ol class="acts"/g)) { const b = t.slice(0, c.index); assert.ok(b.lastIndexOf('<div class="at at-') > b.lastIndexOf('<div class="steps">'), g + ': steps outside a bar'); } }
 });
 test('the bars are a color, a kind of line and a name, never the color alone', () => {

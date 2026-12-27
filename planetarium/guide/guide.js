@@ -15,11 +15,23 @@ const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></s
 const W = {};
 import { kit, num, starColour } from './bodies.js';     // the figure kit: Earth, Moon, Sun, planets, rays, labels (tools/guide/FIGURES.md)
 
+// ---------------------------------------------------------------- what was set stays set
+/** A drawing is found again as it was left, in this browser: its state (numbers, words, true/false, lists) is kept under the page, its name and its place on the page.
+ *  It starts afresh when the drawing itself has changed since. "Start over" in a guide clears it with the rest (steps/guide.js: every key that begins with astro-ix:<page>). */
+function kept(fig, s) {
+  const same = [...document.querySelectorAll('figure.ix[data-ix]')].filter((x) => x.dataset.ix === fig.dataset.ix).indexOf(fig), page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const KEY = `astro-ix:${page}${new URLSearchParams(location.search).has('practice') ? ':practice' : ''}:${fig.dataset.ix}:${same}`, text = () => JSON.stringify(s, (k, v) => (k[0] === '$' || typeof v === 'function' ? undefined : v)), from = text(); let last = from, t = 0;
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.from === from) { Object.assign(s, o.s); last = text(); } } catch (e) { /* nothing kept, or a private window */ }
+  const put = () => { t = 0; const now = text(); if (now === last) return; last = now; try { if (now === from) localStorage.removeItem(KEY); else localStorage.setItem(KEY, `{"from":${JSON.stringify(from)},"s":${now}}`); } catch (e) { /* not kept */ } };
+  addEventListener('pagehide', () => { if (t) { clearTimeout(t); put(); } });
+  return () => { if (!t) t = setTimeout(put, 300); };
+}
 // ---------------------------------------------------------------- the frame
 function mount(fig) {
   const spec = W[fig.dataset.ix];
   if (!spec) return;
   const s = Object.assign({}, spec.state, spec.init ? spec.init(fig.dataset) : {});
+  const keep = kept(fig, s);
   const fb = fig.querySelector('.ix-fallback');
   const body = document.createElement('div'); body.className = 'ix-body';
   const svg = document.createElementNS(NS, 'svg');
@@ -157,7 +169,7 @@ function mount(fig) {
     }
     for (const k in checks) checks[k].checked = !!s[k];
     for (const [b, k] of pressed) b.setAttribute('aria-pressed', s[k] ? 'true' : 'false');
-    out.innerHTML = spec.readout ? spec.readout(s) : '';
+    out.innerHTML = spec.readout ? spec.readout(s) : ''; keep();
     for (const t of out.querySelectorAll('table')) if (t.scrollWidth > t.clientWidth + 1) t.tabIndex = 0;      // a table too wide for the page scrolls: with the arrow keys too
     // the holder keeps the tallest height the readout has had at this width, so the text below it does not jump up and down;
     // the box itself hugs its text, so a short message leaves plain page below it, not an empty box
