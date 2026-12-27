@@ -195,9 +195,9 @@ def key(t):
     names = list(dict.fromkeys(re.findall(r'<p class="place">(.*?)</p>', t)))
     box = '<span class="k k-box"><i>type here</i> a box you fill in</span>' if re.search(r'<(?:input|textarea)\b[^>]*data-by="(?:you|calc|write|from)"', t) else ''
     return f'<p class="places"><span>The bar beside the steps says where you work:</span> {" ".join(f"""<span class="k at-{slot(n)}">{n}</span>""" for n in names)} {box}</p>' if names else ''
-ENTER = re.compile(r'(?<!press )(?<!Press )\b(?:[Ee]nter|[Tt]ype)\b(?= )')
+ENTER = re.compile(r'(?<!press )(?<!Press )(?<!or )(?<!Or )\b(?:[Ee]nter|[Tt]ype)\b(?= )')
 def mark(h, place, own):
-    """The word that says "into a box of this guide". Only in a part that has such a box, and never for what is typed into another page, a calculator or the class's own table."""
+    """The word that says "into a box of this guide". Only in a part that has such a box, and never for the second way ("or enter it"), for what is typed into another page, a calculator or the class's own table."""
     if not own or 'class="enter"' in h: return h
     out = []
     for s in sentences(h):

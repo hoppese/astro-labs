@@ -25,20 +25,20 @@ def home(inner):
     """Where the steps of a part are done: the first page it opens."""
     m = re.search(r'<a class="go beside" href="([^"]*)"', inner); u = m[1] if m else ''
     return 'planetarium' if 'planetarium' in u else 'skynet' if 'skynet' in u else 'checker' if 'checker' in u else 'mosaic' if 'student.html' in u else 'graph' if 'tool.html' in u else 'guide'
-def steps(t, at):
+def steps(t, at, own=True):
     """Each <li> of an <ol class="steps"> is ONE numbered step, as it was written: what to do in plain ink, what is only to be read below it, muted.
-    The place is said once above a run of steps; <!--in graph--> at the start of a step changes it from there on. A step without anything to do is a line to read."""
+    Every run of steps stands in its own bar (doing.bars) with the place at the top; <!--in graph--> at the start of a step changes it from there on. A step without anything to do is a line to read."""
     n, now, none = 0, None, []
     def one(m):
         nonlocal n, now
         out, open_, here = '<div class="steps">', False, at
-        if doing.strip(t[:m.start()]).strip() or n == 0: now = None
+        now = None      # the name of the place stands at the top of every bar
         for a, z in doing.lis(m[0]):
             inner = m[0][a.end():z]; c = re.match(r'\s*<!--in (\w+)-->', inner)
             if c: here = c[1] if c[1] in doing.PLACE else fail(f'<!--in {c[1]}-->: one of {", ".join(doing.PLACE)}'); inner = inner[c.end():]
             items, k = doing.step(inner, here); items = [list(x) for x in items]
             if k and len(items) > 1 and items[0][0] == 'why' and items[1][0] == 'act': items[1][1] = items[0][1].strip() + ' ' + items[1][1].strip(); items.pop(0)      # a step never starts with a muted line beside its number
-            body = ''.join(f'<span class="do">{x[1].strip()}</span>' if x[0] == 'act' else f'<p class="why">{x[1].strip()}</p>' if x[0] == 'why' else x[1] for x in items)
+            body = ''.join(f'<span class="do">{doing.mark(x[1].strip(), here, own)}</span>' if x[0] == 'act' else f'<p class="why">{x[1].strip()}</p>' if x[0] == 'why' else x[1] for x in items)
             body = re.sub(r'(?<=[.?!:)])((?:</\w+>)*)(?=[A-Z][a-z]+ )', r'\1 ', body)
             body = body.replace('</span><span class="do">', '</span> <span class="do">')
             if not k:
@@ -51,7 +51,7 @@ def steps(t, at):
                 now = here; out += f'<ol class="acts" start="{n + 1}">'; open_ = True
             else: out += '</li>'
             n += 1; out += f'<li class="act">{body}'
-        return out + ('</li></ol>' if open_ else '') + '</div>'
+        return '<div class="steps">' + doing.bars(out[len('<div class="steps">'):] + ('</li></ol>' if open_ else '')) + '</div>'
     return re.sub(r'<ol class="steps">.*?</ol>', one, t, flags=re.S), none
 def sender(t):
     """“Arrives when you press …”: the graph page's button has another name than the planetarium's."""
@@ -195,7 +195,7 @@ def build(src):
         opt = 'optional' in at
         if sid != 'handin' and not opt and 'class="rc"' not in plain: fail(f'section {sid} has no check')
         if sid != 'handin':
-            inner, none = steps(inner, at.get('place') or home(inner)); hints = [f'no action: {x}' for x in none] + doing.buried(inner)
+            inner, none = steps(inner, at.get('place') or home(inner), doing.OWN.search(inner)); hints = [f'no action: {x}' for x in none] + doing.buried(inner)
             for x in hints: NOTES.append(f'{where} {sid}: {x}')
             w = doing.will(inner, at.get('will', '')); s_ = re.match(r'\s*<div class="safety.*?</div>', inner, re.S); k_ = s_.end() if s_ else 0; inner = inner[:k_] + w + inner[k_:]
         inner = re.sub(r'<table class="rec flds".*?</table>', doing.alltyped, inner, flags=re.S)
@@ -214,9 +214,10 @@ def build(src):
     if 'plan' in meta: plan += ' ' + meta['plan']
     up = os.path.relpath(H, d)
     out = re.sub(r'<!--(?:in|named) .*?-->', '', out)
+    out = doing.hints(out)
     page = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>{esc(meta["title"])} · Guide</title>{FONTS}'
             f'<link rel="stylesheet" href="{LIVE}guide.css"><link rel="stylesheet" href="{LIVE}calc.css"><link rel="stylesheet" href="{up}/guide.css"><link rel="stylesheet" href="{up}/doing.css"><link rel="stylesheet" href="{up}/calc-move.css"><script defer src="{LIVE}calc.js" data-mount data-figs="6"></script><script defer src="{up}/calc-move.js"></script></head><body class="sg">'
-            f'<main data-guide="{esc(lab)}" data-spreadsheet="{esc(meta.get("spreadsheet", ""))}"><header><div class="eyebrow"><a href="{os.path.relpath(F, d)}/index.html">Guides</a> · {esc(meta["group"])}</div><h1>{meta["title"]}</h1><p class="bigq">{meta["question"]}</p><div class="first"><p class="lede">{meta["lede"]}</p><p class="plan">{plan}</p></div></header>'
+            f'<main data-guide="{esc(lab)}" data-spreadsheet="{esc(meta.get("spreadsheet", ""))}"><header><div class="eyebrow"><a href="{os.path.relpath(F, d)}/index.html">Guides</a> · {esc(meta["group"])}</div><h1>{meta["title"]}</h1><p class="bigq">{meta["question"]}</p><div class="first"><p class="lede">{meta["lede"]}</p><p class="plan">{plan}</p>{doing.key(out)}</div></header>'
             f'{out}</main>{pset}<script src="{up}/link.js"></script><script src="{up}/guide.js"></script><script defer src="{up}/doing.js"></script></body></html>\n')
     open(os.path.join(d, name + '.html'), 'w', encoding='utf8').write(page)
     return dict(meta, path=os.path.relpath(os.path.join(d, name + '.html'), F), n=len(secs), ideas=parts['ideas'], project=parts['project'], total=total)
