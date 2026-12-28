@@ -174,7 +174,7 @@
       </div>
     </div>
     <div class="footer-note simple-only">1 au is the distance from the Earth to the Sun. 1 light-year is how far light goes in a year: about 63,000 au.</div>
-    <div class="footer-note full-only">Draft (astro-labs): Method ranges are approximate; beyond z &asymp; 0.1 the simple v = H&#8320;d is only a rough guide. Distances in parsecs: 1 pc = 3.26 ly = 206,265 au.</div>
+    <div class="footer-note full-only">Method ranges are approximate; beyond z &asymp; 0.1 the simple v = H&#8320;d is only a rough guide. Distances in parsecs: 1 pc = 3.26 ly = 206,265 au.</div>
   </div>
 </div>
 
@@ -361,7 +361,7 @@ function draw() {
     ctx.fillStyle = '#ffd66b'; ctx.beginPath(); ctx.moveTo(x, axisY + 1); ctx.lineTo(x - 3.5, axisY + 7); ctx.lineTo(x + 3.5, axisY + 7); ctx.closePath(); ctx.fill();
     label(ctx, name, lx, ly, 'rgba(255,230,150,0.85)', FO);
   });
-  label(ctx, SIMPLE ? 'each faint line is 10 times farther than the one before' : 'distance (logarithmic: each faint gridline is 10× farther)', CW / 2, Math.min(CH - (g > 1 ? 8 : 24), low + 17 * g), 'rgba(255,255,255,0.6)', '10px "Source Sans 3",sans-serif');
+  if (low + 14 * g < CH) label(ctx, SIMPLE ? 'each faint line is 10 times farther than the one before' : 'distance (logarithmic: each faint gridline is 10× farther)', CW / 2, Math.min(CH - (g > 1 ? 8 : 24), low + 17 * g), 'rgba(255,255,255,0.6)', '10px "Source Sans 3",sans-serif');
 
   // current distance line + read-out
   const cx = XL(logD());

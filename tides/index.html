@@ -180,7 +180,7 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Draft (astro-labs): Open-ocean equilibrium tide (P&#8322; pattern, 0.36 m lunar coefficient); the Sun&rsquo;s tide is 0.46&times; the Moon&rsquo;s; Moon&rsquo;s orbit tilt ignored.</div>
+    <div class="footer-note">Open-ocean equilibrium tide (P&#8322; pattern, 0.36 m lunar coefficient); the Sun&rsquo;s tide is 0.46&times; the Moon&rsquo;s; Moon&rsquo;s orbit tilt ignored.</div>
   </div>
 </div>
 
@@ -382,10 +382,11 @@ function drawEarth() {
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(cx, cy, rr, -a0, -a1, true); ctx.stroke(); ctx.lineWidth = 1;
     const ex = cx + rr * Math.cos(a1), ey = cy - rr * Math.sin(a1);
     arrow(ctx, ex + 6 * Math.sin(a1) , ey + 6 * Math.cos(a1), ex - 1 * Math.sin(a1), ey - 1 * Math.cos(a1), 'rgba(255,255,255,0.55)', 1.3, 7); }
+  const up = Math.max(1, ctx.fontGrow(9.5));      // > 1 on phones, where the letters are enlarged: the lines stand further apart, the Sun's note is out of the way
   label(ctx, 'seen from above the North Pole', 8, 13, 'rgba(255,255,255,0.55)', '9.5px "Source Sans 3",sans-serif', 'left');
-  label(ctx, 'ocean bulge exaggerated ~10⁶×', 8, 26, 'rgba(255,255,255,0.55)', '9.5px "Source Sans 3",sans-serif', 'left');
+  label(ctx, 'ocean bulge exaggerated ~10⁶×', 8, 13 + 13 * up, 'rgba(255,255,255,0.55)', '9.5px "Source Sans 3",sans-serif', 'left');
   label(ctx, phaseName(moonElon(t)), W - 8, 14, '#e4ddd0', '600 10.5px "Source Sans 3",sans-serif', 'right');
-  if ($('arrowChk').checked) label(ctx, 'white arrows: tidal force', W - 8, 28, 'rgba(255,255,255,0.6)', '9.5px "Source Sans 3",sans-serif', 'right');
+  if ($('arrowChk').checked) label(ctx, 'white arrows: tidal force', W - 8, up > 1.2 ? H - 12 : 28, 'rgba(255,255,255,0.6)', '9.5px "Source Sans 3",sans-serif', 'right');
 }
 
 // ---------- water level at your location ----------

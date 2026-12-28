@@ -139,3 +139,18 @@
     const pb = d.getElementById('playBtn'); if (pb && /pause/i.test(pb.textContent)) pb.click();
   }
 })();
+
+/* In a frame of another site (the graded questions in Moodle), the page around it cannot measure the sim: tell it how tall the sim is, so
+   that nothing is cut off, nothing scrolls inside and no empty band is left. Only this number is sent. (astro-book measures by itself.) */
+(function () {
+  if (window.parent === window) return;
+  let last = 0;
+  function tell() {
+    const W = innerWidth, card = [...document.body.querySelectorAll('div')].filter((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius) >= 10 && e.getBoundingClientRect().width > W * 0.6)
+      .map((e) => e.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0] || document.body.getBoundingClientRect();
+    const h = Math.ceil(card.bottom + scrollY + Math.max(card.top + scrollY, 0));
+    if (Math.abs(h - last) > 2) { last = h; parent.postMessage({ simHeight: h }, '*'); }
+  }
+  function start() { tell(); setTimeout(tell, 800); try { new ResizeObserver(tell).observe(document.body); } catch (e) { /* old browser */ } }
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
