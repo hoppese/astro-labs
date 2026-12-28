@@ -78,8 +78,8 @@ left: fit 2; fit 3.2; fit 3.3
   col: p | Cusp to cusp | pixels
   col: c | Chord c | pixels | opt
   col: h | Height h | pixels | opt
-  col: a | Cusp to cusp | ′ | = p * s / 60 | min=18 | max=50
-  col: b | Three points: c²/4h + h | ′ | = (c^2 / (4 * h) + h) * s / 60 | opt | min=18 | max=50
+  col: a | Cusp to cusp | ′ | = p * s / 60 | tol=0.005 | figs=3 | min=18 | max=50
+  col: b | Three points: c²/4h + h | ′ | = (c^2 / (4 * h) + h) * s / 60 | tol=0.005 | figs=3 | opt | min=18 | max=50
   rows: 12
   need: 2
   hand: 1
@@ -117,8 +117,8 @@ left: fit 2; fit 3.2; fit 3.3
   -->
   <p>This graph closes in on your points: look at the numbers on its axis.</p>
   <!--FIELDS Largest and smallest
-  big | Largest size, big | ′ | min=18 | max=50 | fits=most(cl_a),0.03
-  small | Smallest size, small | ′ | min=18 | max=50 | fits=least(cl_a),0.03
+  big | Largest size, big | ′ | min=18 | max=50 | fits=most(cl_a),0.005
+  small | Smallest size, small | ′ | min=18 | max=50 | fits=least(cl_a),0.005
   ratio | Largest ÷ smallest | | = big / small | tol=0.005 | min=1 | max=1.6
   pc | The size changed by | % | = (ratio - 1) * 100 | tol=0.06
   -->

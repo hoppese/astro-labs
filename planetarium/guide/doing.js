@@ -50,7 +50,7 @@
     const k = G.cur, d = lists[k]; if (!d) return; const all = G.need(k).all, out = [], rows = new Map();
     for (const i of all) {
       if (i.matches('.rc')) { const a = i.querySelector('.rc-ask').cloneNode(true); a.querySelectorAll('.rc-ans, .sr').forEach((x) => x.remove()); a.querySelectorAll('.rc-blank').forEach((x) => x.replaceWith('…')); out.push([i, 'Quick check: ' + short(a.textContent)]); continue; }
-      if (i.dataset.slider != null) { out.push([i, `move the slider “${short(G.label(i))}”`]); continue; }
+      if (i.dataset.slider != null) { const f = i.closest('.plot'), set = f.loose && $$('.fld[data-slider]', f).every((x) => G.M.v[x.dataset.f] != null); out.push([i, !set ? `move the slider “${short(G.label(i))}”` : f.twice ? 'a period with only one cycle in the folded graph (now every rise and fall is there twice)' : f.dataset.plot.includes('"fold"') ? 'a period that brings the cycles onto one curve' : 'a curve that follows your points (try each of its sliders)']); continue; }
       const g = i.closest('.grid'); if (!g) { out.push([i, short(G.label(i))]); continue; }
       const r = i.closest('tr').dataset.row; if (!rows.has(g)) { const e = [i, '', []]; rows.set(g, e); out.push(e); } const l = rows.get(g)[2]; if (!l.includes(r)) l.push(r);
     }

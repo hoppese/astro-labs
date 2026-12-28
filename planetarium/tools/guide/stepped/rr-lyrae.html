@@ -46,7 +46,7 @@ hand: 1.2
   need: 4
   -->
   <!--FIELDS Its average
-  ca | Average counts | counts | = avg(c_n) | tol=0.002
+  ca | Average counts | counts | = avg(c_n) | tol=0.002 | figs=3
   -->
   <!--CHECK why
   ? You compare with a steady star because every exposure ___.
@@ -97,7 +97,7 @@ hand: 1.2
   <!--FIELDS RR Lyrae
   up | Rise time | h | below=P | min=0.1 | max=48
   dn | Fade time | h | below=P | fits=P-up,0.2 | min=0.1 | max=48
-  av | Average | counts | fits=avg(d_n),0.25
+  av | Average | counts | fits=avg(d_n),0.15
   m | Average m | | min=5 | max=12 | fits=cm-2.5*log(av/ca),+0.1
   -->
   <!--CHECK fast

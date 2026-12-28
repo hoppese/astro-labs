@@ -93,7 +93,8 @@ export function initInfo(el) {
 // drag upward shows everything; a drag downward shortens it again and then puts it away, as × does. The choice is remembered on the device.
 const SHEET_KEY = 'astro-labs.planetarium.sheet';
 let mini = true, openedAt = -1e9;
-const isSheet = () => window.innerWidth <= 560;
+let wasMeasuring = false;
+const isSheet = () => window.innerWidth <= 560, measuring = () => { const p = document.getElementById('measurePanel'); return !!p && !p.hidden; };
 function setSheet(m) { mini = m; try { localStorage.setItem(SHEET_KEY, m ? 'short' : 'full'); } catch (e) { /* fine */ } if (m) panel.scrollTop = 0; syncSheet(); emit('render'); }
 function syncSheet() {
   const small = smallWindow();
@@ -105,6 +106,9 @@ function initSheet() {
   try { mini = localStorage.getItem(SHEET_KEY) !== 'full'; } catch (e) { /* storage unavailable: short */ }
   syncSheet();
   window.addEventListener('resize', syncSheet);
+  // a phone: with the angle tool open, the sheet of an object just chosen is short, so that the sky shows what is measured. More opens it again.
+  const fold = () => { if (measuring() && isSheet() && !mini) { mini = true; panel.scrollTop = 0; syncSheet(); } };
+  on('selection', fold); on('measure', () => { const m = measuring(); if (m && !wasMeasuring) fold(); wasMeasuring = m; });
   let d = null;
   panel.addEventListener('pointerdown', (e) => {
     d = null;

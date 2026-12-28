@@ -100,12 +100,12 @@ needs: Your group’s three-filter request from the <a href="skynet-color-images
   a | Angle | ″ | = p * k2 | tol=0.01
   r | Angle in radians | radians | = a / 206265 | tol=0.01 | keep
   d | Distance (given in class) | light-years
-  D | True width | light-years | = r * d | tol=0.01 | min=0.05 | max=3000
-  q | In Sun-to-nearest-star distances | | = D / 4.2 | tol=0.01
+  D | True width | light-years | = r * d | tol=0.01 | figs=2 | min=0.05 | max=3000
+  q | In Sun-to-nearest-star distances | | = D / 4.2 | tol=0.01 | figs=2
   -->
   <!--FIELDS Carina or the Rosette only: the whole nebula
   wa | Its width in the catalog | ″ | opt | min=60 | max=8000
-  wd | Its true width | light-years | = wa / 206265 * d | tol=0.01 | opt | min=0.05 | max=3000
+  wd | Its true width | light-years | = wa / 206265 * d | tol=0.01 | figs=2 | opt | min=0.05 | max=3000
   -->
   <!--WRITE edge | How did you choose the edge? Could the whole nebula hold one star, or a whole cluster?-->
   <!--WRITE which | Is your nebula star birth or star death, and what in your picture shows it? (Two sentences.)-->

@@ -63,7 +63,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   need: 4
   -->
   <!--FIELDS Its average
-  ca | Average counts | counts | = avg(c_n) | tol=0.002
+  ca | Average counts | counts | = avg(c_n) | tol=0.002 | figs=3
   -->
   <!--CHECK steady
   ? The comparison star must be ___.
@@ -123,11 +123,11 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   <!--OLD leavitt 4-->
   <!--OLD idea 9-->
   <!--FIELDS δ Cephei
-  av | Average counts over whole cycles | counts | fits=avg(d_n),0.2 | unlike=ca,0.0005 This is the comparison star’s average. Which star is this box for?
+  av | Average counts over whole cycles | counts | fits=avg(d_n),0.15 | unlike=ca,0.0005 This is the comparison star’s average. Which star is this box for?
   m | Average apparent magnitude m | | min=1 | max=8 | fits=cm-2.5*log(av/ca),+0.1
   M | Absolute magnitude M, from the law | | min=-7 | max=0 | fits=-2.43*(log(P)-1)-4.05,+0.15
   pc | Distance in parsecs | pc | min=50 | max=1500 | fits=10*10^((m-M)/5),0.08
-  ly | Distance in light-years | light-years | = pc * 3.26 | tol=0.01 | min=160 | max=5000
+  ly | Distance in light-years | light-years | = pc * 3.26 | tol=0.01 | figs=2 | min=160 | max=5000
   px | Parallax distance (after closing the activity) | pc | min=50 | max=1500
   -->
   <!--WRITE how | How did you find the period and the average?-->

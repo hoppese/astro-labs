@@ -58,7 +58,7 @@ lede: The Earth and the other planets all go round the Sun, the inner ones faste
   col: b | Last date | | text | get=time | after=a | is=opposition
   col: n | Number of intervals | | min=1 | max=150
   col: D | Days, first to last | days | between=a,b | min=100 | max=40000
-  col: S | S | days | = D / n | tol=0.0005 | keep | fits=avg(op_g),0.07;; | min=365.3 For an outer planet S is longer than a year. Count the intervals again. | max=1500
+  col: S | S | days | = D / n | tol=0.0005 | figs=3 | keep | fits=avg(op_g),0.07;; | min=365.3 For an outer planet S is longer than a year. Count the intervals again. | max=1500
   col: P | P = 1 / (1/365.25 − 1/S) | days | = 1 / (1/365.25 - 1/S) | tol=0.01
   col: y | P | years | = P / 365.25
   row: Mars
@@ -84,7 +84,7 @@ lede: The Earth and the other planets all go round the Sun, the inner ones faste
   col: b | Last date | | text | get=time | after=a | is=inferior
   col: n | Number of intervals | | min=1 | max=150
   col: D | Days, first to last | days | between=a,b | min=100 | max=40000
-  col: S | S | days | = D / n | tol=0.0005 | min=100 | max=1500
+  col: S | S | days | = D / n | tol=0.0005 | figs=3 | min=100 | max=1500
   col: P | P = 1 / (1/365.25 + 1/S) | days | = 1 / (1/365.25 + 1/S) | tol=0.005 | min=50 | max=365
   row: Venus (inferior conj.)
   hand: 1

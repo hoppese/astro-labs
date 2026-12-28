@@ -67,7 +67,7 @@ def options(parts):
     for p in parts:
         if not p: continue
         if p.startswith('='): o['calc'] = p[1:].strip()
-        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since|stamp|begins|eastof|best|oneof|cost|accept|side|elapsed|signs)=', p): k, v = p.split('=', 1); o[k] = v.strip()
+        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|figs|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since|stamp|begins|eastof|best|oneof|cost|accept|side|elapsed|signs)=', p): k, v = p.split('=', 1); o[k] = v.strip()
         elif p in ('opt', 'edit', 'page', 'text', 'keep', 'ask', 'strict', 'again', 'sameref', 'one', 'name', 'mean'): o[p] = '1'
         else: fail(f'option not understood: {p}')
     bad = re.search(FUNCS + r'(?!\s*\()', o.get('calc', ''))
@@ -93,12 +93,15 @@ def check(arg, lines, used):
     return (f'<div class="rc" data-rc="{cid}" data-v="{fnv(f"{cid}|{right}")}" role="group" aria-label="{"Fill in the blank" if blank else "Quick check"} (not graded)"><span class="rc-head"><span class="rc-k">{"Fill in the blank" if blank else "Quick check"}</span> <span class="rc-ng">not graded</span></span>'
             f'<span class="rc-ask">{ask}</span><span class="rc-opts">' + ''.join(f'<button type="button" class="rc-opt" data-k="{i}">{c[0]}</button>' for i, c in enumerate(ch)) + '</span><span class="rc-fb" aria-live="polite"></span>'
             + ''.join(f'<span class="rc-why" data-k="{i}" hidden>{c[2]}</span>' for i, c in enumerate(ch) if c[2]) + '</div>')
+def keep(o):
+    """Said before the box is filled in: a box that needs its figures (keep, or figs=3)."""
+    return '<small class="keepf">Keep three figures</small>' if 'keep' in o or o.get('figs') == '3' else ''
 def fields(arg, lines, used):
     out = f'<table class="rec flds" data-title="{esc(arg)}"><caption>{arg}</caption>'
     for l in lines:
         p = cut(l)
         if len(p) < 3 or not ID.match(p[0]) or p[0] in used: fail(f'field: "{l}" (id | label | unit | options; ids are letters and digits, used once)')
-        used.add(p[0]); a, o = options(p[3:]); out += f'<tr><th scope="row">{p[1]}</th><td>{box(p[0], p[1], p[2], a, o)} <span class="u">{p[2]}</span><div class="how" data-for="{p[0]}"></div></td></tr>'
+        used.add(p[0]); a, o = options(p[3:]); out += f'<tr><th scope="row">{p[1]}{keep(o)}</th><td>{box(p[0], p[1], p[2], a, o)} <span class="u">{p[2]}</span><div class="how" data-for="{p[0]}"></div></td></tr>'
     return out + '</table>'
 def grid(arg, lines, used):
     gid, title = (cut(arg) + [''])[:2]; cols, rows, n, need, hand, head, night, must = [], [], 0, None, 0, '', '', ''
@@ -117,7 +120,7 @@ def grid(arg, lines, used):
         else: fail(f'grid {gid}: {l}')
     if n: rows += [(str(i + 1), {}) for i in range(len(rows), len(rows) + n)]
     out = f'<div class="gridw"><table class="rec grid" id="g-{gid}" data-g="{gid}" data-title="{esc(title)}" data-need="{len(rows) if need is None else need}" data-hand="{hand}"{f' data-night="{night}"' if night else ''}{f' data-with="{must}"' if must else ''}><caption>{title}</caption><thead><tr><th scope="col">{head}</th>'
-    out += ''.join(f'<th scope="col">{c[1]}{f"<small>{c[2]}</small>" if c[2] else ""}</th>' for c in cols) + '</tr></thead><tbody>'
+    out += ''.join(f'<th scope="col">{c[1]}{f"<small>{c[2]}</small>" if c[2] else ""}{keep(options(c[3])[1])}</th>' for c in cols) + '</tr></thead><tbody>'
     for i, (name, given) in enumerate(rows, 1):
         out += f'<tr data-row="{esc(name)}"><th scope="row">{name}</th>'
         for c in cols:

@@ -14,6 +14,14 @@ test('the ends of a time between two marks arrive; nonsense does not', () => {
   const m = (extra) => L.clean({ type: 'astro-measure', v: 1, kind: 'time', label: 'Mark 1 to mark 3', value: 10126, unit: 's', extra });
   assert.equal(m({ start: '2018-07-27T18:24:26.000Z', end: '2018-07-27T21:13:12.000Z' }).extra.end, '2018-07-27T21:13:12.000Z'); assert.equal(m({ start: 'soon', end: 5 }).extra.start, undefined);
 });
+test('boxes where a small difference is the lesson keep their figures', () => {
+  const at = (g, id) => { const m = new RegExp(`<input class="fld"[^>]* id="f-${id}"[^>]*>`).exec(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', '..', 'guide', g + '.html'), 'utf8')); assert.ok(m, g + ' ' + id); const d = (k) => (new RegExp(` data-${k}="([^"]*)"`).exec(m[0]) || [])[1]; return { tol: +(d('tol') || 0.02), figs: +(d('figs') || 0), keep: / data-keep=/.test(m[0]) }; };
+  const j = (g, id, t, v) => { const b = at(g, id); return G.judge(t, v, b.tol, b.keep, 0, b.figs); };
+  for (const [g, id, v, yes, no] of [['sidereal-day', 'turns', 366.24, ['366', '366.2'], ['370', '365', '367']], ['synodic', 'out_S_1', 773.5, ['774', '773.5'], ['770', '780']], ['synodic', 'inn_S_1', 583.9, ['584'], ['580']], ['months', 'syn', 29.53, ['29.5'], ['30', '29']], ['months', 'sidP', 27.32, ['27.3'], ['27', '28']], ['months', 'ldP', 24.84, ['24.8'], ['25', '24']],
+    ['moon-apsides', 'q', 1.139, ['1.14'], ['1.1', '1.2']], ['skynet-moon-size', 'ratio', 1.128, ['1.13'], ['1.1', '1.2']], ['skynet-moon-size', 'm_a_1', 31.4, ['31.4'], ['31', '32']], ['day-solar-telescope', 'q', 1.034, ['1.034'], ['1.0', '1.1']], ['polaris-latitude', 'lat', 39.83, ['39.8'], ['40', '39']], ['obliquity', 'tilt', 23.44, ['23.4'], ['23', '24']],
+    ['aberration', 'al', 20.6, ['20.6'], ['21', '20']], ['lunar-parallax', 'r', 0.02347, ['0.0235'], ['0.023', '0.024']], ['eratosthenes', 'th', 7.24, ['7.24'], ['7.2', '7']], ['eratosthenes', 'st', 248619, ['250,000'], ['300000', '200000']], ['romer', 'dt', 998.4, ['998'], ['950']]]) {
+    for (const t of yes) assert.equal(j(g, id, t, v), 'good', `${g} ${id}: ${t}`); for (const t of no) assert.notEqual(j(g, id, t, v), 'good', `${g} ${id}: ${t}`); }
+});
 test('fair rounding passes, one digit asks for more', () => { assert.equal(G.judge('0.18', 0.0979 / 0.533), 'good'); assert.equal(G.judge('0.2', 0.0979 / 0.533), 'more'); assert.equal(G.judge('0.21', 0.0979 / 0.533), 'miss'); });
 test('powers of ten as a calculator or a label writes them', () => { for (const s of ['1.9e27', '1.9e+27', '1.9 × 10^27', '1.9 × 10²⁷']) assert.equal(G.parse(s), 1.9e27, s); assert.equal(G.parse('3.1 × 10⁻⁵'), 3.1e-5); });
 test('a difference is spelled as a sum, never as its answer', () => { const g = (n) => ({ a: 329.5, b: 352.5 })[n]; assert.equal(G.spell('abs(a - b)', g), '352.5 − 329.5'); assert.equal(G.spell('abs(a - b) / 2', g), '(352.5 − 329.5) ÷ 2'); });

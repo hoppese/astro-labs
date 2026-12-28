@@ -76,8 +76,8 @@ left: cepheid 6.3; sn 7
   Av | Dust, A_V (given in class) |
   mod | m − A_V − M | | = m - Av - M | tol=0.001
   q | How many times 10 pc, from the slider in part 1 | | = 10^(0.2 * mod) | tol=0.02
-  pc | Distance in parsecs | pc | = q * 10 | tol=0.01 | min=5000 | max=500000
-  ly | Distance in light-years | light-years | = pc * 3.26 | tol=0.01 | min=16000 | max=1700000
+  pc | Distance in parsecs | pc | = q * 10 | tol=0.01 | figs=2 | min=5000 | max=500000
+  ly | Distance in light-years | light-years | = pc * 3.26 | tol=0.01 | figs=2 | min=16000 | max=1700000
   -->
   <!--WRITE howm | How did you find the average? If your group measured different Cepheids, do they agree?-->
   <!--CHECK dust
@@ -147,7 +147,7 @@ left: cepheid 6.3; sn 7
   m2 | Peak magnitude | | min=5 | max=25 | fits=least(z_m),+0.3
   f2 | Fade in the 15 days after | magnitudes | min=0 | max=5
   rat | d₂ ÷ d₁, from the slider above | | = 10^(0.2 * (m2 - m1)) | tol=0.02
-  d2 | Its distance | Mpc | = d1 * rat | tol=0.01 | min=1 | max=3000
+  d2 | Its distance | Mpc | = d1 * rat | tol=0.01 | figs=2 | min=1 | max=3000
   chk | The other way: from M at the peak | Mpc | = 10 * 10^(0.2 * (m2 - Mp)) / 1000000 | tol=0.02
   -->
   <!--WRITE else | Which numbers came from someone else’s rung, and how would an error in them carry into your answers? (Two sentences.)-->

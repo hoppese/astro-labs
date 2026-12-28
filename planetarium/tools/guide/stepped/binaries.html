@@ -64,7 +64,7 @@ left: algol-steps 2.2; spica-steps 1.3
   b1 | Pair 1: t₂ | h
   a2 | Pair 2: t₁ | h
   b2 | Pair 2: t₂ | h
-  min | Minimum: the average of the two halfway times | h | = (a1 + b1 + a2 + b2) / 4 | tol=0.005
+  min | Minimum: the average of the two halfway times | h | = (a1 + b1 + a2 + b2) / 4 | tol=0.005 | figs=3
   -->
   <!--CHECK steep
   ? You use the sides of the dip because they are ___.
@@ -94,7 +94,7 @@ left: algol-steps 2.2; spica-steps 1.3
   d1 | Pair 1: t₂ | h
   c2 | Pair 2: t₁ | h
   d2 | Pair 2: t₂ | h
-  min2 | Minimum | h | = (c1 + d1 + c2 + d2) / 4 | tol=0.005
+  min2 | Minimum | h | = (c1 + d1 + c2 + d2) / 4 | tol=0.005 | figs=3
   out2 | Counts outside the eclipse | counts | opt
   bot2 | Counts at the bottom | counts | opt | below=out2 | like=bot 0.25
   P | Period | h | = min2 - min | tol=0.005 | min=24 | max=150

@@ -196,7 +196,7 @@ def wd():
     s.append(f'<ellipse cx="520" cy="112" rx="70" ry="16" fill="url(#{gid})" stroke="#c86a2a" stroke-width="0.8" stroke-opacity="0.6"/>')
     s.append(C.star_disc(k, 520, 112, 6.5, 25000))
     s.append(k.label(520, 160, 'white dwarf', anchor='middle') + lab(k, 520, 178, 'Earth-sized, about the Sun’s mass', anchor='middle', color='ink'))
-    s.append(lab(k, 520, 200, 'near 1.4 Suns: carbon ignites, the star blows apart', anchor='middle', color='ink'))
+    s.append(lab(k, 520, 200, 'near 1.4 Suns: carbon ignites, a supernova', anchor='middle', color='ink'))
     s.append(k.note(W, H, 'not to scale'))
     return k.svg(W, H, 'A white dwarf gaining mass',
                  'A large companion star on the left loses gas, which streams across to a small white dwarf on the right and swirls round it in a disk '

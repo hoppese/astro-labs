@@ -375,10 +375,12 @@ function updatePanel() {
   html += `<div class="mp-list">${rows}</div>`;
   // the buttons are always all there, in the same places (Clear all only greyed out): a second click never lands on another button that moved up
   html += `<div class="mp-acts">${measure.onRecord ? `<button class="btn rec" data-act="record" title="Copy this reading into your notebook"${measure.list.length ? '' : ' disabled'}>Record</button>` : ''}<button class="btn" data-act="clear"${measure.list.length ? '' : ' disabled'}>Clear all</button>${measure.active ? `<button class="btn${measure.snap ? ' on' : ''}" data-act="snap" aria-pressed="${measure.snap}" title="Snap clicks to objects and limbs">Snap</button><button class="btn" data-act="done">Done <kbd>R</kbd></button>` : ''}</div>`;
+  // a phone (css/extras.css): while the second point is awaited only the hint and the buttons stand there; with a reading, its number comes first
+  panel.classList.toggle('waiting', !!(measure.active && measure.pending)); panel.classList.toggle('has', measure.list.length > 0);
   if (html !== panel.dataset.html) {
     const L = panel.querySelector('.mp-list'), st = L ? L.scrollTop : 0, count = measure.list.length, f = panel.contains(document.activeElement) ? document.activeElement.dataset : null, sel = f && f.act ? `[data-act="${f.act}"]${f.n ? `[data-n="${f.n}"]` : ''}` : '';
     panel.innerHTML = html; panel.dataset.html = html; linkTerms(panel);
-    const N = panel.querySelector('.mp-list'); N.scrollTop = count > lastCount ? 1e6 : st; lastCount = count;          // a new one is in sight
+    const N = panel.querySelector('.mp-list'); N.scrollTop = count > lastCount && N.lastElementChild ? N.lastElementChild.offsetTop - N.offsetTop : st; lastCount = count;          // a new one is in sight, from its number on
     if (sel) { const b = panel.querySelector(sel); if (b) b.focus({ preventScroll: true }); }
   }
   panel.hidden = false;
