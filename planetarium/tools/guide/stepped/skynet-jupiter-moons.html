@@ -151,21 +151,22 @@ left: fit 2; fit 3.2; measure 4; fit 4
   -->
 </section>
 <section id="weigh" data-part="project" data-min="15">
-  <h2>From an angle to kilometers, and the ratio</h2>
+  <h2>From an angle to au, and Jupiter’s mass</h2>
   <!--OLD km 1-4-->
   <!--FIELDS Your moon’s orbit
-  dist | Jupiter’s distance (given in class) | km | min=100000000 | max=2000000000
-  a | a = θ × d, with θ in radians | km | = A / 206265 * dist | tol=0.01 | min=80000 | max=8000000
+  dist | Jupiter’s distance (given in class) | au | min=3.8 | max=6.6
+  a | a = θ × d, with θ in radians | au | = A / 206265 * dist | tol=0.01 | min=0.0005 | max=0.05
   -->
   <!--OLD weigh 1-4-->
-  <!--FIELDS The ratio
-  ar | a, your moon ÷ our Moon | | = a / 384400 | tol=0.01
-  pr | P, your moon ÷ our Moon | | = P / 27.3 | tol=0.01
-  mr | M, Jupiter ÷ Earth | | = ar^3 / pr^2 | tol=0.03 | min=30 | max=4000
-  kg | Jupiter’s mass (3e24 means 3 × 10²⁴) | kg | min=1e26 | max=3e28 | fits=mr*5.97e24,0.05
+  <!--FIELDS Jupiter’s mass
+  py | P in Earth years | years | = P / 365.25 | tol=0.01
+  ms | M = a³ ÷ P² | Suns | = a^3 / py^2 | tol=0.03 | min=0.0001 | max=0.01
+  mr | Jupiter’s mass in Earths | | = ms * 333000 | tol=0.03 | min=30 | max=4000
+  kg | Jupiter’s mass in kilograms (3e24 means 3 × 10²⁴) | kg | min=1e26 | max=3e28 | fits=ms*1.989e30,0.05
   -->
   <!--OLD weigh 5-->
-  <!--WRITE trust | Is your period ratio smaller or bigger than 1? Your size ratio? Does a Jupiter heavier than the Earth make sense?-->
+  <!--WRITE trust | Should Jupiter’s M be smaller or bigger than 1, and why? Does the number of Earths make sense for the biggest planet?-->
+  <!--OLD weigh 8-->
   <!--CHECK rad
   ? In θ = a ÷ d, the angle is in ___.
   + radians ::
@@ -179,7 +180,7 @@ left: fit 2; fit 3.2; measure 4; fit 4
   head: Moon
   col: A | Amplitude | ″ | min=20 | max=800
   col: P | Period | days | min=0.5 | max=30
-  col: a | a | km | min=10000 | max=100000000
+  col: a | a | au | min=0.0005 | max=0.05
   col: m | Jupiter’s mass, in Earths | | min=30 | max=4000
   row: Io
   row: Europa

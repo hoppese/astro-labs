@@ -43,7 +43,7 @@ python3 -m http.server 8000
 ### Orbits & gravity
 | Sim | What it shows |
 |---|---|
-| `keplers-laws/` | Ellipse with the Sun at a focus, Kepler's equation each frame, equal-area wedges, speed-over-orbit strip, P² vs a³. |
+| `keplers-laws/` | Ellipse with the Sun at a focus, Kepler's equation each frame, equal-area wedges, speed-over-orbit strip, P² vs a³ (M P² = a³ with M = 1). |
 | `tides/` | Sun and Moon shown with real tidal-force vectors; two-bulge ocean, tide height in metres vs time; spring/neap. |
 | `exoplanet-transit/` | Planet crossing a limb-darkened star, a side view showing inclination, and the light curve; depth = (Rp/R*)², period, duration, grazing transits. |
 | `radial-velocity/` | A planet makes its star wobble: the part of the star's motion toward or away from us as a blue/red arrow, a line sliding bluer/redder, and the radial-velocity curve; inclination i. **More** (off by default) adds the star's mass, its orbital speed, the size of the shift and m sin i. |

@@ -539,15 +539,21 @@
       if ((innerWidth > 560 || doc.body.classList.contains('ac-dock')) && r.left >= btn.offsetWidth + 14) { btn.style.right = Math.round(innerWidth - r.left + 8) + 'px'; btn.style.bottom = Math.max(4, Math.round(H() - r.bottom + (r.height - btn.offsetHeight) / 2)) + 'px'; }
       else btn.style.bottom = Math.round(H() - r.top + 8) + 'px';
     }
-    /** The box it is opened for is not left under it: the page scrolls, the box does not change. */
+    /** The question it is opened for is not left under it, from its box to its Check button: the page scrolls, the box does not change. With no
+     *  box chosen yet, that is the first open question on the screen (a tester found Check covered on a phone, 2026-12-27). */
     function uncover(i) {
-      if (!i || !i.isConnected || i.closest('#pc-panel')) return; const a = i.getBoundingClientRect(), b = panel.getBoundingClientRect(); if (a.right < b.left || a.left > b.right || a.bottom < b.top - 8 || a.top > b.bottom + 8) return;
-      scrollBy({ top: b.top > 170 ? a.bottom - b.top + 60 : a.top - b.bottom - 60 });
+      const qs = '[data-aq]:not(.done)', rect = (n) => n.getBoundingClientRect();
+      if (!i || !i.isConnected || i.closest('#pc-panel') || i.closest('[data-aq].done')) i = [...doc.querySelectorAll(qs)].map((q) => q.querySelector('.aq-num, .choices, .aq-body')).find((n) => n && rect(n).bottom > 0 && rect(n).top < H());
+      if (!i) return;
+      const q = i.closest('[data-aq]'), end = (q && q.querySelector('.aq-actions')) || i, a = rect(i), top = a.top, bottom = Math.max(a.bottom, rect(end).bottom), b = rect(panel);
+      const side = q ? rect(q) : a; if (side.right < b.left || side.left > b.right || bottom < b.top - 8 || top > b.bottom + 8) return;
+      if (b.top >= H() - b.bottom) scrollBy({ top: Math.min(bottom - b.top + 14, top - 8) });      // above it: all of it if there is room, else from the box on
+      else scrollBy({ top: top - b.bottom - 14 });                                                  // it was put at the top: below it
     }
     const isOpen = () => !panel.hidden, seen = (n) => n && n.isConnected && n.getClientRects().length > 0;
     function open(i) {
       from = i && i.nodeType ? i : last; P.s = false; panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); doc.body.classList.add('pc-open');
-      place(); drawHist(); pick(mode, true); inC.scrollLeft = inC.scrollWidth; if (from) uncover(from); savePlace();
+      place(); drawHist(); pick(mode, true); inC.scrollLeft = inC.scrollWidth; uncover(from); savePlace();
     }
     function close(back_, small) {
       if (small) { const r = panel.getBoundingClientRect(); P.s = true; P.b = { x: r.right - 44, y: r.top }; } else { P.s = false; delete P.b; }

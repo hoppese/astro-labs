@@ -13,9 +13,9 @@ panel: dist
   - must be measured first :: Read the first line again.
   -->
   <!--CHECK units
-  ? In a³ ÷ T², a is in ___.
-  + au, and T in years :: Then the Sun is 1.
-  - kilometers, and T in days :: Then you cannot compare with the Earth and the Sun.
+  ? In M P² = a³, a is in ___.
+  + au, and P in Earth years :: Then M comes out in Suns.
+  - kilometers, and P in days :: Then M does not come out in Suns.
   -->
 </section>
 <section id="seeing" data-part="project" data-min="7">
@@ -76,14 +76,14 @@ panel: dist
   y: t.s | arcseconds (east is up)
   fit: A * sin(360 * (x - c) / P)
   slider: A | Amplitude: θ | 20 | 700 | 1 | 60 | ″
-  slider: P | Period T | 20 | 450 | 0.2 | 200 | hours
+  slider: P | Period P | 20 | 450 | 0.2 | 200 | hours
   slider: c | Hour it crosses Jupiter, going up | -100 | 200 | 0.2 | 0 | hours
   -->
   <!--OLD steps 2.5-->
   <!--SEND <b>Distance</b> in Jupiter’s panel, and the time between two marks-->
   <!--FIELDS Your readings
   th | θ, the greatest angle | ″ | min=30 | max=800 | fits=(abs(most(t_s)+least(t_s))+abs(most(t_s)-least(t_s)))/2,0.15
-  T | T, one period | days | get=time | min=0.5 | max=20
+  T | P, one period | days | get=time | min=0.5 | max=20
   d | Jupiter’s distance, d | au | get=custom | min=3.8 | max=6.6 | of=Jupiter
   -->
   <!--CHECK same
@@ -97,22 +97,22 @@ panel: dist
   <!--OLD steps 2.6-->
   <!--FIELDS Your moon
   a | a = θ ÷ 206,265 × d | au | = th / 206265 * d | tol=0.01 | keep | min=0.0005 | max=0.04
-  Ty | T in years | years | = T / 365.25 | tol=0.01
-  M | a³ ÷ T² | Sun masses | = a^3 / Ty^2 | tol=0.03 | min=0.0001 | max=0.01
+  Ty | P in Earth years | years | = T / 365.25 | tol=0.01
+  M | M = a³ ÷ P² | Suns | = a^3 / Ty^2 | tol=0.03 | min=0.0001 | max=0.01
   N | How many Jupiters make one Sun | | = 1 / M | tol=0.03 | min=100 | max=10000
   -->
   <!--GRID cm | The class’s moons
   head: Moon
   col: a | a | au | min=0 | max=1
-  col: T | T | years | min=0 | max=1
-  col: M | a³ ÷ T² | Sun masses | = a^3 / T^2 | tol=0.03
+  col: T | P | years | min=0 | max=1
+  col: M | M = a³ ÷ P² | Suns | = a^3 / T^2 | tol=0.03
   row: Io
   row: Europa
   row: Ganymede
   row: Callisto
   need: 1
   -->
-  <!--WRITE same3 | Is a³ ÷ T² the same for each moon, as Kepler’s third law says?-->
+  <!--WRITE same3 | Is M, which is a³ ÷ P², the same for each moon, as Kepler’s third law says?-->
   <!--OLD steps 5-->
   <!--CHECK cube
   ? A 1% error in θ is a ___ error in the mass.

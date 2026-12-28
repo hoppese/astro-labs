@@ -311,7 +311,7 @@ def jmoon():
     pts = [(gx + gw * i / 120, gy - gh * math.sin(2 * math.pi * 1.6 * i / 120)) for i in range(121)]
     s.append(f'<path d="{C.pp(pts)}" {C.stroke("key", 2.2)}/>')
     p1 = gx + gw * 0.25 / 1.6; p2 = gx + gw * 1.25 / 1.6
-    s.append(k.bracket(p1, gy - gh - 6, p2, gy - gh - 6, off=0, label='one period, T', lo=-8))
+    s.append(k.bracket(p1, gy - gh - 6, p2, gy - gh - 6, off=0, label='one period, P', lo=-8))
     s.append(f'<path d="M{f(p1)},{gy - gh}V{gy}" {C.stroke("muted", 1, "2 4")}/>')
     s.append(lab(k, gx + gw + 6, gy + 4, 'time'))
     s.append(k.note(W, H, 'not to scale · Jupiter really looks tiny next to the moons’ swings'))

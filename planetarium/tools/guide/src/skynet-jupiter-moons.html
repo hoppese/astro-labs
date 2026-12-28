@@ -12,8 +12,8 @@ lede: For two weeks in March a robotic telescope photographed Jupiter for your g
   <p>You need your group’s Jupiter images, Afterglow, the notebook, graph paper, a ruler and a calculator. Do the planetarium’s <a href="jupiter-mass.html">Weighing Jupiter</a> activity first: it is the practice run.</p>
   <aside class="dig" data-title="Where this project comes from: Skynet’s OPIS! curriculum">
     <p>The way of working, requesting your own images from Skynet’s telescopes and measuring them in Afterglow, follows <b><i>Our Place In Space!</i></b> (OPIS!), the robotic-telescope curriculum of Daniel Reichart and the Skynet team at the University of North Carolina at Chapel Hill; see D. E. Reichart, “Robotic Telescope Labs for Survey-Level Undergraduates” (<a href="https://arxiv.org/abs/2103.09895" target="_blank" rel="noopener">arXiv:2103.09895</a>, 2021).</p>
-    <p>Measuring the mass of a giant planet from the orbit of one of its moons and Kepler’s third law, with the orbit fitted by eye, is part of OPIS!’s Lab 3. This version, with the moons identified by their motion, a hand fit in the notebook and the ratio method against the Moon, is written for this course; the text, figures and questions are this course’s own, and OPIS!’s materials are not reproduced.</p>
-    <p>Skynet ({{SKYNET}}) and Afterglow are run by UNC-Chapel Hill. {{STEPS-FROM}} Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The Moon’s distance and period and the Earth’s mass are standard values.</p>
+    <p>Measuring the mass of a giant planet from the orbit of one of its moons and Kepler’s third law, with the orbit fitted by eye, is part of OPIS!’s Lab 3. This version, with the moons identified by their motion, and a hand fit in the notebook, is written for this course; the text, figures and questions are this course’s own, and OPIS!’s materials are not reproduced.</p>
+    <p>Skynet ({{SKYNET}}) and Afterglow are run by UNC-Chapel Hill. {{STEPS-FROM}} Afterglow Access’s open source code (<a href="https://github.com/SkynetRTN/afterglow-access" target="_blank" rel="noopener">github.com/SkynetRTN/afterglow-access</a>). The masses of the Sun and the Earth and the Moon’s distance and period are standard values.</p>
   </aside>
 </section>
 
@@ -30,9 +30,9 @@ lede: For two weeks in March a robotic telescope photographed Jupiter for your g
 
 <section id="idea">
   <h2>The idea: the moons weigh what they go round</h2>
-  <p>A heavier Jupiter pulls harder, so a moon at the same distance must go round faster. Kepler’s third law in Newton’s form, as you used to weigh the Earth:</p>
+  <p>A heavier Jupiter pulls harder, so a moon at the same distance must go round faster. Kepler’s third law, the same one as for the planets, weighs whatever is in the middle:</p>
   <div class="eq">
-    <div class="row"><i>M</i> = <span class="frac"><span><i>a</i><sup>3</sup></span><span><i>P</i><sup>2</sup></span></span> <span class="eqnote">(<i>M</i> the mass in the middle, <i>a</i> the orbit’s radius, <i>P</i> the period)</span></div>
+    <div class="row"><span><i>M P</i><sup>2</sup> = <i>a</i><sup>3</sup></span> <span class="eqnote">(<i>M</i> the mass in the middle, in Suns; <i>P</i> the period, in Earth years; <i>a</i> the orbit’s radius, in au)</span></div>
   </div>
   <p>The moon’s own mass is not in it. You need <b>how far</b> (<i>a</i>) and <b>how long</b> (<i>P</i>).</p>
   <p>We see the orbits edge-on, so each moon slides back and forth through Jupiter. Its signed distance rises and falls like a wave: the top is the orbit’s radius, as an angle; top to top is the period.</p>
@@ -112,38 +112,45 @@ lede: For two weeks in March a robotic telescope photographed Jupiter for your g
 </section>
 
 <section id="km">
-  <h2>From an angle to kilometers</h2>
-  <p>Your amplitude <i>A</i> is the greatest angle θ. With Jupiter’s distance <i>d</i> (given in class) and θ in <b>radians</b>:</p>
+  <h2>From an angle to au</h2>
+  <p>Your amplitude <i>A</i> is the greatest angle θ. With Jupiter’s distance <i>d</i> in <b>au</b> (given in class) and θ in <b>radians</b>, the orbit comes out in au:</p>
   <div class="eq">
     <div class="row">θ = <span class="frac"><span><i>a</i></span><span><i>d</i></span></span> <span class="so">so</span> <i>a</i> = θ × <i>d</i></div>
     <div class="row"><span class="eqnote">with θ in radians =</span> <span class="frac"><span>θ in arcseconds</span><span>3600</span></span> × <span class="frac"><span>π</span><span>180</span></span></div>
   </div>
   <p>Use the distance for the middle of your run, and say so.</p>
   <aside class="dig" data-title="Why the middle of the run?">
-    <p>The Earth and Jupiter move apart a little during your two weeks, so <i>d</i> changes by a few percent. Your fitted wave mixes all the nights. Better, if you have time: turn every measurement into kilometers with that night’s own distance before you fit, and fit the wave in kilometers.</p>
+    <p>The Earth and Jupiter move apart a little during your two weeks, so <i>d</i> changes by a few percent. Your fitted wave mixes all the nights. Better, if you have time: turn every measurement into au with that night’s own distance before you fit, and fit the wave in au.</p>
   </aside>
 </section>
 
 <section id="weigh">
-  <h2>Weigh Jupiter: the ratio first</h2>
-  <p>The Moon goes round the Earth at 384,400 km in 27.3 days. Divide <i>M</i> = <span class="frac"><span><i>a</i><sup>3</sup></span><span><i>P</i><sup>2</sup></span></span> for your moon by the same for the Moon:</p>
+  <h2>Weigh Jupiter: in Suns first</h2>
+  <p>Put your moon’s orbit into <i>M P</i><sup>2</sup> = <i>a</i><sup>3</sup>. It is the law you used for the planets, but now the body in the middle is Jupiter, so <i>M</i> is not 1. Solved for the mass:</p>
   <div class="eq">
-    <div class="row"><span class="frac"><span><i>M</i><sub>Jupiter</sub></span><span><i>M</i><sub>Earth</sub></span></span> = <span class="frac"><span>( <span class="frac"><span><i>a</i><sub>your moon</sub></span><span><i>a</i><sub>Moon</sub></span></span> )<sup>3</sup></span><span>( <span class="frac"><span><i>P</i><sub>your moon</sub></span><span><i>P</i><sub>Moon</sub></span></span> )<sup>2</sup></span></span></div>
+    <div class="row"><i>M</i> = <span class="frac"><span><i>a</i><sup>3</sup></span><span><i>P</i><sup>2</sup></span></span> <span class="eqnote">(<i>M</i> in Suns, <i>a</i> in au, <i>P</i> in Earth years)</span></div>
   </div>
-  <p>The units cancel. Use the four steps:</p>
+  <p>Then turn Suns into Earths and kilograms:</p>
   <ol>
-    <li><b>The equation:</b> <i>M</i> = <span class="frac"><span><i>a</i><sup>3</sup></span><span><i>P</i><sup>2</sup></span></span>.</li>
-    <li><b>What is changing:</b> the mass in the middle, the orbit’s size and the period, all three.</li>
-    <li><b>The ratio equation:</b> <i>M</i><sub>ratio</sub> = <span class="frac"><span><i>a</i><sub>ratio</sub><sup>3</sup></span><span><i>P</i><sub>ratio</sub><sup>2</sup></span></span>, each ratio “your moon over the Moon”.</li>
-    <li><b>Your numbers:</b> <i>a</i><sub>ratio</sub> and <i>P</i><sub>ratio</sub> first, then <i>M</i><sub>ratio</sub>: how many Earths Jupiter weighs. The Earth’s mass is 5.97 × 10<sup>24</sup> kg: what is Jupiter’s, in kilograms?</li>
+    <li><b>The orbit</b> <i>a</i>, in au, from above.</li>
+    <li><b>The period in Earth years:</b> your days divided by 365.25.</li>
+    <li><b>The mass in Suns:</b> cube <i>a</i>, then divide by the square of <i>P</i>.</li>
+    <li><b>Convert:</b> one Sun is 333,000 Earths, or 1.989 × 10<sup>30</sup> kg. How many Earths does Jupiter weigh? How many kilograms?</li>
   </ol>
-  <p>Before you trust it: is your period ratio smaller or bigger than 1? Your size ratio? Does a Jupiter heavier than the Earth make sense from those two?</p>
+  <p>Before you trust it: should Jupiter’s <i>M</i> be smaller or bigger than 1? Does the number of Earths make sense for the biggest planet?</p>
   <h3>Pool the group</h3>
   <ul>
     <li>Every member’s moon in one table: amplitude, period, <i>a</i>, mass of Jupiter. Every moon must give the <i>same</i> mass. Do they agree, within your uncertainties?</li>
     <li>Mass goes as <i>a</i><sup>3</sup>: an amplitude 5% too big does what to it? And as <span class="frac"><span>1</span><span><i>P</i><sup>2</sup></span></span>: a period 3% too long? Which matters more?</li>
     <li>Compare with the class average from the planetarium practice activity. Why might they differ?</li>
   </ul>
+  <aside class="dig" data-title="A second way: compare with our own Moon">
+    <p>The same law holds for the Moon, which goes round the Earth at 384,400 km in 27.3 days. Divide one by the other:</p>
+    <div class="eq">
+      <div class="row"><span class="frac"><span><i>M</i><sub>Jupiter</sub></span><span><i>M</i><sub>Earth</sub></span></span> = <span class="frac"><span>( <span class="frac"><span><i>a</i><sub>your moon</sub></span><span><i>a</i><sub>Moon</sub></span></span> )<sup>3</sup></span><span>( <span class="frac"><span><i>P</i><sub>your moon</sub></span><span><i>P</i><sub>Moon</sub></span></span> )<sup>2</sup></span></span></div>
+    </div>
+    <p>Any units do, as long as both orbits use the same ones. It gives Jupiter’s mass in Earths directly, and must agree with yours.</p>
+  </aside>
 </section>
 
 <section id="handin">
@@ -151,7 +158,7 @@ lede: For two weeks in March a robotic telescope photographed Jupiter for your g
   <ul>
     <li>The group’s table, and your drawing of the nights with the moons named.</li>
     <li>Your wave fitted by hand: the four values, with the ranges of <i>A</i> and <i>P</i>.</li>
-    <li>Your mass of Jupiter by the ratio method against our Moon, and the group’s pooled table.</li>
+    <li>Your mass of Jupiter in Suns, in Earths and in kilograms, and the group’s pooled table.</li>
     <li>One sentence on why the moon’s own mass doesn’t matter.</li>
   </ul>
   <aside class="dig" data-title="What can go wrong">
@@ -162,14 +169,14 @@ lede: For two weeks in March a robotic telescope photographed Jupiter for your g
       <li><b>A flipped image.</b> Check east with the RA on every telescope’s frames, or a moon will seem to jump sides.</li>
       <li><b>Different image scales.</b> Convert every frame with its own telescope’s scale.</li>
       <li><b>The wrong period.</b> Gaps between nights let a wave that turns a little too fast or slow fit nearly as well. Check the frames taken at an unusual time of night.</li>
-      <li><b>Units.</b> Radians, not arcseconds, in θ = <span class="frac"><span><i>a</i></span><span><i>d</i></span></span>. Kilometers with kilometers and days with days in the ratios.</li>
+      <li><b>Units.</b> Radians, not arcseconds, in θ = <span class="frac"><span><i>a</i></span><span><i>d</i></span></span>. In <i>M P</i><sup>2</sup> = <i>a</i><sup>3</sup>: au and Earth years, never kilometers and days.</li>
       <li><b>UTC.</b> Every image time is Universal Time. Do not mix in local times.</li>
     </ul>
   </aside>
   <aside class="dig" data-title="Going further">
     <ul>
-      <li><b>Kepler’s third law for Jupiter’s system.</b> With two or more moons, is <span class="frac"><span><i>a</i><sup>3</sup></span><span><i>P</i><sup>2</sup></span></span> the same for each? Plot <i>P</i><sup>2</sup> against <i>a</i><sup>3</sup>, as the class did for the planets.</li>
-      <li><b>Jupiter in Sun masses.</b> With <i>a</i> in au and <i>P</i> in years, <span class="frac"><span><i>a</i><sup>3</sup></span><span><i>P</i><sup>2</sup></span></span> is the mass in Sun masses. How many Jupiters make a Sun?</li>
+      <li><b>Kepler’s third law for Jupiter’s system.</b> With two or more moons, is <i>M</i> = <span class="frac"><span><i>a</i><sup>3</sup></span><span><i>P</i><sup>2</sup></span></span> the same for each? Plot <i>P</i><sup>2</sup> against <i>a</i><sup>3</sup>, as the class did for the planets. Why is this line so much steeper?</li>
+      <li><b>How many Jupiters make a Sun?</b> Take one divided by your <i>M</i> in Suns.</li>
       <li><b>How dense is Jupiter?</b> From its width in your <a href="skynet-first-images.html">first images</a> and the astronomical unit (April), its volume; then its mass over its volume. Compare with water and with the Earth.</li>
       <li><b>Read Galileo.</b> His <i>Sidereus Nuncius</i> (1610) has his own nightly drawings of the dots. Compare them with your drawing of the nights.</li>
     </ul>

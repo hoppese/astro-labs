@@ -136,7 +136,7 @@
     <div class="header">
       <div class="title">
         <span class="dot"></span>
-        <span class="name">Kepler&rsquo;s Laws <span class="sub">— ellipses, equal areas, P&sup2; = a&sup3;</span></span>
+        <span class="name">Kepler&rsquo;s Laws <span class="sub">— ellipses, equal areas, M P&sup2; = a&sup3;</span></span>
       </div>
       <div class="hdr-actions">
         <button class="headbtn" id="randomBtn" hidden>&#127922; Random problem</button>
@@ -187,7 +187,7 @@
         <div class="results" id="results"></div>
       </div>
     </div>
-    <div class="footer-note">Kepler&rsquo;s equation solved each frame; periods from P&sup2; = a&sup3; (years, au).</div>
+    <div class="footer-note">Kepler&rsquo;s equation solved each frame; periods from M P&sup2; = a&sup3; (Suns, years, au; M = 1 for the Sun).</div>
   </div>
 </div>
 
@@ -197,7 +197,7 @@
     <div class="grid2">
       <div style="padding-right:22px;">
         <div class="yellow">What this shows</div>
-        <p><b>First law:</b> planets orbit on ellipses with the Sun at one focus &mdash; not the center. <b>Second law:</b> the line from the Sun to the planet sweeps out equal areas in equal times, so the planet races through perihelion and crawls through aphelion. <b>Third law:</b> the orbital period squared equals the semimajor axis cubed (in years and au), so a planet twice as far out takes about 2.8&times; as long to go round.</p>
+        <p><b>First law:</b> planets orbit on ellipses with the Sun at one focus &mdash; not the center. <b>Second law:</b> the line from the Sun to the planet sweeps out equal areas in equal times, so the planet races through perihelion and crawls through aphelion. <b>Third law:</b> <i>M P</i>&sup2; = <i>a</i>&sup3;, with <i>M</i> the mass being orbited, in Suns, <i>P</i> in Earth years and <i>a</i> in au. For anything orbiting the Sun, <i>M</i> = 1. So a planet twice as far out takes about 2.8&times; as long to go round.</p>
       </div>
       <div style="padding:0 22px;border-left:1px solid rgba(255,255,255,0.12);">
         <div class="yellow">How to use</div>
@@ -208,7 +208,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px;">
           <div><span class="formula" id="f1"></span><div style="font-size:11.5px;color:#b7c2cd;">the ellipse: distance from the Sun as the planet moves through eccentric anomaly E.</div></div>
           <div><span class="formula" id="f2"></span><div style="font-size:11.5px;color:#b7c2cd;">Kepler&rsquo;s equation &mdash; links time (through the mean anomaly M) to position.</div></div>
-          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">the third law, with P in years and a in astronomical units.</div></div>
+          <div><span class="formula" id="f3"></span><div style="font-size:11.5px;color:#b7c2cd;">the third law: M in Suns (M = 1 for anything orbiting the Sun), P in Earth years, a in au.</div></div>
         </div>
       </div>
       <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.12);margin-top:15px;padding-top:15px;">
@@ -596,8 +596,8 @@ function katexAll() {
   const specs = [
     ['f1', "r = a(1 - e\\cos E)"],
     ['f2', "M = E - e\\sin E,\\qquad M = \\dfrac{2\\pi t}{P}"],
-    ['f3', "P^2 = a^3"],
-    ['ex1', "P^2 = a^3 = (2.77)^3 = 21.3"],
+    ['f3', "M P^2 = a^3"],
+    ['ex1', "1 \\times P^2 = (2.77)^3 = 21.3"],
     ['ex2', "P = \\sqrt{21.3} \\approx 4.6\\ \\text{yr}"],
   ];
   const has = typeof window.katex !== 'undefined';

@@ -37,7 +37,7 @@ amp = {k: (330 * (p / 27.3) ** 2) ** (1 / 3) * 384400 / DJ * 206265 for k, p in 
 for d in (0, 1, 2, 4, 5, 6, 8, 9, 10, 11, 13):
     t = d + R.choice([.03, .08, .14, .21, .27]); s = sorted((x for x in (amp[k] * math.sin(2 * math.pi * (t - ph[k]) / P[k]) + R.gauss(0, 2.5) for k in P) if abs(x) > 24), reverse=True); fr.append((t, s))
 dot = lambda i: lambda r: n(r[1][i]) if i < len(r[1]) else '-'
-add('skynet-jupiter-moons', INV + 'The moons follow made-up orbits, not the real ones. Pick your moon out of the table yourself, as you would from real pictures.', {'nf': len(fr), 'dist': '671000000', 'zero': 'day 0, 0 h UTC',
+add('skynet-jupiter-moons', INV + 'The moons follow made-up orbits, not the real ones. Pick your moon out of the table yourself, as you would from real pictures.', {'nf': len(fr), 'dist': '4.485', 'zero': 'day 0, 0 h UTC',
     **grid('t', fr, d=lambda r: f'day {int(r[0])}, {hms(r[0] % 1 * 24)[:5]}', k=lambda r: .6, a=dot(0), b=dot(1), c=dot(2), e=dot(3))})
 R = random.Random(5); au = 153.2e6; k = .81; shift = 7140 / (au * .617) * 206265 / k; v = {}; put = lambda x: n(x, 1)
 at = lambda h: (612.0 + 21.4 * (h - 1), 540.0 - 9.3 * (h - 1))      # the asteroid's track in site 2's frames, pixels, hours

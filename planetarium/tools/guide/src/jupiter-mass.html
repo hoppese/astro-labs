@@ -13,15 +13,15 @@ lede: A moon going round a planet is held by the planet’s gravity, and the hea
 
 <section id="idea">
   <h2>The idea: Kepler’s third law weighs the middle</h2>
-  <p>You need, for one moon, <b>how far</b> it is from Jupiter (<i>a</i>) and <b>how long</b> it takes to go round (<i>T</i>). The moon’s own mass does not matter.</p>
-  <p>Compare the moon with the Earth, which goes round the Sun at 1 au in 1 year. With <i>a</i> in au and <i>T</i> in years, Kepler’s third law says</p>
-  <div class="eq"><div class="row"><span class="frac"><span>Jupiter’s mass</span><span>the Sun’s mass</span></span> = <span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span> <span class="eqnote">(<i>a</i> in au, <i>T</i> in years)</span></div></div>
-  <p>For the Earth and the Sun this gives 1³ / 1² = 1, as it should.</p>
-  <aside class="dig" data-title="Newton’s form, and the mass in kilograms">
-    <p>The Sun’s mass is 1.989 × 10<sup>30</sup> kg (type 1.989e30 in the calculator). Multiply your ratio by it for kilograms.</p>
-    <p>Newton’s form of the law gives the mass directly, with <i>a</i> in meters and <i>T</i> in seconds:</p>
-    <div class="eq"><div class="row"><i>M</i> = <span class="frac"><span>4π² <i>a</i>³</span><span><i>G T</i>²</span></span> <span class="eqnote">(<i>G</i> = 6.674 × 10<sup>−11</sup> N m² kg<sup>−2</sup>)</span></div></div>
-    <p>When you compare two orbits, <i>G</i> and 4π² cancel. Both ways must agree.</p>
+  <p>You need, for one moon, <b>how far</b> it is from Jupiter (<i>a</i>) and <b>how long</b> it takes to go round (<i>P</i>). The moon’s own mass does not matter.</p>
+  <p>It is the same law as for the planets. <i>M</i> is the mass in the middle, in <b>Suns</b>; <i>P</i> is in <b>Earth years</b> and <i>a</i> in <b>au</b>. For anything orbiting the Sun, <i>M</i> = 1. For a moon of Jupiter, <i>M</i> is Jupiter’s mass:</p>
+  <div class="eq"><div class="row"><span><i>M P</i>² = <i>a</i>³</span> <span class="so">so</span> <i>M</i> = <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> <span class="eqnote">(<i>M</i> in Suns, <i>P</i> in Earth years, <i>a</i> in au)</span></div></div>
+  <p>For the Earth and the Sun: 1 × 1² = 1³, as it should be.</p>
+  <aside class="dig" data-title="The mass in kilograms, and in meters and seconds">
+    <p>The Sun’s mass is 1.989 × 10<sup>30</sup> kg (type 1.989e30 in the calculator). Multiply your <i>M</i>, in Suns, by it for kilograms.</p>
+    <p>With <i>a</i> in meters and <i>P</i> in seconds, the same law needs the constant of gravity <i>G</i>, and gives kilograms directly:</p>
+    <div class="eq"><div class="row"><i>M</i> = <span class="frac"><span>4π² <i>a</i>³</span><span><i>G P</i>²</span></span> <span class="eqnote">(<i>G</i> = 6.674 × 10<sup>−11</sup> N m² kg<sup>−2</sup>)</span></div></div>
+    <p>Suns, Earth years and au are chosen so that <i>G</i> and 4π² drop out. Both ways must agree. Strictly, <i>M</i> is Jupiter and the moon together, but the moon’s share is far too small to notice.</p>
   </aside>
 </section>
 
@@ -30,7 +30,7 @@ lede: A moon going round a planet is held by the planet’s gravity, and the hea
   <p>We see the moons’ orbits almost edge-on, so each moon slides back and forth through Jupiter. At its <b>greatest elongation</b>, the angle θ from Jupiter’s center is the orbit’s radius seen from the Earth.</p>
   <figure>
     <!--FIG:wp_jmoon-->
-    <figcaption><b>From above and from the Earth.</b> The moon’s distance from Jupiter rises and falls like a wave (bottom right). The top of the wave is θ; from one top to the next is one period <i>T</i>. Not to scale.</figcaption>
+    <figcaption><b>From above and from the Earth.</b> The moon’s distance from Jupiter rises and falls like a wave (bottom right). The top of the wave is θ; from one top to the next is one period <i>P</i>. Not to scale.</figcaption>
   </figure>
   <aside class="dig" data-title="Try it: watch the wave build">
     <figure class="ix" data-ix="jupiter-moons">
@@ -45,7 +45,7 @@ lede: A moon going round a planet is held by the planet’s gravity, and the hea
     <ul>
       <li><b>The orbit in au:</b> 400 / 206265 × 4.00 gives 0.007757.</li>
       <li><b>The period in years:</b> 6.00 / 365.25 gives 0.01643.</li>
-      <li><b>The mass:</b> 0.007757^3 / 0.01643^2 gives 0.00173 of the Sun’s mass. (^ means “to the power”.)</li>
+      <li><b>The mass:</b> 0.007757^3 / 0.01643^2 gives 0.00173 Suns. (^ means “to the power”.)</li>
       <li><b>How many of them make one Sun:</b> 1 / 0.00173 gives 578.</li>
     </ul>
   </aside>
@@ -58,15 +58,15 @@ lede: A moon going round a planet is held by the planet’s gravity, and the hea
     <li><b>Pick a moon.</b> Click one to see its name: Io, Europa, Ganymede and Callisto, from the inside out. Take one each and share the results. Io is the quickest; Callisto is the slowest. The moons change order, so check the name each time.</li>
     <li><b>Measure its angle from Jupiter.</b> Open the angle tool (<b>Measure an angle</b>, the slanted line below the sky, or <kbd>R</kbd>). Click Jupiter (it snaps to its center), then near the moon: a magnifier opens; click the center of the moon’s image. Check the name in the row. Press <b>Record</b> (angle panel, lower left); the first time it asks what to copy: tick <b>Hours since the activity’s start</b> and <b>How far east of the first point</b>, name the columns, <b>Save</b>, and press <b>Record</b> again. (East comes out positive and west negative.)</li>
     <li><b>Step by hours</b> (<b>+1 h</b> and <b>−1 h</b> under the date, or <kbd>&gt;</kbd> and <kbd>&lt;</kbd>). The row follows the same moon, so each reading is just <b>+1 h</b>, then <b>Record</b>. (For Ganymede or Callisto, step six hours between readings.) Go on until you pass its greatest distance on one side. The biggest reading, without its sign, is θ. You can measure two or three moons at the start: each keeps its own row, and one run of the clock does them all.</li>
-    <li><b>Time one period.</b> Step back (<b>−1 h</b>) to the hour of your biggest reading. Mark it (<b>Mark time</b> in the Stopwatch card, or <kbd>X</kbd>). Carry on until it is back at greatest elongation on the <i>same</i> side, and mark again. Click marks 1 and 2: the card shows <i>T</i>. In place of this step you can fit a wave (below): a little more than half a swing is enough.</li>
+    <li><b>Time one period.</b> Step back (<b>−1 h</b>) to the hour of your biggest reading. Mark it (<b>Mark time</b> in the Stopwatch card, or <kbd>X</kbd>). Carry on until it is back at greatest elongation on the <i>same</i> side, and mark again. Click marks 1 and 2: the card shows <i>P</i>. In place of this step you can fit a wave (below): a little more than half a swing is enough.</li>
     <li><b>Jupiter’s distance</b> <i>d</i>: put the angle tool away (press its button again), select Jupiter (then its name tag, top left) and read its distance from the Earth, in au, in the info panel, at the time of your greatest elongation.</li>
-    <li><b>Work it out:</b> <i>a</i>, then <i>T</i> in years, then <span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span>, Jupiter’s mass as a fraction of the Sun’s. How many Jupiters make one Sun? Compare with classmates who took other moons: is <span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span> the same for each, as Kepler’s third law says?</li>
+    <li><b>Work it out:</b> <i>a</i>, then <i>P</i> in years, then <i>M</i> = <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span>, Jupiter’s mass in Suns. How many Jupiters make one Sun? Compare with classmates who took other moons: is <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> the same for each, as Kepler’s third law says?</li>
   </ol>
   <aside class="dig" data-title="Fit a wave with sliders">
-    <p>In the Notebook open <b>Graph and model</b>. Put hours on the horizontal axis and east on the vertical axis. Under <b>Model</b> choose <b>Sine wave</b>, and move its sliders until the curve runs through your points. Its <b>amplitude</b> is θ. Its <b>period</b> is <i>T</i>, in hours. This uses every reading, not only the biggest.</p>
+    <p>In the Notebook open <b>Graph and model</b>. Put hours on the horizontal axis and east on the vertical axis. Under <b>Model</b> choose <b>Sine wave</b>, and move its sliders until the curve runs through your points. Its <b>amplitude</b> is θ. Its <b>period</b> is <i>P</i>, in hours. This uses every reading, not only the biggest.</p>
   </aside>
   <table class="rec" aria-label="A table to fill in">
-    <tr><th>Moon</th><th>θ (″)</th><th><i>d</i> (au)</th><th><i>a</i> (au)</th><th><i>T</i> (days)</th><th><i>T</i> (years)</th><th><span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span> = <i>M</i> (Sun masses)</th><th>Jupiters in one Sun</th></tr>
+    <tr><th>Moon</th><th>θ (″)</th><th><i>d</i> (au)</th><th><i>a</i> (au)</th><th><i>P</i> (days)</th><th><i>P</i> (years)</th><th><i>M</i> = <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> (Suns)</th><th>Jupiters in one Sun</th></tr>
     <tr><td>Io</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Europa</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
     <tr><td>Ganymede</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
@@ -75,7 +75,7 @@ lede: A moon going round a planet is held by the planet’s gravity, and the hea
   <aside class="dig" data-title="What can go wrong">
     <ul>
       <li><b>The top of the wave is flat.</b> Near greatest elongation the distance hardly changes for hours, so the <i>time</i> of the peak is hard to pin down. Two tricks: time the moment it passes in front of Jupiter’s center, where it moves fastest (successive passages are one period apart too); or use the time halfway between two equal readings on either side of the peak.</li>
-      <li><b>The cube.</b> A 1% error in θ is a 3% error in the mass; a 1% error in <i>T</i> is 2%. Time several periods if you can and divide.</li>
+      <li><b>The cube.</b> A 1% error in θ is a 3% error in the mass; a 1% error in <i>P</i> is 2%. Time several periods if you can and divide.</li>
       <li><b>The wrong moon.</b> Moons pass each other and hide behind one another; a click then lands on the other one. The row’s name tells you. Panels can hide a moon too: shrink them with –.</li>
       <li><b>Units.</b> au for distances and years for times. Never mix.</li>
       <li><b>The distance changes</b> by a percent or two during the week. Use it at the time you measured θ.</li>
@@ -87,7 +87,7 @@ lede: A moon going round a planet is held by the planet’s gravity, and the hea
   <h2>What to turn in on Moodle</h2>
   <ul>
     <li>The filled table for each moon you did, and how many Jupiters make one Sun.</li>
-    <li>Whether <span class="frac"><span><i>a</i>³</span><span><i>T</i>²</span></span> comes out the same for each moon.</li>
+    <li>Whether <span class="frac"><span><i>a</i>³</span><span><i>P</i>²</span></span> comes out the same for each moon.</li>
   </ul>
   <aside class="dig" data-title="Going further">
     <ul>
