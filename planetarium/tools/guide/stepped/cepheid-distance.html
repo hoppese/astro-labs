@@ -107,6 +107,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   <!--PLOT fold | Folded on your period
   x: d.f | phase (part of a cycle)
   y: d.n | counts
+  fold: 0.25
   slider: P | Period P | 2 | 12 | 0.01 | 9 | days
   -->
   <!--CHECK right
@@ -122,7 +123,7 @@ lede: A lamp of known wattage tells you how far away it is from how bright it lo
   <!--OLD leavitt 4-->
   <!--OLD idea 9-->
   <!--FIELDS δ Cephei
-  av | Average counts over whole cycles | counts | fits=avg(d_n),0.2
+  av | Average counts over whole cycles | counts | fits=avg(d_n),0.2 | unlike=ca,0.0005 This is the comparison star’s average. Which star is this box for?
   m | Average apparent magnitude m | | min=1 | max=8 | fits=cm-2.5*log(av/ca),+0.1
   M | Absolute magnitude M, from the law | | min=-7 | max=0 | fits=-2.43*(log(P)-1)-4.05,+0.15
   pc | Distance in parsecs | pc | min=50 | max=1500 | fits=10*10^((m-M)/5),0.08

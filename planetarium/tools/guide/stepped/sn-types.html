@@ -8,9 +8,9 @@ lede: The Pinwheel Galaxy, M101, had two bright supernovae twelve years apart. N
 hand: 1.2
 -->
 <section id="idea" data-part="project" data-min="8">
-  <h2>The idea: two kinds of explosion</h2>
+  <h2>The idea: two kinds of supernova</h2>
   <!--OLD sn-types 2-6
-    a white dwarf blown apart (<a href="#idea">above</a>), with no hydrogen. => a white dwarf (the small, dense core that a star like the Sun leaves behind) blown apart, with no hydrogen.
+    a white dwarf that is destroyed all at once (<a href="#idea">above</a>), with no hydrogen. => a white dwarf (the small, dense core that a star like the Sun leaves behind) that is destroyed all at once, with no hydrogen.
   -->
   <!--CHECK plateau
   ? A Type II stays nearly level for months: a ___.
@@ -19,7 +19,7 @@ hand: 1.2
   -->
   <!--CHECK dwarf
   ? A Type Ia is ___.
-  + a white dwarf blown apart ::
+  + the end of a white dwarf ::
   - the collapse of a massive star :: That is a Type II.
   -->
 </section>
@@ -85,10 +85,10 @@ hand: 1.2
   <!--OLD sn-types 7.4-->
   <!--GRID r | What the curves say
   head: Supernova
-  col: d | Days from discovery to peak | days | min=0 | max=95
+  col: d | Days from discovery to peak | days | min=0 | max=95 | fits=peakat(a_t,a_n),+10;peakat(b_t,b_n),+10
   col: p | Counts at the peak | counts | fits=most(a_n),0.05;most(b_n),0.05
-  col: m | Times fainter a month after the peak | | min=1 | max=1000
-  col: q | Times fainter in the month after that | | min=1 | max=1000
+  col: m | Times fainter a month after the peak | | min=1 | max=1000 | fits=most(a_n)/later(a_t,a_n,30),0.35;most(b_n)/later(b_t,b_n,30),0.35
+  col: q | Times fainter in the month after that | | min=1 | max=1000 | fits=later(a_t,a_n,30)/later(a_t,a_n,60),0.35;later(b_t,b_n,30)/later(b_t,b_n,60),0.35
   col: k | Type | | text | claim=Ia:r_m_1>r_m_2,II:r_m_1<r_m_2;Ia:r_m_2>r_m_1,II:r_m_2<r_m_1
   row: SN 2011fe
   row: SN 2023ixf

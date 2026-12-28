@@ -30,10 +30,10 @@ left: goal 2; goal 3; kepler-earth 1
   <!--OLD steps 2.1-2.3-->
   <!--FIELDS The three angles
   a1 | 1: Sun to Mars, date 1 | ° | get=separation | min=1 That is too small for the Sun and Mars. Which row did you read? | max=180 The largest angle there is, is 180°. | of=Sun,Mars | day=2027-04-06,2
-  s1 | Mars’s side on date 1: east or west of the Sun | | text | must=[Ee]?[AaEe][Ss][Tt] Type east or west.
+  s1 | Mars’s side on date 1: east or west of the Sun | | text | eastof=a1 | must=[Ee]?[AaEe][Ss][Tt] Type east or west.
   a2 | 2: the Sun’s two places (the Earth’s shortfall) | ° | get=separation | min=1 That is far too small. This angle is measured on date 1, before the clock moves. | max=180 The largest angle there is, is 180°. | of=Sun,Sun | with=a1 | day=2027-04-06,2
   a3 | 3: Sun to Mars, one Mars year later | ° | get=separation | min=1 That is too small for the Sun and Mars. Which row did you read? | max=180 The largest angle there is, is 180°. | of=Sun,Mars | day=2029-02-21,3 | apart=a1,600 | unlike=a1,0.0005 This is the same angle as on date 1. Did you move the clock one Mars year?
-  s3 | Mars’s side on date 2: east or west of the Sun | | text | must=[Ee]?[AaEe][Ss][Tt] Type east or west.
+  s3 | Mars’s side on date 2: east or west of the Sun | | text | eastof=a3 | must=[Ee]?[AaEe][Ss][Tt] Type east or west.
   -->
   <!--CHECK dot
   ? The pink dot marks where ___ will be one Mars year later.
@@ -56,7 +56,7 @@ left: goal 2; goal 3; kepler-earth 1
   <!--OLD steps 6-->
   <!--OLD steps 8-->
   <!--FIELDS Mars
-  cm | Sun to Mars on your drawing | cm | min=1 | max=60
+  cm | Sun to Mars on your drawing | cm | min=1 | max=60 | fits=one*sqrt(1+((sin(a2+s1*a1)-sin(s1*a1))/sin(a2+s1*a1-s3*a3))^2-2*(sin(a2+s1*a1)-sin(s1*a1))/sin(a2+s1*a1-s3*a3)*cos(s3*a3)),0.12
   one | Your 1 au | cm | start=10 | min=1 | max=40
   r | Mars’s distance from the Sun | au | = cm / one | min=0.8 | max=3
   -->

@@ -29,7 +29,7 @@
   // 15:11:20 (or 42 h 28 m 40 s) in hours, a date 2035-09-15 (with 14:30 after it, or without) in days. k: see work() below.
   const NUM = '(\\d+(?:\\.\\d*)?|\\.\\d+)', MIN = "\\s*(?:′|’|'(?!')|arcminutes?|arcmins?)", SEC = "\\s*(?:″|”|\"|''|arcseconds?|arcsecs?)";
   const ANGLE = new RegExp(`${NUM}\\s*(?:°|degrees?|degs?)\\s*(?:${NUM}${MIN})(?:\\s*${NUM}${SEC})?|${NUM}${MIN}(?:\\s*${NUM}${SEC})?|${NUM}${SEC}|${NUM}\\s*°`, 'g');
-  const DATE = /(\d{4})-(\d\d?)-(\d\d?)(?:[\s,t]+(\d\d?):(\d\d)(?::(\d\d(?:\.\d+)?))?)?/g, CLOCK = /(\d+):(\d\d)(?::(\d\d(?:\.\d+)?))?/g, HMS = /(?:(\d+)\s*d(?:ays?)?\s*)?\b(\d+)\s*h(?:ours?|rs?)?\s*(\d+(?:\.\d+)?)\s*m(?:in|inutes?)?\b(?:\s*(\d+(?:\.\d+)?)\s*s(?:ec|econds?)?\b)?/g;
+  const DATE = /(\d{4})-(\d\d?)-(\d\d?)(?:[\s,t]+(\d\d?):(\d\d)(?::(\d\d(?:\.\d+)?))?(?:\s*utc?\b)?)?/gi, CLOCK = /(\d+):(\d\d)(?::(\d\d(?:\.\d+)?))?/g, HMS = /(?:(\d+)\s*d(?:ays?)?\s*)?\b(\d+)\s*h(?:ours?|rs?)?\s*(\d+(?:\.\d+)?)\s*m(?:in|inutes?)?\b(?:\s*(\d+(?:\.\d+)?)\s*s(?:ec|econds?)?\b)?/g;
   const SAME = { a: 1, t: 1, d: 0 };
   function readings(s, k) {
     const seen = {}, put = (what, v) => { seen[what] = true; return ` (${v.toFixed(12)}) `; };

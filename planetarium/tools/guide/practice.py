@@ -60,7 +60,7 @@ add('skynet-star-colors', INV + 'The stars are in no real cluster.', {'r1': .82,
 hr = [star(q + R.gauss(0, .012), m + R.gauss(0, .16), 1.27, 900) for q, m in RT for _ in range(2)] + [star(.42, 3.6, 1.27, 900), star(.46, 3.1, 1.27, 900), star(.88, -2.2, 1.27, 900)]
 add('skynet-cluster-hr', INV + 'The stars are in no real cluster.', {'bs': 6, 'bl': 90, 'vs': 4, 'vl': 60, **grid('r', [(.82, star(.82, .6, 1.27, 900)), (.64, star(.64, .3, 1.27, 900))], t=lambda r: r[0], b=lambda r: r[1][0], v=lambda r: r[1][1], p=lambda r: r[1][2]),
     **grid('s', hr, n=lambda r: hr.index(r) + 1, b=lambda r: r[0], v=lambda r: r[1], p=lambda r: r[2])})
-add('skynet-color-images', INV, {'tl': 1, 'tr': 2, 'tg': 3.5, 'tb': 9, 'gap': 3.4, 'rad': 20.6, 'sc': .62})
+add('skynet-color-images', INV + 'There are no practice pictures: read parts 5 to 8, and do them when yours have come back. ', {'tl': 1, 'tr': 2, 'tg': 3.5, 'tb': 9, 'gap': 3.4, 'rad': 20.6, 'sc': .62})
 def cmd(turn, top, Z, E, tip):
     """A cluster's stars, counts per second: a main sequence from its turnoff (color, v) down, a bend above it, and red giants."""
     pts = [(turn + .02 + .055 * i ** 1.05 + R.gauss(0, .012), top + .28 * i + .02 * i * i + R.gauss(0, .07)) for i in range(13)] + [(turn + d + R.gauss(0, .01), top - u + R.gauss(0, .05)) for d, u in ((.0, .3), (.05, .65), (.14, .85), (.24, .9))] + tip
@@ -82,11 +82,11 @@ for d in range(7):
         if d == 3 or R.random() < .16: continue
         t = d + (.1 + h * .0417 + R.uniform(-.004, .004)); m_ = 14.86 - .85 * saw(((t - .22) / .617) % 1); q = R.uniform(.8, 1); rr.append((t, fl(m_, 13.9, 52000 * q), fl(13.9, 13.9, 52000 * q), fl(14.35, 13.9, 52000 * q)))
 add('skynet-rr-lyrae', INV + 'The star, the comparison stars and the cluster are not the real ones.', {'me': 'practice star', 'c1': 13.90, 'c2': 14.35, 'Av': .31, **grid('s', rr, t=lambda r: n(r[0], 3), n=lambda r: r[1], a=lambda r: r[2], b=lambda r: r[3])})
-ce = [(t, fl(14.55 - 1.0 * saw(((t - 3) / 13.4) % 1), 13.2, 90000), fl(13.2, 13.2, 90000)) for t in (x + R.uniform(-.06, .06) if x else 0 for x in range(0, 56, 2) if x not in (10, 22, 24, 38))]
+ce = [(t, fl(14.93 - 1.0 * saw(((t - 3) / 13.4) % 1), 13.2, 90000), fl(13.2, 13.2, 90000)) for t in (x + R.uniform(-.06, .06) if x else 0 for x in range(0, 56, 2) if x not in (10, 22, 24, 38))]
 def sn(t, pk): x = t - 13; return pk + (.0115 * x * x if x < 0 else .72 * (x / 15) ** 1.5 if x < 24 else 1.46 + .045 * (x - 24))
 s1, s2 = ([(t, fl(sn(t, pk), c, k_), fl(c, c, k_)) for t in ts] for pk, c, k_, ts in ((11.62, 12.4, 400000, (0, 2, 5, 7, 10, 12, 14, 17, 21, 25, 28, 34, 41, 50)), (15.31, 14.8, 60000, (0, 3, 6, 9, 11, 13, 16, 20, 24, 28, 35, 43))))
 add('skynet-supernova', INV + 'The stars and galaxies are not the real ones.', {'cm': 13.2, 'Av': .28, 'c2': 12.4, 'c3': 14.8, **{x: y for g, S in (('c', ce), ('s', s1), ('z', s2)) for x, y in grid(g, S, t=lambda r: n(r[0], 1), n=lambda r: r[1], a=lambda r: r[2]).items()}})
-add('skynet-nebula-color', INV, {'n': 'practice nebula', 'w': 'the whole glowing ring', 'k2': .73, 'p': 911, 'd': 2350})
+add('skynet-nebula-color', INV, {'n': 'practice nebula', 'np': 5, 'nf': 3, 'es': 60, 'w': 'the whole glowing ring', 'k2': .73, 'p': 911, 'd': 2350})
 add('skynet-spiral-galaxies', INV, {'n': 'practice galaxy', 'k': .73, 'd': 31000000, 'm_p_1': 966, 'm_p_2': 1004, 'm_p_3': 981})
 R = random.Random(9); F0 = 1420.406; fq = lambda v_: F0 * (1 - v_ / 300000); rot = lambda r: 236 - 40 * math.exp(-r / 1.6)
 def edge(l, k_): f_ = fq(rot(8.3 * sin(l)) - 236 * sin(l) - k_); return f_, f_ + .021, f_ - .018
@@ -125,10 +125,10 @@ add('day-analemma', INV + SUN + 'There a perfectly steady Sun would cross the no
 _dec, _eot = year(40); _T = [14 + 35 / 60 + k / 6 - (MEAN - _eot / 60) for k in range(7)]; _P = [spot(30, _dec, h) for h in _T]; _way = lambda h: math.degrees(math.atan2(*spot(30, _dec, h)))
 add('day-shadow-speed', INV + 'The marks were made on February 9 at a made-up place, latitude 43.7° north; the noon marks at 12:18 and 12:48. ', {**grid('m', [math.dist(p, q) * 10 for p, q in zip(_P, _P[1:])], g=lambda x: n(x + R.gauss(0, .5))),
     **grid('w', [('12:18 to 12:48', _way(.25) - _way(-.25)), ('2:35 to 3:05', _way(_T[3]) - _way(_T[0])), ('3:05 to 3:35', _way(_T[6]) - _way(_T[3]))], t=lambda x: x[0], a=lambda x: n(x[1], 1)), 'h': 30, 'phi': LAT})
-add('day-latitude', INV + SUN, {**grid('q', [(44.6, 45.1), (44.1, 44.8), (45.0, 44.2), (44.3, 45.3), (44.8, 44.6)], y=lambda x: x[0], p=lambda x: x[1]), 'z1': 1.1, 'z2': .5, 'when': 'practice evening', 'a': 39.2, 'd': -7.1, 'map': 43.7})
+add('day-latitude', INV + SUN, {**grid('q', [(44.6, 45.1), (44.1, 44.8), (45.0, 44.2), (44.3, 45.3), (44.8, 44.6)], y=lambda x: x[0], p=lambda x: x[1]), 'z1': 1.1, 'z2': .5, 'when': 'practice evening', 'nd': 'practice noon', 'a': 39.2, 'd': -7.1, 'map': 43.7})
 add('day-eratosthenes', INV + 'Neither place is a real one.', {'err': .5, 'p_d_1': 'practice day', 'p_d_2': 'the same day', 'p_h_1': 12.0, 'p_r_1': 11.8, 'p_h_2': 15.0, 'p_r_2': 11.6, 'dist': 845})
 R = random.Random(12); s_ = [(t, 68 * math.sin(math.radians(-58 + 12.35 * t)) + R.gauss(0, .5)) for t in (0, 1.1, 2.0, 3.9, 5.1, 6.0, 7.9, 9.0)]
-add('day-solar-telescope', INV + 'The sunspot is not a real one.', {'w': 68, **grid('s', s_, d=lambda x: f'day {x[0]}', t=lambda x: x[0], x=lambda x: n(x[1], 1)), 'sd': 'practice day', 'sc': 'practice telescope', **{f'{g[0]}_{g[1]}_{i}': b + d for g, b, D3 in (('ja', 1423, (0, 3, -2)), ('jb', 1422, (2, -1, 1)), ('ya', 1387, (1, -2, 2)), ('yb', 1388, (-2, 0, 1))) for i, d in enumerate(D3, 1)}})
+add('day-solar-telescope', INV + 'The sunspot is not a real one.', {'w': 68, **grid('s', s_, d=lambda x: f'day {x[0]}', t=lambda x: x[0], x=lambda x: n(x[1], 1)), 'sd': 'practice day', 'sc': 'practice telescope', **{f'{g[0]}_{g[1]}_{i}': b + d for g, b, D3 in (('ja', 1423, (0, 3, -2, 1, -1)), ('jb', 1422, (2, -1, 1, 0, -2)), ('ya', 1387, (1, -2, 2, 0, -1)), ('yb', 1388, (-2, 0, 1, 2, -1))) for i, d in enumerate(D3, 1)}})
 for S in SETS.values():
     for bad in ('nan', 'inf'): assert bad not in S['v'].values()
 if __name__ == '__main__':

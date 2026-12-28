@@ -29,6 +29,7 @@ section.tray:not(.news) { border-left: 1px solid var(--rule); }      /* no bar: 
 .nightbar { margin: 12px 0 6px; padding: 9px 13px; border: 1.5px solid var(--at-guide); border-radius: 10px; } .sg .nightbar p { margin: 0 0 5px; max-width: none; } .sg .nightbar p:last-child { margin: 0; } .nightbar select { font: inherit; padding: 4px 6px; } .grid tr.now th[scope=row] { box-shadow: inset 4px 0 var(--at-guide); }
 .steps .boxes > :first-child { margin-top: 0; } .steps .boxes > .place + * { margin-top: 4px; }
 .sg .grid th[scope=row] { position: sticky; left: 0; z-index: 1; }
+@media (max-width: 560px) { .sg .grid th[scope=row] { max-width: 92px; overflow-wrap: anywhere; font-size: 13.5px; } .sg .grid .fld { scroll-margin-left: 100px; } }
 .sg .grid .fld[data-get="time"][data-text] { min-width: 12.6em; }
 .type-instead:hover, .miss-go:hover { color: var(--link); }
 .miss { margin: 18px 0 0; font-size: 15.5px; color: var(--muted); } .miss[hidden] { display: none; } .st-foot.told .st-left:not(.warn) { visibility: hidden; }

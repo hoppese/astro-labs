@@ -147,6 +147,9 @@ async function endLab() {
 function closeBoxes() { const p = document.getElementById('timePop'); if (p) p.hidden = true; }
 /** Buttons inside a step: <button data-do="swap"> and so on. They press a tool's own control; they never measure. */
 // the Two observers panel's "Earth seen square-on…" opens it the same way as a step's button (under the prompt, which stays in view)
+/** The step button says which it is now. */
+const lightWords = () => document.querySelectorAll('[data-do="light"]').forEach((b) => { const t = `Light-travel time is ${state.lightTime ? 'on' : 'off'}: switch it ${state.lightTime ? 'off' : 'on'}`; if (b.textContent !== t) b.textContent = t; });
+on('lightTime', lightWords); on('lab', () => setTimeout(lightWords, 0));
 on('lab-square', () => DO.square({ keepFrom: true, dataset: {} }));
 const DO = {
   swap: swapObservers,

@@ -122,8 +122,8 @@ left: measure 3
   <!--WRITE r1 | Where do most of your stars lie? From which corner to which?-->
   <!--WRITE r2 | Are there stars well off the band? What does their place say?-->
   <!--FIELDS Brightest and faintest on your band
-  hi | V counts per second, brightest |
-  lo | V counts per second, faintest |
+  hi | V counts per second, brightest | | oneof=s_m,0.03
+  lo | V counts per second, faintest | | oneof=s_m,0.03 | below=hi
   q | How many times more light | | = hi / lo | tol=0.01
   -->
   <!--WRITE r4 | Which features appear in both diagrams? What is missing from yours, and why?-->

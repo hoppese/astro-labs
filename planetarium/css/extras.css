@@ -522,3 +522,18 @@ body:has(.labback:not([hidden])) .jumpnote { top: 106px; }      /* under "Back t
 .tasktext { position: absolute; top: 58px; left: calc((var(--free-l, 12px) + 100% - var(--free-r, 12px)) / 2); transform: translateX(-50%); z-index: 13; width: max-content; max-width: min(640px, calc(100% - var(--free-l, 12px) - var(--free-r, 12px))); padding: 6px 13px; border-radius: 10px; background: rgba(13, 20, 31, 0.93); border: 1px solid rgba(232, 184, 106, 0.6); color: #ffe9c4; font: 600 14px/1.35 var(--font); text-align: center; overflow-wrap: anywhere; pointer-events: none; }
 .steady-note { margin-top: var(--task-h, 0px); } .xtoast { margin-top: var(--task-h, 0px); }
 @media (max-width: 560px) { .tasktext { top: 54px; left: 8px; right: 8px; transform: none; width: auto; max-width: none; padding: 5px 10px; font-size: 13.5px; } .steady-note { margin-top: 0; } }
+
+/* a phone, while an angle is measured or the date strip is open: the panels fold to what is needed, so that the sky shows what is measured */
+@media (max-width: 560px) {
+  .measurepanel .mp-long, .measurepanel .mp-units { display: none; }
+  .measurepanel { padding: 7px 10px; } .measurepanel .mp-list { max-height: 92px; overflow-y: auto; }
+  .measurepanel .mp-acts { margin-top: 5px; } .measurepanel .mp-acts .btn { min-height: 34px; padding-top: 3px; padding-bottom: 3px; }
+  html body:has(.measurepanel:not([hidden])) .infopanel.small.mini table, html body:has(.measurepanel:not([hidden])) .infopanel.small.mini .ip-acts, html body:has(.measurepanel:not([hidden])) .infopanel.small.mini .acts, html body:has(.measurepanel:not([hidden])) .infopanel.small.mini .type { display: none; }
+  html body:has(.infopanel:not([hidden])):has(.measurepanel:not([hidden])) .labsdock { max-height: 100px; }
+  html.timestrip .labsdock .lcard:has(.lc-back):not(:only-child) { display: none; }
+  html.timestrip body:has(.labsdock .lcard:not([hidden])):has(#timePop:not([hidden])) .labsdock { max-height: 104px !important; }
+  html.timestrip .infopanel.small.mini table, html.timestrip .infopanel.small.mini .type { display: none; } html.timestrip .infopanel.small.mini .acts { margin-top: 5px; }
+  .timepop .steps { grid-auto-columns: minmax(64px, max-content); } .timepop .steps button { padding: 0 7px; }
+  /* a notice lies at the lower edge of the free sky, not on what is being measured */
+  .xtoast, body:has(.ptbar:not([hidden])) .xtoast, .jumpnote { top: auto; bottom: calc(var(--free-b, var(--bar-h)) + 5px); margin-top: 0; }
+}

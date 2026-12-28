@@ -213,7 +213,7 @@ function buildMoreSheet() {
       const name = (t.dataset.tip || t.getAttribute('aria-label') || t.dataset.key).replace(/\s*\([^)]*\)\s*$/, '');
       const b = el('button', 'xsheet-item', `<span class="ico">${t.innerHTML}</span><span class="nm">${esc(name)}</span>`);
       b.type = 'button'; b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') || 'false');
-      b.addEventListener('click', () => { t.click(); setTimeout(() => b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') || 'false'), 0); });
+      b.addEventListener('click', () => { t.click(); if (t.dataset.key === 'measure') { open(false); return; } setTimeout(() => b.setAttribute('aria-pressed', t.getAttribute('aria-pressed') || 'false'), 0); });
       grid.appendChild(b);
     });
     sheet.querySelector('.close').addEventListener('click', () => open(false));

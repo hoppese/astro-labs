@@ -31,12 +31,12 @@ PATCHES = {'build.py': [
     # one: a numbered row belongs to the object of its first reading. name: that object's name is written in the row.
     ("""  const alike = (m, i) =>""", r"""  const ones = (r) => $$('.fld[data-one]', r), starOf = (r) => { const b = ones(r).find((x) => how(x) && how(x).o); return b ? how(b).o.split('|')[0] : ($$('.fld[data-name]', r).map((x) => x.value.trim())[0] || ''); };
   /** Rows of one object each that still lack a reading, in words: “Row 1 is 39 Cnc: its R counts are still missing.” */
-  const gaps = (i) => (i.dataset.one == null ? [] : $$('tbody tr', rowOf(i).closest('table')).filter((r) => r !== rowOf(i)).map((r) => [r, ones(r).filter((x) => !x.value.trim())]).filter(([r, l]) => l.length && l.length < ones(r).length).map(([r, l]) => `${/^\d/.test(r.cells[0].textContent.trim()) ? 'Row ' : ''}${r.cells[0].textContent.trim()} is ${starOf(r) || 'typed by hand'}: its ${l.map((x) => label(x).replace(/^.*?: /, '')).join(' and ')} ${l.length > 1 || /s$/.test(label(l[0])) ? 'are' : 'is'} still missing.`));
+  const gaps = (i) => (i.dataset.one == null ? [] : $$('tbody tr', rowOf(i).closest('table')).filter((r) => r !== rowOf(i)).map((r) => [r, ones(r).filter((x) => !x.value.trim())]).filter(([r, l]) => l.length && l.length < ones(r).length).map(([r, l]) => `${/^\d/.test(rowText(r)) ? 'Row ' : ''}${rowText(r)} is ${starOf(r) || 'typed by hand'}: its ${l.map((x) => label(x).replace(/^.*?: /, '')).join(' and ')} ${l.length > 1 || /s$/.test(label(l[0])) ? 'are' : 'is'} still missing.`));
   const alike = (m, i) =>"""),
     ("    const tr = rowOf(i);\n    if (tr) {", r"""    const tr = rowOf(i);
     if (tr && d.one != null && obj.length && numbered(i)) {
-      const rs = $$('tbody tr', tr.closest('table')).filter((r) => /^(\d*|your own \d+)$/i.test(r.cells[0].textContent.trim())), its = (r) => { const b = ones(r).find((x) => how(x) && how(x).o); return b ? how(b).o.split('|')[0] === obj[0] : !!starOf(r) && obj.some((o) => hit(starOf(r), o)); }, own = rs.find(its);
-      if (own === tr) s += 4; else if (own) return no(`${on} is in row ${own.cells[0].textContent.trim()}`); else if (ones(tr).some((x) => x.value.trim())) return no(`It is a reading of ${on}, and this row is ${starOf(tr) ? 'for ' + starOf(tr) : 'typed by hand'}`);
+      const rs = $$('tbody tr', tr.closest('table')).filter((r) => /^(\d*|your own \d+)$/i.test(rowText(r))), its = (r) => { const b = ones(r).find((x) => how(x) && how(x).o); return b ? how(b).o.split('|')[0] === obj[0] : !!starOf(r) && obj.some((o) => hit(starOf(r), o)); }, own = rs.find(its);
+      if (own === tr) s += 4; else if (own) return no(`${on} is in row ${rowText(own)}`); else if (ones(tr).some((x) => x.value.trim())) return no(`It is a reading of ${on}, and this row is ${starOf(tr) ? 'for ' + starOf(tr) : 'typed by hand'}`);
     }
     if (tr) {"""),
     ("    const w = i.dataset.of && F[i.dataset.of];", "    const nm = i.dataset.one != null && rowOf(i) && rowOf(i).querySelector('.fld[data-name]'); if (nm && !nm.value.trim() && m.object) set(nm, m.object, from);\n    const w = i.dataset.of && F[i.dataset.of];"),
@@ -88,7 +88,7 @@ PATCHES = {'build.py': [
     # rows that were split before (saved without a place): asked about, never joined without a yes
     ("  // links to the graph page and the planetarium open beside", r"""  // one faint star in two rows, from before its two names were known to be one star
   $$('.grid').forEach((g) => {
-    const l = $$('tbody tr', g).filter((r) => ones(r).length), star = (r) => { const b = ones(r).find((x) => how(x)); return b && !how(b).p ? starOf(r) : ''; }, no_ = (r) => r.cells[0].textContent.trim();
+    const l = $$('tbody tr', g).filter((r) => ones(r).length), star = (r) => { const b = ones(r).find((x) => how(x)); return b && !how(b).p ? starOf(r) : ''; }, no_ = (r) => rowText(r);
     l.forEach((r, j) => {
       const q = l[j + 1]; if (!q || !star(r) || !star(q)) return;
       const a = star(r), b = star(q), A = ones(r), B = ones(q); if (brief(a) === brief(b) || !/^Gaia DR3 \d+$/.test(brief(a) ? b : a) || A.some((x, k) => x.value.trim() !== '' && B[k].value.trim() !== '')) return;

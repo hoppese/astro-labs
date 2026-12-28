@@ -69,6 +69,7 @@ left: aberration 11.2; aberration 11.3
   x: n.y | date (years)
   y: n.n | north (arcseconds)
   fit: y0 + A * sin(360 * (x - c))
+  close: 0.008
   slider: A | Amplitude | 5 | 30 | 0.05 | 10 | ″
   slider: y0 | Middle value | -30 | 30 | 0.1 | 5 | ″
   slider: c | Date it crosses the middle, going up | 2026 | 2027 | 0.002 | 2026.1 | yr
@@ -85,6 +86,7 @@ left: aberration 11.2; aberration 11.3
 <section id="off" data-part="project" data-min="10">
   <h2>Switch it off</h2>
   <!--OLD aberration 11.4-->
+  <p><b>Back to this step</b> in the activity panel switches <b>Annual aberration</b> on again. If you press it, switch it off once more.</p>
   <!--GRID o | γ Draconis, aberration off
   head: Date
   col: n | North, aberration off | ″ | get=position | of=γ Draconis (Eltanin) | is=north | fx=aberration:off | min=-60 | max=60
@@ -109,7 +111,7 @@ left: aberration 11.2; aberration 11.3
   -->
   <!--OLD aberration 11.5-->
   <!--FIELDS Your speed of light
-  v | The Earth’s speed | km/s | = 2 * 3.14159 * 149600000 / (365.25 * 24 * 3600) | tol=0.01
+  v | The Earth’s speed | km/s | min=20 | max=50 | fits=2 * 3.14159 * 149600000 / (365.25 * 24 * 3600),0.01
   al | The full angle α | ″ | = A / 0.97 | tol=0.01 | fits=(most(n_n)-least(n_n))/2/0.97,0.15
   r | α in radians | radians | = al / 206265 | tol=0.01 | keep
   sl | Speed of light | km/s | = v / r | tol=0.01 | min=100000 | max=1000000

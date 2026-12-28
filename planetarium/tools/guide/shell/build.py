@@ -15,7 +15,7 @@ def fnv(s):          # as astro-book src/bridge_steps.py: the right choice is no
     h = 0x811c9dc5
     for b in s.encode('utf8'): h ^= b; h = (h * 0x01000193) & 0xffffffff
     return f'{h:08x}'
-FUNCS = r'\b(abs|sqrt|cbrt|sin|cos|avg|ln|log|frac|most|least|firstof|lastof|yearly|interp|atan)\b'          # what a formula may use (guide.js FN)
+FUNCS = r'\b(abs|sqrt|cbrt|sin|cos|avg|ln|log|frac|most|least|firstof|lastof|yearly|interp|atan|peakat|later)\b'          # what a formula may use (guide.js FN)
 def cut(s): return [p.strip() for p in s.split('|')]
 # what a number can be at all, by what it is. A range is wide: it says that something cannot be, never what the answer is.
 # the names of the places a step can be in, besides doing.PLACE; the words at a box say what sends to it
@@ -67,7 +67,7 @@ def options(parts):
     for p in parts:
         if not p: continue
         if p.startswith('='): o['calc'] = p[1:].strip()
-        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since|stamp|cost|accept|side|elapsed|signs)=', p): k, v = p.split('=', 1); o[k] = v.strip()
+        elif re.match(r'^(get|from|tol|given|start|min|max|above|below|between|at|like|fits|of|is|pace|with|nth|after|halfway|unlike|bearing|largest|day|fx|plus|to|must|not|in|claim|site|agree|apart|since|stamp|begins|eastof|best|oneof|cost|accept|side|elapsed|signs)=', p): k, v = p.split('=', 1); o[k] = v.strip()
         elif p in ('opt', 'edit', 'page', 'text', 'keep', 'ask', 'strict', 'again', 'sameref', 'one', 'name', 'mean'): o[p] = '1'
         else: fail(f'option not understood: {p}')
     bad = re.search(FUNCS + r'(?!\s*\()', o.get('calc', ''))
@@ -131,7 +131,7 @@ def plot(arg, lines, used):
     for l in lines:
         k, _, v = l.partition(':'); p = cut(v)
         if k in ('y', 'slider'): o[k].append(p)
-        elif k in ('x', 'fit', 'range', 'log', 'flip', 'zero', 'names', 'zoom', 'close', 'opt'): o[k] = p
+        elif k in ('x', 'fit', 'range', 'log', 'flip', 'zero', 'names', 'zoom', 'close', 'fold', 'opt'): o[k] = p
         else: fail(f'plot {pid}: {l}')
     for s in o['slider']:
         if len(s) < 7: fail(f'plot {pid}: slider: id | label | min | max | step | start | unit')

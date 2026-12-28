@@ -16,12 +16,12 @@ clusters praesepe: no action: Praesepe (if measured): fit it to the Hyades the s
 day-eratosthenes measure: no action: Who? That hour is before our 2:30 pm class. In Richmond your professor or two volunteers make the marks, and t
 hr-diagram how: in a paragraph: Hotter stars than that come out too cool: mark them.
 hr-diagram diagram: no action: The diagram. The graph has luminosity up and temperature across, both on log scales, with hot on the left. Whe
-hr-diagram size: no action: The sizes. The last column of the table in the part on the twenty stars is sqrt([L in Suns]) / ([T in K] / 577
 hubble tools: in a paragraph: Zoom starts at 385–410 nm; type your own range in the two boxes.
 hubble eleven: no action: Distances. Calibrate the ruler: M101’s panel gives its Size (the first number, in arcminutes). M101 is 6.85 Mp
 hubble law: no action: Think. Where would M101, M 82 and M 31, at a few million parsecs, sit on your plot, and why do nearby galaxies
 kepler-earth circle: no action: The Earth’s places. Formula columns (Add Column › Calculate from other columns; type λ0 as a number from row 1
 kepler-mars angles: 8 steps in one part: join some
+moon-apsides measure: 8 steps in one part: join some
 parallax cygni: no action: The star. The activity centers 61 Cygni A in a tiny field, with proper motion and aberration off, so only para
 parallax cygni: in a paragraph: Then press +1 month (on the activity’s card) and send both again, 12 times.
 parallax loop: no action: The distance in parsecs is 1 over p in arcseconds; 1 parsec is 3.26 light-years.

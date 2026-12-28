@@ -119,6 +119,9 @@ function stack() {
   set('--sn-top', y + 'px'); if (shown(note)) y += note.offsetHeight + 6;
   set('--mpt', y + 'px'); if (shown(mp)) y += mp.offsetHeight + 6;
   set('--ro-top', y + 'px');
+  // where the free sky ends below (a phone: a notice stands there, not on what is being measured)
+  const low = ['.infopanel', '.labsdock', '#timePop', '.bottombar'].map((q) => document.querySelector(q)).filter((x) => shown(x) && (!x.matches('.labsdock') || x.querySelector('.lcard:not([hidden])'))).map((x) => x.getBoundingClientRect().top);
+  if (low.length) set('--free-b', Math.max(0, Math.round(document.body.getBoundingClientRect().bottom - Math.min(...low))) + 'px');
 }
 
 export function initLayout(el) {

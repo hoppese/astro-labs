@@ -50,6 +50,7 @@ export function makeCard(id, title, { onOpen, onClose, cls = '' } = {}) {
   closeB.addEventListener('click', () => card.close(true));
   // typing in a card must not trigger the sky's keyboard shortcuts
   root.addEventListener('keydown', (e) => { if (e.key !== 'Escape' && takesKeys(e.target, e)) e.stopPropagation(); });
+  new MutationObserver(() => { const m = root.classList.contains('min'), w = m ? 'Open' : 'Minimize'; if (minB.title === w) return; minB.textContent = m ? '+' : '\u2013'; minB.title = w; minB.setAttribute('aria-label', w + ' ' + title); }).observe(root, { attributes: true, attributeFilter: ['class'] });
   cards[id] = card;
   return card;
 }

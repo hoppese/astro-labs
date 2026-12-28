@@ -70,7 +70,7 @@ panel: eclon events
   st1 | Date and time at the start | | text | get=time
   lon2 | Ecliptic longitude when it is back | ° | get=position | at=st2,120 | min=0 | max=360 | of=Moon
   st2 | Date and time when it is back | | text | get=time | after=st1
-  sid | How long that took | days | get=time | between=st1,st2 | min=20 | max=35 | unlike=syn,0.01 This is the time from full Moon to full Moon. Here the Moon must come back to the same longitude among the stars.
+  sid | How long that took (the calculator counts the days) | days | between=st1,st2 | min=20 | max=35 | unlike=syn,0.01 This is the time from full Moon to full Moon. Here the Moon must come back to the same longitude among the stars.
   -->
   <!--CHECK eclon
   ? Ecliptic longitude says how far round the sky the Moon is, along ___.

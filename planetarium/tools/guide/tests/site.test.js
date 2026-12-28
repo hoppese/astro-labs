@@ -7,7 +7,8 @@ test('a moment, as it is sent or typed', () => {
   assert.equal(s('-0292-03-01 12:00:00 UTC'), new Date(Date.UTC(2000, 2, 1, 12)).setUTCFullYear(-292) / 1000);
   assert.equal(G.when('2018-07-27').day, true); assert.equal(G.when('2018-07-27 UTC').s, z - 6 * 3600 - 24 * 60 - 26);
   assert.deepEqual(G.when('18:24:26'), { s: 66266, abs: false });
-  for (const t of ['', 'words', '2018-07-27 21:24:26', '6.2']) assert.equal(G.when(t), null, t);      // no zone: it cannot be compared
+  for (const t of ['', 'words', '2018-07-27 21:24:26 at home', '6.2']) assert.equal(G.when(t), null, t);
+  assert.equal(s('2018-07-27 18:24:26'), z); assert.equal(G.when('2018-07-27 18:24:26').free, true);      // no zone: taken as UTC, and marked
 });
 test('the ends of a time between two marks arrive; nonsense does not', () => {
   const m = (extra) => L.clean({ type: 'astro-measure', v: 1, kind: 'time', label: 'Mark 1 to mark 3', value: 10126, unit: 's', extra });

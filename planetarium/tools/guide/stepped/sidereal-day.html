@@ -48,11 +48,11 @@ left: sidereal-day 4
 <section id="sun" data-part="project" data-min="12">
   <h2>The Sun, noon to noon</h2>
   <!--OLD sidereal-day 6.3-->
-  <!--SEND each time between two marks-->
+  <!--SEND each time between two marks (its date comes with it)-->
   <!--GRID sun | The Sun’s day, on two dates
   head: Noons
-  col: d | Date | | text | get=time
-  col: l | Noon to the next noon | s | get=time | min=80000 | max=92000 | unlike=sd,0.0005 This is your star’s day. Mark two noons of the Sun.
+  col: d | Date (it comes with the time beside it) | | text | get=time
+  col: l | Noon to the next noon | s | get=time | begins=d | min=80000 | max=92000 | unlike=sd,0.0005 This is your star’s day. Mark two noons of the Sun.
   rows: 2
   -->
   <!--CHECK months
@@ -66,8 +66,8 @@ left: sidereal-day 4
   <h2>Count the turns</h2>
   <!--OLD sidereal-day 6.4-->
   <!--FIELDS The turns in a year
-  turns | Turns by the stars in a year | turns | = 365.24 * 24 * 3600 / sd | tol=0.0005 | keep
-  more | More turns than days | | = turns - 365.24 | tol=0.05
+  turns | Turns by the stars in a year | turns | = 365.24 * 24 * 3600 / sd | tol=0.0005
+  more | More turns than days | | = turns - 365.24 | tol=+0.3
   -->
   <!--CHECK yr
   ? You divide the seconds in a year by the length of ___.
