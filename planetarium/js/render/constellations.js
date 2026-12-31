@@ -24,10 +24,11 @@ export function drawConstellations(ctx) {
     strokeStrips(ctx, all);
     ctx.setLineDash([]);
   }
-  if (sh.conLines) {
+  const fade = state.lineFade ?? 1;      // (the quiz fades the lines as the streak grows, js/quiz.js)
+  if (sh.conLines && fade > 0) {
     const all = [];
     for (const c of constellations) for (const l of c.lineVecs) all.push(...projectPolyline(toHor(l), step));
-    ctx.strokeStyle = `rgba(118,160,226,${0.5 - 0.2 * R.sky.day})`; ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
+    ctx.strokeStyle = `rgba(118,160,226,${(0.5 - 0.2 * R.sky.day) * fade})`; ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
     strokeStrips(ctx, all);
   }
   if (sh.conNames && cam.fov > 4) {

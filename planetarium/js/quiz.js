@@ -2,7 +2,8 @@
 //   Find it        "Click on Orion": click anywhere inside its region (IAU boundary) or on its figure.
 //   Name it        a figure is highlighted: pick its name from four, or type it.
 //   Find the star  "Click on Vega".
-// Options: what is above the horizon now or the whole sky; lines on or off (harder); which set.
+// Options: what is above the horizon now or the whole sky; lines shown at first and fading with the streak, or
+//   off from the start (harder); which set.
 // While a quiz runs the name labels are hidden and clicks answer the question instead of selecting.
 // After each answer the right one is shown on the sky. Display settings are put back at the end.
 
@@ -95,6 +96,9 @@ function starPool() {
   const all = list.length;
   return { list: opt.scope === 'up' ? list.filter((e) => altOf(e.s.vec, frame) > 8) : list, all };
 }
+// The lines help less as the streak grows: all of them, fainter from 1 right in a row, barely there from 3, none from 4
+// (the steps of the sky-quiz drills). A miss brings them back, and the picture after an answer always has them.
+const lineHelp = (streak) => (streak >= 4 ? 0 : streak >= 3 ? 0.3 : streak >= 1 ? 0.6 : 1);
 const pool = () => (opt.mode === 'star' ? starPool() : conPool());
 
 // ---- flow ----------------------------------------------------------------------------------------
@@ -134,7 +138,7 @@ function end(summary = false) {
   if (!q.running && q.phase !== 'done') { q.phase = 'setup'; renderPanel(); return; }
   if (q.savedShow) { for (const k of SHOW_KEYS) state.show[k] = q.savedShow[k]; q.savedShow = null; state.holdSave = false; saveState(); emit('show'); }
   q.running = false; q.confirm = false; q.hint = ''; q.cur = null; q.result = null; q.click = null;
-  document.documentElement.classList.remove('quizzing'); state.starScale = 1;
+  document.documentElement.classList.remove('quizzing'); state.starScale = 1; state.lineFade = 1;
   // ... and the view as it was before the quiz
   const v = q.savedView; q.savedView = null;
   if (v) { if (v.ref) track(v.ref); if (v.sel) select(v.sel); flyTo(v.ref || v.hor, { fov: v.fov, dur: 600 }); }
@@ -142,6 +146,7 @@ function end(summary = false) {
   emit('render'); renderPanel();
 }
 function ask() {
+  state.lineFade = lineHelp(q.streak);
   q.cur = q.pool[q.i]; q.phase = 'ask'; q.result = null; q.click = null; q.typed = ''; q.hint = ''; q.confirm = false;
   if (opt.mode === 'name') {
     const c = q.cur.c;
@@ -155,6 +160,7 @@ function ask() {
 }
 function answer(ok, detail = '') {
   if (q.phase !== 'ask') return;
+  state.lineFade = 1;
   q.phase = 'feedback'; q.hint = ''; q.confirm = false; q.asked++;
   if (ok) { q.right++; q.streak++; q.best = Math.max(q.best, q.streak); } else q.streak = 0;
   q.result = { ok, detail };
@@ -234,7 +240,7 @@ function setupHtml() {
     <p class="qz-desc">${opt.mode === 'find' ? 'You are given a name; click the constellation on the sky.' : opt.mode === 'name' ? 'A constellation is highlighted; say which one it is.' : 'You are given a star’s name; click the star.'}</p>
     <label class="qz-row">Which ${what}<select class="field" data-opt="${star ? 'starSet' : 'set'}">${sets.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     <div class="qz-row"><span>Where</span>${seg('scope', [['up', 'Above the horizon now'], ['all', 'Whole sky']], opt.scope)}</div>
-    ${star ? '' : `<div class="qz-row"><span>Constellation lines</span>${seg('lines', [['true', 'Shown'], ['false', 'Hidden (harder)']], String(opt.lines))}</div>`}
+    ${star ? '' : `<div class="qz-row"><span>Constellation lines</span>${seg('lines', [['true', 'Shown, then fading'], ['false', 'Hidden (harder)']], String(opt.lines))}</div>`}
     ${opt.mode === 'name' ? `<div class="qz-row"><span>Answer by</span>${seg('answer', [['choice', 'Choosing from four'], ['type', 'Typing the name']], opt.answer)}</div>` : ''}
     <div class="qz-start"><button type="button" class="btn primary" data-act="start"${p.list.length < 4 ? ' disabled' : ''}>Start · ${p.list.length} question${p.list.length === 1 ? '' : 's'}</button>
       <span class="qz-avail">${opt.scope === 'up' ? `${p.list.length} of ${p.all} ${what} are up at this time and place` : `${p.all} ${what}, ground hidden`}</span></div>
@@ -311,8 +317,8 @@ function draw(ctx, R) {
   if (q.cur.kind === 'con' && (fb || opt.mode === 'name')) {
     const c = q.cur.c;
     // asking with the lines hidden: only the region's outline, so the stars must do the work
-    const figure = fb || opt.lines;
-    strokeConstellation(ctx, c, { bounds: fb || !opt.lines, lines: figure, color: col, width: 1.5, dash: [6, 5] });
+    const help = opt.lines ? state.lineFade : 0, figure = fb || help > 0;
+    strokeConstellation(ctx, c, { bounds: fb || !figure, lines: figure, color: fb ? col : `rgba(255,214,107,${0.95 * (help || 1)})`, width: 1.5, dash: [6, 5] });
     if (fb && projEqj(c.labelVec, sp)) label(ctx, c.name, sp[0], sp[1], ok ? '#9ff0b4' : '#ffd98a');
   }
   if (q.cur.kind === 'star' && fb && projEqj(q.cur.s.vec, sp)) {
