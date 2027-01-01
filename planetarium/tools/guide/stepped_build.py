@@ -112,6 +112,10 @@ def place_of(gid, inner):
     if not gid.startswith('skynet-'): return 'planetarium'
     n = lambda r: len(re.findall(r, strip(inner))); a, s = n(r'Afterglow|Plotter|Aligner|Stacker|Photometry|File Info|Centroid|Display tool|workbench'), n(r'My Observatory|Add New|Target Lookup|Exposures\b|Telescopes\b|Submit|Resubmit|Observation Name')
     return 'afterglow' if a > s else 'skynet' if s else 'guide'
+# The guides whose finished sheet has an upload place in Moodle: the telescope projects and the three daylight ones (astro-book src/schedule.py HANDIN).
+# The others are done in class and not handed in: their last part says so.
+def uploaded(gid): return gid.startswith('skynet-') or gid in ('day-sun-climb', 'day-latitude', 'day-eratosthenes')
+NO_UPLOAD = '<p><b>Nothing to upload</b> for this activity, unless your teacher asks. Look it over, and press <b>Print, or save as PDF</b> if you want to keep it. It should have:</p>'
 def plan_line(parts):
     mins = sum(parts); s = f'{len(parts)} parts, about {mins} minutes. '
     if mins > CLASS:
@@ -167,10 +171,10 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
         body = re.sub(r'<!--SEND (?:\[(.*?)\] )?(.*?)-->', lambda x: f'<p class="send-it"><b>Send it.</b> Press ' + (f'<b>Send {x[1]} to guide</b>, in ' if x[1] else '<b>Send to guide</b> beside ') + (lambda a, dot, b: a + ': it lands in the shaded box' + ('es' if re.match(r'each|marks? ', a) else '') + ('. ' + b.rstrip('.') if dot else ''))(*x[2].partition('. ')) + '. Or type it.</p>', body)
         def ty(x): typed.append((gid, x[1])); return f'<p class="send-it type-it"><b>Type it in:</b> {x[1]}.</p>'
         body = re.sub(r'<!--TYPE (.*?)-->', ty, body)
-        hand = '<section id="handin" data-part="project" data-min="2"><h2>Your hand-in sheet</h2>'
+        hand = '<section id="handin" data-part="project" data-min="2"><h2>' + ('Your hand-in sheet' if uploaded(gid) else 'Your finished sheet') + '</h2>'
         if 'id="handin"' not in body:
             h = meta.get('hand', 'all' if 'handin' in o.sections and src == gid else '')
-            body += hand + '<p>Look it over. Then press <b>Print, or save as PDF</b> and upload the file to Moodle.</p>' + (old([0, 'handin ' + h, '']) if h else '') + '</section>'
+            body += hand + ('<p>Look it over. Then press <b>Print, or save as PDF</b> and upload the file to Moodle.</p>' if uploaded(gid) else NO_UPLOAD if h else NO_UPLOAD.replace(' It should have:', '')) + (old([0, 'handin ' + h, '']) if h else '') + '</section>'
         # WORDS: old words => new words, everywhere in the guide (a name that means something else here than in the long guide)
         words = [l.strip().split(' => ', 1) for x in re.findall(r'<!--WORDS\n(.*?)-->', body, re.S) for l in x.split('\n') if l.strip()]; body = re.sub(r'<!--WORDS\n.*?-->', '', body, flags=re.S)
         said = meta.get('lede') or o.meta.get('lede', '')

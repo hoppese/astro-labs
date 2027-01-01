@@ -32,7 +32,7 @@ def earth():
     ox, oy = P(R, phi)
     s.append(k.ray(cx, cy, ox, oy, 'oncut'))
     s.append(k.arc(cx, cy, 44, 0, math.degrees(phi), kind='oncut'))
-    s.append(k.label(*P(60, phi / 2), 'φ', color='dark', halo='#e6d6b9'))
+    s.append(k.label(*P(54, phi / 2), 'latitude', size='sm', color='dark', halo='#e6d6b9'))
     s.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="#2a323d"/>' + k.label(cx - 8, cy - 10, 'center', size='sm', anchor='end', color='dark', halo='#e6d6b9'))
     # the observer: zenith (radius extended), the horizon (tangent)
     zx, zy = P(R + 130, phi)
@@ -52,12 +52,12 @@ def earth():
     a0 = math.degrees(math.atan2(-tn[1], tn[0]))
     s.append(k.arc(ox, oy, 62, a0, 90, kind='line').replace('stroke-width="1.2"', 'stroke-width="1.8"'))
     am = math.radians((a0 + 90) / 2)
-    s.append(k.label(ox + 74 * math.cos(am) - 10, oy - 74 * math.sin(am) + 4, 'φ'))
+    s.append(k.label(ox + 74 * math.cos(am) - 2, oy - 74 * math.sin(am) + 4, 'the same angle', size='sm', anchor='end'))
     s.append(k.observer(ox, oy, up=math.degrees(phi), h=24))
     s.append(k.label(ox - 32, oy + 22, 'you', anchor='end', color='dark', halo='#e6d6b9'))
     s.append(k.note(W, H, 'cut through the Earth, north up · latitude drawn at a made-up value · not to scale'))
     return k.svg(W, H, 'Why the pole’s altitude is your latitude',
-                 'A cut through the Earth with north at the top. An observer stands at latitude phi: the angle at the center between the equator and the observer. The horizon there, in green, is the line touching the Earth at the observer. The celestial pole is so far away that the direction to it, seen from anywhere, is parallel to the Earth\'s axis, straight up the page (in orange). The angle between the northern horizon and that direction, the pole\'s altitude, is the same angle phi.',
+                 'A cut through the Earth with north at the top. An observer stands at a latitude: the angle at the center between the equator and the observer. The horizon there, in green, is the line touching the Earth at the observer. The celestial pole is so far away that the direction to it, seen from anywhere, is parallel to the Earth\'s axis, straight up the page (in orange). The angle between the northern horizon and that direction, the pole\'s altitude, is the same angle phi.',
                  '\n'.join(s))
 
 

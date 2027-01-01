@@ -31,7 +31,9 @@ export const HIDDEN = {
 };
 // a guide that opens the plain sky (no activity) and measures what a row of the panel states: only while that guide is the one that opened this page
 const BY_GUIDE = { 'day-noon': TRANSIT, 'day-latitude': TRANSIT };      // the noon time and the noon altitude
-const hides = () => HIDDEN[running.id] || (!running.id && BY_GUIDE[link.lab]) || [];
+// a link from a page that asks for the crossing itself (Bridge 6, finding noon): ?hide=transit
+const ASKED = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hide') === 'transit' ? TRANSIT : null;
+const hides = () => HIDDEN[running.id] || (!running.id && (BY_GUIDE[link.lab] || ASKED)) || [];
 /** True while the running lab hides anything: then nothing links to a page that says it either (info.js, “Look it up”). */
 export const labHides = () => !INSTRUCTOR && !!hides().length;
 /** Is the row with this label (may contain HTML) hidden now? */
