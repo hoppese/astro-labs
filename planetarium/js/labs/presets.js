@@ -658,7 +658,7 @@ export const LABS = [
     setup: { t: '2026-11-24T02:00:00Z', loc: P.richmond, target: 'Polaris', track: true, fov: 8, show: { azGrid: true, meridian: true, refraction: false, atmosphere: false }, tools: ['stopwatch'] },
     steps: [
       `Polaris is selected. Read its altitude in its panel (<b>Az / Alt</b>, the second number), with the clock time.`,
-      `Step the clock by hours (<b>+1 h</b>, <b>−1 h</b>, or <kbd>&gt;</kbd> <kbd>&lt;</kbd>) over a whole day and read the altitude every two hours.`,
+      `Step the clock by hours (<b>+1 h</b>, <b>−1 h</b>, or <kbd>&gt;</kbd> <kbd>&lt;</kbd>) over a whole day and read the altitude every three hours.`,
       `Go back to the hour of the greatest reading and step by minutes (<b>+1 min</b>, <b>−1 min</b>, or <kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd>) either way. Near the top it hardly changes for 20 minutes: any reading there will do. Do the same for the least.`,
       `The mean of the two is the altitude of the celestial pole, which is your latitude. How far is Polaris from the pole?`,
       `Switch refraction on (Settings, under Sky, or <kbd>F</kbd>) and read the greatest and least altitudes again: how much does it change the answer?`,

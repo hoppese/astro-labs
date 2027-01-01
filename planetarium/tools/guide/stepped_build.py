@@ -112,8 +112,13 @@ def place_of(gid, inner):
     if not gid.startswith('skynet-'): return 'planetarium'
     n = lambda r: len(re.findall(r, strip(inner))); a, s = n(r'Afterglow|Plotter|Aligner|Stacker|Photometry|File Info|Centroid|Display tool|workbench'), n(r'My Observatory|Add New|Target Lookup|Exposures\b|Telescopes\b|Submit|Resubmit|Observation Name')
     return 'afterglow' if a > s else 'skynet' if s else 'guide'
-def plan_line(parts):
-    mins = sum(parts); s = f'{len(parts)} parts, about {mins} minutes. '
+# The guides whose finished sheet has an upload place in Moodle: the telescope projects and the three daylight ones (astro-book src/schedule.py HANDIN).
+# The others are done in class and not handed in: their last part says so.
+def uploaded(gid): return gid.startswith('skynet-') or gid in ('day-sun-climb', 'day-latitude', 'day-eratosthenes')
+NO_UPLOAD = '<p><b>Nothing to upload</b> for this activity, unless your teacher asks. Look it over, and press <b>Print, or save as PDF</b> if you want to keep it. It should have:</p>'
+# <section … data-optional>: a part the class does not need. It never locks, its heading says (optional), and its minutes are counted apart.
+def plan_line(parts, more=0):
+    mins = sum(parts); s = f'{len(parts)} parts, about {mins} minutes' + (f', and about {more} more minutes of optional parts. ' if more else '. ')
     if mins > CLASS:
         cuts, rest = split(parts); s += '<b>That is more than one 80-minute class.</b> ' + ('Good places' if len(cuts) > 1 else 'A good place') + ' to stop: ' + ', and '.join(f'after part {i} (about {m} minutes)' for i, m in cuts) + f'. About {rest} minutes are left then. Your work stays in this browser. '
     return s + 'The next part opens when you have filled in this one.'
@@ -167,10 +172,10 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
         body = re.sub(r'<!--SEND (?:\[(.*?)\] )?(.*?)-->', lambda x: f'<p class="send-it"><b>Send it.</b> Press ' + (f'<b>Send {x[1]} to guide</b>, in ' if x[1] else '<b>Send to guide</b> beside ') + (lambda a, dot, b: a + ': it lands in the shaded box' + ('es' if re.match(r'each|marks? ', a) else '') + ('. ' + b.rstrip('.') if dot else ''))(*x[2].partition('. ')) + '. Or type it.</p>', body)
         def ty(x): typed.append((gid, x[1])); return f'<p class="send-it type-it"><b>Type it in:</b> {x[1]}.</p>'
         body = re.sub(r'<!--TYPE (.*?)-->', ty, body)
-        hand = '<section id="handin" data-part="project" data-min="2"><h2>Your hand-in sheet</h2>'
+        hand = '<section id="handin" data-part="project" data-min="2"><h2>' + ('Your hand-in sheet' if uploaded(gid) else 'Your finished sheet') + '</h2>'
         if 'id="handin"' not in body:
             h = meta.get('hand', 'all' if 'handin' in o.sections and src == gid else '')
-            body += hand + '<p>Look it over. Then press <b>Print, or save as PDF</b> and upload the file to Moodle.</p>' + (old([0, 'handin ' + h, '']) if h else '') + '</section>'
+            body += hand + ('<p>Look it over. Then press <b>Print, or save as PDF</b> and upload the file to Moodle.</p>' if uploaded(gid) else NO_UPLOAD if h else NO_UPLOAD.replace(' It should have:', '')) + (old([0, 'handin ' + h, '']) if h else '') + '</section>'
         # WORDS: old words => new words, everywhere in the guide (a name that means something else here than in the long guide)
         words = [l.strip().split(' => ', 1) for x in re.findall(r'<!--WORDS\n(.*?)-->', body, re.S) for l in x.split('\n') if l.strip()]; body = re.sub(r'<!--WORDS\n.*?-->', '', body, flags=re.S)
         said = meta.get('lede') or o.meta.get('lede', '')
@@ -198,7 +203,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
         if gid.startswith('skynet-') and gid not in given: stop(gid, 'not in skynet-settings.txt')
         for p in given.get(gid, ())[:2]:
             if p and f'<section id="{p}"' not in body: stop(gid, f'skynet-settings.txt names the part "{p}", which is not there')
-        secs = re.findall(r'<section id="([\w-]+)"([^>]*)>\s*<h2>(.*?)</h2>(.*?)</section>', body, re.S); names = [s[0] for s in secs]; mins, out = 0, ''; each = [int(re.search(r'data-min="(\d+)"', s[1])[1]) for s in secs]
+        secs = re.findall(r'<section id="([\w-]+)"([^>]*)>\s*<h2>(.*?)</h2>(.*?)</section>', body, re.S); names = [s[0] for s in secs]; mins, out = 0, ''; each = [0 if 'data-optional' in s[1] else int(re.search(r'data-min="(\d+)"', s[1])[1]) for s in secs]; more = sum(int(re.search(r'data-min="(\d+)"', s[1])[1]) for s in secs if 'data-optional' in s[1])
         # safety: sun | day | screen: one short note at the top of the first part; scope session: the firmer one, again in the parts named; none <why>
         sf = (meta.get('safety') or '').split(); need_sf = gid.startswith('day-') and 'every guide done in sunlight (day-…)' or (lambda w: w and f'its words speak of “{w[0]}”')(DANGER.search(strip(body)))
         if need_sf and not sf: stop(gid, f'{need_sf}, so the header needs "safety: sun" (shadows and spots of light), "safety: scope" (a telescope, binoculars or a filter), "safety: day" (outdoors by day), "safety: screen" (the Sun is shown, nobody goes out) or "safety: none <why>"')
@@ -213,7 +218,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
             now = at_.get(sid, now); go_ = f' data-at="{now}"' if now else ''
             sk = re.search(r'data-skip="([^"]*)"', at)
             sk = sk[1] if sk else 'No images or no clear sky for this yet?' if re.match('(skynet|day)-', gid) and sid != 'handin' and re.search(r'<input class="fld"(?![^>]*readonly)', inner) else None
-            mn = int(re.search(r'data-min="(\d+)"', at)[1]); mins += mn
+            mn = int(re.search(r'data-min="(\d+)"', at)[1]); opt_ = 'data-optional' in at; mins += 0 if opt_ else mn
             if sid != 'handin':
                 none = []; inner = doing.steps(inner, homes.get(sid) or place_of(gid, inner), None, none); hid += [f'{gid} {sid}: no action: {x}' for x in none] + [f'{gid} {sid}: {x}' for x in doing.buried(inner)]
                 inner = doing.will(inner, (re.search(r'data-will="([^"]*)"', at) or ['', ''])[1]) + inner
@@ -225,7 +230,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
             wl = re.search(r'<p class="will">.*?</p>', inner)      # under the heading, before anything else
             if wl and 'class="safety' not in inner: inner = wl[0] + inner.replace(wl[0], '', 1)
             inner = re.sub(r'<table class="rec flds".*?</table>', doing.alltyped, inner, flags=re.S); inner = inner if sid == 'handin' else doing.boxes(inner)
-            out += f'<section class="step" id="{sid}" data-title="{esc(strip(h2))}" data-part="project" data-min="{mn}"{f""" data-skip="{sk}" """.rstrip() if sk is not None else ""}{go_}><h2>{h2}</h2>{inner}</section>'
+            out += f'<section class="step" id="{sid}" data-title="{esc(strip(h2))}" data-part="project" data-min="{mn}"{" data-optional" if opt_ else ""}{f""" data-skip="{sk}" """.rstrip() if sk is not None else ""}{go_}><h2>{h2}{" <small>(optional)</small>" if opt_ else ""}</h2>{inner}</section>'
         for a, (g, sec) in ALIASES.items():      # a section of the long guide that is an activity of its own
             if g == src and a != gid: out = out.replace(f'href="#{sec}"', f'href="{a}.html"')
         inside = set(re.findall(r'\bid="([\w-]+)"', re.sub(r'<section class="step" id="[\w-]+"', '', out)))      # a figure or a box; the parts' own names are looked up in took first
@@ -250,7 +255,7 @@ def build(OUT, BY, ALIASES, head, band, kind, KIND_WORD, THIS_TERM, fix_links, v
 ('' if not BY[gid].get('scope') or gid in THIS_TERM else '<p class="sketch-note">This project belongs to the second semester of the course (2027–28). Your professor gives its dates in class.</p>' if gid.startswith('skynet-') else '<p class="sketch-note">This one is not on the Spring 2027 calendar. If your class does it, the dates are given in class.</p>')
         page = (head(f'{title} · {KIND_WORD[k]} guide', strip(lede), calc=True).replace('</head><body>', f'<link rel="stylesheet" href="steps/guide.css?v={version("steps/guide.css")}"><link rel="stylesheet" href="steps-site.css?v={version("steps-site.css")}"><link rel="stylesheet" href="doing.css?v={version("doing.css")}"></head><body class="sg">') + band(k)
             + f'<main data-guide="{gid}" data-spreadsheet="" data-old="{esc(json.dumps(old_ids))}" data-moved="{esc(json.dumps(alias_ids))}"><header><div class="eyebrow"><a href="index.html">Guides</a> · {KIND_WORD[k]} · {esc(BY[gid]["group"])}</div><h1>{title}</h1>'
-            f'<div class="first"><p class="lede">{lede}</p>{adv}{needs}<p class="plan">{plan_line(each)} {meta.get("plan", "")}</p>{doing.key(out)[0]}{extra}</div>{doing.key(out)[1]}</header>{out}</main>'
+            f'<div class="first"><p class="lede">{lede}</p>{adv}{needs}<p class="plan">{plan_line(each, more)} {meta.get("plan", "")}</p>{doing.key(out)[0]}{extra}</div>{doing.key(out)[1]}</header>{out}</main>'
             '@@PRACTICE@@'
             f'<script src="steps-site.js?v={version("steps-site.js")}"></script><script src="steps/link.js?v={version("steps/link.js")}"></script><script src="steps/guide.js?v={version("steps/guide.js")}"></script><script defer src="doing.js?v={version("doing.js")}"></script>')
         if gid in practice.SETS:

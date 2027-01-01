@@ -66,3 +66,6 @@ document.addEventListener('paste', (e) => {
 
 // The planetarium on a phone: its panels cover the sky.
 (function () { if (Math.min(screen.width, innerWidth) > 700) return; document.querySelectorAll('a.go.beside').forEach((a) => { const p = document.createElement('p'); p.className = 'small-screen'; p.textContent = 'Use a laptop or a large tablet for this. On a phone the panels cover most of the picture, and measuring is hard.'; a.closest('p').after(p); }); })();
+
+// A guide with nothing to upload (stepped_build.py, uploaded): its last part is "Your finished sheet", and the button that leads there says so.
+addEventListener('load', () => { const h = document.getElementById('handin'); if (h && h.dataset.title === 'Your finished sheet') document.querySelectorAll('.st-go').forEach((b) => { if (/hand-in sheet/.test(b.textContent)) b.textContent = b.textContent.replace('the hand-in sheet', 'your finished sheet'); }); });
