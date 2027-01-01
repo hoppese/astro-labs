@@ -1,10 +1,14 @@
 <!--
 lab: polaris-latitude
-at: idea=1 offset=1 day=1 best=3 result=4
+at: idea=1 offset=1 day=1 best=3 result=4 air=5
 panel: alt
+hand: 1.1, 1.2, 2
+left: handin 1.3
 -->
 <!--WORDS
   distance from the pole, with your working. => distance from the pole.
+  Every two hours, for 24 hours => Every three hours, for 24 hours
+  Step two hours, press => Step three hours, press
 -->
 <section id="idea" data-part="project" data-min="8">
   <h2>The idea: the pole stands at your latitude</h2>
@@ -35,7 +39,7 @@ panel: alt
   - subtract :: Subtracting gives the size of the circle. Here you want its middle.
   -->
 </section>
-<section id="day" data-part="project" data-min="15">
+<section id="day" data-part="project" data-min="10">
   <h2>Watch Polaris for a day</h2>
   <!--OPEN-->
   <!--OLD steps 2.1-2.2-->
@@ -44,7 +48,7 @@ panel: alt
   head: Reading
   col: t | Clock time | h:min
   col: a | Altitude | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:off
-  rows: 13
+  rows: 9
   need: 6
   -->
   <!--CHECK second
@@ -80,15 +84,23 @@ panel: alt
   - days :: Read the step again.
   -->
 </section>
-<section id="result" data-part="project" data-min="10">
+<section id="result" data-part="project" data-min="5">
   <h2>Work it out</h2>
-  <!--named hiR=Greatest altitude with the air; loR=Least altitude with the air-->
   <!--AGAIN offset 3-->
   <!--OLD steps 2.4-->
   <!--FIELDS Your results
   lat | Average: your latitude | ° | = (hi + lo) / 2 | tol=0.001
   off | Half the difference: Polaris from the pole | ° | = (hi - lo) / 2 | min=0 | max=5
   -->
+  <!--CHECK pass
+  ? The average is the altitude of the ___.
+  + celestial pole :: And that is your latitude.
+  - pole star :: The pole star is above the average at one time and below it at another.
+  -->
+</section>
+<section id="air" data-part="project" data-min="5" data-optional>
+  <h2>What does the air do?</h2>
+  <!--named hiR=Greatest altitude with the air; loR=Least altitude with the air-->
   <!--OLD steps 2.5-->
   <!--FIELDS With refraction on
   hiR | Greatest altitude, refraction on | ° | get=position.alt | min=0 | max=90 | of=Polaris | fx=refraction:on | above=loR

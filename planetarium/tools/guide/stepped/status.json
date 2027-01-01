@@ -265,7 +265,7 @@
   "source": "months",
   "title": "Two kinds of month, and the lunar day",
   "parts": 7,
-  "minutes": 60,
+  "minutes": 17,
   "send": 3,
   "type": 0
  },
@@ -309,8 +309,8 @@
   "id": "polaris-latitude",
   "source": "polaris-latitude",
   "title": "Where on Earth are you? Latitude from the pole star",
-  "parts": 6,
-  "minutes": 50,
+  "parts": 7,
+  "minutes": 40,
   "send": 1,
   "type": 0
  },
@@ -436,7 +436,7 @@
   "source": "skynet-first-images",
   "title": "Your first telescope images",
   "parts": 10,
-  "minutes": 95,
+  "minutes": 76,
   "send": 0,
   "type": 0
  },

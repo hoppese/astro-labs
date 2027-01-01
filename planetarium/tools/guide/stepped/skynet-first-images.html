@@ -1,6 +1,7 @@
 <!--
 lab: skynet-first-images
 doing: stitch=afterglow
+plan: Parts 1 to 4 (about 32 minutes) are for the first class. Parts 5 to 9 are for class 3: about 42 minutes, without the stitching, which one member of each group does.
 -->
 [[unc: <!--WORDS
   The request steps below are => The request steps in part 3 are
@@ -97,8 +98,9 @@ doing: stitch=afterglow
   - 3,600 :: That is a whole degree.
   -->
 </section>
-<section id="stitch" data-part="project" data-min="15" data-skip="No tiles of the Moon to put together?">
-  <h2>Put the Moon back together</h2>
+<section id="stitch" data-part="project" data-min="15" data-optional data-skip="No tiles of the Moon to put together?">
+  <h2>Put the Moon back together: one member of each group</h2>
+  <p>One of you does this and shares the picture. The others go on to the next part, and measure Jupiter first.</p>
   <!--OLD stitch 1-5-->
   <!--WRITE seams | A tile off by a few pixels: what fraction of the Moon is that? Would it matter today?-->
   <!--CHECK before
@@ -112,7 +114,7 @@ doing: stitch=afterglow
   - the Moon turned :: Read how to look along the seams again.
   -->
 </section>
-<section id="measure" data-part="project" data-min="20">
+<section id="measure" data-part="project" data-min="16">
   <h2>Measure in Afterglow</h2>
   <!--named mp=Moon’s width in pixels; jp=Jupiter’s width in pixels-->
   <!--OLD partial 1-3-->
@@ -129,10 +131,10 @@ doing: stitch=afterglow
   jpx | Jupiter: width of that image | pixels
   js | Jupiter: image scale | ″ per pixel | = jfov / jpx
   jp | Jupiter, along its stripes, average | pixels
-  jq | Jupiter, at right angles, average | pixels
+  jq | Jupiter, at right angles, average | pixels | opt
   ja | Jupiter’s angular width, along its stripes | ″ | = jp * js | min=15 | max=100
   -->
-  <!--WRITE round | Is Jupiter round?-->
+  <!--WRITE round | Is Jupiter round? | opt-->
   <!--CHECK cusp
   ? On a Moon that is not full, you measure ___.
   + from cusp to cusp :: That is a full diameter at any phase.
@@ -150,7 +152,7 @@ doing: stitch=afterglow
   <!--FIELDS The ratio
   mj | Moon’s angular width ÷ Jupiter’s | times | = ma / ja | min=8 | max=250
   -->
-  <!--WRITE pixr | What if you divided the two pixel counts instead? When would that be right, and when wrong?-->
+  <!--WRITE pixr | What if you divided the two pixel counts instead? When would that be right, and when wrong? | opt-->
   <!--CHECK unit
   ? Before you divide, both widths must be ___.
   + in the same unit ::
